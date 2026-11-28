@@ -962,22 +962,32 @@ body.layout-edit-mode .reorder-controls {
    EASTER EGG: BAŁWANEK, ŚNIEG NA RAMKACH I TRYB ŚWIĄTECZNY
    ========================================================= */
 .snowman-egg {
-  align-self: center;
-  background: rgba(255, 255, 255, 0.04);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(125, 211, 252, 0.25);
   border-radius: 999px;
-  padding: 5px 11px;
-  font-size: 1.05rem;
+  padding: 6px 11px;
+  font-size: 1rem;
   line-height: 1;
   cursor: pointer;
-  opacity: 0.72;
-  transition: transform 0.25s ease, opacity 0.25s ease, box-shadow 0.25s ease;
+  opacity: 0.8;
+  transition: transform 0.25s ease, opacity 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
 }
 
 .snowman-egg:hover {
   opacity: 1;
-  transform: scale(1.12) rotate(-6deg);
+  transform: scale(1.08) rotate(-6deg);
   box-shadow: 0 0 14px rgba(125, 211, 252, 0.35);
+}
+
+.snowman-egg.active,
+body.festive-winter .snowman-egg {
+  opacity: 1;
+  background: rgba(56, 189, 248, 0.2);
+  border-color: #7dd3fc;
+  box-shadow: 0 0 16px rgba(125, 211, 252, 0.45);
 }
 
 #snow-canvas {
