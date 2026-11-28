@@ -1053,3 +1053,61 @@ body.festive-winter .tag-mint {
   color: #86efac;
   border-color: rgba(74, 222, 128, 0.45);
 }
+/* =========================================================
+   DISCORD OAUTH I ZMIANA NICKU GRACZA
+   ========================================================= */
+.btn-discord {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(88, 101, 242, 0.65);
+  background: rgba(88, 101, 242, 0.24);
+  color: #e0e7ff;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  margin-bottom: 12px;
+}
+
+.btn-discord:hover {
+  background: rgba(88, 101, 242, 0.38);
+  border-color: #818cf8;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  color: #64748b;
+  font-size: 0.76rem;
+  margin: 8px 0 12px 0;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.auth-divider span {
+  padding: 0 10px;
+}
+
+.btn-edit-nick {
+  margin-left: auto;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #94a3b8;
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 0.75rem;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.btn-edit-nick:hover {
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.45);
+}
