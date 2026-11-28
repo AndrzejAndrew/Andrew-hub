@@ -8,6 +8,7 @@ let newsDataCache = null;
 let loadedGamesCache = [];
 let isLoggedIn = false;
 let currentUserId = null;
+window.currentPlayerNick = 'Gracz';
 
 let activeFilter = 'all';
 let favoriteIds = [];
@@ -27,6 +28,8 @@ async function initHub() {
   attachSpotlightEffect();
 }
 
+// Umieszcza przycisk "Układ kafelków" zaraz obok wyboru skórki,
+// zostawiając "System Online" i zegar najbardziej po prawej
 function ensureLayoutButtonInTopbar() {
   const topbarWidgets = document.querySelector('.topbar-widgets');
   if (!topbarWidgets || document.getElementById('btn-toggle-layout')) return;
@@ -37,7 +40,13 @@ function ensureLayoutButtonInTopbar() {
   btn.className = 'btn-layout-toggle';
   btn.textContent = '✏️ Układ kafelków';
   btn.addEventListener('click', () => setLayoutEditMode(!isLayoutEditMode));
-  topbarWidgets.appendChild(btn);
+
+  const themeSelect = document.getElementById('topbar-theme-select');
+  if (themeSelect && themeSelect.parentNode === topbarWidgets) {
+    themeSelect.insertAdjacentElement('afterend', btn);
+  } else {
+    topbarWidgets.insertBefore(btn, topbarWidgets.firstChild);
+  }
 }
 
 function loadGuestPrefs() {
@@ -104,6 +113,103 @@ async function persistPrefs() {
 }
 
 // =========================================================
+// PROFIL I WŁASNY NICK GRACZA (BEZ UJAWNIANIA E-MAILA)
+// =========================================================
+function getDefaultNickFromSession(session) {
+  const meta = session?.user?.user_metadata || {};
+  const discordName = meta.custom_claims?.global_name || meta.full_name || meta.name || meta.nick;
+  if (discordName && String(discordName).trim().length >= 2) {
+    return String(discordName).trim().slice(0, 24);
+  }
+  const suffix = (session?.user?.id || '0000').slice(0, 4).toUpperCase();
+  return `Gracz_${suffix}`;
+}
+
+async function loadOrCreatePlayerProfile(session) {
+  const user = session?.user;
+  if (!user || !window.dbClient) return 'Gracz';
+
+  try {
+    const { data, error } = await window.dbClient
+      .from('profiles')
+      .select('nick, avatar_url')
+      .eq('user_id', user.id)
+      .maybeSingle();
+
+    if (!error && data && data.nick) {
+      return data.nick;
+    }
+
+    const initialNick = getDefaultNickFromSession(session);
+    const avatarUrl = user.user_metadata?.avatar_url || null;
+
+    await window.dbClient
+      .from('profiles')
+      .upsert([{
+        user_id: user.id,
+        nick: initialNick,
+        avatar_url: avatarUrl,
+        updated_at: new Date().toISOString()
+      }], { onConflict: 'user_id' });
+
+    return initialNick;
+  } catch (_) {
+    return getDefaultNickFromSession(session);
+  }
+}
+
+function ensureEditNickButton() {
+  const userCard = document.querySelector('.user-card');
+  if (!userCard) return;
+
+  let btn = document.getElementById('btn-edit-nick');
+  if (!isLoggedIn) {
+    btn?.remove();
+    return;
+  }
+
+  if (!btn) {
+    btn = document.createElement('button');
+    btn.id = 'btn-edit-nick';
+    btn.type = 'button';
+    btn.className = 'btn-edit-nick';
+    btn.title = 'Zmień swój nick w rankingach';
+    btn.textContent = '✏️ Nick';
+    btn.addEventListener('click', promptChangeNick);
+    userCard.appendChild(btn);
+  }
+}
+
+async function promptChangeNick() {
+  if (!isLoggedIn || !currentUserId || !window.dbClient) return;
+  const proposed = prompt('Podaj nowy nick widoczny w grach i rankingach (2–24 znaki):', window.currentPlayerNick);
+  if (proposed === null) return;
+
+  const cleaned = proposed.trim().slice(0, 24);
+  if (cleaned.length < 2) {
+    alert('Nick musi mieć minimum 2 znaki.');
+    return;
+  }
+
+  const { error } = await window.dbClient
+    .from('profiles')
+    .upsert([{
+      user_id: currentUserId,
+      nick: cleaned,
+      updated_at: new Date().toISOString()
+    }], { onConflict: 'user_id' });
+
+  if (error) {
+    alert('Nie udało się zapisać nicku: ' + error.message);
+    return;
+  }
+
+  window.currentPlayerNick = cleaned;
+  document.getElementById('user-name').textContent = cleaned;
+  document.getElementById('user-avatar').textContent = cleaned.charAt(0).toUpperCase();
+}
+
+// =========================================================
 // SKÓRKI (MOTYWY) I LINIA KOMEND (CLI)
 // =========================================================
 function setTheme(themeName) {
@@ -158,7 +264,15 @@ function executeCliCommand(rawCmd) {
   const arg = parts.slice(1).join(' ').toLowerCase();
 
   if (cmd === 'help') {
-    cliPrint('Komendy:\n  ls                                       - lista gier i projektów\n  play <nazwa/id>                          - uruchom grę\n  theme <default|dark|light|terminal>      - zmień skórkę\n  filter <all|favorites|strategy|arcade>   - filtruj kafelki\n  close                                    - zamknij grę\n  clear                                    - wyczyść konsolę');
+    cliPrint('Komendy:\n  ls                                       - lista gier i projektów\n  play <nazwa/id>                          - uruchom grę\n  theme <default|dark|light|terminal>      - zmień skórkę\n  filter <all|favorites|strategy|arcade>   - filtruj kafelki\n  winter / santa                           - tryb zimowy ⛄\n  close                                    - zamknij grę\n  clear                                    - wyczyść konsolę');
+    return;
+  }
+
+  if (cmd === 'winter' || cmd === 'santa') {
+    if (typeof window.toggleFestiveWinter === 'function') {
+      const active = window.toggleFestiveWinter();
+      cliPrint(active ? 'Tryb zimowy/świąteczny: WŁĄCZONY ⛄❄️' : 'Tryb zimowy/świąteczny: WYŁĄCZONY.');
+    }
     return;
   }
 
@@ -229,12 +343,6 @@ function executeCliCommand(rawCmd) {
   }
 
   cliPrint(`Nieznana komenda: "${cmd}". Wpisz "help".`);
-  
-  if (cmd === 'winter' || cmd === 'santa') {
-    const active = window.toggleFestiveWinter();
-    cliPrint(active ? 'Tryb zimowy/świąteczny: WŁĄCZONY ⛄❄️' : 'Tryb zimowy/świąteczny: WYŁĄCZONY.');
-    return;
-  }
 }
 
 function initCli() {
@@ -572,7 +680,7 @@ document.querySelectorAll('.nav-btn[data-filter]').forEach(btn => {
 });
 
 // =========================================================
-// 6. AUTORYZACJA SUPABASE
+// 6. AUTORYZACJA SUPABASE (DISCORD OAUTH + E-MAIL)
 // =========================================================
 const SUPABASE_URL = 'https://wtgibsqcxwkylhsfidgy.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_Xa3OHOsKSa0_ZTJiHRY45A_fpUfBgpp';
@@ -580,6 +688,17 @@ const SUPABASE_KEY = 'sb_publishable_Xa3OHOsKSa0_ZTJiHRY45A_fpUfBgpp';
 if (!window.dbClient) {
   window.dbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 }
+
+window.loginWithDiscord = async function() {
+  const redirectTo = window.location.origin + window.location.pathname;
+  const { error } = await window.dbClient.auth.signInWithOAuth({
+    provider: 'discord',
+    options: { redirectTo }
+  });
+  if (error) {
+    showAuthMsg('Błąd logowania Discord: ' + error.message, false);
+  }
+};
 
 const authModal = document.getElementById('auth-modal');
 const btnSubmitAuth = document.getElementById('btn-submit-auth');
@@ -631,14 +750,14 @@ btnSubmitAuth.addEventListener('click', async () => {
     if (error) {
       showAuthMsg('Błąd: ' + error.message, false);
     } else {
-      showAuthMsg('Konto założone! Poczekaj na weryfikację i akceptację administratora.', true);
+      showAuthMsg('Konto założone! Ustaw swój nick po zalogowaniu.', true);
       authEmail.value = '';
       authPassword.value = '';
     }
   } else {
     const { data, error } = await window.dbClient.auth.signInWithPassword({ email, password });
     if (error) {
-      showAuthMsg('Błąd logowania. Sprawdź dane lub zapytaj admina o akceptację konta.', false);
+      showAuthMsg('Błąd logowania. Sprawdź dane lub zaloguj się przez Discorda.', false);
     } else {
       authModal.classList.add('hidden');
       authEmail.value = '';
@@ -659,21 +778,26 @@ window.dbClient.auth.onAuthStateChange(async (event, session) => {
   currentUserId = session?.user?.id || null;
 
   if (isLoggedIn) {
-    const email = session.user.email;
-    const name = email.split('@')[0];
+    const nick = await loadOrCreatePlayerProfile(session);
+    window.currentPlayerNick = nick;
 
-    document.getElementById('user-name').textContent = name.charAt(0).toUpperCase() + name.slice(1);
-    document.getElementById('user-role').textContent = 'Zweryfikowany członek IT';
-    document.getElementById('user-avatar').textContent = name.charAt(0).toUpperCase();
+    document.getElementById('user-name').textContent = nick;
+    document.getElementById('user-role').textContent = session.user.app_metadata?.provider === 'discord'
+      ? 'Konto Discord'
+      : 'Zweryfikowany gracz';
+    document.getElementById('user-avatar').textContent = nick.charAt(0).toUpperCase();
     btnAuth.textContent = 'Wyloguj';
     document.getElementById('lock-indicator').textContent = '🔓 Odblokowano';
+    ensureEditNickButton();
     await syncUserPrefsFromSupabase(currentUserId);
   } else {
+    window.currentPlayerNick = 'Gracz';
     document.getElementById('user-name').textContent = 'Tryb Gościa';
     document.getElementById('user-role').textContent = 'Tylko publiczne moduły';
     document.getElementById('user-avatar').textContent = '?';
     btnAuth.textContent = 'Zaloguj się';
     document.getElementById('lock-indicator').textContent = '🔒 Wymagane logowanie';
+    ensureEditNickButton();
     loadGuestPrefs();
     await renderGamesGrid();
   }
@@ -717,9 +841,7 @@ window.saveGameScore = async function(gameId, mode, result, score, meta = {}) {
     if (!session || !session.user) {
       return { ok: false, reason: 'not_logged_in' };
     }
-    const email = session.user.email || 'gracz@hub';
-    const base = email.split('@')[0];
-    const nick = base.charAt(0).toUpperCase() + base.slice(1);
+    const nick = window.currentPlayerNick || await loadOrCreatePlayerProfile(session);
 
     const { error } = await window.dbClient.from('game_results').insert([{
       user_id: session.user.id,
@@ -740,77 +862,4 @@ window.saveGameScore = async function(gameId, mode, result, score, meta = {}) {
     console.warn('Wyjątek zapisu wyniku:', err);
     return { ok: false };
   }
-};
-// =========================================================
-// EASTER EGG: TRYB ŚWIĄTECZNY / ZIMOWY (BAŁWANEK + CLI)
-// =========================================================
-let festiveWinterActive = false;
-let snowCanvasEl = null;
-let snowCtx = null;
-let snowFlakes = [];
-let snowAnimId = null;
-
-function ensureSnowCanvas() {
-  if (snowCanvasEl) return;
-  snowCanvasEl = document.createElement('canvas');
-  snowCanvasEl.id = 'snow-canvas';
-  document.body.appendChild(snowCanvasEl);
-  snowCtx = snowCanvasEl.getContext('2d');
-
-  const resize = () => {
-    if (!snowCanvasEl) return;
-    snowCanvasEl.width = window.innerWidth;
-    snowCanvasEl.height = window.innerHeight;
-  };
-  resize();
-  window.addEventListener('resize', resize);
-
-  snowFlakes = Array.from({ length: 75 }, () => ({
-    x: Math.random() * window.innerWidth,
-    y: Math.random() * window.innerHeight,
-    r: Math.random() * 2.6 + 1.2,
-    vy: Math.random() * 1.1 + 0.6,
-    drift: Math.random() * 1.4 - 0.7,
-    phase: Math.random() * Math.PI * 2
-  }));
-}
-
-function renderSnowLoop() {
-  if (!festiveWinterActive || !snowCtx || !snowCanvasEl) return;
-  snowCtx.clearRect(0, 0, snowCanvasEl.width, snowCanvasEl.height);
-  snowCtx.fillStyle = 'rgba(248, 250, 252, 0.85)';
-
-  for (const f of snowFlakes) {
-    f.phase += 0.02;
-    f.y += f.vy;
-    f.x += f.drift + Math.sin(f.phase) * 0.45;
-
-    if (f.y > snowCanvasEl.height + 10) {
-      f.y = -10;
-      f.x = Math.random() * snowCanvasEl.width;
-    }
-    if (f.x < -10) f.x = snowCanvasEl.width + 10;
-    if (f.x > snowCanvasEl.width + 10) f.x = -10;
-
-    snowCtx.beginPath();
-    snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-    snowCtx.fill();
-  }
-
-  snowAnimId = requestAnimationFrame(renderSnowLoop);
-}
-
-window.toggleFestiveWinter = function(forceState = null) {
-  festiveWinterActive = typeof forceState === 'boolean' ? forceState : !festiveWinterActive;
-  document.body.classList.toggle('festive-winter', festiveWinterActive);
-
-  if (festiveWinterActive) {
-    ensureSnowCanvas();
-    if (snowAnimId) cancelAnimationFrame(snowAnimId);
-    renderSnowLoop();
-  } else if (snowAnimId) {
-    cancelAnimationFrame(snowAnimId);
-    snowAnimId = null;
-  }
-  return festiveWinterActive;
 };
