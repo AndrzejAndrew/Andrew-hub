@@ -863,3 +863,95 @@ window.saveGameScore = async function(gameId, mode, result, score, meta = {}) {
     return { ok: false };
   }
 };
+
+// =========================================================
+// EASTER EGG: BAŁWANEK I TRYB ZIMOWY (KLIKNIĘCIE + CLI)
+// =========================================================
+(function initSnowmanEasterEgg() {
+  let active = false;
+  let canvasEl = null;
+  let ctx2d = null;
+  let flakes = [];
+  let rafId = null;
+
+  function setupCanvas() {
+    if (canvasEl) return;
+    canvasEl = document.createElement('canvas');
+    canvasEl.id = 'snow-canvas';
+    document.body.appendChild(canvasEl);
+    ctx2d = canvasEl.getContext('2d');
+
+    const resize = () => {
+      if (!canvasEl) return;
+      canvasEl.width = window.innerWidth;
+      canvasEl.height = window.innerHeight;
+    };
+    resize();
+    window.addEventListener('resize', resize);
+
+    flakes = Array.from({ length: 75 }, () => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: Math.random() * 2.6 + 1.2,
+      vy: Math.random() * 1.1 + 0.6,
+      drift: Math.random() * 1.4 - 0.7,
+      phase: Math.random() * Math.PI * 2
+    }));
+  }
+
+  function stepSnow() {
+    if (!active || !ctx2d || !canvasEl) return;
+    ctx2d.clearRect(0, 0, canvasEl.width, canvasEl.height);
+    ctx2d.fillStyle = 'rgba(248, 250, 252, 0.85)';
+
+    for (const f of flakes) {
+      f.phase += 0.02;
+      f.y += f.vy;
+      f.x += f.drift + Math.sin(f.phase) * 0.45;
+
+      if (f.y > canvasEl.height + 10) {
+        f.y = -10;
+        f.x = Math.random() * canvasEl.width;
+      }
+      if (f.x < -10) f.x = canvasEl.width + 10;
+      if (f.x > canvasEl.width + 10) f.x = -10;
+
+      ctx2d.beginPath();
+      ctx2d.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx2d.fill();
+    }
+
+    rafId = requestAnimationFrame(stepSnow);
+  }
+
+  window.toggleFestiveWinter = function(forceState) {
+    active = typeof forceState === 'boolean' ? forceState : !active;
+    document.body.classList.toggle('festive-winter', active);
+
+    const eggBtn = document.getElementById('snowman-easter-egg');
+    if (eggBtn) {
+      eggBtn.classList.toggle('active', active);
+    }
+
+    if (active) {
+      setupCanvas();
+      if (rafId) cancelAnimationFrame(rafId);
+      stepSnow();
+    } else if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    return active;
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const eggBtn = document.getElementById('snowman-easter-egg');
+    if (eggBtn && !eggBtn.dataset.bound) {
+      eggBtn.dataset.bound = '1';
+      eggBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        window.toggleFestiveWinter();
+      });
+    }
+  });
+})();
