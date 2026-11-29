@@ -1,5 +1,5 @@
 {
-  "updated_at": "28.11.2026 15:45",
+  "updated_at": "29.11.2026 15:48",
   "security": [
     {
       "title": "Cyberprzestępcy włamali się na platformę chmurową Cloud One Sił Powietrznych USA.",
@@ -18,6 +18,14 @@
       "timestamp": 1795721370.0
     },
     {
+      "title": "» Autopay potwierdza, że włamywacz miał dostęp do kodów CVV2 -- Niebezpiecznik.pl -- - -- Niebezpiecznik.pl --",
+      "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxOcWhmbzVfd2Nta1pxeVp0T0FLQ3JVT0NVcjBTQzAwUWluNEMtYktRMXZtT2FyWDRjaDQwaEN4aHFBWGJyNDR6RFRaVkVQVFdKT3FHdzRBOG5vYWRtYVphTHZfSWpsWVJISXVaUTM1NGVZaVo2cTI0MWRFZXQxUExnYUFqRmZBQTE5dHNUYVBpYUpON1k?oc=5",
+      "source": "-- Niebezpiecznik.pl --",
+      "badge": "sec",
+      "date": "26.11.2026, 16:03",
+      "timestamp": 1795708980.0
+    },
+    {
       "title": "Incydent bezpieczeństwa w firmie drEryk – producencie oprogramowania medycznego.",
       "link": "https://sekurak.pl/incydent-bezpieczenstwa-w-dreryk-producencie-oprogramowania-medycznego/",
       "source": "Sekurak",
@@ -34,70 +42,70 @@
       "timestamp": 1795697140.0
     },
     {
-      "title": "Zhackowali DIVD, holenderską organizację zajmującą się bezpieczeństwem w sieci",
-      "link": "https://sekurak.pl/zhackowali-divd-holenderska-organizacje-zajmujaca-sie-bezpieczenstwem-w-sieci/",
-      "source": "Sekurak",
+      "title": "1Password potwierdza wyciek danych. Sprawdź, czy musisz zmienić hasło - Polskie Radio 24",
+      "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNcVVHM282WWg4M21FUW9WNkJJaTYwbFJLNkJ6bFpCcGNPRGtzOVZ0TnBfcjlGRzRYTlR4STNOR2hRWEZVNmY2cE9BVHFleXhINUd6aEVMUGFZVXNoY2NSY0hWajhIS3M4ZXB5TjdjUWVjbVBjc1NQV0FMYWdFNTF1aXdOWVJ0cnFQeUNYRkJJS1oxZHBrWFJ6b2RKeWxXa2VfZFE?oc=5",
+      "source": "Polskie Radio 24",
       "badge": "sec",
-      "date": "25.11.2026, 22:20",
-      "timestamp": 1795645213.0
+      "date": "26.11.2026, 12:05",
+      "timestamp": 1795694731.0
     }
   ],
   "it_games": [
     {
-      "title": "Wpływ AI na wydajność pracy i zatrudnienie – badanie EBC - Magazyn MANAGER+",
-      "link": "https://news.google.com/rss/articles/CBMifkFVX3lxTFBOc2RnTV9obG5yOFdKeTlsZjNLOFAxNHVqWkFFZ1dkZHpKcFJGMGE5Ry0yNXVLMk12VE9JOWhoNTJ6T0hkdlVYOHdqaXpHSDB3OERocHR5MEtpYkdrVngtaE5XUGZwM1pwYVFDeVBpTUI5OVFFUFVwcWlfYmdvdw?oc=5",
-      "source": "Magazyn MANAGER+",
+      "title": "Pluszaki ze sztuczną inteligencją pod lupą ekspertów. Czy są bezpieczne dla dzieci? - TVP Kraków",
+      "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQbnpIeHVXdkkxZjlZeHVtU1M4aXZyVUtLN3BvbG5sZUZQZWV1cG0yZ283eFdqb1NuOFhUVF9Zd1VqMkdadEFJTDN0eWt5ZVMxT1hDLWliNGFIYVFhN1B4eFFWV2R3ckdmUnBvRXVRdzlJNUh3QWZpc2ZnYjl1OXFVSzlEdjNJN3dpQm1HeHJTMmtGWE5maXU3ZjRZd2VhdnhkY3FWMnM2T1dvUG5UNXJsMWdR?oc=5",
+      "source": "TVP Kraków",
       "badge": "sec",
-      "date": "28.11.2026, 15:36",
-      "timestamp": 1795880210.0
+      "date": "29.11.2026, 15:02",
+      "timestamp": 1795964537.0
     },
     {
-      "title": "ARTE: tydzień w Europie - Czy sztuczna inteligencja okrada artystów? - Obejrzyj cały dokument | ARTE po polsku - Arte.tv",
-      "link": "https://news.google.com/rss/articles/CBMidEFVX3lxTE4waWhRZXUyOXJLQUJ6VVU5MWI1cm5KcHBkS3N0VGxybGV5bTZPS0JNLTQzYS0xTlBxX1hYenVHTHpSWFJvZjdBZmVZclNTeTM0Zlk5R1JlejJZaEdHZWtBcE1IVjhFMVJKYUpoY1l1TWNseVNP?oc=5",
-      "source": "Arte.tv",
+      "title": "Hiszpańskie wybory pod znakiem fake newsów. Kto stoi za deepfake’ami? - Business Insider Polska",
+      "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQNl9JNUdSSnpMcFp2aWVaRXk5MXBONENlekQ0a1l5TkNrRG9BWDllc2ZqSkpYSF9XVE1NZnVncjhlTWhtSGRicFMzalhjN19CTTA1RDJlektOR1NKS25McXhVRGxfSlJMMklmbHNIcENjaXd3UkhucmRBMS1vRmJpTFVHeGw2Q1BZRzN2YWNyVVRCbmRyQWJtQmtQVFlocWJ6RkNjaDBEdW9Ha1dENTR0M1RGVWtJWGg2SlZ4RVFn?oc=5",
+      "source": "Business Insider Polska",
       "badge": "sec",
-      "date": "28.11.2026, 11:37",
-      "timestamp": 1795865850.0
+      "date": "29.11.2026, 13:40",
+      "timestamp": 1795959649.0
     },
     {
-      "title": "Ta gra zdmuchnie nowe Call of Duty. Dziś premiera najważniejszej strzelanki 2026 roku - PPE",
-      "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQUm53TUdKdUtJLTI0Uy1uNTU0YTA3dEkteWlUN25mV1RDRUdoQkZUQWE2VDVCYk16R1pIZVZFRzZmVGZwTWp1aWZMdVpDQXAzenNKRURWU05lNElsR3c1VGtlNms1OXQxWi1laTg5dTZaNzNZZ09EX05vMlVobGJGeTQtVHNqd3d0WWpLLWd4TWJHdjB5cDB4c2FDTzBZbExXaW9udGtNY1RBMkJpQ2FzTEJUMUp5VFRnMG1Qbw?oc=5",
-      "source": "PPE",
-      "badge": "sec",
-      "date": "28.11.2026, 10:26",
-      "timestamp": 1795861619.0
-    },
-    {
-      "title": "Twórcy AI ostrzegają przed zagładą. Ekspert rzuca nowe światło na sprawę - Money.pl",
-      "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxOVVJCbVhYYWNHTGZfWThqaHQ3dXFmZVl2VjZHaWZ6LW1yNmk5bmFUcklLeXlCOWpKOFVUekZ1aWZuQUVuUzFza25ldUVZckR5QUpDSXM4SjhQOFJubjBjeVdib0I3RGlCUWRkWGNMX1BFM25wTjQxV0owd19VY2RaZjZ4MVJ5MnJVYmJjbXhCUzB2eXBFd0t1Q3Q4STNzak0tSmt3ZEh6Z1MyempqT1VJZElSSEhFM29LcW5WWU9zaw?oc=5",
+      "title": "SAP może zlikwidować ponad 10 tys. etatów. W tle sztuczna inteligencja - Money.pl",
+      "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxOanVtNTBxV2FmNWJEa19SZEhCT182bzk0X25IN2xIXzc3Vm5YUlk0OWV4ZUZ2X0hLU3c3NnRqNUZpcWlPczhOdngyVEgteGhDTkpOemtNUUxEQmZVaFFzVUlnRzVqN2tnTGY5ZURtSURWQjlqMXJzaWViLUhWWUJsUHpwbnRxSUk2UjZaZWoyRTJ3b3lyRlktOVpYWVFMRzBpOWtUWllnc0xVdDk2ejNuQUt4QVZBOVFxNGhQNkVncWU?oc=5",
       "source": "Money.pl",
       "badge": "sec",
-      "date": "28.11.2026, 09:28",
-      "timestamp": 1795858132.0
+      "date": "29.11.2026, 12:16",
+      "timestamp": 1795954617.0
     },
     {
-      "title": "Zagłada ludzkości czy marketingowy chwyt? Ekspert wyjaśnia, dlaczego giganci AI straszą apokalipsą - Interia Biznes",
-      "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNY2lRWUFHRERXYXphdkJyNnYxODJRYjBKaUZDczAtOVl2SGlfUUozSG1jb0txa1cxaGMwME1EcjNaNi13d2gxNlRrbkt4bDk0bTBldFU2WVNBSEs0Y3d2SnpsUzFVZzVZSTlIQTlUeFNyVEZmZnM3NHNYQVdzRTNGWU1TdVU0WEhzUFNnRXJxY0FuYkhwSlI3QVhDU0cyaS1kcUN5REE5ZnJ4NnR2Y081NFdIY2hrUQ?oc=5",
-      "source": "Interia Biznes",
+      "title": "Kulisy rewolucji AI w armii. \"Chcemy być krok przed adwersarzami\" - Fakt",
+      "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxNaldfV0M3SkU2TzJCb09WWmxoVVQ3dEVxVk5Uc0tJdmZaZ0xoM3R6U0VxRFVzSW5aX21NbWRQeWROemJwLU5yelpuXzFXY1otdVdRVWZRNXlHclZnaTBMUWtfYVNGNEh3MXFDS2w3UW9tcjZXVWlQWnRWNHNvYXhkendwZE5zeENiVkU2a3M2aVhpYWdvR0NRaQ?oc=5",
+      "source": "Fakt",
       "badge": "sec",
-      "date": "28.11.2026, 08:59",
-      "timestamp": 1795856345.0
+      "date": "29.11.2026, 10:00",
+      "timestamp": 1795946400.0
     },
     {
-      "title": "Czy sztuczna inteligencja zmienia nasze człowieczeństwo? Dr Serge Tisseron w Warszawie - Wszystko co najważniejsze",
-      "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQdmpuRllXdlc0ZGRraHVkYTlIeWNyY1lfRV9RWmVEU2xIcW9QQlVrU1VjWlozekRvQlFQQXJXOXpnY3ozalZ3SG5xWDNSUjVwUzF4Y1ZKM2ZtRkJqZ1VxeW5JcFFxdVVnMTR0RTkyc2E0TDdseWgtU0ZkZ3luOTg2cW5RYnhrUlJfOVB6ZURBaXpqTl9sREVIZVR0U0xoc1h4bW9iOGdDWmE?oc=5",
-      "source": "Wszystko co najważniejsze",
+      "title": "Sztuczna inteligencja w samorządach. Czy AI zmieni pracę urzędników i obsługę mieszkańców? - INFOR.PL",
+      "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxNT0E1MU9yRkJFUWhyX2V2cGozX0FndTF3QWRRQ3ZmaXVSN3ZKTGtUMVV6djRsVW84alN3bWZ0d3RoS0VadENMQTZ6WFo5c3U1ZlZ5S3J6Qks2WVVVdTl0bEZqMzNsLVViMkNDbWNmYnQ1R21Ea0NNZkx4ZVZCQkJyNmVRdFdPb2poVkNFRlJHY0xRZkM4QWVlRHhFRmU2R3duaTNGSmlMbUxTSmlOM2J0bEFmSXFrZkU3cE80OGl0Nmw5N1BvQXI5NFZWTkx4UjJLZDRoeA?oc=5",
+      "source": "INFOR.PL",
       "badge": "sec",
-      "date": "27.11.2026, 21:43",
-      "timestamp": 1795815786.0
+      "date": "29.11.2026, 07:36",
+      "timestamp": 1795937784.0
     },
     {
-      "title": "Sztuczna inteligencja wesprze decyzje polskiej armii. MON podpisze umowę z Palantir Technologies - MamStartup",
-      "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPWDMyOGkwMllQNzFQdVJwRlZkN0RRS3NvSkZoZ1ZiSVRMVEJJUGw5UkRFM19xTGdXdmVkbC1DWFo0b1Jadm1jVmJWSk5mUWpobDc1WkJkbW1wcDJNcXlyblc5aXB3eGsyblFmanRDS3RNcTdiR0lPazdrV09zS2J2U3VyYUZLZjBTejdhYXdLeWQ1OFBRSTN4eENxeXB1Qkx0RDVmalRFQnlONzRWNkN2NzFISUZSZ000dlE?oc=5",
-      "source": "MamStartup",
+      "title": "Sztuczna inteligencja zagraża szyfrowaniu banków i rządów - Newsmax Polska",
+      "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxQRWhMSGthazgxT1UydmhfRjJyODVsQ1VMSEJfSHAtaFkzTkFPd2J6eTVYMTMyYjJTS1dtRmNQQlQwRnUyZ0hEWnhPZXFXbG5mZUh3NFMwYV9IZ1czaWZJQzJwYm9nWlBucFJxb2NwR3p5dkRoTTFSa0laOG1la1RtNzgxdEJGMlE3cVVPT2ZiQWJXck1nUzdXZFRBWGJWX0R4VWx6RlpPU2lfcmc5b0YzdmZvRWNQWkxIS2xCYVV0MktPNmZMNnZz?oc=5",
+      "source": "Newsmax Polska",
       "badge": "sec",
-      "date": "27.11.2026, 21:25",
-      "timestamp": 1795814711.0
+      "date": "29.11.2026, 06:57",
+      "timestamp": 1795935420.0
+    },
+    {
+      "title": "Premiera na Steam była 2 dni temu. Sandboxowa strategia o budowaniu miasta zachwyca graczy RimWorld i Age of Empires - GRYOnline.pl",
+      "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQeFBfc0JtVEEtZWs3Z3dSbzJDNHc4WURDMDVkWTVqTU1rYjFBUjdzbUNCVldPbm9rVE5sc29tbnd2QlNWN3pzSWRUb1RIRnJ6Sm5LRUNGVm1iRm9zaWdhd0pseTRtMG9RemJDNk1FZmEwVHhod3ZydVpxN043Wm1henB4b19pNm5pcDZtRFZzNERXRzNqRDR0aGc0TjVmWW9tY3llbHFjQkx2cTBs?oc=5",
+      "source": "GRYOnline.pl",
+      "badge": "sec",
+      "date": "28.11.2026, 05:30",
+      "timestamp": 1795843800.0
     },
     {
       "title": "Szaleństwo wokół GTA 6 trwa. Gry live-service tracą uwagę graczy na niespotykaną skalę - Interia Gry",
@@ -126,22 +134,6 @@
       "timestamp": 1795085640.0
     },
     {
-      "title": "\"JaToJemSushi\" w E.Leclerc Radom świętowało jubileusz 11. lat istnienia! - CoZaDzien.pl",
-      "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxObjZqNHEzX1ZtTTBxcDRZRTlXbkZvNklybzNXZnh0S1Z4akJaOVF5Ykt5RVA4VmRoN1dteG5hZmRYSVhZdkp0ZS1LaWVpT2FGdVpDTzBDWVphMDhUbkhSTWl1dy1meW5pdEpzSmJBWjAwOURNWlgzUjVZTXZ0SnozcTQzcWVvbjFobTNLWVUwMWk4NGxsWTMxR2NNR0pDbUNXMG8yaV9jNTVtdTQ?oc=5",
-      "source": "CoZaDzien.pl",
-      "badge": "sec",
-      "date": "16.11.2026, 08:00",
-      "timestamp": 1794816000.0
-    },
-    {
-      "title": "Nowa rzeczywistość w handlu. E.Leclerc wprowadza wielowarstwowy system ochrony infrastruktury i systemów IT - Omnichannel News",
-      "link": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxOT013a1JTWFl6ajBndzBVcWRad1NCZ2tBQUloNnpzWWJ3S2FJMEcwS0dHRmpJd05vdGt2Vy1Nb1lvbUJVLVB5Y0pTNTFDZ285ZTkybUZqbFA3dFdOT3Y5YUxUSmYzQ3JDUF9EX3RReDY1c0plSGdOWGk1NFRjSC1SaGZjODhoWEZ2RFlmazA2bzZaemxFT1lWemFhZ09mLTZaUGwxTzZlYXNLRC0tVEo4d3Fra0tQNFhIZ1c4Wkl4RXpDSU41S0M5aDNlY2xyOEtfWXFGWFVoeVktUQ?oc=5",
-      "source": "Omnichannel News",
-      "badge": "sec",
-      "date": "09.11.2026, 13:31",
-      "timestamp": 1794231111.0
-    },
-    {
       "title": "E.Leclerc odłącza chłodnictwo od otwartego internetu. Zmienia zasady dostępu - Portal spożywczy",
       "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxNMzlPelgxdzA1alJ3QWN2LV9qU3VwVDB2ZW1Rb0FUdHFhM2pBdkNxaU5JLWlYRnhJdUUyRTVoRzVIZkRXYzg0Y3NicG01VEdHZUNmU1ZxQzNmNnFiQWRYRDcxalNnMEtOVHhZWEFEUDVPdGtiUGl1UGJhQWRQbndiMU96elJWY3hwT0ttVk1ValNEOThsNkkyQkhXeUl4QlJNQ3N0ODdqbXhMUWtYMktMZS1FeVdfZmt3S3Rsa1dLNkl5UUxwbzUwYXlPVHFncktvOUE?oc=5",
       "source": "Portal spożywczy",
@@ -156,6 +148,22 @@
       "badge": "sec",
       "date": "09.11.2026, 08:00",
       "timestamp": 1794211200.0
+    },
+    {
+      "title": "Pięć agencji w przetargu E.Leclerc Polska - Media Marketing Polska",
+      "link": "https://news.google.com/rss/articles/CBMifEFVX3lxTFBvQURiQUtTQU1SeWozb18xeTdfZzVpbWdLajY5UXdQUElMaEgzYmpjWHhuYXBFWnNUcnN4MWZ5RTIzQ2pVRjlIY3BNd00zLWVzQXRYcXR3WS03X2ZDakVrampvNHJoSm1jZU8zbjdzb1Q0QlNsWlhXWmN3M2Y?oc=5",
+      "source": "Media Marketing Polska",
+      "badge": "sec",
+      "date": "23.10.2026, 07:00",
+      "timestamp": 1792738800.0
+    },
+    {
+      "title": "E.Leclerc Polska szykuje przetarg na obsługę kreatywną - wirtualnemedia.pl",
+      "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQLVlBZUVHcVFHeXBRekRfQmNQRWFkcEhiTzluTXBkajQ5MnVMTGpEZGFjalVaNzBHMlU2RUlKTWNHWW5NTzczZHlSYjJVMzA5c21Yckk3M2FkOGhtc3hpcjZvSXJmOGpCNTVLby1mVDg5MHhRN2tYbWYzeFR2N1dRTzByeUszal8wbjg3TnVIbzduWkRueG5NTFFYZ2g3bFpTQ1dTZw?oc=5",
+      "source": "wirtualnemedia.pl",
+      "badge": "sec",
+      "date": "17.09.2026, 07:00",
+      "timestamp": 1789628400.0
     }
   ]
 }
