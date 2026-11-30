@@ -232,6 +232,7 @@
           <button class="pill-btn" data-game="space_impact" onclick="setGameFilter('space_impact')">Space Impact</button>
           <button class="pill-btn" data-game="kalambury" onclick="setGameFilter('kalambury')">Kalambury</button>
           <button class="pill-btn" data-game="breaker" onclick="setGameFilter('breaker')">Pulse Breaker</button>
+          <button class="pill-btn" data-game="maze" onclick="setGameFilter('maze')">Sector Maze</button>
         </div>
       </div>
 
@@ -353,7 +354,8 @@
     memory: 'Sekwencja Pamięci',
     space_impact: 'Space Impact',
     kalambury: 'Kalambury Realtime',
-    breaker: 'Pulse Breaker'
+    breaker: 'Pulse Breaker',
+    maze: 'Sector Maze'
   };
 
   let currentUser = null;
@@ -624,7 +626,7 @@
       </div>
     `;
 
-    const gameIds = ['quiz', 'papersoccer', 'hangman', 'statki', 'tictactoe', 'snake', 'memory', 'space_impact', 'kalambury', 'breaker'];
+    const gameIds = ['quiz', 'papersoccer', 'hangman', 'statki', 'tictactoe', 'snake', 'memory', 'space_impact', 'kalambury', 'breaker','maze'];
     document.getElementById('profile-games-tbody').innerHTML = gameIds.map(gid => {
       const st = aggregateStats(playerRows.filter(r => r.game_id === gid));
       return `
