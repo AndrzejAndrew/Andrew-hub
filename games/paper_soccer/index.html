@@ -361,14 +361,42 @@
     document.getElementById(id).classList.add('active-view');
   }
 
+async function resolvePlayerNick(session) {
+    if (window.parent && window.parent.currentPlayerNick && window.parent.currentPlayerNick !== 'Gracz') {
+      return String(window.parent.currentPlayerNick).trim().slice(0, 24);
+    }
+    if (session && session.user) {
+      try {
+        const { data } = await dbClient
+          .from('profiles')
+          .select('nick')
+          .eq('user_id', session.user.id)
+          .maybeSingle();
+        if (data && data.nick) {
+          return String(data.nick).trim().slice(0, 24);
+        }
+      } catch (_) {}
+      const meta = session.user.user_metadata || {};
+      const mNick = meta.custom_claims?.global_name || meta.full_name || meta.name || meta.nick;
+      if (mNick) return String(mNick).trim().slice(0, 24);
+      if (session.user.email) {
+        const base = session.user.email.split('@')[0];
+        return base.charAt(0).toUpperCase() + base.slice(1);
+      }
+    }
+    return 'Gracz';
+  }
+
   async function initAuth() {
     const { data: { session } } = await dbClient.auth.getSession();
     if (session && session.user) {
       currentUser = session.user;
-      const defaultNick = currentUser.email.split('@')[0];
-      document.getElementById('ps-nick').value = defaultNick.charAt(0).toUpperCase() + defaultNick.slice(1);
-      document.getElementById('ps-auth-status').textContent = 'Zalogowano jako: ' + defaultNick;
+      const nick = await resolvePlayerNick(session);
+      document.getElementById('ps-nick').value = nick;
+      document.getElementById('ps-auth-status').textContent = 'Zalogowano jako: ' + nick;
     } else {
+      const nick = await resolvePlayerNick(null);
+      document.getElementById('ps-nick').value = nick;
       document.getElementById('ps-auth-status').textContent = 'Tryb lokalny (zaloguj się w Andrew-hub, aby grać online)';
     }
   }
