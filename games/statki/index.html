@@ -369,14 +369,17 @@
   let currentUser = null;
   let userNick = 'Gracz';
 
-  let mode = null; // 'bot' | 'online'
+  let mode = null;
   let botDiff = 2;
-  let mySide = 'A'; // 'A' lub 'B'
+  let mySide = 'A';
   let roomCode = null;
   let roomChannel = null;
   let oppReady = false;
   let oppNick = 'Przeciwnik';
+  let oppJoinerKey = '';
   let roomFull = false;
+  let isJoiningRoom = false;
+  const myJoinerKey = `bs_${Math.random().toString(36).slice(2, 10)}`;
 
   let shipOrient = 'H';
   let selectedFleetIndex = 0;
@@ -709,6 +712,7 @@
     mySide = side;
     oppReady = false;
     roomFull = false;
+    oppJoinerKey = '';
 
     roomChannel = dbClient.channel(`battleship_room_${code}`, {
       config: { broadcast: { self: false } }
@@ -717,21 +721,23 @@
     roomChannel.on('broadcast', { event: 'player_join' }, async ({ payload }) => {
       if (!payload) return;
       if (mySide === 'A') {
-        if (roomFull && payload.senderId !== currentUser?.id) {
+        const incomingKey = payload.joinerKey || '';
+        if (roomFull && incomingKey !== oppJoinerKey) {
           await roomChannel.send({
             type: 'broadcast',
             event: 'room_full',
-            payload: { targetSenderId: payload.senderId }
+            payload: { targetJoinerKey: incomingKey }
           });
           return;
         }
         roomFull = true;
+        oppJoinerKey = incomingKey;
         oppNick = payload.nick || 'Przeciwnik';
         notifyHubRoom(roomCode, { phase: 'lobby', isFull: true });
         await roomChannel.send({
           type: 'broadcast',
           event: 'room_accepted',
-          payload: { hostNick: userNick }
+          payload: { hostNick: userNick, targetJoinerKey: incomingKey }
         });
         if (status === 'waiting') {
           status = 'placing';
@@ -741,7 +747,8 @@
     });
 
     roomChannel.on('broadcast', { event: 'room_accepted' }, ({ payload }) => {
-      if (mySide === 'B') {
+      if (mySide === 'B' && (!payload?.targetJoinerKey || payload.targetJoinerKey === myJoinerKey)) {
+        isJoiningRoom = false;
         oppNick = payload?.hostNick || 'Przeciwnik';
         status = 'placing';
         openPlacement('online');
@@ -749,7 +756,8 @@
     });
 
     roomChannel.on('broadcast', { event: 'room_full' }, ({ payload }) => {
-      if (mySide === 'B' && payload?.targetSenderId === (currentUser?.id || 'guest')) {
+      if (mySide === 'B' && payload?.targetJoinerKey === myJoinerKey) {
+        isJoiningRoom = false;
         alert('Ten pokój jest już pełny (2/2 graczy).');
         leaveToMenu();
       }
@@ -844,7 +852,7 @@
           type: 'broadcast',
           event: 'player_join',
           payload: {
-            senderId: currentUser?.id || 'guest',
+            joinerKey: myJoinerKey,
             nick: userNick
           }
         });
@@ -869,6 +877,7 @@
   }
 
   async function joinOnlineRoom() {
+    if (isJoiningRoom) return;
     const nickInput = document.getElementById('bs-nick');
     userNick = (nickInput.value || userNick || 'Gracz').trim().slice(0, 24) || 'Gracz';
     nickInput.value = userNick;
@@ -879,6 +888,7 @@
       return;
     }
 
+    isJoiningRoom = true;
     myWins = 0;
     oppWins = 0;
     status = 'waiting';
@@ -909,6 +919,7 @@
     roomCode = null;
     oppReady = false;
     roomFull = false;
+    isJoiningRoom = false;
     resetBattleStateForNewRound();
     notifyHubRoom('', { phase: 'lobby', isFull: false });
     switchView('view-menu');
