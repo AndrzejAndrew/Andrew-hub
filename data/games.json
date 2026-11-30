@@ -184,5 +184,17 @@
     "mode": "sidebar",
     "url": "./games/breaker/index.html",
     "featured": false
+  },
+  {
+    "id": "maze",
+    "title": "Sector Maze",
+    "description": "Infiltracja labiryntu z ograniczonym radarem, terminalami śluz, patrolującymi dronami i impulsem EMP.",
+    "category": "arcade",
+    "tag": "Arcade / Taktyka",
+    "tagColor": "mint",
+    "span": "span-1x1",
+    "mode": "sidebar",
+    "url": "./games/maze/index.html",
+    "featured": false
   }
 ]
