@@ -696,14 +696,57 @@ function launchGame(title, url, mode = 'sidebar', newTab = false) {
   syncMyPresenceTrack();
 
   if (pendingJoinRoomCode) {
-    const codeToSend = pendingJoinRoomCode;
+    const codeToJoin = pendingJoinRoomCode;
     pendingJoinRoomCode = '';
+
     gameIframe.addEventListener('load', () => {
       try {
-        gameIframe.contentWindow?.postMessage({ type: 'HUB_JOIN_ROOM', roomCode: codeToSend }, '*');
+        gameIframe.contentWindow?.postMessage({ type: 'HUB_JOIN_ROOM', roomCode: codeToJoin }, '*');
       } catch (_) {}
+
+      setTimeout(() => {
+        triggerAutoJoinInIframe(codeToJoin);
+      }, 450);
     }, { once: true });
   }
+
+  if (mode === 'fullscreen') {
+    appLayout.classList.add('fullscreen-mode');
+  } else {
+    appLayout.classList.remove('fullscreen-mode');
+  }
+}
+
+function triggerAutoJoinInIframe(roomCode) {
+  if (!roomCode || !gameIframe) return;
+  try {
+    const doc = gameIframe.contentDocument;
+    if (!doc) return;
+
+    const inputs = Array.from(doc.querySelectorAll('input'));
+    const codeInput = inputs.find(i =>
+      /kod|room|pokój|pokoj/i.test(
+        (i.placeholder || '') + ' ' + (i.id || '') + ' ' + (i.name || '') + ' ' + (i.previousElementSibling?.textContent || '')
+      )
+    );
+
+    if (!codeInput) return;
+
+    codeInput.focus();
+    codeInput.value = roomCode;
+    codeInput.dispatchEvent(new Event('input', { bubbles: true }));
+    codeInput.dispatchEvent(new Event('change', { bubbles: true }));
+
+    const container = codeInput.closest('form, div, section') || doc;
+    const buttons = Array.from(container.querySelectorAll('button'));
+    const joinBtn = buttons.find(b => /dołącz|join|wejdź|wejdz/i.test(b.textContent || ''))
+      || Array.from(doc.querySelectorAll('button')).find(b => /dołącz|join|wejdź|wejdz/i.test(b.textContent || ''));
+
+    if (joinBtn) {
+      joinBtn.click();
+    }
+  } catch (_) {}
+}
 
   if (mode === 'fullscreen') {
     appLayout.classList.add('fullscreen-mode');
