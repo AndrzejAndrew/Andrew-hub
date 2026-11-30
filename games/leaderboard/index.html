@@ -233,7 +233,6 @@
           <button class="pill-btn" data-game="kalambury" onclick="setGameFilter('kalambury')">Kalambury</button>
           <button class="pill-btn" data-game="breaker" onclick="setGameFilter('breaker')">Pulse Breaker</button>
         </div>
-        </div>
       </div>
 
       <div class="filters-bar">
@@ -344,7 +343,7 @@
     ? window.parent.dbClient
     : window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const GAME_LABELS = {
+  const GAME_LABELS = {
     quiz: 'Wielki Quiz',
     papersoccer: 'Papierowa Piłka',
     hangman: 'Wisielec',
@@ -419,7 +418,7 @@ const GAME_LABELS = {
         .limit(2000);
 
       if (error) {
-        showBanner('Nie udało się odczytać tabeli game_results z Supabase: ' + error.message + ' (upewnij się, że wykonano skrypt SQL Kroku 1).');
+        showBanner('Nie udało się odczytać tabeli game_results z Supabase: ' + error.message);
         allResults = [];
         renderRankings();
         return;
@@ -556,10 +555,11 @@ const GAME_LABELS = {
     tbody.innerHTML = leaderboard.map((p, idx) => {
       const rankCls = idx === 0 ? 'rank-1' : (idx === 1 ? 'rank-2' : (idx === 2 ? 'rank-3' : ''));
       const medal = idx === 0 ? '🥇 ' : (idx === 1 ? '🥈 ' : (idx === 2 ? '🥉 ' : ''));
+      const safeNick = String(p.nick || '').replace(/'/g, "\\'");
       return `
         <tr>
           <td class="${rankCls}">${medal}${idx + 1}</td>
-          <td><a class="nick-link" onclick="openPlayerProfile('${p.userId}', '${p.nick.replace(/'/g, "\\'")}')">${p.nick}</a></td>
+          <td><a class="nick-link" onclick="openPlayerProfile('${p.userId}', '${safeNick}')">${p.nick}</a></td>
           <td>${p.games}</td>
           <td><span style="color:#34d399;">${p.wins}</span> / <span style="color:#fda4af;">${p.losses}</span> / ${p.draws}</td>
           <td><strong>${p.winRate}%</strong></td>
