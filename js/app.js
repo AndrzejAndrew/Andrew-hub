@@ -9,6 +9,7 @@ let loadedGamesCache = [];
 let isLoggedIn = false;
 let currentUserId = null;
 window.currentPlayerNick = 'Gracz';
+let currentActivityStatus = 'W hubie';
 
 let activeFilter = 'all';
 let favoriteIds = [];
@@ -23,13 +24,14 @@ async function initHub() {
   initTheme();
   initCli();
   ensureLayoutButtonInTopbar();
+  ensureOnlineCounterPill();
   loadGuestPrefs();
   await Promise.all([loadGames(), loadNews()]);
   attachSpotlightEffect();
 }
 
 // Umieszcza przycisk "Układ kafelków" zaraz obok wyboru skórki,
-// zostawiając "System Online" i zegar najbardziej po prawej
+// zostawiając "System Online", licznik online i zegar najbardziej po prawej
 function ensureLayoutButtonInTopbar() {
   const topbarWidgets = document.querySelector('.topbar-widgets');
   if (!topbarWidgets || document.getElementById('btn-toggle-layout')) return;
@@ -46,6 +48,28 @@ function ensureLayoutButtonInTopbar() {
     themeSelect.insertAdjacentElement('afterend', btn);
   } else {
     topbarWidgets.insertBefore(btn, topbarWidgets.firstChild);
+  }
+}
+
+function ensureOnlineCounterPill() {
+  const topbarWidgets = document.querySelector('.topbar-widgets');
+  if (!topbarWidgets || document.getElementById('online-counter-pill')) return;
+
+  const pill = document.createElement('button');
+  pill.id = 'online-counter-pill';
+  pill.type = 'button';
+  pill.className = 'pill-badge online-pill';
+  pill.title = 'Kliknij, aby otworzyć Lobby graczy online i wysłać zaproszenie';
+  pill.innerHTML = '👥 <span id="online-count-val">0</span> online';
+  pill.addEventListener('click', () => toggleLobbyDrawer());
+
+  const systemBadge = Array.from(topbarWidgets.querySelectorAll('.pill-badge'))
+    .find(el => el.textContent.includes('System Online'));
+
+  if (systemBadge) {
+    systemBadge.insertAdjacentElement('afterend', pill);
+  } else {
+    topbarWidgets.appendChild(pill);
   }
 }
 
@@ -207,6 +231,7 @@ async function promptChangeNick() {
   window.currentPlayerNick = cleaned;
   document.getElementById('user-name').textContent = cleaned;
   document.getElementById('user-avatar').textContent = cleaned.charAt(0).toUpperCase();
+  await updatePresenceStatus(currentActivityStatus);
 }
 
 // =========================================================
@@ -264,7 +289,13 @@ function executeCliCommand(rawCmd) {
   const arg = parts.slice(1).join(' ').toLowerCase();
 
   if (cmd === 'help') {
-    cliPrint('Komendy:\n  ls                                       - lista gier i projektów\n  play <nazwa/id>                          - uruchom grę\n  theme <default|dark|light|terminal>      - zmień skórkę\n  filter <all|favorites|strategy|arcade>   - filtruj kafelki\n  winter / santa                           - tryb zimowy ⛄\n  close                                    - zamknij grę\n  clear                                    - wyczyść konsolę');
+    cliPrint('Komendy:\n  ls                                       - lista gier i projektów\n  play <nazwa/id>                          - uruchom grę\n  lobby                                    - otwórz/zamknij lobby graczy online\n  theme <default|dark|light|terminal>      - zmień skórkę\n  filter <all|favorites|strategy|arcade>   - filtruj kafelki\n  winter / santa                           - tryb zimowy ⛄\n  close                                    - zamknij grę\n  clear                                    - wyczyść konsolę');
+    return;
+  }
+
+  if (cmd === 'lobby' || cmd === 'who') {
+    toggleLobbyDrawer();
+    cliPrint('Przełączono panel Lobby graczy online.');
     return;
   }
 
@@ -648,6 +679,7 @@ function launchGame(title, url, mode = 'sidebar', newTab = false) {
   gameRunner.classList.remove('hidden');
   activeGameTitle.textContent = title;
   gameIframe.src = url;
+  updatePresenceStatus(`W grze: ${title}`);
 
   if (mode === 'fullscreen') {
     appLayout.classList.add('fullscreen-mode');
@@ -661,6 +693,7 @@ function closeGame() {
   gameRunner.classList.add('hidden');
   dashboard.classList.remove('hidden');
   appLayout.classList.remove('fullscreen-mode');
+  updatePresenceStatus('W hubie');
 }
 
 function toggleFullscreenMode() {
@@ -790,6 +823,7 @@ window.dbClient.auth.onAuthStateChange(async (event, session) => {
     document.getElementById('lock-indicator').textContent = '🔓 Odblokowano';
     ensureEditNickButton();
     await syncUserPrefsFromSupabase(currentUserId);
+    await connectOnlineLobby(true);
   } else {
     window.currentPlayerNick = 'Gracz';
     document.getElementById('user-name').textContent = 'Tryb Gościa';
@@ -800,6 +834,7 @@ window.dbClient.auth.onAuthStateChange(async (event, session) => {
     ensureEditNickButton();
     loadGuestPrefs();
     await renderGamesGrid();
+    await connectOnlineLobby(false);
   }
 
   renderLeclercFeed();
@@ -863,6 +898,236 @@ window.saveGameScore = async function(gameId, mode, result, score, meta = {}) {
     return { ok: false };
   }
 };
+
+// =========================================================
+// 10. LOBBY ONLINE I ZAPROSZENIA DO GIER (SUPABASE REALTIME)
+// =========================================================
+const MULTIPLAYER_GAMES = [
+  { id: 'kalambury', title: 'Kalambury Realtime', url: './games/kalambury/index.html', needsRoom: true },
+  { id: 'quiz', title: 'Wielki Quiz', url: './games/quiz/index.html', needsRoom: false },
+  { id: 'statki', title: 'Statki', url: './games/statki/index.html', needsRoom: true },
+  { id: 'papersoccer', title: 'Papierowa Piłka', url: './games/papersoccer/index.html', needsRoom: true },
+  { id: 'tictactoe', title: 'Kółko i Krzyżyk', url: './games/tictactoe/index.html', needsRoom: false },
+  { id: 'snake', title: 'Wąż', url: './games/snake/index.html', needsRoom: false }
+];
+
+let lobbyChannel = null;
+let lobbyOnlineMap = {}; // userId -> { userId, nick, status, updatedAt }
+let isLobbyDrawerOpen = false;
+const presenceKey = 'u_' + Math.random().toString(36).slice(2, 10);
+
+function escapeHtmlHub(str) {
+  return String(str || '').replace(/[&<>"']/g, m => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[m]));
+}
+
+async function connectOnlineLobby(trackSelf) {
+  if (!window.dbClient) return;
+
+  if (lobbyChannel) {
+    await window.dbClient.removeChannel(lobbyChannel);
+    lobbyChannel = null;
+  }
+
+  lobbyChannel = window.dbClient.channel('andrew_hub_global_lobby', {
+    config: { presence: { key: trackSelf && currentUserId ? currentUserId : presenceKey } }
+  });
+
+  lobbyChannel.on('presence', { event: 'sync' }, () => {
+    const state = lobbyChannel.presenceState();
+    const nextMap = {};
+    for (const [key, metas] of Object.entries(state)) {
+      if (metas && metas.length > 0 && metas[0].loggedIn) {
+        nextMap[key] = metas[0];
+      }
+    }
+    lobbyOnlineMap = nextMap;
+    updateOnlineCounterUi();
+    if (isLobbyDrawerOpen) renderLobbyDrawer();
+  });
+
+  lobbyChannel.on('broadcast', { event: 'game_invite' }, ({ payload }) => {
+    if (!payload || !isLoggedIn || !currentUserId) return;
+    if (payload.toUserId !== currentUserId) return;
+    showIncomingInviteToast(payload);
+  });
+
+  lobbyChannel.subscribe(async (status) => {
+    if (status === 'SUBSCRIBED' && trackSelf && isLoggedIn && currentUserId) {
+      await lobbyChannel.track({
+        loggedIn: true,
+        userId: currentUserId,
+        nick: window.currentPlayerNick || 'Gracz',
+        status: currentActivityStatus,
+        updatedAt: Date.now()
+      });
+    }
+  });
+}
+
+async function updatePresenceStatus(newStatus) {
+  currentActivityStatus = newStatus || 'W hubie';
+  if (lobbyChannel && isLoggedIn && currentUserId) {
+    try {
+      await lobbyChannel.track({
+        loggedIn: true,
+        userId: currentUserId,
+        nick: window.currentPlayerNick || 'Gracz',
+        status: currentActivityStatus,
+        updatedAt: Date.now()
+      });
+    } catch (_) {}
+  }
+}
+
+function updateOnlineCounterUi() {
+  const countEl = document.getElementById('online-count-val');
+  if (countEl) {
+    countEl.textContent = String(Object.keys(lobbyOnlineMap).length);
+  }
+}
+
+function toggleLobbyDrawer(forceState = null) {
+  isLobbyDrawerOpen = typeof forceState === 'boolean' ? forceState : !isLobbyDrawerOpen;
+  const pill = document.getElementById('online-counter-pill');
+  if (pill) pill.classList.toggle('active', isLobbyDrawerOpen);
+
+  let drawer = document.getElementById('hub-lobby-drawer');
+  if (!isLobbyDrawerOpen) {
+    drawer?.remove();
+    return;
+  }
+
+  if (!drawer && dashboard && dashboard.parentNode) {
+    drawer = document.createElement('section');
+    drawer.id = 'hub-lobby-drawer';
+    drawer.className = 'lobby-drawer';
+    dashboard.parentNode.insertBefore(drawer, dashboard);
+  }
+  renderLobbyDrawer();
+}
+
+function renderLobbyDrawer() {
+  const drawer = document.getElementById('hub-lobby-drawer');
+  if (!drawer) return;
+
+  if (!isLoggedIn) {
+    drawer.innerHTML = `
+      <div class="lobby-drawer-head">
+        <h3>👥 Lobby graczy online</h3>
+        <button type="button" class="btn-ghost" onclick="toggleLobbyDrawer(false)">✕ Zamknij</button>
+      </div>
+      <p style="margin:0;color:var(--text-secondary);font-size:0.88rem;">
+        Zaloguj się (przez Discord lub e-mail), aby widzieć zalogowanych graczy online i wysyłać zaproszenia do wspólnych gier.
+      </p>
+    `;
+    return;
+  }
+
+  const players = Object.values(lobbyOnlineMap);
+  const gameOptionsHtml = MULTIPLAYER_GAMES.map(g =>
+    `<option value="${g.id}">${escapeHtmlHub(g.title)}</option>`
+  ).join('');
+
+  const cardsHtml = players.length
+    ? players.map(p => {
+        const isMe = p.userId === currentUserId;
+        return `
+          <div class="lobby-player-card">
+            <div class="lobby-player-top">
+              <span class="lobby-player-name">
+                <span class="dot-live"></span>
+                ${escapeHtmlHub(p.nick)} ${isMe ? '(Ty)' : ''}
+              </span>
+              <span class="lobby-player-status">${escapeHtmlHub(p.status || 'W hubie')}</span>
+            </div>
+            ${isMe ? '' : `
+              <div class="lobby-invite-row">
+                <select id="inv-game-${escapeHtmlHub(p.userId)}">${gameOptionsHtml}</select>
+                <button type="button" class="btn-invite-send" onclick="sendGameInvite('${escapeHtmlHub(p.userId)}')">Zaproś</button>
+              </div>
+            `}
+          </div>
+        `;
+      }).join('')
+    : '<p style="margin:0;color:var(--text-secondary);font-size:0.86rem;">Brak innych zalogowanych graczy w tej chwili.</p>';
+
+  drawer.innerHTML = `
+    <div class="lobby-drawer-head">
+      <h3>👥 Lobby graczy online (${players.length})</h3>
+      <button type="button" class="btn-ghost" onclick="toggleLobbyDrawer(false)">✕ Zamknij</button>
+    </div>
+    <div class="lobby-players-grid">${cardsHtml}</div>
+  `;
+}
+
+window.sendGameInvite = async function(targetUserId) {
+  if (!lobbyChannel || !isLoggedIn || !currentUserId) return;
+  const selectEl = document.getElementById(`inv-game-${targetUserId}`);
+  const gameId = selectEl ? selectEl.value : 'kalambury';
+  const gameObj = MULTIPLAYER_GAMES.find(g => g.id === gameId) || MULTIPLAYER_GAMES[0];
+  const roomCode = gameObj.needsRoom ? `HUB-${Math.floor(100 + Math.random() * 900)}` : '';
+
+  await lobbyChannel.send({
+    type: 'broadcast',
+    event: 'game_invite',
+    payload: {
+      fromUserId: currentUserId,
+      fromNick: window.currentPlayerNick || 'Gracz',
+      toUserId: targetUserId,
+      gameId: gameObj.id,
+      gameTitle: gameObj.title,
+      gameUrl: gameObj.url,
+      roomCode
+    }
+  });
+
+  if (roomCode && navigator.clipboard) {
+    try { await navigator.clipboard.writeText(roomCode); } catch (_) {}
+  }
+
+  launchGame(gameObj.title, gameObj.url, 'sidebar', false);
+  if (roomCode) {
+    alert(`Wysłano zaproszenie do gry ${gameObj.title}!\nKod pokoju: ${roomCode} (skopiowano do schowka — wpisz go w pokoju gry).`);
+  }
+};
+
+function showIncomingInviteToast(invite) {
+  let stack = document.getElementById('invite-toast-stack');
+  if (!stack) {
+    stack = document.createElement('div');
+    stack.id = 'invite-toast-stack';
+    stack.className = 'invite-toast-stack';
+    document.body.appendChild(stack);
+  }
+
+  const toast = document.createElement('div');
+  toast.className = 'invite-toast';
+  const roomLine = invite.roomCode ? `<br/>Kod pokoju: <strong>${escapeHtmlHub(invite.roomCode)}</strong>` : '';
+  toast.innerHTML = `
+    <div>
+      🎮 <strong>${escapeHtmlHub(invite.fromNick)}</strong> zaprasza Cię do gry <strong>${escapeHtmlHub(invite.gameTitle)}</strong>!${roomLine}
+    </div>
+    <div class="invite-toast-actions">
+      <button type="button" class="btn-invite-send" id="btn-accept-inv">Dołącz teraz</button>
+      <button type="button" class="btn-ghost" id="btn-dismiss-inv">Odrzuć</button>
+    </div>
+  `;
+
+  toast.querySelector('#btn-accept-inv').addEventListener('click', async () => {
+    if (invite.roomCode && navigator.clipboard) {
+      try { await navigator.clipboard.writeText(invite.roomCode); } catch (_) {}
+    }
+    launchGame(invite.gameTitle, invite.gameUrl, 'sidebar', false);
+    toast.remove();
+  });
+
+  toast.querySelector('#btn-dismiss-inv').addEventListener('click', () => toast.remove());
+  stack.appendChild(toast);
+
+  setTimeout(() => { toast.remove(); }, 25000);
+}
 
 // =========================================================
 // EASTER EGG: BAŁWANEK I TRYB ZIMOWY (KLIKNIĘCIE + CLI)
