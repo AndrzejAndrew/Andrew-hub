@@ -577,8 +577,10 @@ async function renderGamesGrid() {
 
 function applyCurrentFilter() {
   document.querySelectorAll('.bento-item').forEach(item => {
+    const isNewsCard = item.dataset.category === 'news';
+
     if (activeFilter === 'all') {
-      item.style.display = 'flex';
+      item.style.display = isNewsCard ? 'none' : 'flex';
     } else if (activeFilter === 'favorites') {
       const show = item.dataset.type === 'game' && item.dataset.fav === '1';
       item.style.display = show ? 'flex' : 'none';
