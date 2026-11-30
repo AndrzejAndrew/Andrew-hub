@@ -578,15 +578,18 @@ async function renderGamesGrid() {
 function applyCurrentFilter() {
   document.querySelectorAll('.bento-item').forEach(item => {
     const isNewsCard = item.dataset.category === 'news';
+    let shouldShow = false;
 
     if (activeFilter === 'all') {
-      item.style.display = isNewsCard ? 'none' : 'flex';
+      shouldShow = !isNewsCard;
     } else if (activeFilter === 'favorites') {
-      const show = item.dataset.type === 'game' && item.dataset.fav === '1';
-      item.style.display = show ? 'flex' : 'none';
+      shouldShow = item.dataset.type === 'game' && item.dataset.fav === '1';
     } else {
-      item.style.display = item.dataset.category === activeFilter ? 'flex' : 'none';
+      shouldShow = item.dataset.category === activeFilter;
     }
+
+    item.classList.toggle('hidden', !shouldShow);
+    item.style.display = shouldShow ? 'flex' : 'none';
   });
 }
 
