@@ -748,12 +748,6 @@ function triggerAutoJoinInIframe(roomCode) {
   } catch (_) {}
 }
 
-  if (mode === 'fullscreen') {
-    appLayout.classList.add('fullscreen-mode');
-  } else {
-    appLayout.classList.remove('fullscreen-mode');
-  }
-
 function closeGame() {
   gameIframe.src = 'about:blank';
   gameRunner.classList.add('hidden');
@@ -1018,7 +1012,6 @@ function getInvitableGamesList() {
   ];
 }
 
-// Czytelny pasek na górze ramki gry z jasnym komunikatem dla gracza
 function ensureRunnerRoomBar() {
   const runnerControls = document.querySelector('.runner-controls');
   if (!runnerControls) return;
