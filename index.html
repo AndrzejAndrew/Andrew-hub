@@ -93,7 +93,23 @@
         </div>
       </section>
 
-      <!-- WIDOK 1: Siatka Bento Grid -->
+      <!-- WIDOK 2: Kontener uruchomionej gry lokalnej -->
+      <section class="game-runner hidden" id="game-runner">
+        <button class="floating-return-btn" id="floating-return-btn" onclick="closeGame()">
+          ← Wróć do Huba
+        </button>
+
+        <div class="runner-bar" id="runner-bar">
+          <span id="active-game-title">Nazwa Gry</span>
+          <div class="runner-controls">
+            <button class="btn-ghost" onclick="toggleFullscreenMode()">⛶ Pełny ekran</button>
+            <button class="btn-close-game" onclick="closeGame()">✕ Zamknij grę</button>
+          </div>
+        </div>
+
+        <iframe id="game-iframe" src="about:blank" allowfullscreen></iframe>
+      </section>
+            <!-- WIDOK 1: Siatka Bento Grid -->
       <section class="bento-grid" id="bento-dashboard">
 
         <!-- Kafelek 1x2: Prasówka Bezpieczeństwa -->
@@ -139,23 +155,6 @@
           </div>
         </article>
 
-      </section>
-
-      <!-- WIDOK 2: Kontener uruchomionej gry lokalnej -->
-      <section class="game-runner hidden" id="game-runner">
-        <button class="floating-return-btn" id="floating-return-btn" onclick="closeGame()">
-          ← Wróć do Huba
-        </button>
-
-        <div class="runner-bar" id="runner-bar">
-          <span id="active-game-title">Nazwa Gry</span>
-          <div class="runner-controls">
-            <button class="btn-ghost" onclick="toggleFullscreenMode()">⛶ Pełny ekran</button>
-            <button class="btn-close-game" onclick="closeGame()">✕ Zamknij grę</button>
-          </div>
-        </div>
-
-        <iframe id="game-iframe" src="about:blank" allowfullscreen></iframe>
       </section>
     </main>
   </div>
