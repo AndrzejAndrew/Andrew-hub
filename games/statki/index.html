@@ -285,7 +285,7 @@
         </div>
         <button class="btn btn-primary" style="margin-bottom:14px;" onclick="createOnlineRoom()">Utwórz pokój</button>
         <div style="display:flex; gap:8px;">
-          <input type="text" id="bs-join-code" class="input-control" maxlength="5" placeholder="KOD" style="text-transform:uppercase; text-align:center; font-weight:700; letter-spacing:2px;">
+          <input type="text" id="bs-join-code" class="input-control" maxlength="6" placeholder="KOD" style="text-transform:uppercase; text-align:center; font-weight:700; letter-spacing:2px;">
           <button class="btn" onclick="joinOnlineRoom()">Dołącz</button>
         </div>
       </div>
@@ -359,10 +359,11 @@
 <script>
   const SUPABASE_URL = 'https://wtgibsqcxwkylhsfidgy.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_Xa3OHOsKSa0_ZTJiHRY45A_fpUfBgpp';
-  const dbClient = window.parent.dbClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const dbClient = (window.parent && window.parent.dbClient)
+    ? window.parent.dbClient
+    : window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
   const GRID_SIZE = 10;
-  // Standardowy zestaw okrętów: 4, 3, 3, 2, 2, 1, 1, 1, 1 (20 pól)
   const FLEET_TEMPLATE = [4, 3, 3, 2, 2, 1, 1, 1, 1];
 
   let currentUser = null;
@@ -371,30 +372,31 @@
   let mode = null; // 'bot' | 'online'
   let botDiff = 2;
   let mySide = 'A'; // 'A' lub 'B'
-  let roomId = null;
+  let roomCode = null;
   let roomChannel = null;
-  let roomRow = null;
+  let oppReady = false;
+  let oppNick = 'Przeciwnik';
+  let roomFull = false;
 
-  // Układanie floty
-  let shipOrient = 'H'; // 'H' lub 'V'
+  let shipOrient = 'H';
   let selectedFleetIndex = 0;
-  let placedShips = []; // [{ id, size, cells: [{r,c}], hits: [] }]
+  let placedShips = [];
 
-  // Stan bitwy
   let myBoard = createEmptyBoard();
   let oppBoard = createEmptyBoard();
   let turnSide = 'A';
-  let status = 'placing'; // 'waiting' | 'placing' | 'playing' | 'finished'
+  let status = 'placing';
   let winnerSide = null;
   let lastEventMsg = 'Trafienie daje dodatkowy strzał aż do pudła.';
   let myWins = 0;
   let oppWins = 0;
-  let winCounted = false;
   let bsScoreSaved = false;
   let isBusy = false;
 
-  // Pamięć bota przy dobijaniu
   let botHitQueue = [];
+  let placementCellsDom = [];
+  let ownCellsDom = [];
+  let radarCellsDom = [];
 
   function switchView(id) {
     document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active-view'));
@@ -403,24 +405,71 @@
 
   function createEmptyBoard() {
     return {
-      ships: [], // [{ id, size, cells: [{r,c}], hits: [{r,c}], sunk: false }]
-      shots: []  // [{ r, c, hit: bool, sunk: bool }]
+      ships: [],
+      shots: []
     };
+  }
+
+  function notifyHubRoom(code = '', opts = {}) {
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          type: 'HUB_ROOM_UPDATE',
+          roomCode: code,
+          gameTitle: 'Statki',
+          phase: opts.phase || 'lobby',
+          isFull: Boolean(opts.isFull)
+        }, '*');
+      }
+    } catch (_) {}
+  }
+
+  async function resolvePlayerNick(session) {
+    if (window.parent && window.parent.currentPlayerNick && window.parent.currentPlayerNick !== 'Gracz') {
+      return String(window.parent.currentPlayerNick).trim().slice(0, 24);
+    }
+    if (session && session.user) {
+      try {
+        const { data } = await dbClient
+          .from('profiles')
+          .select('nick')
+          .eq('user_id', session.user.id)
+          .maybeSingle();
+        if (data && data.nick) {
+          return String(data.nick).trim().slice(0, 24);
+        }
+      } catch (_) {}
+      const meta = session.user.user_metadata || {};
+      const mNick = meta.custom_claims?.global_name || meta.full_name || meta.name || meta.nick;
+      if (mNick) return String(mNick).trim().slice(0, 24);
+    }
+    return 'Gracz';
   }
 
   async function init() {
     const { data: { session } } = await dbClient.auth.getSession();
     if (session && session.user) {
       currentUser = session.user;
-      const base = currentUser.email.split('@')[0];
-      userNick = base.charAt(0).toUpperCase() + base.slice(1);
+      userNick = await resolvePlayerNick(session);
       document.getElementById('bs-nick').value = userNick;
       document.getElementById('bs-auth-status').textContent = 'Zalogowano jako: ' + userNick;
     } else {
+      userNick = await resolvePlayerNick(null);
+      document.getElementById('bs-nick').value = userNick;
       document.getElementById('bs-auth-status').textContent = 'Zaloguj się w Andrew-hub, aby grać online';
     }
   }
   init();
+
+  window.addEventListener('message', (event) => {
+    const data = event?.data;
+    if (!data || typeof data !== 'object') return;
+    if (data.type === 'HUB_JOIN_ROOM' && data.roomCode) {
+      const codeInput = document.getElementById('bs-join-code');
+      if (codeInput) codeInput.value = String(data.roomCode).trim().toUpperCase().slice(0, 6);
+      joinOnlineRoom();
+    }
+  });
 
   async function recordBattleshipResult() {
     if (bsScoreSaved || status !== 'finished') return;
@@ -450,7 +499,7 @@
   }
 
   // ====================================================
-  // USTAWIANIE STATKÓW (POZIOMO / PIONOWO + LOSOWANIE)
+  // USTAWIANIE STATKÓW
   // ====================================================
   function openPlacement(selectedMode) {
     mode = selectedMode;
@@ -460,6 +509,7 @@
       myWins = 0;
       oppWins = 0;
     }
+    buildPlacementGrid();
     clearMyFleet();
     switchView('view-placement');
   }
@@ -481,7 +531,6 @@
     return cells;
   }
 
-  // Okręty nie mogą stykać się nawet po skosie
   function canPlaceShip(cells, existingShips) {
     if (!cells) return false;
     const occupied = new Set();
@@ -497,8 +546,714 @@
     return cells.every(cell => !occupied.has(`${cell.r},${cell.c}`));
   }
 
-  let placementCellsDom = [];
-
   function clearMyFleet() {
     placedShips = [];
-    selected
+    selectedFleetIndex = 0;
+    renderFleetPills();
+    renderPlacementGrid();
+    updateConfirmButton();
+  }
+
+  function renderFleetPills() {
+    const box = document.getElementById('fleet-selector');
+    box.innerHTML = '';
+    FLEET_TEMPLATE.forEach((size, idx) => {
+      const placed = placedShips.some(s => s.id === idx);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `fleet-pill ${placed ? 'placed' : ''} ${idx === selectedFleetIndex ? 'selected' : ''}`;
+      btn.textContent = `${placed ? '✓ ' : ''}${size}-masztowiec`;
+      btn.onclick = () => {
+        selectedFleetIndex = idx;
+        renderFleetPills();
+      };
+      box.appendChild(btn);
+    });
+  }
+
+  function buildPlacementGrid() {
+    const grid = document.getElementById('placement-grid');
+    grid.innerHTML = '';
+    placementCellsDom = [];
+    for (let r = 0; r < GRID_SIZE; r++) {
+      for (let c = 0; c < GRID_SIZE; c++) {
+        const div = document.createElement('div');
+        div.className = 'cell';
+        div.onmouseenter = () => previewShipAt(r, c);
+        div.onmouseleave = () => renderPlacementGrid();
+        div.onclick = () => handlePlacementClick(r, c);
+        grid.appendChild(div);
+        placementCellsDom.push(div);
+      }
+    }
+  }
+
+  function renderPlacementGrid() {
+    const shipMap = new Set();
+    for (const s of placedShips) {
+      for (const cell of s.cells) shipMap.add(`${cell.r},${cell.c}`);
+    }
+    for (let r = 0; r < GRID_SIZE; r++) {
+      for (let c = 0; c < GRID_SIZE; c++) {
+        const idx = r * GRID_SIZE + c;
+        const cell = placementCellsDom[idx];
+        if (!cell) continue;
+        cell.className = 'cell' + (shipMap.has(`${r},${c}`) ? ' own-ship' : '');
+        cell.textContent = shipMap.has(`${r},${c}`) ? '■' : '';
+      }
+    }
+  }
+
+  function previewShipAt(r, c) {
+    renderPlacementGrid();
+    if (selectedFleetIndex === null || selectedFleetIndex >= FLEET_TEMPLATE.length) return;
+    if (placedShips.some(s => s.id === selectedFleetIndex)) return;
+    const size = FLEET_TEMPLATE[selectedFleetIndex];
+    const cells = getShipCells(r, c, size, shipOrient);
+    const ok = canPlaceShip(cells, placedShips);
+    if (!cells) return;
+    for (const pt of cells) {
+      const idx = pt.r * GRID_SIZE + pt.c;
+      if (placementCellsDom[idx]) {
+        placementCellsDom[idx].classList.add(ok ? 'preview-ok' : 'preview-bad');
+      }
+    }
+  }
+
+  function handlePlacementClick(r, c) {
+    if (selectedFleetIndex === null || selectedFleetIndex >= FLEET_TEMPLATE.length) return;
+    if (placedShips.some(s => s.id === selectedFleetIndex)) return;
+    const size = FLEET_TEMPLATE[selectedFleetIndex];
+    const cells = getShipCells(r, c, size, shipOrient);
+    if (!canPlaceShip(cells, placedShips)) {
+      document.getElementById('placement-hint').textContent = 'Nie można tu postawić statku — sprawdź krawędź i odstęp od innych statków.';
+      return;
+    }
+    placedShips.push({ id: selectedFleetIndex, size, cells, hits: [] });
+    const nextIdx = FLEET_TEMPLATE.findIndex((_, i) => !placedShips.some(s => s.id === i));
+    selectedFleetIndex = nextIdx === -1 ? null : nextIdx;
+    document.getElementById('placement-hint').textContent = 'Statek ustawiony.';
+    renderFleetPills();
+    renderPlacementGrid();
+    updateConfirmButton();
+  }
+
+  function randomizeMyFleet() {
+    placedShips = [];
+    for (let i = 0; i < FLEET_TEMPLATE.length; i++) {
+      const size = FLEET_TEMPLATE[i];
+      let placed = false;
+      for (let attempt = 0; attempt < 250; attempt++) {
+        const orient = Math.random() < 0.5 ? 'H' : 'V';
+        const r = Math.floor(Math.random() * GRID_SIZE);
+        const c = Math.floor(Math.random() * GRID_SIZE);
+        const cells = getShipCells(r, c, size, orient);
+        if (canPlaceShip(cells, placedShips)) {
+          placedShips.push({ id: i, size, cells, hits: [] });
+          placed = true;
+          break;
+        }
+      }
+      if (!placed) {
+        clearMyFleet();
+        return;
+      }
+    }
+    selectedFleetIndex = null;
+    renderFleetPills();
+    renderPlacementGrid();
+    updateConfirmButton();
+  }
+
+  function updateConfirmButton() {
+    document.getElementById('btn-confirm-fleet').disabled = placedShips.length !== FLEET_TEMPLATE.length;
+  }
+
+  function generateBotFleet() {
+    const botShips = [];
+    for (let i = 0; i < FLEET_TEMPLATE.length; i++) {
+      const size = FLEET_TEMPLATE[i];
+      for (let attempt = 0; attempt < 250; attempt++) {
+        const orient = Math.random() < 0.5 ? 'H' : 'V';
+        const r = Math.floor(Math.random() * GRID_SIZE);
+        const c = Math.floor(Math.random() * GRID_SIZE);
+        const cells = getShipCells(r, c, size, orient);
+        if (canPlaceShip(cells, botShips)) {
+          botShips.push({ id: i, size, cells, hits: [] });
+          break;
+        }
+      }
+    }
+    return botShips;
+  }
+
+  // ====================================================
+  // MULTIPLAYER ONLINE (SUPABASE REALTIME)
+  // ====================================================
+  function generateRoomCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let out = '';
+    for (let i = 0; i < 5; i++) {
+      out += chars[Math.floor(Math.random() * chars.length)];
+    }
+    return out;
+  }
+
+  async function subscribeToRoom(code, side) {
+    if (roomChannel) {
+      await dbClient.removeChannel(roomChannel);
+      roomChannel = null;
+    }
+
+    roomCode = code;
+    mySide = side;
+    oppReady = false;
+    roomFull = false;
+
+    roomChannel = dbClient.channel(`battleship_room_${code}`, {
+      config: { broadcast: { self: false } }
+    });
+
+    roomChannel.on('broadcast', { event: 'player_join' }, async ({ payload }) => {
+      if (!payload) return;
+      if (mySide === 'A') {
+        if (roomFull && payload.senderId !== currentUser?.id) {
+          await roomChannel.send({
+            type: 'broadcast',
+            event: 'room_full',
+            payload: { targetSenderId: payload.senderId }
+          });
+          return;
+        }
+        roomFull = true;
+        oppNick = payload.nick || 'Przeciwnik';
+        notifyHubRoom(roomCode, { phase: 'lobby', isFull: true });
+        await roomChannel.send({
+          type: 'broadcast',
+          event: 'room_accepted',
+          payload: { hostNick: userNick }
+        });
+        if (status === 'waiting') {
+          status = 'placing';
+          openPlacement('online');
+        }
+      }
+    });
+
+    roomChannel.on('broadcast', { event: 'room_accepted' }, ({ payload }) => {
+      if (mySide === 'B') {
+        oppNick = payload?.hostNick || 'Przeciwnik';
+        status = 'placing';
+        openPlacement('online');
+      }
+    });
+
+    roomChannel.on('broadcast', { event: 'room_full' }, ({ payload }) => {
+      if (mySide === 'B' && payload?.targetSenderId === (currentUser?.id || 'guest')) {
+        alert('Ten pokój jest już pełny (2/2 graczy).');
+        leaveToMenu();
+      }
+    });
+
+    roomChannel.on('broadcast', { event: 'fleet_ready' }, ({ payload }) => {
+      if (!payload || !payload.ships) return;
+      oppBoard.ships = payload.ships;
+      oppReady = true;
+      if (status === 'playing') {
+        lastEventMsg = `${oppNick} jest gotowy do bitwy!`;
+        updateBattleHud();
+      }
+    });
+
+    roomChannel.on('broadcast', { event: 'fire_shot' }, async ({ payload }) => {
+      if (!payload || typeof payload.r !== 'number' || typeof payload.c !== 'number') return;
+      const res = applyShotOnBoard(myBoard, payload.r, payload.c);
+      await roomChannel.send({
+        type: 'broadcast',
+        event: 'shot_result',
+        payload: {
+          r: payload.r,
+          c: payload.c,
+          hit: res.hit,
+          sunk: res.sunk,
+          sunkCells: res.sunkCells || [],
+          nextTurn: res.hit ? mySide : (mySide === 'A' ? 'B' : 'A'),
+          won: res.allSunk
+        }
+      });
+
+      if (res.allSunk) {
+        status = 'finished';
+        winnerSide = mySide === 'A' ? 'B' : 'A';
+        oppWins += 1;
+        lastEventMsg = `${oppNick} zatopił wszystkie Twoje statki!`;
+        renderOwnBoard();
+        updateBattleHud();
+        document.getElementById('bs-rematch-btn').classList.remove('hidden');
+        await recordBattleshipResult();
+      } else {
+        turnSide = res.hit ? (mySide === 'A' ? 'B' : 'A') : mySide;
+        lastEventMsg = res.sunk
+          ? `${oppNick} zatopił Twój statek!`
+          : (res.hit ? `${oppNick} trafił w Twój statek!` : `${oppNick} spudłował.`);
+        renderOwnBoard();
+        updateBattleHud();
+      }
+    });
+
+    roomChannel.on('broadcast', { event: 'shot_result' }, async ({ payload }) => {
+      if (!payload) return;
+      oppBoard.shots.push({
+        r: payload.r,
+        c: payload.c,
+        hit: Boolean(payload.hit),
+        sunk: Boolean(payload.sunk)
+      });
+      if (payload.sunk && Array.isArray(payload.sunkCells)) {
+        oppBoard.ships.push({ cells: payload.sunkCells, hits: payload.sunkCells, sunk: true });
+      }
+      turnSide = payload.nextTurn || (mySide === 'A' ? 'B' : 'A');
+
+      if (payload.won) {
+        status = 'finished';
+        winnerSide = mySide;
+        myWins += 1;
+        lastEventMsg = 'Zwycięstwo! Zatopiłeś wszystkie statki przeciwnika!';
+        renderRadarBoard();
+        updateBattleHud();
+        document.getElementById('bs-rematch-btn').classList.remove('hidden');
+        await recordBattleshipResult();
+      } else {
+        lastEventMsg = payload.sunk
+          ? 'Trafiony i zatopiony! Strzelasz dalej!'
+          : (payload.hit ? 'Trafiony! Strzelasz ponownie!' : 'Pudło. Tura przeciwnika.');
+        isBusy = false;
+        renderRadarBoard();
+        updateBattleHud();
+      }
+    });
+
+    roomChannel.on('broadcast', { event: 'rematch' }, () => {
+      resetBattleStateForNewRound();
+      openPlacement('online');
+    });
+
+    await roomChannel.subscribe(async (subStatus) => {
+      if (subStatus === 'SUBSCRIBED' && side === 'B') {
+        await roomChannel.send({
+          type: 'broadcast',
+          event: 'player_join',
+          payload: {
+            senderId: currentUser?.id || 'guest',
+            nick: userNick
+          }
+        });
+      }
+    });
+  }
+
+  async function createOnlineRoom() {
+    const nickInput = document.getElementById('bs-nick');
+    userNick = (nickInput.value || userNick || 'Gracz').trim().slice(0, 24) || 'Gracz';
+    nickInput.value = userNick;
+
+    myWins = 0;
+    oppWins = 0;
+    status = 'waiting';
+    const code = generateRoomCode();
+    document.getElementById('bs-waiting-code').textContent = code;
+    document.getElementById('bs-waiting-text').textContent = 'Udostępnij ten kod drugiemu graczowi, aby dołączył do pojedynku.';
+    switchView('view-waiting');
+    notifyHubRoom(code, { phase: 'lobby', isFull: false });
+    await subscribeToRoom(code, 'A');
+  }
+
+  async function joinOnlineRoom() {
+    const nickInput = document.getElementById('bs-nick');
+    userNick = (nickInput.value || userNick || 'Gracz').trim().slice(0, 24) || 'Gracz';
+    nickInput.value = userNick;
+
+    const code = (document.getElementById('bs-join-code').value || '').trim().toUpperCase();
+    if (code.length < 4) {
+      alert('Podaj kod pokoju.');
+      return;
+    }
+
+    myWins = 0;
+    oppWins = 0;
+    status = 'waiting';
+    document.getElementById('bs-waiting-code').textContent = code;
+    document.getElementById('bs-waiting-text').textContent = 'Łączenie z pokojem...';
+    switchView('view-waiting');
+    notifyHubRoom(code, { phase: 'lobby', isFull: true });
+    await subscribeToRoom(code, 'B');
+  }
+
+  function resetBattleStateForNewRound() {
+    myBoard = createEmptyBoard();
+    oppBoard = createEmptyBoard();
+    turnSide = 'A';
+    winnerSide = null;
+    bsScoreSaved = false;
+    isBusy = false;
+    botHitQueue = [];
+    document.getElementById('bs-rematch-btn').classList.add('hidden');
+  }
+
+  async function leaveToMenu() {
+    if (roomChannel) {
+      await dbClient.removeChannel(roomChannel);
+      roomChannel = null;
+    }
+    mode = null;
+    roomCode = null;
+    oppReady = false;
+    roomFull = false;
+    resetBattleStateForNewRound();
+    notifyHubRoom('', { phase: 'lobby', isFull: false });
+    switchView('view-menu');
+  }
+
+  async function rematchBattleship() {
+    if (mode === 'online' && roomChannel) {
+      await roomChannel.send({ type: 'broadcast', event: 'rematch', payload: {} });
+    }
+    resetBattleStateForNewRound();
+    openPlacement(mode);
+  }
+
+  // ====================================================
+  // BITWA (BOT + ONLINE)
+  // ====================================================
+  async function confirmFleet() {
+    if (placedShips.length !== FLEET_TEMPLATE.length) return;
+
+    myBoard = createEmptyBoard();
+    myBoard.ships = placedShips.map(s => ({
+      id: s.id,
+      size: s.size,
+      cells: s.cells.map(pt => ({ ...pt })),
+      hits: [],
+      sunk: false
+    }));
+    oppBoard = createEmptyBoard();
+    turnSide = 'A';
+    winnerSide = null;
+    bsScoreSaved = false;
+    isBusy = false;
+    botHitQueue = [];
+    status = 'playing';
+
+    if (mode === 'bot') {
+      oppNick = 'Bot';
+      oppBoard.ships = generateBotFleet();
+      lastEventMsg = 'Twoja kolej! Trafienie daje kolejny strzał.';
+    } else {
+      oppBoard.ships = [];
+      lastEventMsg = oppReady
+        ? (turnSide === mySide ? 'Twój ruch!' : `Ruch gracza ${oppNick}...`)
+        : `Oczekiwanie na rozstawienie statków przez ${oppNick}...`;
+      if (roomChannel) {
+        await roomChannel.send({
+          type: 'broadcast',
+          event: 'fleet_ready',
+          payload: { ships: myBoard.ships, nick: userNick }
+        });
+      }
+    }
+
+    document.getElementById('bs-rematch-btn').classList.add('hidden');
+    buildBattleGrids();
+    renderOwnBoard();
+    renderRadarBoard();
+    updateBattleHud();
+    switchView('view-battle');
+  }
+
+  function applyShotOnBoard(board, r, c) {
+    if (board.shots.some(sh => sh.r === r && sh.c === c)) {
+      return { hit: false, sunk: false, allSunk: false };
+    }
+
+    let hitShip = null;
+    for (const ship of board.ships) {
+      if (ship.cells.some(cell => cell.r === r && cell.c === c)) {
+        hitShip = ship;
+        break;
+      }
+    }
+
+    if (!hitShip) {
+      board.shots.push({ r, c, hit: false, sunk: false });
+      return { hit: false, sunk: false, allSunk: false };
+    }
+
+    hitShip.hits = hitShip.hits || [];
+    if (!hitShip.hits.some(h => h.r === r && h.c === c)) {
+      hitShip.hits.push({ r, c });
+    }
+
+    const isSunk = hitShip.hits.length >= hitShip.size;
+    if (isSunk) hitShip.sunk = true;
+
+    board.shots.push({ r, c, hit: true, sunk: isSunk });
+
+    const allSunk = board.ships.length > 0 && board.ships.every(s => s.hits.length >= s.size);
+    return {
+      hit: true,
+      sunk: isSunk,
+      sunkCells: isSunk ? hitShip.cells : [],
+      allSunk
+    };
+  }
+
+  function buildBattleGrids() {
+    const ownGrid = document.getElementById('own-board-grid');
+    const radarGrid = document.getElementById('radar-board-grid');
+    ownGrid.innerHTML = '';
+    radarGrid.innerHTML = '';
+    ownCellsDom = [];
+    radarCellsDom = [];
+
+    for (let r = 0; r < GRID_SIZE; r++) {
+      for (let c = 0; c < GRID_SIZE; c++) {
+        const oCell = document.createElement('div');
+        oCell.className = 'cell disabled-cell';
+        ownGrid.appendChild(oCell);
+        ownCellsDom.push(oCell);
+
+        const rCell = document.createElement('div');
+        rCell.className = 'cell radar-cell';
+        rCell.onclick = () => handleRadarShot(r, c);
+        radarGrid.appendChild(rCell);
+        radarCellsDom.push(rCell);
+      }
+    }
+  }
+
+  function renderOwnBoard() {
+    const shipSet = new Set();
+    const sunkSet = new Set();
+    for (const s of myBoard.ships) {
+      for (const pt of s.cells) {
+        shipSet.add(`${pt.r},${pt.c}`);
+        if (s.sunk || (s.hits && s.hits.length >= s.size)) {
+          sunkSet.add(`${pt.r},${pt.c}`);
+        }
+      }
+    }
+    const shotMap = new Map();
+    for (const sh of myBoard.shots) shotMap.set(`${sh.r},${sh.c}`, sh);
+
+    for (let r = 0; r < GRID_SIZE; r++) {
+      for (let c = 0; c < GRID_SIZE; c++) {
+        const idx = r * GRID_SIZE + c;
+        const cell = ownCellsDom[idx];
+        if (!cell) continue;
+        const key = `${r},${c}`;
+        const sh = shotMap.get(key);
+        cell.className = 'cell disabled-cell';
+        cell.textContent = '';
+
+        if (sh) {
+          if (sh.hit) {
+            cell.classList.add(sunkSet.has(key) ? 'sunk' : 'hit');
+            cell.textContent = sunkSet.has(key) ? '✖' : '💥';
+          } else {
+            cell.classList.add('miss');
+            cell.textContent = '•';
+          }
+        } else if (shipSet.has(key)) {
+          cell.classList.add('own-ship');
+          cell.textContent = '■';
+        }
+      }
+    }
+  }
+
+  function renderRadarBoard() {
+    const sunkSet = new Set();
+    for (const s of oppBoard.ships) {
+      if (s.sunk) {
+        for (const pt of s.cells) sunkSet.add(`${pt.r},${pt.c}`);
+      }
+    }
+    const shotMap = new Map();
+    for (const sh of oppBoard.shots) shotMap.set(`${sh.r},${sh.c}`, sh);
+
+    const canShoot = status === 'playing' && turnSide === mySide && !isBusy && (mode === 'bot' || oppReady);
+
+    for (let r = 0; r < GRID_SIZE; r++) {
+      for (let c = 0; c < GRID_SIZE; c++) {
+        const idx = r * GRID_SIZE + c;
+        const cell = radarCellsDom[idx];
+        if (!cell) continue;
+        const key = `${r},${c}`;
+        const sh = shotMap.get(key);
+        cell.className = 'cell radar-cell' + (!canShoot || sh ? ' disabled-cell' : '');
+        cell.textContent = '';
+
+        if (sh) {
+          if (sh.hit) {
+            cell.classList.add((sh.sunk || sunkSet.has(key)) ? 'sunk' : 'hit');
+            cell.textContent = (sh.sunk || sunkSet.has(key)) ? '✖' : '💥';
+          } else {
+            cell.classList.add('miss');
+            cell.textContent = '•';
+          }
+        }
+      }
+    }
+  }
+
+  async function handleRadarShot(r, c) {
+    if (status !== 'playing' || turnSide !== mySide || isBusy) return;
+    if (oppBoard.shots.some(sh => sh.r === r && sh.c === c)) return;
+
+    if (mode === 'online') {
+      if (!oppReady || !roomChannel) return;
+      isBusy = true;
+      renderRadarBoard();
+      await roomChannel.send({
+        type: 'broadcast',
+        event: 'fire_shot',
+        payload: { r, c }
+      });
+      return;
+    }
+
+    isBusy = true;
+    const res = applyShotOnBoard(oppBoard, r, c);
+    if (res.allSunk) {
+      status = 'finished';
+      winnerSide = 'A';
+      myWins += 1;
+      lastEventMsg = 'Zwycięstwo! Zatopiłeś całą flotę bota!';
+      renderRadarBoard();
+      updateBattleHud();
+      document.getElementById('bs-rematch-btn').classList.remove('hidden');
+      await recordBattleshipResult();
+      return;
+    }
+
+    if (res.hit) {
+      lastEventMsg = res.sunk ? 'Zatopiłeś okręt bota! Strzelasz dalej!' : 'Trafiony! Strzelasz dalej!';
+      isBusy = false;
+      renderRadarBoard();
+      updateBattleHud();
+      return;
+    }
+
+    lastEventMsg = 'Pudło. Kolej bota...';
+    turnSide = 'B';
+    renderRadarBoard();
+    updateBattleHud();
+
+    setTimeout(runBotTurnLoop, 450);
+  }
+
+  async function runBotTurnLoop() {
+    if (status !== 'playing' || turnSide !== 'B') return;
+
+    while (status === 'playing' && turnSide === 'B') {
+      const target = pickBotTarget();
+      if (!target) break;
+
+      const res = applyShotOnBoard(myBoard, target.r, target.c);
+      if (res.hit && !res.sunk && botDiff >= 2) {
+        const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+        for (const [dr, dc] of dirs) {
+          const nr = target.r + dr;
+          const nc = target.c + dc;
+          if (nr >= 0 && nr < GRID_SIZE && nc >= 0 && nc < GRID_SIZE) {
+            if (!myBoard.shots.some(sh => sh.r === nr && sh.c === nc)) {
+              botHitQueue.push({ r: nr, c: nc });
+            }
+          }
+        }
+      }
+      if (res.sunk) {
+        botHitQueue = [];
+      }
+
+      renderOwnBoard();
+
+      if (res.allSunk) {
+        status = 'finished';
+        winnerSide = 'B';
+        oppWins += 1;
+        lastEventMsg = 'Przegrana — bot zatopił wszystkie Twoje statki.';
+        updateBattleHud();
+        renderRadarBoard();
+        document.getElementById('bs-rematch-btn').classList.remove('hidden');
+        await recordBattleshipResult();
+        return;
+      }
+
+      if (!res.hit) {
+        turnSide = 'A';
+        lastEventMsg = 'Bot spudłował. Twoja kolej!';
+        break;
+      }
+    }
+
+    isBusy = false;
+    renderRadarBoard();
+    updateBattleHud();
+  }
+
+  function pickBotTarget() {
+    while (botHitQueue.length > 0) {
+      const cand = botHitQueue.shift();
+      if (!myBoard.shots.some(sh => sh.r === cand.r && sh.c === cand.c)) {
+        return cand;
+      }
+    }
+
+    const candidates = [];
+    for (let r = 0; r < GRID_SIZE; r++) {
+      for (let c = 0; c < GRID_SIZE; c++) {
+        if (myBoard.shots.some(sh => sh.r === r && sh.c === c)) continue;
+        if (botDiff === 3 && (r + c) % 2 !== 0) continue;
+        candidates.push({ r, c });
+      }
+    }
+
+    if (!candidates.length) {
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          if (!myBoard.shots.some(sh => sh.r === r && sh.c === c)) {
+            candidates.push({ r, c });
+          }
+        }
+      }
+    }
+
+    return candidates[Math.floor(Math.random() * candidates.length)] || null;
+  }
+
+  function updateBattleHud() {
+    const turnEl = document.getElementById('bs-turn-info');
+    const eventEl = document.getElementById('bs-event-info');
+    const scoreEl = document.getElementById('bs-score-info');
+    const shipsEl = document.getElementById('bs-ships-left');
+
+    if (status === 'finished') {
+      turnEl.textContent = winnerSide === mySide ? '🏆 Wygrałeś bitwę!' : '💀 Przegrałeś bitwę';
+    } else if (mode === 'online' && !oppReady) {
+      turnEl.textContent = `Oczekiwanie na flotę gracza ${oppNick}...`;
+    } else {
+      turnEl.textContent = turnSide === mySide ? '🎯 Twoja kolej' : `⏳ Ruch przeciwnika (${oppNick})`;
+    }
+
+    eventEl.textContent = lastEventMsg;
+    scoreEl.textContent = `${userNick} ${myWins} : ${oppWins} ${oppNick}`;
+
+    const ownLeft = myBoard.ships.reduce((acc, s) => acc + Math.max(0, s.size - (s.hits ? s.hits.length : 0)), 0);
+    const oppSunkHits = oppBoard.shots.filter(sh => sh.hit).length;
+    const oppLeft = Math.max(0, 20 - oppSunkHits);
+    shipsEl.textContent = `Twoje maszty: ${ownLeft} • Wroga: ${oppLeft}`;
+  }
+</script>
+</body>
+</html>
