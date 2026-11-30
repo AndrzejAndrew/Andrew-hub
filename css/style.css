@@ -1121,3 +1121,146 @@ body.festive-winter .tag-mint {
   color: #38bdf8;
   border-color: rgba(56, 189, 248, 0.45);
 }
+/* =========================================================
+   LICZNIK ONLINE, LOBBY GRACZY I ZAPROSZENIA DO GIER
+   ========================================================= */
+.online-pill {
+  cursor: pointer;
+  border-color: rgba(56, 189, 248, 0.35);
+  color: #7dd3fc;
+  transition: all 0.18s ease;
+}
+
+.online-pill:hover,
+.online-pill.active {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+}
+
+.lobby-drawer {
+  margin-bottom: 18px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--bg-panel);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+}
+
+.lobby-drawer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.lobby-drawer-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--text-primary);
+}
+
+.lobby-players-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 10px;
+}
+
+.lobby-player-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+}
+
+.lobby-player-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.lobby-player-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.lobby-player-status {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.lobby-invite-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.lobby-invite-row select {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+}
+
+.lobby-invite-row select option {
+  background: #0d121f;
+  color: #f8fafc;
+}
+
+.btn-invite-send {
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  background: rgba(52, 211, 153, 0.16);
+  color: var(--accent-mint);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-invite-send:hover {
+  background: rgba(52, 211, 153, 0.28);
+}
+
+/* Wyskakujące zaproszenie do gry (Toast) */
+.invite-toast-stack {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 340px;
+  width: calc(100vw - 36px);
+}
+
+.invite-toast {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(11, 16, 28, 0.96);
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6), 0 0 20px rgba(56, 189, 248, 0.22);
+  color: #f8fafc;
+  font-size: 0.86rem;
+}
+
+.invite-toast-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
