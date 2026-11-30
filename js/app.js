@@ -753,7 +753,6 @@ function triggerAutoJoinInIframe(roomCode) {
   } else {
     appLayout.classList.remove('fullscreen-mode');
   }
-}
 
 function closeGame() {
   gameIframe.src = 'about:blank';
