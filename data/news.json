@@ -1,6 +1,14 @@
 {
-  "updated_at": "29.11.2026 15:48",
+  "updated_at": "30.11.2026 19:38",
   "security": [
+    {
+      "title": "Wyciek z MedicalData. Zagrożenie może dotyczyć tysięcy osób - CyberDefence24",
+      "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNcDdEb3owbGRzOUNfc2NJTHNMS0ZiRGRiQk5YdU5KYWtNcG9Ha1E5TEVMZkstV0hDRlMyVjNzTUVPMWV1Q2dkME9VNHR5WmhNVTFBdGxqaC1rM3R4UXhvX0lJUkgwQkV2MUxCUXNLaGFNVUNlUWdyTG50V1JiNU1tZ0E3MGpoc29mQS02N2RPc0pOOTdGNS02SnQ0SXItT1dpcVkxRVNVTjRVRURnb2RlV3k2M3VxeFptajFz?oc=5",
+      "source": "CyberDefence24",
+      "badge": "sec",
+      "date": "30.11.2026, 06:47",
+      "timestamp": 1796021222.0
+    },
     {
       "title": "Cyberprzestępcy włamali się na platformę chmurową Cloud One Sił Powietrznych USA.",
       "link": "https://sekurak.pl/cyberprzestepcy-wlamali-sie-na-platforme-chmurowa-cloud-one-sil-powietrznych-usa/",
@@ -16,14 +24,6 @@
       "badge": "sec",
       "date": "26.11.2026, 19:29",
       "timestamp": 1795721370.0
-    },
-    {
-      "title": "» Autopay potwierdza, że włamywacz miał dostęp do kodów CVV2 -- Niebezpiecznik.pl -- - -- Niebezpiecznik.pl --",
-      "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxOcWhmbzVfd2Nta1pxeVp0T0FLQ3JVT0NVcjBTQzAwUWluNEMtYktRMXZtT2FyWDRjaDQwaEN4aHFBWGJyNDR6RFRaVkVQVFdKT3FHdzRBOG5vYWRtYVphTHZfSWpsWVJISXVaUTM1NGVZaVo2cTI0MWRFZXQxUExnYUFqRmZBQTE5dHNUYVBpYUpON1k?oc=5",
-      "source": "-- Niebezpiecznik.pl --",
-      "badge": "sec",
-      "date": "26.11.2026, 16:03",
-      "timestamp": 1795708980.0
     },
     {
       "title": "Incydent bezpieczeństwa w firmie drEryk – producencie oprogramowania medycznego.",
@@ -52,52 +52,60 @@
   ],
   "it_games": [
     {
-      "title": "Pluszaki ze sztuczną inteligencją pod lupą ekspertów. Czy są bezpieczne dla dzieci? - TVP Kraków",
-      "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQbnpIeHVXdkkxZjlZeHVtU1M4aXZyVUtLN3BvbG5sZUZQZWV1cG0yZ283eFdqb1NuOFhUVF9Zd1VqMkdadEFJTDN0eWt5ZVMxT1hDLWliNGFIYVFhN1B4eFFWV2R3ckdmUnBvRXVRdzlJNUh3QWZpc2ZnYjl1OXFVSzlEdjNJN3dpQm1HeHJTMmtGWE5maXU3ZjRZd2VhdnhkY3FWMnM2T1dvUG5UNXJsMWdR?oc=5",
-      "source": "TVP Kraków",
+      "title": "Jak sztuczna inteligencja zmienia energetykę, a rosnące zapotrzebowanie na energię kształtuje rozwój AI - EY",
+      "link": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNUkVEVXlITHRPT1RYX2ZSQklLSFZwTVJGYzNlMzZvT3BSM0hNcWVYNXBuTW9aLU9NN0NKYnYzQU1RRTBZWDNWVjU5VF83bUJWbEh5UThRQTJGN1EwZmF0bmU1dkFOR1VjZUR0U3lweEJQZVlDWHp5VWhFSTIzbnhiMUZQalAxQmhEU01nS2VwVFRMSnF2OVpr?oc=5",
+      "source": "EY",
       "badge": "sec",
-      "date": "29.11.2026, 15:02",
-      "timestamp": 1795964537.0
+      "date": "30.11.2026, 16:59",
+      "timestamp": 1796057993.0
     },
     {
-      "title": "Hiszpańskie wybory pod znakiem fake newsów. Kto stoi za deepfake’ami? - Business Insider Polska",
-      "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQNl9JNUdSSnpMcFp2aWVaRXk5MXBONENlekQ0a1l5TkNrRG9BWDllc2ZqSkpYSF9XVE1NZnVncjhlTWhtSGRicFMzalhjN19CTTA1RDJlektOR1NKS25McXhVRGxfSlJMMklmbHNIcENjaXd3UkhucmRBMS1vRmJpTFVHeGw2Q1BZRzN2YWNyVVRCbmRyQWJtQmtQVFlocWJ6RkNjaDBEdW9Ha1dENTR0M1RGVWtJWGg2SlZ4RVFn?oc=5",
-      "source": "Business Insider Polska",
+      "title": "Sztuczna inteligencja i cyberbezpieczeństwo. Posłowie zobaczyli, nad czym pracuje Łukasiewicz AI - TVP Katowice",
+      "link": "https://news.google.com/rss/articles/CBMixgFBVV95cUxQVVh3dTVtSk43TWhBRFBEOGRDLXo5QnFwd19yWDhJMzQ3ZVhhTm1uaUlhenFRa2kzNjktWkwyWXV0STRBZ3VZWi1qUWNnOTlaTmNfRG9ENzNTUGpSWVQtdzVySlpoNEhfMGlGS0d3TzZjRTdOTmtwX3hwYnhxZkE1NDRDNW9YNkNtN3M4REpIRnBVbWYwX2wyRUY0R01UdXNRNjh2WTREQXNZRG5VZERuSXlXWnUyMTBrcEYwZk54N095cU1tQ0E?oc=5",
+      "source": "TVP Katowice",
       "badge": "sec",
-      "date": "29.11.2026, 13:40",
-      "timestamp": 1795959649.0
+      "date": "30.11.2026, 15:32",
+      "timestamp": 1796052763.0
     },
     {
-      "title": "SAP może zlikwidować ponad 10 tys. etatów. W tle sztuczna inteligencja - Money.pl",
-      "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxOanVtNTBxV2FmNWJEa19SZEhCT182bzk0X25IN2xIXzc3Vm5YUlk0OWV4ZUZ2X0hLU3c3NnRqNUZpcWlPczhOdngyVEgteGhDTkpOemtNUUxEQmZVaFFzVUlnRzVqN2tnTGY5ZURtSURWQjlqMXJzaWViLUhWWUJsUHpwbnRxSUk2UjZaZWoyRTJ3b3lyRlktOVpYWVFMRzBpOWtUWllnc0xVdDk2ejNuQUt4QVZBOVFxNGhQNkVncWU?oc=5",
-      "source": "Money.pl",
+      "title": "Sztuczna inteligencja nie dla Rosjan. Prawie 90 proc. z nich straciło dostęp do modeli Claude - Wiadomości Onet",
+      "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQbGlfY3FfWjhOdFVhd3ZJQ1RiZHlTV3BUOGRZRXU1cjFkTEdWazJrbnNRa01oek5OYXVIc0xTbzVCRElyU0lDWWJzQU1WNnZ1cHNrZUtzMTVNMU5ad3pFbkxyY05OaHZlT1ptSFNmelNkdXlkcGFEUmt3WnVvRWN5V0hLd2pVY1JSTzZmZkhHOVB2Ui1wUjVLVjFaNnZaQW5haEdoRWIxX0R3UjNMaC1SYXpCazM?oc=5",
+      "source": "Wiadomości Onet",
       "badge": "sec",
-      "date": "29.11.2026, 12:16",
-      "timestamp": 1795954617.0
+      "date": "30.11.2026, 15:14",
+      "timestamp": 1796051664.0
     },
     {
-      "title": "Kulisy rewolucji AI w armii. \"Chcemy być krok przed adwersarzami\" - Fakt",
-      "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxNaldfV0M3SkU2TzJCb09WWmxoVVQ3dEVxVk5Uc0tJdmZaZ0xoM3R6U0VxRFVzSW5aX21NbWRQeWROemJwLU5yelpuXzFXY1otdVdRVWZRNXlHclZnaTBMUWtfYVNGNEh3MXFDS2w3UW9tcjZXVWlQWnRWNHNvYXhkendwZE5zeENiVkU2a3M2aVhpYWdvR0NRaQ?oc=5",
-      "source": "Fakt",
+      "title": "Sztuczna inteligencja przewiduje ryzyko chorób na podstawie kształtu ciała - Alert Medyczny",
+      "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNTko4WllQN1h2UVdXajBmaXRjVTBXSTlCZUtQRC1rY25SNC03Q3MybEsydGpjTnFhd1BPaGM5Ty03clFZYlJ4bU5fSi0zT2tlUVZzTVdrSHRjWEpOWV93VjJHYW1BdGVkZDJxbW9fQ2c1OVpPSkNRaFJLaTdzUXdWaVN5d3FyYUFxUzhlSFNmR0E3dWNWWkdVXzBRc1JrSkVtelE?oc=5",
+      "source": "Alert Medyczny",
       "badge": "sec",
-      "date": "29.11.2026, 10:00",
-      "timestamp": 1795946400.0
+      "date": "30.11.2026, 11:41",
+      "timestamp": 1796038860.0
     },
     {
-      "title": "Sztuczna inteligencja w samorządach. Czy AI zmieni pracę urzędników i obsługę mieszkańców? - INFOR.PL",
-      "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxNT0E1MU9yRkJFUWhyX2V2cGozX0FndTF3QWRRQ3ZmaXVSN3ZKTGtUMVV6djRsVW84alN3bWZ0d3RoS0VadENMQTZ6WFo5c3U1ZlZ5S3J6Qks2WVVVdTl0bEZqMzNsLVViMkNDbWNmYnQ1R21Ea0NNZkx4ZVZCQkJyNmVRdFdPb2poVkNFRlJHY0xRZkM4QWVlRHhFRmU2R3duaTNGSmlMbUxTSmlOM2J0bEFmSXFrZkU3cE80OGl0Nmw5N1BvQXI5NFZWTkx4UjJLZDRoeA?oc=5",
-      "source": "INFOR.PL",
+      "title": "Sztuczna inteligencja na nowych zasadach. Zmiany obejmą również Polskę - Antyweb",
+      "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxOMnl3VnNGT0VGQmJrSjNPSGpLdjN6anpxalVGcXR4LWk1U1RoVi1qQ29sTE5VdFoxZThHTlczOUptZXZGbC1aWUVGT1BCQlFhVWxqV2VRTG11V0xnaDY4ZHM3QmZURnkwUl9EWl9salhlbGJXWDdMYTVjMjl0bGkzV2FSUFRMUVl0bnZBeG1YWElhQQ?oc=5",
+      "source": "Antyweb",
       "badge": "sec",
-      "date": "29.11.2026, 07:36",
-      "timestamp": 1795937784.0
+      "date": "30.11.2026, 11:00",
+      "timestamp": 1796036443.0
     },
     {
-      "title": "Sztuczna inteligencja zagraża szyfrowaniu banków i rządów - Newsmax Polska",
-      "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxQRWhMSGthazgxT1UydmhfRjJyODVsQ1VMSEJfSHAtaFkzTkFPd2J6eTVYMTMyYjJTS1dtRmNQQlQwRnUyZ0hEWnhPZXFXbG5mZUh3NFMwYV9IZ1czaWZJQzJwYm9nWlBucFJxb2NwR3p5dkRoTTFSa0laOG1la1RtNzgxdEJGMlE3cVVPT2ZiQWJXck1nUzdXZFRBWGJWX0R4VWx6RlpPU2lfcmc5b0YzdmZvRWNQWkxIS2xCYVV0MktPNmZMNnZz?oc=5",
-      "source": "Newsmax Polska",
+      "title": "Fantastyczne Żyjątka – premiera uroczej gry rodzinnej od Red Square Games! - Planszowe Newsy",
+      "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQOXhRTjR0dmFsWXFxVmsyRVNNTFlWVkpndDAwc3ZUSnJVY3Q2eE9KcHB4VExUMGZkQkNOWlhFdDNCSUJObUNTa00wYXdxWnZZTUdBU3JnQ0M2SHhmUWF6UVdrVG14NVBMemlsbzRfdFdUMlFpc19xV0N3cmlBbXVDM3QtOW9DQjA4VnVwQTRVZ3dCb1FVaS1XQ1AxRG9BMTcyMkplWnpjRFdFSHhfNVpxYlV3?oc=5",
+      "source": "Planszowe Newsy",
       "badge": "sec",
-      "date": "29.11.2026, 06:57",
-      "timestamp": 1795935420.0
+      "date": "30.11.2026, 09:02",
+      "timestamp": 1796029356.0
+    },
+    {
+      "title": "Warsztaty \"Akademia AI - sztuczna inteligencja w nauce i badaniach\"| Uniwersytet Ekonomiczny w Katowicach - Uniwersytet Ekonomiczny w Katowicach",
+      "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPWktTbW5wY2tES2tpdHF0bVRuOEg4V3ZMY3gzbHdKeUJaMjJxTktIZVJsaEdsWVJzVE52Ui1oMHd5STlQSVRFdy1BSTZuNFZyUThScHlhbzlPX1JkM0RoTmFlWlp1X2M3RW9Gd2lwaXZYemMzXzRPWlU4bVFZeGtvYTdEcUdyUmxOQlpzUXIzWlAxNG4zVGNuNmZaQVlyRkItaEJhTHh4TnJiWmFXUVhoeUd3LUZQOHB0S3hmdHZPRGZhdw?oc=5",
+      "source": "Uniwersytet Ekonomiczny w Katowicach",
+      "badge": "sec",
+      "date": "30.11.2026, 08:38",
+      "timestamp": 1796027880.0
     },
     {
       "title": "Premiera na Steam była 2 dni temu. Sandboxowa strategia o budowaniu miasta zachwyca graczy RimWorld i Age of Empires - GRYOnline.pl",
@@ -106,14 +114,6 @@
       "badge": "sec",
       "date": "28.11.2026, 05:30",
       "timestamp": 1795843800.0
-    },
-    {
-      "title": "Szaleństwo wokół GTA 6 trwa. Gry live-service tracą uwagę graczy na niespotykaną skalę - Interia Gry",
-      "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQMHhiWTFqM1M0dFlmdFZQVnNhaEpadUVmVkp3cnFHUlIwb3RZVDhxM0s1ejNtYWhWb0ZFM202MUc0UF9PajlxOGt3c2ZscXJPZnVocVVhWDRKQnFnUzhnb2RrdlYwVlZ1dHljaktxc0hhekE0SFJjbVVyemNNMmtEVngwOVRGRUNHUmFTWm9yYUw0R2MxODJxaFRfR0hhdlZNTUJNUmlkZWFqQnVHS0tON0xqLXZyYWZENWJB?oc=5",
-      "source": "Interia Gry",
-      "badge": "sec",
-      "date": "27.11.2026, 10:33",
-      "timestamp": 1795775599.0
     }
   ],
   "leclerc": [
