@@ -685,7 +685,7 @@ function launchGame(title, url, mode = 'sidebar', newTab = false) {
   gameRunner.classList.remove('hidden');
   activeGameTitle.textContent = title;
   gameIframe.src = url;
-
+  bindRoomEventsOnIframeLoad();
   currentActiveGameTitle = title;
   currentActiveGameUrl = url;
   currentActiveRoomCode = '';
@@ -945,10 +945,20 @@ function escapeHtmlHub(str) {
 }
 
 function getInvitableGamesList() {
-  const excludedIds = new Set(['leaderboard', 'feedback']);
+  const excludedIds = new Set([
+    'leaderboard', 'feedback',
+    'snake', 'space-impact', 'space_impact', 'memory',
+    'evolve', 'vallheru', 'kittens', 'dark-room', 'bitburner', '2048', 'minesweeper'
+  ]);
+  const excludedTitlePattern = /(wąż|snake|space impact|pamięci|memory|evolve|vallheru|kittens|dark room|bitburner|2048|saper)/i;
+
   const localGames = loadedGamesCache.filter(g => {
     const isExternal = Boolean(g.newTab || g.mode === 'newtab' || /^https?:\/\//i.test(g.url));
-    return !isExternal && !excludedIds.has(g.id) && g.url;
+    if (isExternal || !g.url) return false;
+    const gid = String(g.id || '').toLowerCase();
+    const gtitle = String(g.title || '');
+    if (excludedIds.has(gid) || excludedTitlePattern.test(gtitle)) return false;
+    return true;
   });
 
   if (localGames.length) {
@@ -965,7 +975,51 @@ function getInvitableGamesList() {
   ];
 }
 
-// Wywoływane przez postMessage z gry po utworzeniu pokoju lub dołączeniu do niego
+function bindRoomEventsOnIframeLoad() {
+  if (!gameIframe) return;
+  gameIframe.addEventListener('load', () => {
+    try {
+      const doc = gameIframe.contentDocument;
+      if (!doc || doc.dataset.hubRoomBound === '1') return;
+      doc.dataset.hubRoomBound = '1';
+
+      doc.addEventListener('click', (ev) => {
+        const btn = ev.target.closest('button');
+        if (!btn) return;
+        const label = (btn.textContent || '').toLowerCase();
+        if (!/(utwórz|stwórz|nowy|dołącz|join|create|start)/i.test(label)) return;
+
+        setTimeout(() => {
+          try {
+            const inputs = Array.from(doc.querySelectorAll('input'));
+            const codeInput = inputs.find(i =>
+              /kod|room|pokój|pokoj/i.test((i.placeholder || '') + (i.id || '') + (i.name || ''))
+            );
+            let detectedCode = codeInput ? (codeInput.value || '').trim().toUpperCase() : '';
+
+            if (!detectedCode) {
+              const codeNodes = Array.from(doc.querySelectorAll('.room-code, [data-room], code, strong, b, span, div'));
+              for (const node of codeNodes) {
+                if (node.children.length > 0) continue;
+                const txt = (node.textContent || '').trim();
+                const m = txt.match(/^(?:kod(?:\s+pokoju|\s+gry)?[:\s-]*)?([A-Z0-9]{4,8})$/i);
+                if (m && !['GRAJ', 'START', 'QUIZ', 'STATKI', 'LOBBY', 'NICK', 'DOŁĄCZ', 'DOLACZ', 'UTWÓRZ', 'UTWORZ'].includes(m[1].toUpperCase())) {
+                  detectedCode = m[1].toUpperCase();
+                  break;
+                }
+              }
+            }
+
+            if (detectedCode && detectedCode !== currentActiveRoomCode) {
+              window.setActiveGameRoom(detectedCode);
+            }
+          } catch (_) {}
+        }, 250);
+      }, true);
+    } catch (_) {}
+  }, { once: true });
+}
+
 window.setActiveGameRoom = async function(roomCode, options = {}) {
   const opts = typeof options === 'string' ? { gameTitle: options } : (options || {});
   currentActiveRoomCode = String(roomCode || '').trim().toUpperCase().slice(0, 16);
