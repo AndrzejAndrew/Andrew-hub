@@ -334,19 +334,49 @@
 
     document.getElementById('best-val').textContent = bestScore;
 
-    async function initUserBanner() {
-      try {
-        const db = window.parent?.dbClient;
-        if (!db) return;
-        const { data: { session } } = await db.auth.getSession();
-        if (session?.user?.email) {
-          const nick = session.user.email.split('@')[0];
-          document.getElementById('player-status').textContent =
-            `Pilot: ${nick.charAt(0).toUpperCase() + nick.slice(1)} — wyniki trafiają do rankingu!`;
-        }
-      } catch (_) {}
+    async function resolveHubPlayerNick(db, session, fallback = 'Gracz') {
+  try {
+    const parentNick = window.parent?.currentPlayerNick;
+    if (parentNick && String(parentNick).trim() && String(parentNick).trim() !== 'Gracz') {
+      return String(parentNick).trim().slice(0, 24);
     }
-    initUserBanner();
+  } catch (_) {}
+
+  if (session?.user && db) {
+    try {
+      const { data } = await db
+        .from('profiles')
+        .select('nick')
+        .eq('user_id', session.user.id)
+        .maybeSingle();
+      if (data?.nick && String(data.nick).trim()) {
+        return String(data.nick).trim().slice(0, 24);
+      }
+    } catch (_) {}
+
+    const meta = session.user.user_metadata || {};
+    const mNick = meta.custom_claims?.global_name || meta.full_name || meta.name || meta.nick;
+    if (mNick && String(mNick).trim()) {
+      return String(mNick).trim().slice(0, 24);
+    }
+  }
+
+  return fallback;
+}
+
+async function initUserBanner() {
+  try {
+    const db = window.parent?.dbClient;
+    if (!db) return;
+    const { data: { session } } = await db.auth.getSession();
+    if (session?.user) {
+      const nick = await resolveHubPlayerNick(db, session, 'Pilot');
+      document.getElementById('player-status').textContent =
+        `Pilot: ${nick} — wyniki trafiają do rankingu!`;
+    }
+  } catch (_) {}
+}
+initUserBanner();
 
     function initStars() {
       stars = Array.from({ length: 52 }, () => ({
