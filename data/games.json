@@ -13,7 +13,7 @@
   {
     "id": "fabryka",
     "title": "Fabryka",
-    "description": "Rozbudowa bazy, cięcie kształtów, automatyzacja i migracja międzyplanetarna (otwiera się w nowej karcie).",
+    "description": "Taka moja wriacja na temat factorio, czy shapez.io. Gra wymaga szlifów i może do niej wrócę. Rozbudowa bazy, cięcie kształtów, automatyzacja i migracja międzyplanetarna (otwiera się w nowej karcie).",
     "category": "strategy",
     "tag": "Strategia / Logika",
     "tagColor": "mint",
@@ -27,7 +27,7 @@
   {
     "id": "evolve",
     "title": "Evolve",
-    "description": "Rozwijaj cywilizację od pojedynczej komórki aż po podbój kosmosu (otwiera się w nowej karcie).",
+    "description": "Rozwijaj cywilizację od pojedynczej komórki aż po podbój kosmosu (otwiera się w nowej karcie). To gra forkowana na mój github, ale aboslutnie nie jestem jej twórcą. Wyśmienity przykład gry idle.",
     "category": "strategy",
     "tag": "Idle / Ewolucja",
     "tagColor": "purple",
@@ -40,7 +40,7 @@
   {
     "id": "gridland",
     "title": "Gridland",
-    "description": "Połączenie układanki match-3 za dnia z obroną osady przed potworami w nocy (otwiera się w nowej karcie).",
+    "description": "Połączenie układanki match-3 za dnia z obroną osady przed potworami w nocy (otwiera się w nowej karcie). Podobnie jak Evolve, projekt sforkowany na mój github od innego twórcy, tylko go przerobiłem by działał w netlify. ",
     "category": "strategy",
     "tag": "Logiczna / Survival",
     "tagColor": "cyan",
@@ -53,7 +53,7 @@
   {
     "id": "towarowa-spirit",
     "title": "Towarowa Spirit",
-    "description": "Klimatyczna przygoda osadzona w realiach Towarowej (otwiera się w nowej karcie).",
+    "description": "Obecnie nie rozwijam tego projektu, zabrakło mi pomysłu i jest to raczej wydmuszka. Gra w której otwierasz swoją firmę na Towarowej (otwiera się w nowej karcie).",
     "category": "strategy",
     "tag": "Przygoda / Klimat",
     "tagColor": "pink",
@@ -66,7 +66,7 @@
   {
     "id": "dark-room",
     "title": "Projekt Pokój (A Dark Room)",
-    "description": "Minimalistyczna gra tekstowo-strategiczna. Rozpal ogień i odkryj świat na zewnątrz (otwiera się w nowej karcie).",
+    "description": "Minimalistyczna gra tekstowo-strategiczna. Rozpal ogień i odkryj świat na zewnątrz (otwiera się w nowej karcie). Polecam, można zmienić język. Gra dość długa i minimalistyczna.",
     "category": "strategy",
     "tag": "Tekstowa / RPG",
     "tagColor": "purple",
@@ -151,7 +151,7 @@
   {
     "id": "space_impact",
     "title": "Space Impact",
-    "description": "Klasyczna kosmiczna strzelanka z poziomym przewijaniem, falami wrogów i bossami.",
+    "description": "Klasyczna kosmiczna strzelanka z poziomym przewijaniem, falami wrogów i bossami. Jak na Noki 3310 (tylko nie tak super).",
     "category": "arcade",
     "tag": "Arcade / Retro",
     "tagColor": "cyan",
