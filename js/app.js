@@ -14,6 +14,9 @@ let currentActivityStatus = 'W hubie';
 let currentActiveGameTitle = '';
 let currentActiveGameUrl = '';
 let currentActiveRoomCode = '';
+let currentRoomPhase = 'lobby'; // 'lobby' | 'playing'
+let currentRoomIsFull = false;
+let pendingJoinRoomCode = '';
 
 let activeFilter = 'all';
 let favoriteIds = [];
@@ -34,8 +37,6 @@ async function initHub() {
   attachSpotlightEffect();
 }
 
-// Umieszcza przycisk "Układ kafelków" zaraz obok wyboru skórki,
-// zostawiając "System Online", licznik online, bałwanka i zegar po prawej
 function ensureLayoutButtonInTopbar() {
   const topbarWidgets = document.querySelector('.topbar-widgets');
   if (!topbarWidgets || document.getElementById('btn-toggle-layout')) return;
@@ -63,7 +64,7 @@ function ensureOnlineCounterPill() {
   pill.id = 'online-counter-pill';
   pill.type = 'button';
   pill.className = 'pill-badge online-pill';
-  pill.title = 'Kliknij, aby otworzyć Lobby graczy online i sprawdzić aktywne kody gier';
+  pill.title = 'Kliknij, aby otworzyć Lobby graczy online i sprawdzić aktywne pokoje';
   pill.innerHTML = '👥 <span id="online-count-val">0</span> online';
   pill.addEventListener('click', () => toggleLobbyDrawer());
 
@@ -293,20 +294,13 @@ function executeCliCommand(rawCmd) {
   const arg = parts.slice(1).join(' ').toLowerCase();
 
   if (cmd === 'help') {
-    cliPrint('Komendy:\n  ls                                       - lista gier i projektów\n  play <nazwa/id>                          - uruchom grę\n  lobby                                    - otwórz/zamknij lobby graczy online\n  room <kod>                               - opublikuj swój kod pokoju w lobby\n  theme <default|dark|light|terminal>      - zmień skórkę\n  filter <all|favorites|strategy|arcade>   - filtruj kafelki\n  winter / santa                           - tryb zimowy ⛄\n  close                                    - zamknij grę\n  clear                                    - wyczyść konsolę');
+    cliPrint('Komendy:\n  ls                                       - lista gier i projektów\n  play <nazwa/id>                          - uruchom grę\n  lobby                                    - otwórz/zamknij lobby graczy online\n  theme <default|dark|light|terminal>      - zmień skórkę\n  filter <all|favorites|strategy|arcade>   - filtruj kafelki\n  winter / santa                           - tryb zimowy ⛄\n  close                                    - zamknij grę\n  clear                                    - wyczyść konsolę');
     return;
   }
 
   if (cmd === 'lobby' || cmd === 'who') {
     toggleLobbyDrawer();
     cliPrint('Przełączono panel Lobby graczy online.');
-    return;
-  }
-
-  if (cmd === 'room') {
-    const code = parts.slice(1).join('').trim().toUpperCase();
-    window.setActiveGameRoom(code);
-    cliPrint(code ? `Opublikowano kod pokoju w lobby: ${code}` : 'Wyczyszczono kod pokoju w lobby.');
     return;
   }
 
@@ -695,9 +689,20 @@ function launchGame(title, url, mode = 'sidebar', newTab = false) {
   currentActiveGameTitle = title;
   currentActiveGameUrl = url;
   currentActiveRoomCode = '';
+  currentRoomPhase = 'lobby';
+  currentRoomIsFull = false;
   currentActivityStatus = `W grze: ${title}`;
-  ensureRunnerRoomBar();
   syncMyPresenceTrack();
+
+  if (pendingJoinRoomCode) {
+    const codeToSend = pendingJoinRoomCode;
+    pendingJoinRoomCode = '';
+    gameIframe.addEventListener('load', () => {
+      try {
+        gameIframe.contentWindow?.postMessage({ type: 'HUB_JOIN_ROOM', roomCode: codeToSend }, '*');
+      } catch (_) {}
+    }, { once: true });
+  }
 
   if (mode === 'fullscreen') {
     appLayout.classList.add('fullscreen-mode');
@@ -715,6 +720,9 @@ function closeGame() {
   currentActiveGameTitle = '';
   currentActiveGameUrl = '';
   currentActiveRoomCode = '';
+  currentRoomPhase = 'lobby';
+  currentRoomIsFull = false;
+  pendingJoinRoomCode = '';
   currentActivityStatus = 'W hubie';
   syncMyPresenceTrack();
 }
@@ -923,10 +931,10 @@ window.saveGameScore = async function(gameId, mode, result, score, meta = {}) {
 };
 
 // =========================================================
-// 10. LOBBY ONLINE, KODY POKOJÓW I ZAPROSZENIA (REALTIME)
+// 10. LOBBY ONLINE, KODY POKOJÓW (POSTMESSAGE) I ZAPROSZENIA
 // =========================================================
 let lobbyChannel = null;
-let lobbyOnlineMap = {}; // userId -> { loggedIn, userId, nick, status, gameTitle, gameUrl, roomCode, updatedAt }
+let lobbyOnlineMap = {};
 let isLobbyDrawerOpen = false;
 const presenceKey = 'guest_' + Math.random().toString(36).slice(2, 10);
 
@@ -936,7 +944,6 @@ function escapeHtmlHub(str) {
   }[m]));
 }
 
-// Pobiera lokalne gry z załadowanego data/games.json (z wyłączeniem narzędzi)
 function getInvitableGamesList() {
   const excludedIds = new Set(['leaderboard', 'feedback']);
   const localGames = loadedGamesCache.filter(g => {
@@ -958,72 +965,32 @@ function getInvitableGamesList() {
   ];
 }
 
-// Pasek szybkiego udostępniania kodu pokoju nad uruchomioną grą
-function ensureRunnerRoomBar() {
-  const runnerControls = document.querySelector('.runner-controls');
-  if (!runnerControls) return;
-
-  let roomWrap = document.getElementById('runner-room-share');
-  if (!roomWrap) {
-    roomWrap = document.createElement('div');
-    roomWrap.id = 'runner-room-share';
-    roomWrap.style.cssText = 'display:inline-flex;align-items:center;gap:6px;';
-    roomWrap.innerHTML = `
-      <input
-        type="text"
-        id="hub-room-code-input"
-        maxlength="16"
-        placeholder="Kod gry (np. IIRZ5)"
-        title="Wpisz kod pokoju z gry, aby inni widzieli go w Lobby pod Twoim nickiem"
-        style="width:145px;padding:6px 10px;border-radius:8px;border:1px solid rgba(56,189,248,0.35);background:rgba(0,0,0,0.45);color:#f8fafc;font-size:0.82rem;text-transform:uppercase;outline:none;"
-      />
-      <button type="button" class="btn-ghost" id="btn-share-room-code" title="Pokaż ten kod pokoju w Lobby">📢 Pokaż w Lobby</button>
-    `;
-    runnerControls.insertBefore(roomWrap, runnerControls.firstChild);
-
-    const inputEl = roomWrap.querySelector('#hub-room-code-input');
-    const shareBtn = roomWrap.querySelector('#btn-share-room-code');
-
-    const publish = () => {
-      const code = (inputEl.value || '').trim().toUpperCase();
-      window.setActiveGameRoom(code);
-      showHubToast(code
-        ? `Kod pokoju <strong>${escapeHtmlHub(code)}</strong> jest teraz widoczny w Lobby pod Twoim nickiem!`
-        : 'Usunięto kod pokoju z Lobby.');
-    };
-
-    shareBtn.addEventListener('click', publish);
-    inputEl.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') publish();
-    });
-  }
-
-  const inputEl = document.getElementById('hub-room-code-input');
-  if (inputEl) {
-    inputEl.value = currentActiveRoomCode || '';
-  }
-}
-
-// Funkcja dostępna dla wszystkich gier w iframe (np. window.parent.setActiveGameRoom('IIRZ5'))
-window.setActiveGameRoom = async function(roomCode, customGameTitle = '') {
+// Wywoływane przez postMessage z gry po utworzeniu pokoju lub dołączeniu do niego
+window.setActiveGameRoom = async function(roomCode, options = {}) {
+  const opts = typeof options === 'string' ? { gameTitle: options } : (options || {});
   currentActiveRoomCode = String(roomCode || '').trim().toUpperCase().slice(0, 16);
-  if (customGameTitle) {
-    currentActiveGameTitle = customGameTitle;
-    currentActivityStatus = `W grze: ${customGameTitle}`;
+  if (opts.gameTitle) {
+    currentActiveGameTitle = opts.gameTitle;
+    currentActivityStatus = `W grze: ${opts.gameTitle}`;
   }
-  const inputEl = document.getElementById('hub-room-code-input');
-  if (inputEl && inputEl.value !== currentActiveRoomCode) {
-    inputEl.value = currentActiveRoomCode;
+  if (opts.phase === 'playing' || opts.phase === 'lobby') {
+    currentRoomPhase = opts.phase;
+  }
+  if (typeof opts.isFull === 'boolean') {
+    currentRoomIsFull = opts.isFull;
   }
   await syncMyPresenceTrack();
 };
 
-// Nasłuchiwanie postMessage z gier w iframe
 window.addEventListener('message', (event) => {
   const data = event?.data;
   if (!data || typeof data !== 'object') return;
   if (data.type === 'HUB_ROOM_UPDATE') {
-    window.setActiveGameRoom(data.roomCode || '', data.gameTitle || '');
+    window.setActiveGameRoom(data.roomCode || '', {
+      gameTitle: data.gameTitle || '',
+      phase: data.phase,
+      isFull: data.isFull
+    });
   }
 });
 
@@ -1038,6 +1005,8 @@ async function syncMyPresenceTrack() {
       gameTitle: currentActiveGameTitle,
       gameUrl: currentActiveGameUrl,
       roomCode: currentActiveRoomCode,
+      roomPhase: currentRoomPhase,
+      roomIsFull: currentRoomIsFull,
       updatedAt: Date.now()
     });
   } catch (_) {}
@@ -1112,13 +1081,19 @@ window.joinPlayerActiveRoom = async function(targetUserId) {
   const p = lobbyOnlineMap[targetUserId];
   if (!p || !p.gameUrl) return;
 
+  if (p.roomIsFull) {
+    showHubToast('Ten pokój jest już pełny.');
+    return;
+  }
+
   if (p.roomCode && navigator.clipboard) {
     try { await navigator.clipboard.writeText(p.roomCode); } catch (_) {}
   }
 
+  pendingJoinRoomCode = p.roomCode || '';
   launchGame(p.gameTitle || 'Gra', p.gameUrl, 'sidebar', false);
   if (p.roomCode) {
-    showHubToast(`Skopiowano kod pokoju <strong>${escapeHtmlHub(p.roomCode)}</strong> do schowka — wklej go w grze!`);
+    showHubToast(`Dołączanie do pokoju <strong>${escapeHtmlHub(p.roomCode)}</strong> (kod skopiowano do schowka).`);
   }
 };
 
@@ -1133,7 +1108,7 @@ function renderLobbyDrawer() {
         <button type="button" class="btn-ghost" onclick="toggleLobbyDrawer(false)">✕ Zamknij</button>
       </div>
       <p style="margin:0;color:var(--text-secondary);font-size:0.88rem;">
-        Zaloguj się (przez Discord lub e-mail), aby widzieć graczy online, kody aktywnych pokojów i wysyłać zaproszenia.
+        Zaloguj się (przez Discord lub e-mail), aby widzieć graczy online, aktywne pokoje i wysyłać zaproszenia.
       </p>
     `;
     return;
@@ -1149,12 +1124,17 @@ function renderLobbyDrawer() {
     ? players.map(p => {
         const isMe = p.userId === currentUserId;
         const hasRoom = Boolean(p.roomCode && p.gameTitle);
+        const phaseLabel = p.roomIsFull
+          ? 'Pełny'
+          : (p.roomPhase === 'playing' ? 'W trakcie gry' : 'W lobby');
+
+        const canJoin = !isMe && !p.roomIsFull && p.roomPhase !== 'playing';
         const roomBadgeHtml = hasRoom ? `
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:8px;background:rgba(52,211,153,0.12);border:1px solid rgba(52,211,153,0.35);font-size:0.8rem;">
             <span style="color:#34d399;font-weight:700;">
-              🎮 ${escapeHtmlHub(p.gameTitle)}: ${escapeHtmlHub(p.roomCode)}
+              🎮 ${escapeHtmlHub(p.gameTitle)}: ${escapeHtmlHub(p.roomCode)} <small style="opacity:0.8;">(${phaseLabel})</small>
             </span>
-            ${isMe ? '' : `<button type="button" class="btn-invite-send" onclick="joinPlayerActiveRoom('${escapeHtmlHub(p.userId)}')">Dołącz</button>`}
+            ${canJoin ? `<button type="button" class="btn-invite-send" onclick="joinPlayerActiveRoom('${escapeHtmlHub(p.userId)}')">Dołącz</button>` : ''}
           </div>
         ` : '';
 
@@ -1214,10 +1194,10 @@ window.sendGameInvite = async function(targetUserId) {
     launchGame(gameObj.title, gameObj.url, 'sidebar', false);
   }
 
-  showHubToast(`Wysłano zaproszenie do gry <strong>${escapeHtmlHub(gameObj.title)}</strong>! Utwórz pokój i wpisz jego kod na górnym pasku gry, aby pojawił się w Lobby.`);
+  showHubToast(`Wysłano zaproszenie do gry <strong>${escapeHtmlHub(gameObj.title)}</strong>!`);
 };
 
-function showHubToast(htmlMessage, durationMs = 7000) {
+function showHubToast(htmlMessage, durationMs = 5000) {
   let stack = document.getElementById('invite-toast-stack');
   if (!stack) {
     stack = document.createElement('div');
@@ -1259,8 +1239,8 @@ function showIncomingInviteToast(invite) {
     if (invite.roomCode && navigator.clipboard) {
       try { await navigator.clipboard.writeText(invite.roomCode); } catch (_) {}
     }
+    pendingJoinRoomCode = invite.roomCode || '';
     launchGame(invite.gameTitle, invite.gameUrl, 'sidebar', false);
-    toggleLobbyDrawer(true);
     toast.remove();
   });
 
