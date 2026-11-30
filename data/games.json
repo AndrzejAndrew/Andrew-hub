@@ -172,5 +172,17 @@
     "mode": "sidebar",
     "url": "./games/kalambury/index.html",
     "featured": false
+  },
+  {
+    "id": "breaker",
+    "title": "Pulse Breaker",
+    "description": "Zręcznościowe odbijanie piłki z kontrolą kąta na paletce, pancernymi blokami, kapsułami i mnożnikiem combo.",
+    "category": "arcade",
+    "tag": "Arcade / Combo",
+    "tagColor": "cyan",
+    "span": "span-1x1",
+    "mode": "sidebar",
+    "url": "./games/breaker/index.html",
+    "featured": false
   }
 ]
