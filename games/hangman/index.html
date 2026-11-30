@@ -607,15 +607,45 @@
     document.getElementById('custom-phrase-box').classList.toggle('hidden', !isCustom);
   }
 
-  async function init() {
+  async function resolveHubPlayerNick(db, session, fallback = 'Gracz') {
+    try {
+      const parentNick = window.parent?.currentPlayerNick;
+      if (parentNick && String(parentNick).trim() && String(parentNick).trim() !== 'Gracz') {
+        return String(parentNick).trim().slice(0, 24);
+      }
+    } catch (_) {}
+
+    if (session?.user && db) {
+      try {
+        const { data } = await db
+          .from('profiles')
+          .select('nick')
+          .eq('user_id', session.user.id)
+          .maybeSingle();
+        if (data?.nick && String(data.nick).trim()) {
+          return String(data.nick).trim().slice(0, 24);
+        }
+      } catch (_) {}
+
+      const meta = session.user.user_metadata || {};
+      const mNick = meta.custom_claims?.global_name || meta.full_name || meta.name || meta.nick;
+      if (mNick && String(mNick).trim()) {
+        return String(mNick).trim().slice(0, 24);
+      }
+    }
+
+    return fallback;
+  }
+ async function init() {
     const { data: { session } } = await dbClient.auth.getSession();
     if (session && session.user) {
       currentUser = session.user;
-      const base = currentUser.email.split('@')[0];
-      userNick = base.charAt(0).toUpperCase() + base.slice(1);
+      userNick = await resolveHubPlayerNick(dbClient, session, 'Gracz');
       document.getElementById('hm-nick').value = userNick;
       document.getElementById('hm-auth-status').textContent = 'Zalogowano jako: ' + userNick;
     } else {
+      userNick = await resolveHubPlayerNick(dbClient, null, 'Gracz');
+      document.getElementById('hm-nick').value = userNick;
       document.getElementById('hm-auth-status').textContent = 'Zaloguj się w Andrew-hub, aby grać w Wisielca.';
     }
   }
