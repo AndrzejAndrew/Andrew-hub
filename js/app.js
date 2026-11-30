@@ -14,7 +14,7 @@ let currentActivityStatus = 'W hubie';
 let currentActiveGameTitle = '';
 let currentActiveGameUrl = '';
 let currentActiveRoomCode = '';
-let currentRoomPhase = 'lobby'; // 'lobby' | 'playing'
+let currentRoomPhase = 'lobby';
 let currentRoomIsFull = false;
 let pendingJoinRoomCode = '';
 
@@ -685,13 +685,14 @@ function launchGame(title, url, mode = 'sidebar', newTab = false) {
   gameRunner.classList.remove('hidden');
   activeGameTitle.textContent = title;
   gameIframe.src = url;
-  bindRoomEventsOnIframeLoad();
+
   currentActiveGameTitle = title;
   currentActiveGameUrl = url;
   currentActiveRoomCode = '';
   currentRoomPhase = 'lobby';
   currentRoomIsFull = false;
   currentActivityStatus = `W grze: ${title}`;
+  ensureRunnerRoomBar();
   syncMyPresenceTrack();
 
   if (pendingJoinRoomCode) {
@@ -931,7 +932,7 @@ window.saveGameScore = async function(gameId, mode, result, score, meta = {}) {
 };
 
 // =========================================================
-// 10. LOBBY ONLINE, KODY POKOJÓW (POSTMESSAGE) I ZAPROSZENIA
+// 10. LOBBY ONLINE, KODY POKOJÓW I ZAPROSZENIA (REALTIME)
 // =========================================================
 let lobbyChannel = null;
 let lobbyOnlineMap = {};
@@ -975,49 +976,49 @@ function getInvitableGamesList() {
   ];
 }
 
-function bindRoomEventsOnIframeLoad() {
-  if (!gameIframe) return;
-  gameIframe.addEventListener('load', () => {
-    try {
-      const doc = gameIframe.contentDocument;
-      if (!doc || doc.dataset.hubRoomBound === '1') return;
-      doc.dataset.hubRoomBound = '1';
+// Czytelny pasek na górze ramki gry z jasnym komunikatem dla gracza
+function ensureRunnerRoomBar() {
+  const runnerControls = document.querySelector('.runner-controls');
+  if (!runnerControls) return;
 
-      doc.addEventListener('click', (ev) => {
-        const btn = ev.target.closest('button');
-        if (!btn) return;
-        const label = (btn.textContent || '').toLowerCase();
-        if (!/(utwórz|stwórz|nowy|dołącz|join|create|start)/i.test(label)) return;
+  let roomWrap = document.getElementById('runner-room-share');
+  if (!roomWrap) {
+    roomWrap = document.createElement('div');
+    roomWrap.id = 'runner-room-share';
+    roomWrap.style.cssText = 'display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;';
+    roomWrap.innerHTML = `
+      <input
+        type="text"
+        id="hub-room-code-input"
+        maxlength="16"
+        placeholder="Tu wpisz kod gry, by przekazać zaproszenie z lobby..."
+        style="width:310px;max-width:65vw;padding:6px 10px;border-radius:8px;border:1px solid rgba(52,211,153,0.45);background:rgba(0,0,0,0.45);color:#f8fafc;font-size:0.8rem;text-transform:uppercase;outline:none;"
+      />
+      <button type="button" class="btn-invite-send" id="btn-share-room-code">Pokaż w lobby</button>
+    `;
+    runnerControls.insertBefore(roomWrap, runnerControls.firstChild);
 
-        setTimeout(() => {
-          try {
-            const inputs = Array.from(doc.querySelectorAll('input'));
-            const codeInput = inputs.find(i =>
-              /kod|room|pokój|pokoj/i.test((i.placeholder || '') + (i.id || '') + (i.name || ''))
-            );
-            let detectedCode = codeInput ? (codeInput.value || '').trim().toUpperCase() : '';
+    const inputEl = roomWrap.querySelector('#hub-room-code-input');
+    const shareBtn = roomWrap.querySelector('#btn-share-room-code');
 
-            if (!detectedCode) {
-              const codeNodes = Array.from(doc.querySelectorAll('.room-code, [data-room], code, strong, b, span, div'));
-              for (const node of codeNodes) {
-                if (node.children.length > 0) continue;
-                const txt = (node.textContent || '').trim();
-                const m = txt.match(/^(?:kod(?:\s+pokoju|\s+gry)?[:\s-]*)?([A-Z0-9]{4,8})$/i);
-                if (m && !['GRAJ', 'START', 'QUIZ', 'STATKI', 'LOBBY', 'NICK', 'DOŁĄCZ', 'DOLACZ', 'UTWÓRZ', 'UTWORZ'].includes(m[1].toUpperCase())) {
-                  detectedCode = m[1].toUpperCase();
-                  break;
-                }
-              }
-            }
+    const publish = () => {
+      const code = (inputEl.value || '').trim().toUpperCase();
+      window.setActiveGameRoom(code);
+      showHubToast(code
+        ? `Kod gry <strong>${escapeHtmlHub(code)}</strong> został dodany pod Twoim nickiem w lobby.`
+        : 'Usunięto kod gry z lobby.');
+    };
 
-            if (detectedCode && detectedCode !== currentActiveRoomCode) {
-              window.setActiveGameRoom(detectedCode);
-            }
-          } catch (_) {}
-        }, 250);
-      }, true);
-    } catch (_) {}
-  }, { once: true });
+    shareBtn.addEventListener('click', publish);
+    inputEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') publish();
+    });
+  }
+
+  const inputEl = document.getElementById('hub-room-code-input');
+  if (inputEl) {
+    inputEl.value = currentActiveRoomCode || '';
+  }
 }
 
 window.setActiveGameRoom = async function(roomCode, options = {}) {
@@ -1032,6 +1033,10 @@ window.setActiveGameRoom = async function(roomCode, options = {}) {
   }
   if (typeof opts.isFull === 'boolean') {
     currentRoomIsFull = opts.isFull;
+  }
+  const inputEl = document.getElementById('hub-room-code-input');
+  if (inputEl && inputEl.value !== currentActiveRoomCode) {
+    inputEl.value = currentActiveRoomCode;
   }
   await syncMyPresenceTrack();
 };
