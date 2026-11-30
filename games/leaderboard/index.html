@@ -231,6 +231,8 @@
           <button class="pill-btn" data-game="memory" onclick="setGameFilter('memory')">Pamięć</button>
           <button class="pill-btn" data-game="space_impact" onclick="setGameFilter('space_impact')">Space Impact</button>
           <button class="pill-btn" data-game="kalambury" onclick="setGameFilter('kalambury')">Kalambury</button>
+          <button class="pill-btn" data-game="breaker" onclick="setGameFilter('breaker')">Pulse Breaker</button>
+        </div>
         </div>
       </div>
 
@@ -352,6 +354,7 @@
     memory: 'Sekwencja Pamięci',
     space_impact: 'Space Impact',
     kalambury: 'Kalambury Realtime'
+    breaker: 'Pulse Breaker'
   };
 
   let currentUser = null;
@@ -388,8 +391,11 @@
       }
 
       currentUser = session.user;
+      const parentNick = window.parent?.currentPlayerNick;
       const base = (currentUser.email || 'gracz').split('@')[0];
-      currentNick = base.charAt(0).toUpperCase() + base.slice(1);
+      currentNick = (parentNick && String(parentNick).trim() && String(parentNick).trim() !== 'Gracz')
+        ? String(parentNick).trim()
+        : (base.charAt(0).toUpperCase() + base.slice(1));
       selectedProfileUserId = currentUser.id;
       selectedProfileNick = currentNick;
 
@@ -618,12 +624,12 @@
       </div>
     `;
 
-    const gameIds = ['quiz', 'papersoccer', 'hangman', 'statki', 'tictactoe', 'snake', 'memory', 'space_impact', 'kalambury'];
+    const gameIds = ['quiz', 'papersoccer', 'hangman', 'statki', 'tictactoe', 'snake', 'memory', 'space_impact', 'kalambury', 'breaker'];
     document.getElementById('profile-games-tbody').innerHTML = gameIds.map(gid => {
       const st = aggregateStats(playerRows.filter(r => r.game_id === gid));
       return `
         <tr>
-          <td><strong>${GAME_LABELS[gid]}</strong></td>
+          <td><strong>${GAME_LABELS[gid] || gid}</strong></td>
           <td>${st.games}</td>
           <td style="color:#34d399;">${st.wins}</td>
           <td style="color:#fda4af;">${st.losses}</td>
