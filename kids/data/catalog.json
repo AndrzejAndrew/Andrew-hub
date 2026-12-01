@@ -94,6 +94,30 @@
       "title": "Brakująca Liczba",
       "description": "Zgadnij, jakiej liczby brakuje w dodawaniu lub odejmowaniu.",
       "script": "./js/games/missing-num.js"
+    },
+    {
+      "id": "size-compare",
+      "age": "toddler",
+      "emoji": "🐘",
+      "title": "Duży czy Mały?",
+      "description": "Wskaż duży lub mały obrazek na spokojnej planszy.",
+      "script": "./js/games/size-compare.js"
+    },
+    {
+      "id": "odd-one-out",
+      "age": "preschool",
+      "emoji": "🔍",
+      "title": "Co tu nie pasuje?",
+      "description": "Znajdź obrazek, który nie należy do tej samej grupy.",
+      "script": "./js/games/odd-one-out.js"
+    },
+    {
+      "id": "clock",
+      "age": "school",
+      "emoji": "🕒",
+      "title": "Zegar Wskazówkowy",
+      "description": "Odczytuj pełne godziny i wpół do z tarczy zegara.",
+      "script": "./js/games/clock.js"
     }
   ]
 }
