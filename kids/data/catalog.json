@@ -32,6 +32,14 @@
       "script": "./js/games/balloons.js"
     },
     {
+      "id": "shapes",
+      "age": "toddler",
+      "emoji": "🔺",
+      "title": "Kształty i Cienie",
+      "description": "Dopasuj figurę do właściwego kształtu.",
+      "script": "./js/games/shapes.js"
+    },
+    {
       "id": "counting",
       "age": "preschool",
       "emoji": "🐞",
@@ -40,12 +48,28 @@
       "script": "./js/games/counting.js"
     },
     {
+      "id": "first-letter",
+      "age": "preschool",
+      "emoji": "🔤",
+      "title": "Pierwsza Litera",
+      "description": "Wskaż literę, na którą zaczyna się obrazek.",
+      "script": "./js/games/first-letter.js"
+    },
+    {
       "id": "add-sub",
       "age": "school",
       "emoji": "➕",
       "title": "Dodawanie i Odejmowanie",
       "description": "Ćwicz działania do 20 lub do 100 we własnym tempie.",
       "script": "./js/games/add-sub.js"
+    },
+    {
+      "id": "mult-table",
+      "age": "school",
+      "emoji": "✖️",
+      "title": "Tabliczka Mnożenia",
+      "description": "Ćwicz mnożenie po kolei: ×2, ×3, ×4, ×5 lub mix.",
+      "script": "./js/games/mult-table.js"
     }
   ]
 }
