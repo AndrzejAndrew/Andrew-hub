@@ -1,0 +1,51 @@
+{
+  "ages": [
+    {
+      "id": "toddler",
+      "emoji": "🐣",
+      "badge": "1,5 – 3 lata",
+      "title": "Kolory i Zabawa",
+      "description": "Duże elementy, spokojne animacje i podpowiedzi głosowe."
+    },
+    {
+      "id": "preschool",
+      "emoji": "🦊",
+      "badge": "4 – 6 lat",
+      "title": "Liczenie i Słowa",
+      "description": "Pierwsze cyfry, liczenie na łące i spostrzegawczość."
+    },
+    {
+      "id": "school",
+      "emoji": "🦉",
+      "badge": "7 – 9 lat",
+      "title": "Matematyka",
+      "description": "Spokojne liczenie bez zegara i bez kar za błędy."
+    }
+  ],
+  "games": [
+    {
+      "id": "balloons",
+      "age": "toddler",
+      "emoji": "🎈",
+      "title": "Kolorowe Balony",
+      "description": "Dotknij balonu we wskazanym kolorze.",
+      "script": "./js/games/balloons.js"
+    },
+    {
+      "id": "counting",
+      "age": "preschool",
+      "emoji": "🐞",
+      "title": "Policz na Łące",
+      "description": "Policz elementy od 1 do 10 i wskaż cyfrę.",
+      "script": "./js/games/counting.js"
+    },
+    {
+      "id": "add-sub",
+      "age": "school",
+      "emoji": "➕",
+      "title": "Dodawanie i Odejmowanie",
+      "description": "Ćwicz działania do 20 lub do 100 we własnym tempie.",
+      "script": "./js/games/add-sub.js"
+    }
+  ]
+}
