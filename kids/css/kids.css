@@ -430,3 +430,45 @@ body {
   from { transform: translateY(0); }
   to { transform: translateY(-8px); }
 }
+.info-chip {
+  display: inline-block;
+  background: #f1f5f9;
+  border: 2px solid #cbd5e1;
+  color: #1e293b;
+  font-weight: 800;
+  padding: 6px 14px;
+  border-radius: 14px;
+  font-size: 1rem;
+  margin-bottom: 10px;
+}
+
+.day-pill-btn {
+  min-width: 145px;
+  padding: 14px 18px;
+  font-size: 1.35rem;
+}
+
+.thermo-track {
+  width: 24px;
+  height: 150px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  border: 3px solid #64748b;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+}
+
+.thermo-fill {
+  width: 100%;
+  transition: height 0.35s ease, background-color 0.35s ease;
+}
+
+.effect-banner {
+  font-size: 1.15rem;
+  font-weight: 800;
+  padding: 8px 16px;
+  border-radius: 16px;
+  margin-bottom: 12px;
+}
