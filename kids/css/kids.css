@@ -1,0 +1,432 @@
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: 'Nunito', 'Comic Sans MS', 'Segoe UI', system-ui, sans-serif;
+  background: linear-gradient(180deg, #e0f2fe 0%, #fef9c3 55%, #dcfce7 100%);
+  color: #1e293b;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* GÓRNY PASEK */
+.kids-topbar {
+  width: 100%;
+  max-width: 940px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 3px solid #bae6fd;
+  border-radius: 24px;
+  padding: 10px 18px;
+  box-shadow: 0 8px 20px rgba(14, 116, 144, 0.08);
+  margin-bottom: 18px;
+}
+
+.kids-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #0369a1;
+  cursor: pointer;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.kid-pill-btn {
+  border: 3px solid #fde047;
+  background: #fef08a;
+  color: #854d0e;
+  font-weight: 800;
+  font-size: 0.95rem;
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.kid-pill-btn:active {
+  transform: scale(0.96);
+}
+
+.kid-pill-btn.sound-btn {
+  border-color: #7dd3fc;
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.parent-exit-btn {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid #cbd5e1;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.parent-exit-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0%;
+  background: rgba(56, 189, 248, 0.28);
+  pointer-events: none;
+  transition: width 0.05s linear;
+}
+
+/* KONTENER */
+.kids-container {
+  width: 100%;
+  max-width: 940px;
+  flex: 1;
+}
+
+.welcome-banner {
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.welcome-banner h1 {
+  margin: 0 0 6px 0;
+  font-size: 1.95rem;
+  color: #0f172a;
+}
+
+.welcome-banner p {
+  margin: 0;
+  font-size: 1.02rem;
+  color: #475569;
+}
+
+/* KARTY WIEKU I GIER */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 16px;
+}
+
+.kid-card {
+  background: #ffffff;
+  border-radius: 26px;
+  padding: 22px 18px;
+  text-align: center;
+  cursor: pointer;
+  border: 4px solid #bae6fd;
+  box-shadow: 0 10px 22px rgba(15, 23, 42, 0.06);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.kid-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 28px rgba(15, 23, 42, 0.1);
+}
+
+.kid-card.toddler {
+  border-color: #f9a8d4;
+  background: linear-gradient(180deg, #fff 65%, #fdf2f8 100%);
+}
+
+.kid-card.preschool {
+  border-color: #86efac;
+  background: linear-gradient(180deg, #fff 65%, #f0fdf4 100%);
+}
+
+.kid-card.school {
+  border-color: #93c5fd;
+  background: linear-gradient(180deg, #fff 65%, #eff6ff 100%);
+}
+
+.card-emoji {
+  font-size: 3.4rem;
+  line-height: 1.1;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.age-pill {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  background: #e0f2fe;
+  color: #0369a1;
+  margin-bottom: 6px;
+}
+
+.kid-card h2,
+.kid-card h3 {
+  margin: 4px 0 6px 0;
+  font-size: 1.28rem;
+}
+
+.kid-card p {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.92rem;
+  line-height: 1.38;
+}
+
+/* SCENA GRY */
+.game-stage {
+  background: rgba(255, 255, 255, 0.93);
+  border: 4px solid #bae6fd;
+  border-radius: 30px;
+  padding: 20px;
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.08);
+  text-align: center;
+}
+
+.stage-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.back-btn {
+  background: #f1f5f9;
+  border: 3px solid #cbd5e1;
+  color: #334155;
+  font-weight: 800;
+  font-size: 0.92rem;
+  padding: 8px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.stars-track {
+  display: flex;
+  gap: 6px;
+  font-size: 1.55rem;
+}
+
+.star-slot {
+  opacity: 0.25;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.star-slot.earned {
+  opacity: 1;
+  transform: scale(1.15);
+}
+
+.prompt-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: #f0f9ff;
+  border: 3px solid #7dd3fc;
+  border-radius: 22px;
+  padding: 10px 20px;
+  margin-bottom: 16px;
+  cursor: pointer;
+}
+
+.prompt-text {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #0c4a6e;
+}
+
+/* ELEMENTY GIER */
+.balloon-arena {
+  position: relative;
+  width: 100%;
+  height: 350px;
+  background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 100%);
+  border-radius: 24px;
+  overflow: hidden;
+  border: 3px solid #7dd3fc;
+}
+
+.balloon-btn {
+  position: absolute;
+  width: 94px;
+  height: 112px;
+  border-radius: 50% 50% 48% 48%;
+  border: 4px solid rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.9rem;
+  box-shadow: inset -10px -12px 0 rgba(0, 0, 0, 0.12), 0 10px 18px rgba(0, 0, 0, 0.12);
+  transition: transform 0.15s ease, opacity 0.2s ease;
+}
+
+.balloon-btn::after {
+  content: '';
+  position: absolute;
+  bottom: -24px;
+  left: 50%;
+  width: 3px;
+  height: 24px;
+  background: rgba(71, 85, 105, 0.5);
+}
+
+.items-meadow {
+  min-height: 170px;
+  background: #f0fdf4;
+  border: 3px dashed #86efac;
+  border-radius: 24px;
+  padding: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.count-item {
+  font-size: 3rem;
+  animation: popIn 0.25s ease;
+}
+
+.range-switch {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.range-btn {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 2px solid #93c5fd;
+  background: #fff;
+  color: #1d4ed8;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.range-btn.active {
+  background: #3b82f6;
+  color: #fff;
+}
+
+.math-equation {
+  font-size: 2.8rem;
+  font-weight: 900;
+  color: #1e3a8a;
+  background: #eff6ff;
+  border: 3px solid #93c5fd;
+  border-radius: 24px;
+  padding: 20px 28px;
+  margin: 0 auto 18px auto;
+  max-width: 420px;
+}
+
+.answers-row {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.ans-btn {
+  min-width: 105px;
+  padding: 16px 24px;
+  font-size: 1.9rem;
+  font-weight: 900;
+  border-radius: 22px;
+  border: 4px solid #7dd3fc;
+  background: #ffffff;
+  color: #0f172a;
+  cursor: pointer;
+  box-shadow: 0 6px 0 #bae6fd;
+  transition: transform 0.12s ease, opacity 0.2s ease;
+}
+
+.ans-btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #bae6fd;
+}
+
+.ans-btn.dimmed {
+  opacity: 0.32;
+  pointer-events: none;
+}
+
+.ans-btn.correct-flash {
+  background: #bbf7d0;
+  border-color: #22c55e;
+  box-shadow: 0 6px 0 #4ade80;
+}
+
+/* NAGRODA I ALBUM */
+.reward-card {
+  padding: 24px;
+  background: linear-gradient(180deg, #fefce8 0%, #fef08a 100%);
+  border: 4px solid #facc15;
+  border-radius: 28px;
+  max-width: 430px;
+  margin: 10px auto;
+}
+
+.reward-sticker {
+  font-size: 4.8rem;
+  margin: 10px 0;
+  display: block;
+  animation: bounce 0.8s ease infinite alternate;
+}
+
+.album-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.sticker-slot {
+  background: #fff;
+  border: 3px solid #fde047;
+  border-radius: 18px;
+  padding: 12px 6px;
+  font-size: 2.2rem;
+  text-align: center;
+}
+
+.sticker-slot.locked {
+  opacity: 0.3;
+  filter: grayscale(1);
+}
+
+@keyframes popIn {
+  from { transform: scale(0.5); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes bounce {
+  from { transform: translateY(0); }
+  to { transform: translateY(-8px); }
+}
