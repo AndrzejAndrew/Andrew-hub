@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Strefa Dziecka // Andrew Hub</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Nunito', 'Comic Sans MS', 'Segoe UI', system-ui, sans-serif;
+      background: linear-gradient(180deg, #e0f2fe 0%, #fef9c3 55%, #dcfce7 100%);
+      color: #1e293b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+    }
+
+    /* GÓRNY PASEK */
+    .kids-topbar {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 3px solid #bae6fd;
+      border-radius: 24px;
+      padding: 10px 18px;
+      box-shadow: 0 8px 20px rgba(14, 116, 144, 0.08);
+      margin-bottom: 18px;
+    }
+    .kids-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #0369a1;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .kid-pill-btn {
+      border: 3px solid #fde047;
+      background: #fef08a;
+      color: #854d0e;
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .kid-pill-btn:active { transform: scale(0.96); }
+    .kid-pill-btn.sound-btn {
+      border-color: #7dd3fc;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+    .parent-exit-btn {
+      position: relative;
+      overflow: hidden;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      color: #64748b;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .parent-exit-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: rgba(56, 189, 248, 0.28);
+      pointer-events: none;
+      transition: width 0.05s linear;
+    }
+
+    /* KONTENER GŁÓWNY */
+    .kids-container {
+      width: 100%;
+      max-width: 920px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .hidden { display: none !important; }
+
+    /* EKRAN WYBORU WIEKU */
+    .welcome-banner {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .welcome-banner h1 {
+      margin: 0 0 6px 0;
+      font-size: 2rem;
+      color: #0f172a;
+    }
+    .welcome-banner p {
+      margin: 0;
+      font-size: 1.05rem;
+      color: #475569;
+    }
+    .age-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin-top: 8px;
+    }
+    .age-card {
+      background: #ffffff;
+      border-radius: 28px;
+      padding: 24px 20px;
+      text-align: center;
+      cursor: pointer;
+      border: 4px solid #bae6fd;
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.06);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .age-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 30px rgba(15, 23, 42, 0.1);
+    }
+    .age-card.toddler { border-color: #f9a8d4; background: linear-gradient(180deg, #fff 65%, #fdf2f8 100%); }
+    .age-card.preschool { border-color: #86efac; background: linear-gradient(180deg, #fff 65%, #f0fdf4 100%); }
+    .age-card.school { border-color: #93c5fd; background: linear-gradient(180deg, #fff 65%, #eff6ff 100%); }
+    .age-emoji {
+      font-size: 4rem;
+      line-height: 1.1;
+      margin-bottom: 10px;
+      display: block;
+    }
+    .age-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .toddler .age-badge { background: #fce7f3; color: #be185d; }
+    .preschool .age-badge { background: #dcfce7; color: #15803d; }
+    .school .age-badge { background: #dbeafe; color: #1d4ed8; }
+    .age-card h2 {
+      margin: 4px 0 8px 0;
+      font-size: 1.4rem;
+    }
+    .age-card p {
+      margin: 0;
+      color: #64748b;
+      font-size: 0.95rem;
+      line-height: 1.4;
+    }
+
+    /* EKRAN GRY */
+    .game-stage {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.92);
+      border: 4px solid #bae6fd;
+      border-radius: 30px;
+      padding: 20px;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.08);
+      text-align: center;
+    }
+    .stage-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .back-home-btn {
+      background: #f1f5f9;
+      border: 3px solid #cbd5e1;
+      color: #334155;
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .stars-track {
+      display: flex;
+      gap: 6px;
+      font-size: 1.6rem;
+    }
+    .star-slot {
+      opacity: 0.25;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+    .star-slot.earned {
+      opacity: 1;
+      transform: scale(1.15);
+    }
+
+    .prompt-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: #f0f9ff;
+      border: 3px solid #7dd3fc;
+      border-radius: 22px;
+      padding: 12px 22px;
+      margin-bottom: 18px;
+      cursor: pointer;
+    }
+    .prompt-text {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #0c4a6e;
+    }
+
+    /* GRA 1: BALONY (1.5 - 3 LATA) */
+    .balloon-arena {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 100%);
+      border-radius: 24px;
+      overflow: hidden;
+      border: 3px solid #7dd3fc;
+    }
+    .balloon-btn {
+      position: absolute;
+      width: 96px;
+      height: 114px;
+      border-radius: 50% 50% 48% 48%;
+      border: 4px solid rgba(255, 255, 255, 0.65);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      box-shadow: inset -10px -12px 0 rgba(0, 0, 0, 0.12), 0 10px 18px rgba(0, 0, 0, 0.12);
+      transition: transform 0.15s ease;
+    }
+    .balloon-btn::after {
+      content: '';
+      position: absolute;
+      bottom: -24px;
+      left: 50%;
+      width: 3px;
+      height: 24px;
+      background: rgba(71, 85, 105, 0.5);
+    }
+    .balloon-btn:active { transform: scale(0.92); }
+
+    /* GRA 2: LICZENIE (4 - 6 LATA) */
+    .items-meadow {
+      min-height: 180px;
+      background: #f0fdf4;
+      border: 3px dashed #86efac;
+      border-radius: 24px;
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .count-item {
+      font-size: 3.1rem;
+      animation: popIn 0.25s ease;
+    }
+
+    /* GRA 3: MATEMATYKA (7 - 9 LATA) */
+    .range-switch {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .range-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 2px solid #93c5fd;
+      background: #fff;
+      color: #1d4ed8;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .range-btn.active {
+      background: #3b82f6;
+      color: #fff;
+    }
+    .math-equation {
+      font-size: 3rem;
+      font-weight: 900;
+      color: #1e3a8a;
+      background: #eff6ff;
+      border: 3px solid #93c5fd;
+      border-radius: 24px;
+      padding: 22px 30px;
+      margin: 0 auto 20px auto;
+      max-width: 440px;
+    }
+
+    /* PRZYCISKI ODPOWIEDZI */
+    .answers-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .ans-btn {
+      min-width: 110px;
+      padding: 18px 26px;
+      font-size: 2rem;
+      font-weight: 900;
+      border-radius: 22px;
+      border: 4px solid #7dd3fc;
+      background: #ffffff;
+      color: #0f172a;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #bae6fd;
+      transition: transform 0.12s ease, opacity 0.2s ease;
+    }
+    .ans-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #bae6fd;
+    }
+    .ans-btn.dimmed {
+      opacity: 0.32;
+      pointer-events: none;
+    }
+    .ans-btn.correct-flash {
+      background: #bbf7d0;
+      border-color: #22c55e;
+      box-shadow: 0 6px 0 #4ade80;
+    }
+
+    /* NAGRODA / NAKLEJKA */
+    .reward-card {
+      padding: 24px;
+      background: linear-gradient(180deg, #fefce8 0%, #fef08a 100%);
+      border: 4px solid #facc15;
+      border-radius: 28px;
+      max-width: 440px;
+      margin: 12px auto;
+    }
+    .reward-sticker {
+      font-size: 5rem;
+      margin: 10px 0;
+      display: block;
+      animation: bounce 0.8s ease infinite alternate;
+    }
+    .album-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+      gap: 12px;
+      width: 100%;
+      margin-top: 14px;
+    }
+    .sticker-slot {
+      background: #fff;
+      border: 3px solid #fde047;
+      border-radius: 18px;
+      padding: 12px 6px;
+      font-size: 2.3rem;
+      text-align: center;
+    }
+    .sticker-slot.locked {
+      opacity: 0.3;
+      filter: grayscale(1);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.5); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    @keyframes bounce {
+      from { transform: translateY(0); }
+      to { transform: translateY(-8px); }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="kids-topbar">
+    <div class="kids-brand">
+      <span>🎈</span>
+      <span>Kraina Zabawy i Nauki</span>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="kid-pill-btn sound-btn" id="btn-voice" onclick="toggleVoice()">🔊 Głos: WŁ.</button>
+      <button type="button" class="kid-pill-btn" onclick="openAlbum()">⭐ Moje Naklejki (<span id="sticker-count">0</span>)</button>
+      <button type="button" class="parent-exit-btn" id="btn-parent-exit" title="Przytrzymaj 2 sekundy, aby wrócić do Andrew Hub">
+        <span class="parent-exit-fill" id="exit-fill"></span>
+        <span>🔒 Wyjście (przytrzymaj)</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="kids-container">
+    <!-- EKRAN 1: WYBÓR GRUPY WIEKOWEJ -->
+    <section id="screen-home" style="width:100%;">
+      <div class="welcome-banner">
+        <h1>Cześć! W co się dziś pobawimy?</h1>
+        <p>Wybierz swoją grupę — bez pośpiechu, bez reklam, za to z naklejkami!</p>
+      </div>
+
+      <div class="age-grid">
+        <article class="age-card toddler" onclick="startZone('toddler')">
+          <span class="age-emoji">🐣</span>
+          <span class="age-badge">1,5 – 3 lata</span>
+          <h2>Kolorowe Balony</h2>
+          <p>Słuchaj jaki kolor podpowiada głos i dotykaj latających balonów.</p>
+        </article>
+
+        <article class="age-card preschool" onclick="startZone('preschool')">
+          <span class="age-emoji">🦊</span>
+          <span class="age-badge">4 – 6 lat</span>
+          <h2>Policz na Łące</h2>
+          <p>Policz zwierzątka i owoce od 1 do 10, a potem wskaż właściwą cyfrę.</p>
+        </article>
+
+        <article class="age-card school" onclick="startZone('school')">
+          <span class="age-emoji">🦉</span>
+          <span class="age-badge">7 – 9 lat</span>
+          <h2>Mistrz Liczenia</h2>
+          <p>Spokojne dodawanie i odejmowanie bez tykającego zegara.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- EKRAN 2: SCENA GRY -->
+    <section id="screen-game" class="game-stage hidden">
+      <div class="stage-header">
+        <button type="button" class="back-home-btn" onclick="goHome()">← Wybierz inną grę</button>
+        <div class="stars-track" id="stars-track"></div>
+      </div>
+
+      <div class="prompt-box" onclick="repeatPrompt()" title="Kliknij, aby posłuchać jeszcze raz">
+        <span style="font-size:1.6rem;">🔊</span>
+        <span class="prompt-text" id="prompt-text">Zadanie</span>
+      </div>
+
+      <!-- WIDOK: BALONY -->
+      <div id="mode-toddler" class="hidden">
+        <div class="balloon-arena" id="balloon-arena"></div>
+      </div>
+
+      <!-- WIDOK: LICZENIE -->
+      <div id="mode-preschool" class="hidden">
+        <div class="items-meadow" id="items-meadow"></div>
+        <div class="answers-row" id="preschool-answers"></div>
+      </div>
+
+      <!-- WIDOK: MATEMATYKA -->
+      <div id="mode-school" class="hidden">
+        <div class="range-switch">
+          <button type="button" class="range-btn active" id="rng-20" onclick="setMathRange(20)">Do 20</button>
+          <button type="button" class="range-btn" id="rng-100" onclick="setMathRange(100)">Do 100</button>
+        </div>
+        <div class="math-equation" id="math-equation">4 + 3 = ?</div>
+        <div class="answers-row" id="school-answers"></div>
+      </div>
+
+      <!-- WIDOK: NAGRODA PO 5 ZADANIACH -->
+      <div id="mode-reward" class="hidden">
+        <div class="reward-card">
+          <h2 style="margin:0; color:#854d0e;">Brawo! Zdobywasz naklejkę!</h2>
+          <span class="reward-sticker" id="reward-emoji">🦄</span>
+          <p style="margin:0 0 16px 0; color:#713f12; font-weight:700;">Naklejka trafiła do Twojego albumu.</p>
+          <button type="button" class="kid-pill-btn" style="font-size:1.1rem; padding:12px 24px;" onclick="continueCurrentZone()">Gram dalej! ▶</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- EKRAN 3: ALBUM NAKLEJEK -->
+    <section id="screen-album" class="game-stage hidden">
+      <div class="stage-header">
+        <button type="button" class="back-home-btn" onclick="goHome()">← Wróć do gier</button>
+        <h2 style="margin:0; color:#0369a1;">⭐ Twój Album Naklejek</h2>
+      </div>
+      <p style="color:#475569; margin-top:0;">Za każde 5 rozwiązanych zadań odblokowujesz nową naklejkę!</p>
+      <div class="album-grid" id="album-grid"></div>
+    </section>
+  </main>
+
+  <script>
+    const STICKERS = [
+      '🐶', '🐱', '🦊', '🐻', '🐼', '🐨', '🦁', '🐸',
+      '🦄', '🐢', '🦋', '🐝', '🐬', '🦕', '🚀', '🌈',
+      '🚂', '🌻', '🍓', '👑'
+    ];
+    const STORAGE_KEY = 'andrew_hub_kids_stickers_v1';
+
+    let unlockedStickers = [];
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      if (Array.isArray(saved)) unlockedStickers = saved;
+    } catch (_) {}
+
+    let voiceEnabled = true;
+    let currentZone = null;
+    let roundProgress = 0;
+    const TASKS_PER_STICKER = 5;
+    let currentPromptSpeech = '';
+    let balloonAnimId = null;
+    let mathMaxRange = 20;
+
+    function updateStickerCounter() {
+      document.getElementById('sticker-count').textContent = String(unlockedStickers.length);
+    }
+    updateStickerCounter();
+
+    function speakText(text) {
+      currentPromptSpeech = text;
+      if (!voiceEnabled || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utt = new SpeechSynthesisUtterance(text);
+        utt.lang = 'pl-PL';
+        utt.rate = 0.92;
+        utt.pitch = 1.08;
+        window.speechSynthesis.speak(utt);
+      } catch (_) {}
+    }
+
+    function repeatPrompt() {
+      if (currentPromptSpeech) speakText(currentPromptSpeech);
+    }
+
+    function toggleVoice() {
+      voiceEnabled = !voiceEnabled;
+      document.getElementById('btn-voice').textContent = voiceEnabled ? '🔊 Głos: WŁ.' : '🔇 Głos: WYŁ.';
+      if (!voiceEnabled && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function playSoftChime(ok = true) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AC();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = ok ? 660 : 260;
+        const now = ctx.currentTime;
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + (ok ? 0.22 : 0.16));
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.24);
+      } catch (_) {}
+    }
+
+    function showScreen(id) {
+      ['screen-home', 'screen-game', 'screen-album'].forEach(s => {
+        document.getElementById(s).classList.toggle('hidden', s !== id);
+      });
+    }
+
+    function stopBalloonLoop() {
+      if (balloonAnimId) {
+        cancelAnimationFrame(balloonAnimId);
+        balloonAnimId = null;
+      }
+    }
+
+    function goHome() {
+      stopBalloonLoop();
+      currentZone = null;
+      showScreen('screen-home');
+    }
+
+    function openAlbum() {
+      stopBalloonLoop();
+      const grid = document.getElementById('album-grid');
+      grid.innerHTML = STICKERS.map(st => {
+        const has = unlockedStickers.includes(st);
+        return `<div class="sticker-slot ${has ? '' : 'locked'}">${has ? st : '❓'}</div>`;
+      }).join('');
+      showScreen('screen-album');
+    }
+
+    function renderStarsTrack() {
+      const track = document.getElementById('stars-track');
+      let html = '';
+      for (let i = 0; i < TASKS_PER_STICKER; i++) {
+        html += `<span class="star-slot ${i < roundProgress ? 'earned' : ''}">⭐</span>`;
+      }
+      track.innerHTML = html;
+    }
+
+    function hideAllModes() {
+      ['mode-toddler', 'mode-preschool', 'mode-school', 'mode-reward'].forEach(m => {
+        document.getElementById(m).classList.add('hidden');
+      });
+    }
+
+    function startZone(zone) {
+      currentZone = zone;
+      roundProgress = 0;
+      renderStarsTrack();
+      showScreen('screen-game');
+      nextTask();
+    }
+
+    function continueCurrentZone() {
+      roundProgress = 0;
+      renderStarsTrack();
+      nextTask();
+    }
+
+    function handleTaskSuccess() {
+      playSoftChime(true);
+      roundProgress++;
+      renderStarsTrack();
+
+      if (roundProgress >= TASKS_PER_STICKER) {
+        stopBalloonLoop();
+        hideAllModes();
+        const locked = STICKERS.filter(s => !unlockedStickers.includes(s));
+        const pool = locked.length ? locked : STICKERS;
+        const wonSticker = pool[Math.floor(Math.random() * pool.length)];
+        if (!unlockedStickers.includes(wonSticker)) {
+          unlockedStickers.push(wonSticker);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(unlockedStickers));
+          updateStickerCounter();
+        }
+        document.getElementById('reward-emoji').textContent = wonSticker;
+        document.getElementById('prompt-text').textContent = 'Super robota!';
+        speakText('Brawo! Zdobywasz nową naklejkę!');
+        document.getElementById('mode-reward').classList.remove('hidden');
+      } else {
+        setTimeout(nextTask, 650);
+      }
+    }
+
+    function nextTask() {
+      stopBalloonLoop();
+      hideAllModes();
+      if (currentZone === 'toddler') setupBalloonTask();
+      else if (currentZone === 'preschool') setupPreschoolTask();
+      else if (currentZone === 'school') setupSchoolTask();
+    }
+
+    /* ==========================================
+       GRA 1: KOLOROWE BALONY (1.5 - 3 LATA)
+       ========================================== */
+    function setupBalloonTask() {
+      const modeEl = document.getElementById('mode-toddler');
+      const arena = document.getElementById('balloon-arena');
+      modeEl.classList.remove('hidden');
+      arena.innerHTML = '';
+
+      const palette = [
+        { id: 'red', name: 'czerwony', hex: '#ef4444', icon: '🍎' },
+        { id: 'blue', name: 'niebieski', hex: '#3b82f6', icon: '🐳' },
+        { id: 'yellow', name: 'żółty', hex: '#facc15', icon: '🌟' },
+        { id: 'green', name: 'zielony', hex: '#22c55e', icon: '🐸' }
+      ];
+      const chosen = [...palette].sort(() => Math.random() - 0.5).slice(0, 3);
+      const target = chosen[Math.floor(Math.random() * chosen.length)];
+
+      const prompt = `Dotknij ${target.name} balon`;
+      document.getElementById('prompt-text').textContent = prompt;
+      speakText(prompt);
+
+      const arenaW = arena.clientWidth || 560;
+      const nodes = chosen.map((col, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'balloon-btn';
+        btn.style.background = col.hex;
+        btn.textContent = col.icon;
+
+        const x = Math.max(20, Math.min(arenaW - 120, ((idx + 0.5) * (arenaW / chosen.length)) - 48));
+        const y = 130 + idx * 35;
+        btn.style.left = `${x}px`;
+        btn.style.top = `${y}px`;
+
+        btn.onclick = () => {
+          if (col.id === target.id) {
+            btn.style.transform = 'scale(1.35)';
+            btn.style.opacity = '0';
+            handleTaskSuccess();
+          } else {
+            playSoftChime(false);
+            btn.style.opacity = '0.35';
+            btn.style.pointerEvents = 'none';
+          }
+        };
+
+        arena.appendChild(btn);
+        return { el: btn, baseY: y, phase: idx * 1.7 };
+      });
+
+      function floatStep(ts) {
+        nodes.forEach(n => {
+          const offset = Math.sin(ts / 550 + n.phase) * 22;
+          n.el.style.top = `${n.baseY + offset}px`;
+        });
+        balloonAnimId = requestAnimationFrame(floatStep);
+      }
+      balloonAnimId = requestAnimationFrame(floatStep);
+    }
+
+    /* ==========================================
+       GRA 2: POLICZ NA ŁĄCE (4 - 6 LATA)
+       ========================================== */
+    function setupPreschoolTask() {
+      const modeEl = document.getElementById('mode-preschool');
+      const meadow = document.getElementById('items-meadow');
+      const answersEl = document.getElementById('preschool-answers');
+      modeEl.classList.remove('hidden');
+
+      const icons = ['🐞', '🦋', '🍎', '🍓', '🐝', '🐢', '🌻', '🐥'];
+      const icon = icons[Math.floor(Math.random() * icons.length)];
+      const count = 1 + Math.floor(Math.random() * 9);
+
+      const prompt = 'Policz ile ich jest!';
+      document.getElementById('prompt-text').textContent = prompt;
+      speakText(prompt);
+
+      meadow.innerHTML = Array.from({ length: count }, () =>
+        `<span class="count-item">${icon}</span>`
+      ).join('');
+
+      const options = new Set([count]);
+      while (options.size < 3) {
+        const delta = (Math.random() < 0.5 ? -1 : 1) * (1 + Math.floor(Math.random() * 3));
+        const cand = count + delta;
+        if (cand >= 1 && cand <= 10) options.add(cand);
+      }
+
+      answersEl.innerHTML = '';
+      [...options].sort(() => Math.random() - 0.5).forEach(num => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ans-btn';
+        btn.textContent = String(num);
+        btn.onclick = () => {
+          if (num === count) {
+            btn.classList.add('correct-flash');
+            handleTaskSuccess();
+          } else {
+            playSoftChime(false);
+            btn.classList.add('dimmed');
+          }
+        };
+        answersEl.appendChild(btn);
+      });
+    }
+
+    /* ==========================================
+       GRA 3: MISTRZ LICZENIA (7 - 9 LATA)
+       ========================================== */
+    function setMathRange(maxVal) {
+      mathMaxRange = maxVal;
+      document.getElementById('rng-20').classList.toggle('active', maxVal === 20);
+      document.getElementById('rng-100').classList.toggle('active', maxVal === 100);
+      setupSchoolTask();
+    }
+
+    function setupSchoolTask() {
+      const modeEl = document.getElementById('mode-school');
+      const eqEl = document.getElementById('math-equation');
+      const answersEl = document.getElementById('school-answers');
+      modeEl.classList.remove('hidden');
+
+      const isAdd = Math.random() < 0.55;
+      let a, b, correct, eqText;
+
+      if (isAdd) {
+        correct = 4 + Math.floor(Math.random() * (mathMaxRange - 4));
+        a = 1 + Math.floor(Math.random() * (correct - 1));
+        b = correct - a;
+        eqText = `${a} + ${b} = ?`;
+      } else {
+        a = 5 + Math.floor(Math.random() * (mathMaxRange - 5));
+        b = 1 + Math.floor(Math.random() * (a - 1));
+        correct = a - b;
+        eqText = `${a} − ${b} = ?`;
+      }
+
+      document.getElementById('prompt-text').textContent = 'Oblicz wynik działania';
+      speakText(`Ile to jest: ${a} ${isAdd ? 'plus' : 'minus'} ${b}?`);
+      eqEl.textContent = eqText;
+
+      const options = new Set([correct]);
+      while (options.size < 4) {
+        const offset = (Math.random() < 0.5 ? -1 : 1) * (1 + Math.floor(Math.random() * 5));
+        const cand = correct + offset;
+        if (cand >= 0 && cand <= mathMaxRange) options.add(cand);
+      }
+
+      answersEl.innerHTML = '';
+      [...options].sort(() => Math.random() - 0.5).forEach(num => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ans-btn';
+        btn.textContent = String(num);
+        btn.onclick = () => {
+          if (num === correct) {
+            btn.classList.add('correct-flash');
+            handleTaskSuccess();
+          } else {
+            playSoftChime(false);
+            btn.classList.add('dimmed');
+          }
+        };
+        answersEl.appendChild(btn);
+      });
+    }
+
+    /* ==========================================
+       BLOKADA RODZICIELSKA WYJŚCIA DO HUBA (2s)
+       ========================================== */
+    const exitBtn = document.getElementById('btn-parent-exit');
+    const exitFill = document.getElementById('exit-fill');
+    let holdTimer = null;
+    let holdStart = 0;
+
+    function startHoldExit(e) {
+      e.preventDefault();
+      holdStart = performance.now();
+      holdTimer = setInterval(() => {
+        const pct = Math.min(100, ((performance.now() - holdStart) / 2000) * 100);
+        exitFill.style.width = `${pct}%`;
+        if (pct >= 100) {
+          clearInterval(holdTimer);
+          holdTimer = null;
+          if (window.parent && typeof window.parent.closeGame === 'function' && window.parent !== window) {
+            window.parent.closeGame();
+          } else {
+            window.location.href = '../index.html';
+          }
+        }
+      }, 30);
+    }
+
+    function cancelHoldExit() {
+      if (holdTimer) {
+        clearInterval(holdTimer);
+        holdTimer = null;
+      }
+      exitFill.style.width = '0%';
+    }
+
+    exitBtn.addEventListener('pointerdown', startHoldExit);
+    exitBtn.addEventListener('pointerup', cancelHoldExit);
+    exitBtn.addEventListener('pointerleave', cancelHoldExit);
+    exitBtn.addEventListener('pointercancel', cancelHoldExit);
+  </script>
+</body>
+</html>
