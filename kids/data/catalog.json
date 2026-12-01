@@ -70,6 +70,30 @@
       "title": "Tabliczka Mnożenia",
       "description": "Ćwicz mnożenie po kolei: ×2, ×3, ×4, ×5 lub mix.",
       "script": "./js/games/mult-table.js"
+    },
+    {
+      "id": "animals",
+      "age": "toddler",
+      "emoji": "🐱",
+      "title": "Kto tak mówi?",
+      "description": "Rozpoznawaj zwierzątka po odgłosach i nazwach.",
+      "script": "./js/games/animals.js"
+    },
+    {
+      "id": "pattern",
+      "age": "preschool",
+      "emoji": "🧩",
+      "title": "Dokończ Wzorek",
+      "description": "Znajdź element pasujący na koniec powtarzającego się rytmu.",
+      "script": "./js/games/pattern.js"
+    },
+    {
+      "id": "missing-num",
+      "age": "school",
+      "emoji": "❓",
+      "title": "Brakująca Liczba",
+      "description": "Zgadnij, jakiej liczby brakuje w dodawaniu lub odejmowaniu.",
+      "script": "./js/games/missing-num.js"
     }
   ]
 }
