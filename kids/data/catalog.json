@@ -118,6 +118,54 @@
       "title": "Zegar Wskazówkowy",
       "description": "Odczytuj pełne godziny i wpół do z tarczy zegara.",
       "script": "./js/games/clock.js"
+    },
+    {
+      "id": "subtraction",
+      "age": "school",
+      "emoji": "➖",
+      "title": "Odejmowanie",
+      "description": "Ćwicz odejmowanie w zakresach do 10, 20 i 100.",
+      "script": "./js/games/subtraction.js"
+    },
+    {
+      "id": "division",
+      "age": "school",
+      "emoji": "➗",
+      "title": "Dzielenie",
+      "description": "Dzielenie przez wybraną liczbę lub w trybie mieszanym.",
+      "script": "./js/games/division.js"
+    },
+    {
+      "id": "figures",
+      "age": "preschool",
+      "emoji": "📐",
+      "title": "Figury Geometryczne",
+      "description": "Rozpoznawaj nazwy figur na czytelnych planszach.",
+      "script": "./js/games/figures.js"
+    },
+    {
+      "id": "calendar",
+      "age": "preschool",
+      "emoji": "📅",
+      "title": "Nauka Kalendarza",
+      "description": "Miesiące, pory roku i liczba dni w różnych poziomach trudności.",
+      "script": "./js/games/calendar.js"
+    },
+    {
+      "id": "weekdays",
+      "age": "preschool",
+      "emoji": "🗓️",
+      "title": "Dni Tygodnia",
+      "description": "Kolejność dni tygodnia oraz rozpoznawanie weekendu.",
+      "script": "./js/games/weekdays.js"
+    },
+    {
+      "id": "clock-time",
+      "age": "school",
+      "emoji": "⏰",
+      "title": "Zegar — Która Godzina",
+      "description": "Odczytuj pełne godziny, wpół do oraz kwadranse.",
+      "script": "./js/games/clock-time.js"
     }
   ]
 }
