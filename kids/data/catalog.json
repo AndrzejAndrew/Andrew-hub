@@ -166,6 +166,54 @@
       "title": "Zegar — Która Godzina",
       "description": "Odczytuj pełne godziny, wpół do oraz kwadranse.",
       "script": "./js/games/clock-time.js"
+    },
+    {
+      "id": "temperature",
+      "age": "school",
+      "emoji": "🌡️",
+      "title": "Temperatura i Pogoda",
+      "description": "Odczytuj temperaturę z termometru z efektami pogody.",
+      "script": "./js/games/temperature.js"
+    },
+    {
+      "id": "money",
+      "age": "school",
+      "emoji": "💵",
+      "title": "Banknoty i Pieniądze",
+      "description": "Rozpoznawaj nominały i licz sumę monet oraz banknotów.",
+      "script": "./js/games/money.js"
+    },
+    {
+      "id": "ascending",
+      "age": "school",
+      "emoji": "📶",
+      "title": "Wpisz Liczby Rosnąco",
+      "description": "Ułóż liczby od najmniejszej do największej.",
+      "script": "./js/games/ascending.js"
+    },
+    {
+      "id": "roman",
+      "age": "school",
+      "emoji": "🏛️",
+      "title": "Liczby Rzymskie",
+      "description": "Zamieniaj liczby rzymskie na arabskie i odwrotnie.",
+      "script": "./js/games/roman.js"
+    },
+    {
+      "id": "even-odd",
+      "age": "school",
+      "emoji": "🔢",
+      "title": "Parzysta czy Nieparzysta",
+      "description": "Sprawdzaj parzystość liczb w różnych zakresach.",
+      "script": "./js/games/even-odd.js"
+    },
+    {
+      "id": "more-less",
+      "age": "preschool",
+      "emoji": "⚖️",
+      "title": "Gdzie Jest Więcej?",
+      "description": "Porównuj liczebność dwóch zbiorów na spokojnej planszy.",
+      "script": "./js/games/more-less.js"
     }
   ]
 }
