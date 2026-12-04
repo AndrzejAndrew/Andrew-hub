@@ -1,6 +1,30 @@
 {
-  "updated_at": "03.12.2026 08:03",
+  "updated_at": "04.12.2026 07:13",
   "security": [
+    {
+      "title": "Wyciek tajnych danych z Rosji. Tak znikają dawni przyjaciele Putina - Wiadomości Onet",
+      "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNS0ZlSVRkOXQ5T19YZ1pVZzBMR2NaRk9DVXlobW1Nc3d4VnFRVVRyb01VZW1JMjVDaDg2a1oyS0lnTF9sTmc5eGUtNnFGZzhTUkx2dG90QjlHcWVsTTJWc0hFdVNyc0k2S19WS3VHVGx1UllfNjdyMEhkaHhjM1N5eVAzdTNZYjNDV2c4SjRqZzZoTG5YOHFRX0NjQlg0Q3RiNGdiYzFoUjlIQ184WkJXRWxQZHBZbkdr?oc=5",
+      "source": "Wiadomości Onet",
+      "badge": "sec",
+      "date": "03.12.2026, 16:18",
+      "timestamp": 1796314705.0
+    },
+    {
+      "title": "Wyciek danych z 1Password. Oto co przechwycono - Komputer Świat",
+      "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOVEZ5WmgzcFFXZU52akp5M2tXMGxfalFaNnd1U1dCSkNqRjFqNnhoNmtvNUdRMks1S2pmM1haUGRLaFRoVl9CZzV5UUxQRWFEblhTdnQ5WHc2ckI1NzlhV3NJcXE2VEl5ZXZuZ1pBQVZKYnM0WVRsNVU3MktMN3dRYnZCUDZ0MjZLTVBFRFlfTWpETHltUUV0RjVZcFE1S0xCZHpzMWtlYXFsX3I1b2pqNFBCeGU?oc=5",
+      "source": "Komputer Świat",
+      "badge": "sec",
+      "date": "03.12.2026, 15:18",
+      "timestamp": 1796311132.0
+    },
+    {
+      "title": "MSHP – uwielbiam tu być! Zobaczcie relację wideo z Mega Sekurak Hacking Party 2026!",
+      "link": "https://sekurak.pl/mshp-uwielbiam-tu-byc-zobaczcie-relacje-wideo-z-mega-sekurak-hacking-party-2026/",
+      "source": "Sekurak",
+      "badge": "sec",
+      "date": "03.12.2026, 12:06",
+      "timestamp": 1796299562.0
+    },
     {
       "title": "Podatność w Drupal aktywnie wykorzystywana – w pewnych warunkach można przejąć stronę",
       "link": "https://sekurak.pl/podatnosc-w-drupal-aktywnie-wykorzystywana-w-pewnych-warunkach-mozna-przejac-strone/",
@@ -24,99 +48,115 @@
       "badge": "sec",
       "date": "03.12.2026, 01:20",
       "timestamp": 1796260835.0
-    },
-    {
-      "title": "Kolejny wyciek danych. Tym razem w polskiej sieci sklepów - Interia Biznes",
-      "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxORk9XUWloNy1qd3Z0YWdGWlE1T2swRTJBRDNDYzhMbUtianN0UmxUZTNqaHNVSGJ4OWNpRjl0RzV3YzdLRkh6Sl9yWGRfeFpzLVZDSXhmaVhHUS1nZ080a2hkU1ZqNTJKV0hwN0VwcFNBSnh6STl0czNhZUtlSnJuZzBFZlJ1RUxaQUdWX1ZKV00wZ1FCck1BU1ZxZDB6eXJyU2FWM1A5RW80S2hrUGVlZA?oc=5",
-      "source": "Interia Biznes",
-      "badge": "sec",
-      "date": "02.12.2026, 15:02",
-      "timestamp": 1796223747.0
-    },
-    {
-      "title": "Sekurak.Academy 3.0 – kolejna (r)Ewolucja nadchodzi! Poznaj nowości w edycji 2027 oraz wbijaj na Sekurak All Star!",
-      "link": "https://sekurak.pl/sekurak-academy-3-0-kolejna-rewolucja-nadchodzi-poznaj-nowosci-w-edycji-2027-oraz-wbijaj-na-sekurak-all-star/",
-      "source": "Sekurak",
-      "badge": "sec",
-      "date": "02.12.2026, 14:59",
-      "timestamp": 1796223582.0
-    },
-    {
-      "title": "ARTEX. Automatyczne włamania za pomocą AI. Pokazy, praktyka, rekomendacje ochrony. Wbijajcie na darmowy event od sekuraka.",
-      "link": "https://sekurak.pl/artex-automatyczne-wlamania-za-pomoca-ai-pokazy-praktyka-rekomendacje-ochrony-wbijajcie-na-darmowy-event-od-sekuraka/",
-      "source": "Sekurak",
-      "badge": "sec",
-      "date": "02.12.2026, 09:58",
-      "timestamp": 1796205520.0
     }
   ],
   "it_games": [
     {
-      "title": "Gothic skrywał te materiały przez lata. Teraz trafią do książki - Interia Gry",
-      "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxOZlBMYXdFY25xOTA3MUMwZHlKZmg3X0JUYlFEQ3hscmhmaFJmQjdEWThxU1VvaTcyVGdFUmZMTkJWdUE5dll3ZFFNQmJEV21ubGs0Mld0UXJVSS1mMms1WjluU3lwS1J6VGZGLTFJMTJLbEgxbEhKZmdVdkM3RTNTcVFkdmN5VkFtRF9Pd0JNdjFLdEFWajVCcWtVaVNCYktCLThCd1dGQTBwakk1b2JkNV9CQXZGUlU?oc=5",
-      "source": "Interia Gry",
+      "title": "Sztuczna inteligencja pochłania ogromne ilości prądu. Szwecja reaguje - Money.pl",
+      "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPUjdhVm5lSmtXU0xfUVpiQjE3REJUQkl0blYtQUZBTWYxclRsVDZCSHhBSzRIV1IzazhPdWhNQmZGdTZVSFlyX2lYMFgtMU9zclN1YjR4UWVxUTd5Wk03WjNFUGdQY0hzZG9LaUU1STNDWml3NDl6ZWpKS01MNzNydzBNWkZDbHFibndVUGNlNzUtdlpFZ04wQk1rRjhvNDRFaC1jQUZueWR5T0lmOTRORnhkd3N4d2JBN25wNA?oc=5",
+      "source": "Money.pl",
       "badge": "sec",
-      "date": "03.12.2026, 06:25",
-      "timestamp": 1796279105.0
+      "date": "04.12.2026, 06:15",
+      "timestamp": 1796364951.0
     },
     {
-      "title": "Przełom w medycynie?! Sztuczna inteligencja oceni ryzyko chorób na podstawie kształtu brzucha - Dziennik.pl",
-      "link": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxOQUExYUo2enl0eldPRlBiWGNSY2k4bXRhYWVnblpGdkxiYmhhdGdOMHpMczBwVVZkaUtmUVhvSENUN2pha1NTVTZnMTRFY2pibXhuRWJibTB0MDc0alFsYk44dUI3X1llNEx0dUNBSTZPTk9NLW5PYTVnNlZneVdxckRrWUNFcFhqSUNTa2l4Y1I1Z2NFWERUODIwbWctQ25kT1VUZnAzYW5kdDRSSlFHYUdvdUhVd0swYjdjRXFEWGt5VGtmSHZOejFnTnZqTFB2bXRSTlB5UFJtR3ZndFIyNEZaQVFPRGNMYnl4VnZB?oc=5",
-      "source": "Dziennik.pl",
+      "title": "Przychodzi człowiek do lekarza, a lekarz... jest robotem? Futurystyczna wizja medycyny - TVN24",
+      "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPSXNsU0lzbmRiY3BObENfUVUxMVFUSTZXWXZhQ2JNUkhEYldmVkZwa3Nrc1BqbHcyYXRubUdFRzB1WUJhbHM0TTg4cXJ1bV9zc1FWbkppU2VjdzNPYkJXYmt5T3dOWXMtTUVRT0diejN1a0JSVVZnNkRzUlgzOUU5T3c1Sm1xX3lycUY3OTdFUUF6SUs4SV95SHVSbEl6UUxGSzQ0c3Y3TXN1Snpla3BOTw?oc=5",
+      "source": "TVN24",
       "badge": "sec",
-      "date": "03.12.2026, 05:44",
-      "timestamp": 1796276684.0
+      "date": "04.12.2026, 06:04",
+      "timestamp": 1796364258.0
     },
     {
-      "title": "Sztuczna inteligencja zmienia rynek pracy. Jak odnaleźć się w nowej rzeczywistości? - TVP Wrocław",
-      "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNZk9NY3lCSVhvb2pBSk5od2pjSE1UZ2tFSGVPYlBsQTNHM1JCZFJRS3V1NTZkbV9MbTdhWnpBWHE2V0tjdUZfQ3RmMW1LZ29VNkVzbHpMWFdxc3BXOVV0VkVzU3d2V21iVmVheUZvUUU1U1d1c015T3c5ZWdpS0xMWFZldXZXVlFoS3pJNDNmd25fdUZQek1HWXJKR0Zza2JuYWpPN2h0cHVQQlZZU05MejFKRQ?oc=5",
-      "source": "TVP Wrocław",
+      "title": "Ubisoft ma wielki plan na Raymana. Najpierw jednak ważny test, czyli premiera Rayman Legends Retold [Aktualizacja] - GRYOnline.pl",
+      "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxObFdNZklXWmVvcUpsQkZvSDZpNjJKakViRTNVS0NRLVVqRkw1NUEzc2MtRG5wUEw0U2x1VUxETndUSVBEUDR2RHRRN3NjWUxvTU4zOFBpbjFvSjNJcnhiMVR2OUhxUXZMd2lxVk9scEhvdzlKUkdobzZJOE5iV0daRUhZYWRCdGtqOGpkMEdjVTN3ajJrLWd3cGk2bnVadzJ2ZER0MHBwQVF4LXJ5?oc=5",
+      "source": "GRYOnline.pl",
       "badge": "sec",
-      "date": "02.12.2026, 22:49",
-      "timestamp": 1796251792.0
+      "date": "03.12.2026, 19:10",
+      "timestamp": 1796325000.0
     },
     {
-      "title": "Microsoft znalazł sposób na ogromne gry PC. DirectStorage 1.4 pozwoli odciążyć dyski SSD - ITHardware",
-      "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxQaDZJNU9YTTN1cGc5OHgtbVVXWVZYYVlNWWpuNng0NVdzWDNlUGUtUmdadElSdE42ZTFPaU1GdGdvX0JlNXI2Q05LMERVdG0ydjc0YklQWmpLS0FJaXJNb0VQOGJmQllkTGJXY0NyZmxoWGRpSmppeVRMZVZtVzAtdkhSMl9CWmVpTFZMU1FmTW5sRGdaYjhRcUsyd3RsUU1CN2c?oc=5",
-      "source": "ITHardware",
-      "badge": "sec",
-      "date": "02.12.2026, 20:43",
-      "timestamp": 1796244180.0
-    },
-    {
-      "title": "Najpierw proces, potem sztuczna inteligencja. Przepis na skuteczne wdrożenie - pb.pl",
-      "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxQeW1rcEY4aEh5dVBGYTE1bjZ2NXAzU3l2MnRnOHpqZzZTQkZGb0U4aFNMaW5oaGp0QlFGRVJUZmY0NGg2U1QxdjUwM01EbmtETEZHY0RyeHpxdHBUaS1uRzZBSzVEWWthNGdGX1Q1VE1EZHgwZzZ3ZzhkSlljVkxpbjJ1WU8tUFlILW9MT0xSb0puankyTmhuSjQtRGpDRjFwVUE?oc=5",
-      "source": "pb.pl",
-      "badge": "sec",
-      "date": "02.12.2026, 19:54",
-      "timestamp": 1796241240.0
-    },
-    {
-      "title": "Ich sztuczna inteligencja otwiera skrytki w Paczkomatach. Teraz polska spółka rusza na kolejny rynek - MyCompanyPolska.pl",
-      "link": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxNYjNzZ0Z0NEpWQlZsSmtEOUMyUENFeTF5a2Z6ZlN2R2x3SW91Q3RHaExoUFZzRzZ3OE9qeHZiMEhSSzA0ZTdyQnpHRzF1cENSTl82SE8xOUVZWnJkdEdpMlhUVW1aS2tobjZBYVpiTS1ORWFOcTNOVi1PQ01kQzhYTE1mVVgxUUtZdy00NUZrcjZJck1FVE1WNm83c0Znd05WdEU1blZEMVE5MW56enRaZ2NwbTdQTjBhZGZYejVNcS1GOENsSzM2UE43X1hpX3plS0ZqejJUTQ?oc=5",
-      "source": "MyCompanyPolska.pl",
-      "badge": "sec",
-      "date": "02.12.2026, 16:25",
-      "timestamp": 1796228752.0
-    },
-    {
-      "title": "Marta Prechtlova: Sztuczna inteligencja powinna wspierać człowieka, a nie go zastępować - MedExpress.pl",
-      "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxQMTFQYk5RbTVjcmZLNDFVM0NTR3k0eTlwSjMzb1Z5dXY2RTRoSFRhR3FNaHlVdkJ6OFcxN29pRzVwdTVha2ZiYW5hUEx1TkpOSTh3bnRzNDBvMkQ0eFFpTEJvbFF2blBOcjZSd0k5aTlxWWtuT1dsZkhHQlZOVXRIaW5VQ0U2WGIzZ2Z1TWNqVnpaVWVvNDh0ZWVGRTBDWXNIZkEwczd6UTRqS1lETE9zZHY3SkNPUjNmMEJCbTRwZThDeGozTW1CYmZtU25qUlVmRUVYaw?oc=5",
+      "title": "Czy sztuczna inteligencja zasługuje na szacunek? O granicach świadomości i etyce przyszłości - MedExpress.pl",
+      "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxObUp3TVlxWE94eUlqQmoyLWloMlZoWEdKSnExT1ZITE10dXJYYmN0S3huazVuN21HS2pWVFF5M0s2WE5ESDBneW04Zy1wWFdnN002cWdqaXdTNGNWS1ZYVXJueUhWMnZlOFBOZGMxcFZTZ2lpdWJhUDJ1TUFYMW9lMWpxdUx6UHBUNkRIV0RQeXhtTWV4dU1oTjgwUE1TQ09qc24wUkNSZ0ZRbHN6TGhLQkhfSkZ0RWtLSUk5ZGFoWDhCT1dzTlcxUA?oc=5",
       "source": "MedExpress.pl",
       "badge": "sec",
-      "date": "02.12.2026, 16:00",
-      "timestamp": 1796227200.0
+      "date": "03.12.2026, 18:11",
+      "timestamp": 1796321513.0
     },
     {
-      "title": "Zaginiona wyspa Arnak: Niespodziewana przesyłka. Premiera dodatku do hitowej gry wydawnictwa Rebel! - Planszowe Newsy",
-      "link": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxPaTQzR05ZQUhFOWROanBfQUVJd05kYkdhMTRkaVZZQ0c5RlFCXzkzWGJ0WWFlcWxQdGh4QWxVUGRMZTBKMnozQ0NQcW0zNEZscHAzWXFwLURfUzJGZVUyYUhwRVB2aUU2TkhNVGFvSlpMVGtrTHg1bzljNFJoUlRtMzhWVkd5RVZIRnFZcmFzZkRTZWpxeExTQmFULVFFQWlLOHVKQkFmVlhqZllkZy01VHluTTg4RDFJU0NGWDMyLV9sVENLazk2V0dtVm13ZXN1a0VZ?oc=5",
+      "title": "Sztuczna inteligencja wykończy bitcoina? Złamie kryptografię? - Subiektywnie o finansach",
+      "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQNXNYckZQaXBGVWZ5dktGUmxEM21acEVNd29zcnZMaWJTbm9qLXg0UlJkVFYyOHlNZlptYUpEaUR6N29FN2JIcTAzN3JJU2JnU0ZLVGp5cktKV3dpVlFKLWp6enhYaFNUX2ZwOVJ5NG1RM2I2ZndDVkFqQjVUX2pQckNMVTNhOXBDQkhTVjM5LVYzYklRVkRsaTZPZXBZcnNk?oc=5",
+      "source": "Subiektywnie o finansach",
+      "badge": "sec",
+      "date": "03.12.2026, 14:41",
+      "timestamp": 1796308865.0
+    },
+    {
+      "title": "Model AI złamał szyfr przyszłości. Anthropic wstrzymuje premierę. Katastrofa na bitcoinie - Next Gazeta.pl",
+      "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPeW5HMDkwOGVUUzBKM2hPcjNOeWU0TDVJRFJXcnZRN1QtVkxTcUtSdTAzaDRTcW9jRWtaZzBONUFWOFZIZ1JDbHFjMzRTaUItajNJTWZDckVFRXFDalQ1YjVEWW0tQWFuV2NvOWh5VmJlWlM5Zm00eUdYd19UQ1lXMHRQUDE3bkNhbUdmTF9tbWFhekN2cUJkcWQtR0tPQm5kUmF0SENPa3B0OWdnOG9TY3F3?oc=5",
+      "source": "Next Gazeta.pl",
+      "badge": "sec",
+      "date": "03.12.2026, 12:56",
+      "timestamp": 1796302589.0
+    },
+    {
+      "title": "Sztuczna inteligencja na tropie kwantowej grawitacji - Nauka w Polsce",
+      "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNZ1BOaHVkclExVGY3RkdnV0xncnVMZGRUNzZaZ1hSQWRkeXFqcEwxYXo0dF9WYVllTnhKTFF1bU1UQWF5Z1hvQWo2d2F2SGNzM1d6N0RPektKWVZtOGM3Q3NFUVVQQkFQQU1qTkdaUmp2VkZjb0JzQkNFbTNiSmZ0emJwdHJZb3ItbUZGZVlod01tR1ZfWHRTakEyY29IcnFwZ1l5TXdYM3NSYW9pbGc?oc=5",
+      "source": "Nauka w Polsce",
+      "badge": "sec",
+      "date": "03.12.2026, 11:10",
+      "timestamp": 1796296200.0
+    },
+    {
+      "title": "Lucrum Games uruchamia przedsprzedaż gry Marrakesh. Premiera jeszcze w tym roku - Planszowe Newsy",
+      "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOMjlDeWctTHNIbkVCbjBLYnQxalV3U3FqZVQxY0cyb0kzcUpOWW1aNGhjRWYxVmFlTWV5THlETWp2Y0RsLUJPcUd1YURKSjBpVDJHdmJ0SGtyUl9LakhlRWN5VlE4RDlXY3ZHM2kwaXpLeVNKYkUwakJKdjEzVFptVmxjT1d5a1JNQ0J2ekNwQkNSM0Z1VG5pUHFRU2twZjBTSnNNajMzRnRSampSbmZmVlMwdEJDN1Bxbm5N?oc=5",
       "source": "Planszowe Newsy",
       "badge": "sec",
-      "date": "02.12.2026, 08:02",
-      "timestamp": 1796198561.0
+      "date": "03.12.2026, 11:02",
+      "timestamp": 1796295762.0
     }
   ],
   "leclerc": [
+    {
+      "title": "E.Leclerc uszczelnia systemy IT. Sieć odłącza systemy chłodnicze od otwartego internetu - Wiadomości Handlowe",
+      "link": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxQZkh1WmYxTVl5VHdRenA5NnhUMTdrZ2RWaEpyQ0pWbFN0TGx1dzdHMnZWc0J2OTVDZlFlU0MzTDN5ZzlLTlRoemhBMjdHUExFdU5FM2xRVWEwUzJpeEU2WnVFUnpFY2I4cVJlZEhRektnWFNQYUQ4QWFrVVYtcUlqbWZ5dHlmNTVjVFhHS2FyRl9EblZPTlFCVmdIUG85QlRZX1BHXzJVNXN4NW1RcUcwT3ZKbW8wOTlNVUM3Q2tKdVhPc2xGWlQ0c1RuOGdvbUJvamdzbXI0MDNzN2pBdXNmOVYybw?oc=5",
+      "source": "Wiadomości Handlowe",
+      "badge": "sec",
+      "date": "26.11.2026, 11:02",
+      "timestamp": 1795690944.0
+    },
+    {
+      "title": "E.Leclerc - rzeszow112.pl",
+      "link": "https://news.google.com/rss/articles/CBMibEFVX3lxTE11dUpGcXROWmxWMDRXVnNIMERCUzFOY3Jyd09tZktvckJqdnl5UHlxZnRCVUFzWGJDMjlCWWwxa2hia2psclNpelZGamZ0SjR1ZG1OOVZ3X2ljQWJYUDM3aE9lbWVWOW1mNkluZQ?oc=5",
+      "source": "rzeszow112.pl",
+      "badge": "sec",
+      "date": "24.11.2026, 05:26",
+      "timestamp": 1795498006.0
+    },
+    {
+      "title": "MKS Kalisz - E.Leclerc Radomka Radom gdzie oglądać mecz? Transmisja TV i online (22.11.2026) - Mecze24.pl",
+      "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNRExVdW5zMk5zaGVfLUtZaHh6WUQzeURpMUVZaWxQR3FGWlpWSjlSR2x5QnVFMmk5b2RCWjczdUJKT1NZMy1fejRCbDNMeXI0Unc1akRPMjU3WVFhOU1LZEY1VmVOdmstdmxRUzJPVm96WkxtcjZnMVRrVFdSVGxlbTlSakxQY1ZVT1ZzenhVUjZLWGRhbmF2Qmx3a3BZeDVDLXhDOXA3MFZyc3V1US1WdUNndXQ?oc=5",
+      "source": "Mecze24.pl",
+      "badge": "sec",
+      "date": "22.11.2026, 05:09",
+      "timestamp": 1795324165.0
+    },
+    {
+      "title": "Radomski E. Leclerc ogłosił godziny otwarcia sklepu w okresie Bożego Narodzenia i Nowego Roku - Radom24.pl",
+      "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxOZVZYdW9TNy1LU01zdTc3MlNGQU9uNjlJN053RDRwQV9SMXJEem9NQnRYWHJ1WFNfUC0wSS01OHNfcFlrc2lPOG5nTG9qVERvdHpqMVo5aXRCbnp6TWNweDVPRTZBV09yMW5FdkJjUE5kVTZva0NublFXY2xGZ1pQTlhTeFc0azQ1TzhBVXNXWDZFTmR5STRjdm5WSkwwS2cteVFGTDRYVlhEcmo3M0hxRFU1NjllalRvb01EX0ZkR045S2JxaFZ4elFXRUFCRFRXeUdkWg?oc=5",
+      "source": "Radom24.pl",
+      "badge": "sec",
+      "date": "19.11.2026, 08:00",
+      "timestamp": 1795075200.0
+    },
+    {
+      "title": "Święta coraz bliżej! W E.Leclerc w Radomiu ruszyła świąteczna aleja. Jest też Sklep Świętego Mikołaja - Radom Nasze Miasto",
+      "link": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxQTndpdmEyamlYV25nbzZyY2h4S1E4RUFEQU1xRE1JUFdQS25pLTY3YkxHbTJ5OFQyVUt1eGJwN2ZHR0dlTzUzLUVHZnJJUWVaNU1fT05JY2RZaHc1N1VtakRRcVlnYzN2LTJUQ1QyWDNQZ2RZX0pZZC01YktCM2wwajA3bU5mSnFlUDA2SUVQUXpzZ2FJRU82cllsRXUyNkUxamFqUVl6VEVtcVdoVDhEX1dmaWZxWmRKVTJJRE12M0FiWHdrRXJmelA2TFhzMkg3SjlIYnI5Q1daR0t5bGc?oc=5",
+      "source": "Radom Nasze Miasto",
+      "badge": "sec",
+      "date": "17.11.2026, 08:00",
+      "timestamp": 1794902400.0
+    },
     {
       "title": "E.Leclerc odłącza chłodnictwo od otwartego internetu. Zmienia zasady dostępu - Portal spożywczy",
       "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxNMzlPelgxdzA1alJ3QWN2LV9qU3VwVDB2ZW1Rb0FUdHFhM2pBdkNxaU5JLWlYRnhJdUUyRTVoRzVIZkRXYzg0Y3NicG01VEdHZUNmU1ZxQzNmNnFiQWRYRDcxalNnMEtOVHhZWEFEUDVPdGtiUGl1UGJhQWRQbndiMU96elJWY3hwT0ttVk1ValNEOThsNkkyQkhXeUl4QlJNQ3N0ODdqbXhMUWtYMktMZS1FeVdfZmt3S3Rsa1dLNkl5UUxwbzUwYXlPVHFncktvOUE?oc=5",
@@ -124,46 +164,6 @@
       "badge": "sec",
       "date": "09.11.2026, 08:00",
       "timestamp": 1794211200.0
-    },
-    {
-      "title": "Prezes E.Leclerc: Jeśli Polacy wybiorą tylko dyskonty, rynek przegra [WYWIAD] - Wiadomości Handlowe",
-      "link": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxPcTZleWdqMFRZN0hIUC1QN2kweFdOVEloQVdJdDVvYXpZaEJ5Ynd5RUdMMThGWEdHaDEyWmF4RmdDTURDVzJROVFHLVhpQ2t2U0tnZ1A0YWQ0UEZEcm12ZVFNVzBJT0loNFF4YzRXOTNlejRpYnRNQThfMFo4VXhpbzZ6dnEydzkwSlBYYzdtX0R1MlJSVUpGTF9ZRTdMNlVzb1BqMlVFTW5nOUZFRFFpZjhCYXYtYnl3RG93aGw4TFBtUk5WUUgxcG5lb0pfQzF4ZmxNbnRIU3ozdw?oc=5",
-      "source": "Wiadomości Handlowe",
-      "badge": "sec",
-      "date": "21.09.2026, 07:00",
-      "timestamp": 1789974000.0
-    },
-    {
-      "title": "Nowy koncept sklepów E.Leclerc. \"Ta formuła zwiększa obroty\" - DlaHandlu.pl",
-      "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOZkF3LUF6d3RSUzBmV2NPTjdheWhvY0h1cEtXSFhlVXlWYzljcURreF9UR0FnX0dQZ3A5MjA5N3A0b2M1ekQ2cUhIS2FRSS11QnpBYkl1NDM1N3kxSktrbmE3UEZvbXhPSEJVaUhycmtDTHlSSEZYUXYzTVVhZE1UMmdHR3hlM1Z2dlJOZjFwTWp0VDNSS3FtUG5venRtZ2F6N09ndUo1ZXc?oc=5",
-      "source": "DlaHandlu.pl",
-      "badge": "sec",
-      "date": "08.09.2026, 07:00",
-      "timestamp": 1788850800.0
-    },
-    {
-      "title": "E.Leclerc zmienia sieć w Polsce. Duży sklep zakończy działalność już niebawem - PropertyNews.pl",
-      "link": "https://news.google.com/rss/articles/CBMizAFBVV95cUxQX0tVbWNpSG5QdktLY2NERXNYdGl0dFYyengxQmxNRTRjWF9adDF1SFduYXBNVDJTUHBPVk1wM2ZBOFpLd2VrTnlzRzQyN2QwS0xIT0VCVFpqbXNieDJiTjNOTTJlcU9ScV9RUjhRUmxlZm00X0Mxc3l3SzIwWHN1Qjg4TVFZdlROOV8zdkpmWl8zRUg0RE0tUnp2akwzWXNoV1ZpLUx2eDdJQnhvUmhMN1F0RXVOeDZ0ZVdFaE1UbjRtVVdYb0xaakNJMHQ?oc=5",
-      "source": "PropertyNews.pl",
-      "badge": "sec",
-      "date": "04.09.2026, 07:00",
-      "timestamp": 1788505200.0
-    },
-    {
-      "title": "E.Leclerc otworzył \"czytelnię\" w niedzielę. Minister już nasłała inspektorów - INNPoland.pl",
-      "link": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5vOVhYWkxCWW1wd3dDdzR0R0xxSUR5Q3N3bUZqWm5QbDAxQ1lLRjJpblozYjFPLXE1TGpLd2g2a2s4WnBFaDVYb2RweW5pV1lqX25oOHgxSzNFaGlvV0JjZ2Y5bDlZU1U?oc=5",
-      "source": "INNPoland.pl",
-      "badge": "sec",
-      "date": "24.06.2026, 07:00",
-      "timestamp": 1782284400.0
-    },
-    {
-      "title": "Market w Radomiu ściągnął na siebie gniew resortu pracy. Chcieli obejść zakaz handlu - Zero.pl",
-      "link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxQS29wcnF3bWc2eTJWMy13dzZiQUZsQUpDT1JhUjJGNHYtaF9YR3BMUmx5dlhuU2wwOWpUbHgzUFFkS0hGMzMyampYY2ZNbGpOUEllMDlRNkc0WDlUX3k0N2ZBSkhPU29CQ2p4X3c0WDVQaGQ3VTRxVXhnTDh4TzNlaEc5QlVNYlFvUHc1TlU1X0hJS2NSRFJ4eUpR?oc=5",
-      "source": "Zero.pl",
-      "badge": "sec",
-      "date": "16.06.2026, 07:00",
-      "timestamp": 1781593200.0
     }
   ]
 }
