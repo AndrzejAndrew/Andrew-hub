@@ -1,6 +1,14 @@
 {
-  "updated_at": "05.12.2026 15:52",
+  "updated_at": "06.12.2026 15:54",
   "security": [
+    {
+      "title": "Wyciek danych Deichmanna. Ekspert wyjaśnia, jaki błąd popełniają firmy - Radio Zet",
+      "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxOM3ltZ0FwZkNoWFowbkRFVm5GcTlMN0xnYVNPLWprZnBWNm5RUkhGV0gwdVRaUWl3ZjNENmlXVGpGRVYxMk5TUkJaal80ZXNTUGVGUTdydEVPQjkzcWRlZUExa0JmdGdRSWlPZWhKVDFCbkFUWHozS1g3SVJ6X0FDREVfd2xiLWE3UG82UnNOeVpkakR5SjZENjh4dlVhQXFzN2ZBVEFtLVREZw?oc=5",
+      "source": "Radio Zet",
+      "badge": "sec",
+      "date": "06.12.2026, 06:03",
+      "timestamp": 1796536980.0
+    },
     {
       "title": "Atak na operatorów płatności w Europie. Wykradli dane setek tysięcy kart - Wiadomości Onet",
       "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQdml6NklvTy1GcnU1RE53aElMM1VxelBid1V5ei1WTTJnV3RLcjdzSXJPaktsOGVBQ3dDeU1ZNzdNRVhHSXBtUjBuMXpITmRmQVJFdFRpcFV5czVfRXV4UGVnQ2ZQd3JyUG8yS2dNWUhOR214b3doM3NYMEN4U0pFOVNILThRcU1pXzhJRk13ZHRlRjZ1UDFYUU5wanNBSkhidTM3STR2c3l6dktCalRHRA?oc=5",
@@ -8,14 +16,6 @@
       "badge": "sec",
       "date": "04.12.2026, 18:31",
       "timestamp": 1796409118.0
-    },
-    {
-      "title": "Wykradli setki tysięcy numerów kart. Wystarczyło jedno polecenie - TVN24",
-      "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNYXVycG9FY3RPRUEwOXBCekp4LVM5UzlnSllLQV9IZHF3eUp6V1k1VnNEaGdnNzlxb0Y5am5fR2N0ZU9XQzI3VEJra1VBSXpqSkN5NE1PTng2Y3JpQ1RLLU5sbWtIbFp6bHFzWVpPR1M3NUNYY3NteHJwUVVjelRhT3hPNXdwZF9VNXVPTTBSNnd0NTA0UHpGWGtjZlBZWUpUVWFUQmZEWjZNYVdz?oc=5",
-      "source": "TVN24",
-      "badge": "sec",
-      "date": "04.12.2026, 17:37",
-      "timestamp": 1796405875.0
     },
     {
       "title": "Narodowy Instytut Zdrowia Publicznego zhackowany.",
@@ -52,36 +52,60 @@
   ],
   "it_games": [
     {
-      "title": "Kielce mają własną edycję kultowej gry Monopoly. Jakie pola na niej znajdziemy? Zobacz zdjęcia - Kielce Nasze Miasto",
-      "link": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxOZnpXY3FCY3B0ZFRtZGJJOUJqT1c4ZmRieHcwMWllU0c1a3pkWDh1YUN6Q0piSnpZOFpjYjc4LUM4RVZKakRfM3Jwdmlkc3JBQlhyUUt0VTQwRVJ3RDNZU09UQnh6LXVnSVhzeFd3QXl6RnV5RVVkU2o1dnBjXzRXbVNEZWNTSS1aX1g0UTEya051b0d3QkdicHkxUG1nLU92RUVNcy1zVHhwNkIxbWowSmc1WFhNRXRNWi1Oczh0QlMxVE0zX2M5dUFhb1J5eHpPSVhWd1ZB?oc=5",
-      "source": "Kielce Nasze Miasto",
+      "title": "Za chwilę nie będzie gdzie zdobyć doświadczenia. Tak AI wpłynie na rynek pracy w Polsce - Rzeczpospolita",
+      "link": "https://news.google.com/rss/articles/CBMiygFBVV95cUxNSm5XdEJ4REQzaVdXclRyNjJBNjRHNGZYRktXaXFpMm52cWgtSVRLS2dLTmhQUHRWQzlzTU5UX2o4MVBwaWdOVWh2OFhDOWdpTXp3a2xvTTFCUENueE9QbnN5Zng1eW1lZ3FpMGFqcVo2UzRxcjhPNHlIRnF4TlVLUXBIclZUaGhPeVpaNlZaX2l0RERFUmFwSmliMEZWUS1YR1lzQTJsYlAzQ09HWlJoaGprQnRfWUlfX204V2YxSWs3MDR6VER6SFB3?oc=5",
+      "source": "Rzeczpospolita",
       "badge": "sec",
-      "date": "05.12.2026, 13:29",
-      "timestamp": 1796477359.0
+      "date": "06.12.2026, 12:48",
+      "timestamp": 1796561280.0
     },
     {
-      "title": "Cyfrowy asystent w gminie. Sztuczna inteligencja a samorząd - walbrzych24.com",
-      "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNb3hRN0xUSEcyT0g1a3pJeFJuUUx3RVI5RGVUclRCVlFBeXNkcDFTb1ItNjkzYlAyc2NBSGRBV1dMV2ZDbENPWTNPazB1RXlUVlZtblI3VkR1emNkTDZZN0FUbU92bDlXMVBYQnpYS1FjdFZWTGY4ajBDRTNvMUtUVGg4VS1maG1uajgyY2o4X2FROTAyMmZVR2JiemE4UjhMdE5uajVEbjFabHZNWmtna3JuNA?oc=5",
-      "source": "walbrzych24.com",
+      "title": "Ta gra zdmuchnie nowe Call of Duty. Dziś premiera najważniejszej strzelanki 2026 roku - PPE",
+      "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQUm53TUdKdUtJLTI0Uy1uNTU0YTA3dEkteWlUN25mV1RDRUdoQkZUQWE2VDVCYk16R1pIZVZFRzZmVGZwTWp1aWZMdVpDQXAzenNKRURWU05lNElsR3c1VGtlNms1OXQxWi1laTg5dTZaNzNZZ09EX05vMlVobGJGeTQtVHNqd3d0WWpLLWd4TWJHdjB5cDB4c2FDTzBZbExXaW9udGtNY1RBMkJpQ2FzTEJUMUp5VFRnMG1Qbw?oc=5",
+      "source": "PPE",
       "badge": "sec",
-      "date": "05.12.2026, 12:03",
-      "timestamp": 1796472237.0
+      "date": "06.12.2026, 11:27",
+      "timestamp": 1796556421.0
     },
     {
-      "title": "\"Ten dług narasta niezauważalnie”. Ekspertka o ciemnej stronie sztucznej inteligencji - MyCompanyPolska.pl",
-      "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQWDFGV1lqNi04SzJCX21ZaHU2aExITmwyaGhKSVNPOTBFYjdKZHM5NTVDUHdOOVdxQkRSUXcwVjRqT3p1cjlUaDFzRS1wVHZuY1ZWTUhPUUtLVmNzTVowRHBZZ3dHZTN6WnhtUFoyZUhMWTA4RXQ1STZPSV9Gdm5qcjRTeTlCSTNyZnJKOFJYc1lmWkdEYzJRNW9XcUVBS2hVODlGd1IzQkpJVkJNZ2N6UTRJbUJUeWh1XzJ4WkpfYXNDV0k?oc=5",
-      "source": "MyCompanyPolska.pl",
+      "title": "Szadkowski: AI pisze ustawy w Polsce? Znalazłem dowody w dziesiątkach projektów - Newsweek",
+      "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNVlc3SFJEdUtFMkNEM3ViZVpRSmpkTGtrU0RjelVXN1hjeGNpNGFiSlY3eVVIcDBJQXhTNVlMLW9rYTMyLWQxeXpsSzhzQ0ItUkQtVjlxeXlDSFZpNkF0aVZXT3NuQ3B5a3JxREhEaWxBcjBVZlJsMHJIbnZxSjMyYmI2MG9vNWdOeXFOWS02a01ORldIczRPQ29hR3RrYWpoU0FHT2FORzBmTHBQVTNJcmFPSGh1X1lSbXRLdFZESnhqdw?oc=5",
+      "source": "Newsweek",
       "badge": "sec",
-      "date": "05.12.2026, 09:50",
-      "timestamp": 1796464200.0
+      "date": "06.12.2026, 08:52",
+      "timestamp": 1796547173.0
     },
     {
-      "title": "AI potrafi poprawić samą siebie. To może zmienić przyszłość sztucznej inteligencji - Benchmark.pl",
-      "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPOHpRRmhwQk9tYlNqLVBPRXJRVVZkTUdSUXNXYlo5UUVwRk1YQ0JyMXdJZVkxcjcxT2tESzI4Z2kxS2I1dGtzUlhOWXcyWl9YUjhIcFFKSldvU3V5cS1LMkpEelppRkEwdmQzdnMzeHh3b0g1NHpTaXVpUEhWTVFGeGM0MEY4Z0NaYllVenlUcTNSTEN1TmdBcUlBSkxvMThBY0o0R3FPUExQRld2RTVKQXRXSW1COWtiN2hLZUR4eEt6UQ?oc=5",
-      "source": "Benchmark.pl",
+      "title": "Amerykańskie służby ostrzegają przed zagrożeniem AI. Polska bankowość reaguje - Business Insider Polska",
+      "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxOZjVUODcwbm13ZlBTcVNkRk80cXdmZHpOSVE5Tm5BQnhpeU0zNU5LZ183VXFBOWtNMEZPUW9YSVY1UmlUZmNUM0M1b0d4UFV2TGVVbGxjaDU5bFF0SUdIYU5KUmVkQzBqMW1SeTdiN3NoYXVITkNTelhZWGo1aTNHb21IUTd1TWl6U1VPSjVxYmc5ZGM1Q3VrbnFYbVpTcG1RMnMtWm5rQWQ0MmdNcUxwLVJjdXQ1bzZoeHJHVTBLUW4?oc=5",
+      "source": "Business Insider Polska",
       "badge": "sec",
-      "date": "05.12.2026, 07:06",
-      "timestamp": 1796454360.0
+      "date": "06.12.2026, 08:48",
+      "timestamp": 1796546903.0
+    },
+    {
+      "title": "Sztuczna inteligencja weszła do energetyki. Jak nie stracić kontroli nad infrastrukturą krytyczną? - CyberDefence24",
+      "link": "https://news.google.com/rss/articles/CBMizwFBVV95cUxOSGthXzQ0YUtFcU1oNkg5QlBUcHJvOVFvalZCc3BEbmtyTlRpc2Rqc0lUUENIWTBsZ2hYSDRoTkJwZHRycVRPWmN4MkJLMWxlM1NUMmJDb1cyZmRSelRDbzFwQW9nN3FpbkVyU0VWTWhXTVBWd1hUTEdjOTVDREt2eUJvY0VqZkJlSWtOWk1jX2RZenFodmxXdGxxVVJFZEhWV2wwMXlZUW9BRG4tQ2szeEFHLU5WcVZ2MzhKUk05aUE4WWk4anhIbDRtVkh0Slk?oc=5",
+      "source": "CyberDefence24",
+      "badge": "sec",
+      "date": "06.12.2026, 07:58",
+      "timestamp": 1796543888.0
+    },
+    {
+      "title": "Sztuczna inteligencja ma ostrzegać pilotów przed utratą przytomności - RadioMaryja.pl",
+      "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQM2VFSXB2RUI3aWFOZi1iR3BnRHdFdmVrbjNOY0V2aDVnNWhrWkprM3hqMGdhVndBM194aUJsb2ZJZEVvUDVxRjc1TWstaFZvaEIyNi04MjNYV2ZkWUpHaTVvQ2I1Y1JqbVdTaXpYSmNndnJtcU15ajlDcTlZQWJtWjI2ZTJUa3ZmOU5hcFdEdldIWHNmVDI5elFrcG1MVXMtcnhJLS1mTklQTUdFUG1B?oc=5",
+      "source": "RadioMaryja.pl",
+      "badge": "sec",
+      "date": "06.12.2026, 07:30",
+      "timestamp": 1796542245.0
+    },
+    {
+      "title": "Łódzki zespół nagrał muzykę do światowej gry. Właśnie ukazał się nowy singiel - TuLodz.pl",
+      "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxOanhKeHdyZjlWY0s5T2lLbURPWlI0NlJ3d25OOVJwRjl0cFBETlF3N1ZIUU50bEt3LU45cUJVLUItaVZQbGladXZ1aFZYME42eHdlMWVXaWxydHNZelNKMW9PS011eUNodUgyYTJVY0ltZUJyTndoU091ZXZaWDl1TXl2MlVxcmVoWEY1TC0tRWx1ZkJXd3lJMDZMZ1dCYnk4b21iNW5vaXcxbnl4QWtFUVJjVGc5MEFHN296R25md0g?oc=5",
+      "source": "TuLodz.pl",
+      "badge": "sec",
+      "date": "05.12.2026, 23:11",
+      "timestamp": 1796512260.0
     },
     {
       "title": "Małpa z brzytwą, czyli sztuczna inteligencja uprawia matematykę - OKO.press",
@@ -90,30 +114,6 @@
       "badge": "sec",
       "date": "05.12.2026, 05:59",
       "timestamp": 1796450358.0
-    },
-    {
-      "title": "Niepokojące doniesienia o sztucznej inteligencji. Wskazują zagrożenie - Money.pl",
-      "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOWklZbUVDcFEtN182dGxYWDAwajFNMXNja3QzLWYwOWNHREVmTlJMS1F5SHJqTDBEMWdVdkN6dFlJS0NvYnR0blNrWG9YTGNva1ZIQWZJTkF1MGk4amFlUm9mZHV4aDlRTG1adDNPSUFGTjAwZU1oQjNZbXhXLWRobHlpY2JaMXgyb3FremhwSXhWWWk0Yi10OUxGa0ZjbmdEOXRhVXQ2RGRvYzI2OUtOeTEtZWdQMlgwZWp0OA?oc=5",
-      "source": "Money.pl",
-      "badge": "sec",
-      "date": "05.12.2026, 05:59",
-      "timestamp": 1796450351.0
-    },
-    {
-      "title": "Rutger Bregman: Sztuczna Inteligencja. Można panikować - Wyborcza.pl",
-      "link": "https://news.google.com/rss/articles/CBMihgFBVV95cUxPdW1tZ1hwYmtObVJ5SDkzTE1DbUdKZW51eHRJeWZwZUpDX3RXMXlBWFZOc3ljYi01V2VINkcyLXA1RTd3OTFNcV82bHBaR3BoM2Y3S0FZdGlld05fblVwVzFEX1dZVXh1RzRaNTBLWkctUUVUbV9KN045c2E2OHRGZ21NX0FIUQ?oc=5",
-      "source": "Wyborcza.pl",
-      "badge": "sec",
-      "date": "05.12.2026, 05:00",
-      "timestamp": 1796446800.0
-    },
-    {
-      "title": "Zmarł Kazimierz Kaczor. Lata temu popularyzował w Polsce gry, gdy wciąż traktowano je z góry - GRYOnline.pl",
-      "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNSUNOd0FXcmItM3pDUm5uOENaU0lYS1k4N2hRamx3UUJTMDU1czZLT3lvOFlNdkRhX0hUNC1FYzNIWnNBblRRU2xkVXBuWjNldzNPQUpzQUxrWXpRVWlUVkFDVU1vbnVlVzNjQjBoODZkWEFpZDlMZW9IYmhoQ25IcmlucnFqM0l4cGRtZGNfUURmakVYUjluSnVqaGxaU2JLWk1CeXBvcDV0d2Fy?oc=5",
-      "source": "GRYOnline.pl",
-      "badge": "sec",
-      "date": "04.12.2026, 13:55",
-      "timestamp": 1796392500.0
     }
   ],
   "leclerc": [
@@ -150,20 +150,20 @@
       "timestamp": 1795075200.0
     },
     {
+      "title": "Święta coraz bliżej! W E.Leclerc w Radomiu ruszyła świąteczna aleja. Jest też Sklep Świętego Mikołaja - Radom Nasze Miasto",
+      "link": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxQTndpdmEyamlYV25nbzZyY2h4S1E4RUFEQU1xRE1JUFdQS25pLTY3YkxHbTJ5OFQyVUt1eGJwN2ZHR0dlTzUzLUVHZnJJUWVaNU1fT05JY2RZaHc1N1VtakRRcVlnYzN2LTJUQ1QyWDNQZ2RZX0pZZC01YktCM2wwajA3bU5mSnFlUDA2SUVQUXpzZ2FJRU82cllsRXUyNkUxamFqUVl6VEVtcVdoVDhEX1dmaWZxWmRKVTJJRE12M0FiWHdrRXJmelA2TFhzMkg3SjlIYnI5Q1daR0t5bGc?oc=5",
+      "source": "Radom Nasze Miasto",
+      "badge": "sec",
+      "date": "17.11.2026, 08:00",
+      "timestamp": 1794902400.0
+    },
+    {
       "title": "E.Leclerc odłącza chłodnictwo od otwartego internetu. Zmienia zasady dostępu - Portal spożywczy",
       "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxNMzlPelgxdzA1alJ3QWN2LV9qU3VwVDB2ZW1Rb0FUdHFhM2pBdkNxaU5JLWlYRnhJdUUyRTVoRzVIZkRXYzg0Y3NicG01VEdHZUNmU1ZxQzNmNnFiQWRYRDcxalNnMEtOVHhZWEFEUDVPdGtiUGl1UGJhQWRQbndiMU96elJWY3hwT0ttVk1ValNEOThsNkkyQkhXeUl4QlJNQ3N0ODdqbXhMUWtYMktMZS1FeVdfZmt3S3Rsa1dLNkl5UUxwbzUwYXlPVHFncktvOUE?oc=5",
       "source": "Portal spożywczy",
       "badge": "sec",
       "date": "09.11.2026, 08:00",
       "timestamp": 1794211200.0
-    },
-    {
-      "title": "E.Leclerc Polska szykuje przetarg na obsługę kreatywną - wirtualnemedia.pl",
-      "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQLVlBZUVHcVFHeXBRekRfQmNQRWFkcEhiTzluTXBkajQ5MnVMTGpEZGFjalVaNzBHMlU2RUlKTWNHWW5NTzczZHlSYjJVMzA5c21Yckk3M2FkOGhtc3hpcjZvSXJmOGpCNTVLby1mVDg5MHhRN2tYbWYzeFR2N1dRTzByeUszal8wbjg3TnVIbzduWkRueG5NTFFYZ2g3bFpTQ1dTZw?oc=5",
-      "source": "wirtualnemedia.pl",
-      "badge": "sec",
-      "date": "17.09.2026, 07:00",
-      "timestamp": 1789628400.0
     }
   ]
 }
