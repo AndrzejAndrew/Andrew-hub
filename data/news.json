@@ -1,29 +1,37 @@
 {
-  "updated_at": "08.12.2026 18:56",
+  "updated_at": "09.12.2026 21:32",
   "security": [
     {
-      "title": "Wyciek danych z UTK. Tysiące maszynistów muszą zastrzec PESEL - Money.pl",
-      "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQRXNpQnFzZGRoYzhEaldudEQzWldEdVV3WTNxQkxGWmdHTDlrbHg1ODZVNURZZDhYVFFLakdvaVptOU1IQ19QRzZxZ1pZYk8tb0Vfc0tTSTRtX1ZlNmpEMk41aTVDd1VES3pTZVdUSFR5NGxzNEFIRkFaVFRzR3FGQjh0VG80cmIyYUhSVnp3eFd3MUtJUmlWWndCR3JfbU1WbFE1UFZneWVnRWNlUTBoXw?oc=5",
-      "source": "Money.pl",
+      "title": "Najpierw wyciek danych, teraz wielka awaria. Amadeus sparaliżował lotniska w Japonii - Pasazer.com",
+      "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxNOHNXYnBBanZkZHdtb2F4aXJNa0xOenVlMnVGdzZKQTRpUXhOYnc0dy1kRmtXOHprQU5ZVkNsU19hT1Z3SWlVUmhFMGN6MzNYUFRoak5MOTQ1MkluaHI3WnM2N21vN3VwaEp6Q0R1SFhINndERFd3a21WSVRtczRiVGpDWVlSMHBVcVl5cTJwV2ZyZEF0VTlfbzBlVURybTVYQjFmTElsQmJvZjAtY2NGVkhCajhJd0Q5Y3gxUll0Uks?oc=5",
+      "source": "Pasazer.com",
       "badge": "sec",
-      "date": "08.12.2026, 13:13",
-      "timestamp": 1796735628.0
+      "date": "09.12.2026, 16:25",
+      "timestamp": 1796833500.0
     },
     {
-      "title": "Wyciekły dane tysięcy maszynistów. Zhakowano Urząd Transportu Kolejowego - CyberDefence24",
-      "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNd0JMX0tJRDg5S3kybFVpRVVCWmczT0d0M1JJOGkzSzY2V2dYSVVfaXM4RkhZR0d5UWdKR1dvbUFla3NOZ1Z5bVZEN0JoOUVLcC1zeWdOTkVjNDJZelFyVlJBRXY4SjFrX2hFNlZmalR3SjBsX0kwN3Q0c0RLQTE2djZjbkRSclJQZlRmT1QtVWJldjNsWXJjR0wxWE0?oc=5",
-      "source": "CyberDefence24",
+      "title": "Poważny wyciek danych z polskiego urzędu. Mam już dość słuchania, że \"warto zastrzec PESEL\" - Spider's Web",
+      "link": "https://news.google.com/rss/articles/CBMid0FVX3lxTE9mYUNlQzl4VERLY0xfVGdRSjNjU2MxczR3QlZWU0YyTmlHdTZyenhESTJJWnJIbFB6TEUtdEhocGV3LXpJWGQzM1pOWDRrTUZFdGRYWUxINERKU0ZCYnNNOVVwRXI3ZW1zNUdQX0tjZjhWOUxrblpj?oc=5",
+      "source": "Spider's Web",
       "badge": "sec",
-      "date": "08.12.2026, 12:02",
-      "timestamp": 1796731341.0
+      "date": "09.12.2026, 13:51",
+      "timestamp": 1796824260.0
     },
     {
-      "title": "Hakerzy zaatakowali UTK w Polsce. Duży wyciek danych - Wiadomości Onet",
-      "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNd2oxV29XTXdtWVpyYUs4WmhvaGVEdHduVWNiR0NsTDZKYnVlbzF3VU1jMTJCU29HSEJTbEg2Z2N0Uk1hM2t3ZVpkem56VFNrNS1yYWpSbUpnamt4RURoUTFCOC1jR3VPbDhiZTBoX2taa19BYWNGNWVNU3E0VTgxWnBjSWpEdXd0N1I5RUJFMy1hUGJZNkpkdUdfUmRzZmoyMkMzZWFpUGticVQ5?oc=5",
-      "source": "Wiadomości Onet",
+      "title": "Urząd Transportu Kolejowego zhackowany (w tym system “Kolejowe e-Bezpieczeństwo”)",
+      "link": "https://sekurak.pl/urzad-transportu-kolejowego-zhackowany-w-tym-system-kolejowe-e-bezpieczenstwo/",
+      "source": "Sekurak",
       "badge": "sec",
-      "date": "08.12.2026, 11:55",
-      "timestamp": 1796730914.0
+      "date": "08.12.2026, 22:04",
+      "timestamp": 1796767486.0
+    },
+    {
+      "title": "Krytyczna podatność w IIS / ASP.NET. Można przejmować serwery bez uwierzytelnienia. W domyślnej konfiguracji.",
+      "link": "https://sekurak.pl/krytyczna-podatnosc-w-iis-asp-net-mozna-przejmowac-serwery-bez-uwierzytelnienia-w-domyslnej-konfiguracji/",
+      "source": "Sekurak",
+      "badge": "sec",
+      "date": "08.12.2026, 19:24",
+      "timestamp": 1796757875.0
     },
     {
       "title": "Hakerzy wykradli dane z ważnej polskiej instytucji. Zawieszono działanie aplikacji - Next Gazeta.pl",
@@ -40,17 +48,57 @@
       "badge": "sec",
       "date": "08.12.2026, 08:59",
       "timestamp": 1796720340.0
-    },
-    {
-      "title": "Absolutnie krytyczna podatność w TeamViewer (10/10 w skali krytyczności CVSS). Łatajcie się!",
-      "link": "https://sekurak.pl/absolutnie-krytyczna-podatnosc-w-teamviewer-10-10-w-skali-krytycznosci-cvss-latajcie-sie/",
-      "source": "Sekurak",
-      "badge": "sec",
-      "date": "08.12.2026, 08:29",
-      "timestamp": 1796718555.0
     }
   ],
   "it_games": [
+    {
+      "title": "Sztuczna inteligencja w pracy pod lupą EBC: tylko połowa pracowników widzi poprawę jakości swoich zadań - MamStartup",
+      "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQQkFSUVJnLUpGbkJacjFOUjJUYzdvY2k4OFozZGhuLTZXUkJKSjB5aWVtWm5YUm5JMDhoNDdGbVNqSTNlQ1pZQWNJc2d0ZDJBeVRQRVo0TnprMW1Sczltb3NvMzhBLVMyQWFpRWk5U0xoYUw4QV9DMnVlQVo3U3JtcHRobEhKN3hON3pVSnRBNTIzYlRJbEFtRXJUbVBpd2NxRnQyRVVQdFpXUTEzenNOaDRiMlFjTEh0ZnRzOUNiVHdKTVU?oc=5",
+      "source": "MamStartup",
+      "badge": "sec",
+      "date": "09.12.2026, 20:37",
+      "timestamp": 1796848656.0
+    },
+    {
+      "title": "Sztuczna inteligencja zrywa się nam z łańcucha. Microsoft bije na alarm - Antyweb",
+      "link": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5ySVI2MkItUDVxSWNCazhEWGhYa0dsMkxiRjIxQmZlVEluUUs5XzFvNjU4eUlGaWxNdXJ2NmNTRV81S2pQT1FvTS1adWNDenVlRTcwTjhsUTVsWkNhT0lpTDVfV09QUmc?oc=5",
+      "source": "Antyweb",
+      "badge": "sec",
+      "date": "09.12.2026, 19:30",
+      "timestamp": 1796844625.0
+    },
+    {
+      "title": "Kap Kap Kap. Premiera relaksującej gry solo od Meeplemood - Planszowe Newsy",
+      "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxPanRhMFl1S3V4Ym9IS1I2OEJWcDFhUl8tMXBRZjgtSEQ3Z1ZfVl9JQnpKdlpJTmRTdFZBWVJtbmpZRWo4ZDNaejRtUUxTdVNTVkNlMEhSVEVkWXRDWTdBMTBLTDJKbkdPVUhmaFMxM3RIM0ZUdU8yV0dnSEZSRVRjNlB4ZG9SOFVldlA5aGx2QmJ3TkNOd3dsUW9pZU45UQ?oc=5",
+      "source": "Planszowe Newsy",
+      "badge": "sec",
+      "date": "09.12.2026, 18:02",
+      "timestamp": 1796839370.0
+    },
+    {
+      "title": "Premiera gry „Vampire Survivors: Netflix Edition” z postaciami Moonspell, Foscari i Bloodmoon - EGW.News",
+      "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQZ0hKWkdlcEhTTTYwZWFKMmxQeEZHMHVBbEZMam56M1ZJcU1hUEt2MHB5ZGtzcmJLTE5yU19icXR5d0xoa2hMNzJNMUMtcm1pYm5idDl6RFdTbUFFdnItU1ZVQi1Kb09iUWc1OXNhNFFReWFaX2thRmcwRmtUOTFKb2J1TlY0bkdVZ2h6RXVLSHlSTDg4dDBmZFcyVE82S1k?oc=5",
+      "source": "EGW.News",
+      "badge": "sec",
+      "date": "09.12.2026, 13:40",
+      "timestamp": 1796823621.0
+    },
+    {
+      "title": "Tworzy polskie AI. Ostrzega: praca wyemigruje z Europy do USA - Money.pl",
+      "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNTzc2Y0liNjZuOUFoRkF6dFVzY1REZ3ZBbTEtaGtySjNSbEg3M05Hb0VDd0F4VzVjdTc0NTMxelFrNHlVSVJVbzBpUmVMWHZtb3RmbzZJaTJ3YzVrMVJVdjZqbTM1eWxHYlp6cXBLamhkLWVzcHNqeThTVWk1OS15blYzS0s4TDBqZjJKamFhMkdyaUFTQ3BXLTFHQ3U5cTlvRUVNWjBmVmhEbnlneWhV?oc=5",
+      "source": "Money.pl",
+      "badge": "sec",
+      "date": "09.12.2026, 04:48",
+      "timestamp": 1796791695.0
+    },
+    {
+      "title": "AI a rynek pracy. Tym zawodom zagrozi sztuczna inteligencja - Do Rzeczy",
+      "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQMlNNUHhmV3NZQ0tGYmxudWtYczYzRkpQYll5bTBBYlJmWmk3MGVmSmxUWWpKalpJekozeXVyMjNRT1d4Tk1IXzNRcFRFSUxmWUJYY3dQUi1fY0txczRhdWZBNFJZRUczTTlLVmxiMmQtdmlwS01CY3NQUXo1eHVmZkNkM1lsanRWSHRzTTNQNERBOVFOOWtKb2NJRFJORFFV0gGaAUFVX3lxTE4wb3ZwZGM3NTF0bXdXTDZ0RF9EcWI3VEFEa29tVkpyT1pZVFp3VTlTX2x0NGlVTHd6SFVYMjhOMW9uX1U0LXdmV3RYaU1wd3FnckxxWWd0OVNhZ3BzZ2ZJX2FleVF6MS1nNnBQejZtWERXa3BXNlZfQno4U2QwWC1waVpmaGRQVmFnRE9OSFpmOFdfNUwxT1d4cmc?oc=5",
+      "source": "Do Rzeczy",
+      "badge": "sec",
+      "date": "09.12.2026, 04:30",
+      "timestamp": 1796790600.0
+    },
     {
       "title": "Wiceprezes Microsoftu: sztuczna inteligencja wymyka się spod naszej kontroli - TVN24",
       "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxOOXhSdkRXU1pGUG1EYkFFZVJrLTNTM2hBUUp2Mmttemh2M3FtMHc4RUZpckVvNDQwRkRTbFdMdUI5V292OS1vRXZXTlg3MjNWZmV5U0YzR1Rka0Z3WGVLQ1BVUURyekhkamFxeEduX2NhZVVyNnhfem8zcS16SVRRMGFWTTQ2anR4b3V5WWh5bEI1V21SN0REVTVuWElraEthN1g1OV95NG1WeEo4T3VVN3BIbDNPWHdWeDR2MllLUkxWTmM2OFhfM3o2SXdPV2RodzA1eA?oc=5",
@@ -60,60 +108,12 @@
       "timestamp": 1796740180.0
     },
     {
-      "title": "Sztuczna inteligencja w praktyce – rozwój, odpowiedzialność i nowe możliwości - UMCS",
-      "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQQlFQeXJHSWI5ZGVOWlpDalB6YzVCaXZ3U04xVUM3NG9ZenpEeEItaXFJZEZmcGRRN2VENzJTNkt2dllxQkd1RGhUczJUVzBxYnJobDZoeWk2QW5vUUY5YmF4RTEzN21NbGxiR0thcTlpd3JTNk9GZXJRQ3NXYkZCV251cURxbGF6NWhYbjJjMEJWbjJoakZ3VUpJM1JmTEY5SUQycHowZHdXYzg0aFBRal9aXy1rRW9pYkdNVVJ3?oc=5",
-      "source": "UMCS",
-      "badge": "sec",
-      "date": "08.12.2026, 13:09",
-      "timestamp": 1796735377.0
-    },
-    {
-      "title": "Sztuczna inteligencja (AI) w ochronie zdrowia - Zwrotnikraka.pl",
-      "link": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5YdGUtbXliX2R1TnByQjRhYk1VV05USHN1R1RNNGlSRjBmeWFhNjRGUGYtcWNGZEZmUW1WMktYNEdzdVNCOEhycUY5aXhrVElDWVplb3dpTGVXalZ3bkxwQWtDdkl3Q2JZZ1M0bXdEM2JIekFSZTVaWU9CWjQ?oc=5",
-      "source": "Zwrotnikraka.pl",
-      "badge": "sec",
-      "date": "08.12.2026, 11:37",
-      "timestamp": 1796729822.0
-    },
-    {
-      "title": "Haker kontra zabezpieczenia. Co zmieniła sztuczna inteligencja? - NASK",
-      "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPb01scjh3TnlJNHdKckQ2S201cEg3Q3JScDFZM0RFWGFTOHRVbUxRZ1JRdHlNclBmdGZsYi1hZ29UbUdLdlFORGJBWWJwMjE1c01wa012dG9pdWFHTi1tN0FNQ2psY2ZWQ1JJd1Fnd052cEh0ZzZTTDc0NlQyLUREdUJRdVBOOXhMNHB1M0RLN2pqUU5SbC1JNw?oc=5",
-      "source": "NASK",
-      "badge": "sec",
-      "date": "08.12.2026, 10:58",
-      "timestamp": 1796727487.0
-    },
-    {
-      "title": "Kogo zastąpi sztuczna inteligencja? Kolejny odcinek debaty „Polska. Co dalej?” - Gazeta SGH",
-      "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPYWZTNHJqT3NzR2pUU3VnTE5oTGk5QmJJTkFBaWlSZHBtYlNVT0FNaUxVaE1hc1M4VTJTMVpucEZaSWFIMEF4TGFMRE9YLWhaNFFPZldQTEJlRF9ONk9zX1h3Zm1FYnU0VkdNZnNISnI1NlB6TUMzMm05dnptMTV1MUViRm0tM0thS1FJckJQeTFTVEhwcmdmY1RQNC1JMDhjRWRwcnVhTWNUb3lt?oc=5",
-      "source": "Gazeta SGH",
-      "badge": "sec",
-      "date": "08.12.2026, 07:57",
-      "timestamp": 1796716626.0
-    },
-    {
       "title": "Byli elitą rynku pracy. Dziś trafiają na bezrobocie - Business Insider Polska",
       "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOdzNuZXlWSVNVZEdyTEZiNWhPYy01LTFqT0pDU2tKbHVCMXQybTRWV3BFajhCaUxZWVIzYm1xeHhGTVF3UUJiTTQweGJjejFUQXAzaGxUNV9TMHdseTZLVGtPUHZMaGxqa1BDRVFlSlEzQzJnQmstdEQxZFRkeG9Hckx0VkhuODk2b2RNTTBnbERuTEs0RktiQzZtejBCdjZ6M043WU9EUlRvZGVDLVltX2VZaDZDcEswV1RV?oc=5",
       "source": "Business Insider Polska",
       "badge": "sec",
       "date": "07.12.2026, 19:57",
       "timestamp": 1796673463.0
-    },
-    {
-      "title": "Nowości na Steam. Wielka premiera RPG i darmowy dodatek do wybitnej gry niezależnej - GRYOnline.pl",
-      "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQN2dvaE02MkFWMU0wUjRZOWYybm9NOGZyUDBaNHBoWGNiQkFCRWNyOVNFWTFBSEpMLTFnaVJuaUJsZUxMQW4wQW9uYjFxZGcwQzRxa3Z0WllZb3VsenB4QV9KWkxHczBpanJwWFItZFZ3YVNObm1wN2xpLUtRb2JST21mSDFJRkpob05laldtWXN3UXZTMGs0dTNMVWticjZpS21kYUpZRUhNZm1f?oc=5",
-      "source": "GRYOnline.pl",
-      "badge": "sec",
-      "date": "07.12.2026, 10:58",
-      "timestamp": 1796641129.0
-    },
-    {
-      "title": "Zapomnij o GTA VI. Elon Musk zachwala Path of Exile 2. Gra może pobić rekord Steam - Komputer Świat",
-      "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNOExSNXBsMDVtX2YzVmxFM1hBYkhGcXlSaW5LXzcxdHYwT2Y4TzdhTTBzdkVhSmNKTzJfMTU5MmtVLUhhMVB4MkJ3T1gtWVNrdXFIZnM0ZUI5NHNSWm03MjlJMW5IWXJjS21zanBNRnBzdU5RQzU5dE1TTF85dW9jbnowRklZR0R0cU92aGxkYmNSRGhoNndRM19HTHZjSjIxMmY5Rm5YcTNzRE0yMUdzeTQ5VQ?oc=5",
-      "source": "Komputer Świat",
-      "badge": "sec",
-      "date": "07.12.2026, 09:45",
-      "timestamp": 1796636756.0
     }
   ],
   "leclerc": [
