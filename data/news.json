@@ -1,79 +1,103 @@
 {
-  "updated_at": "09.12.2026 21:32",
+  "updated_at": "10.12.2026 23:21",
   "security": [
     {
-      "title": "Najpierw wyciek danych, teraz wielka awaria. Amadeus sparaliżował lotniska w Japonii - Pasazer.com",
-      "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxNOHNXYnBBanZkZHdtb2F4aXJNa0xOenVlMnVGdzZKQTRpUXhOYnc0dy1kRmtXOHprQU5ZVkNsU19hT1Z3SWlVUmhFMGN6MzNYUFRoak5MOTQ1MkluaHI3WnM2N21vN3VwaEp6Q0R1SFhINndERFd3a21WSVRtczRiVGpDWVlSMHBVcVl5cTJwV2ZyZEF0VTlfbzBlVURybTVYQjFmTElsQmJvZjAtY2NGVkhCajhJd0Q5Y3gxUll0Uks?oc=5",
-      "source": "Pasazer.com",
-      "badge": "sec",
-      "date": "09.12.2026, 16:25",
-      "timestamp": 1796833500.0
-    },
-    {
-      "title": "Poważny wyciek danych z polskiego urzędu. Mam już dość słuchania, że \"warto zastrzec PESEL\" - Spider's Web",
-      "link": "https://news.google.com/rss/articles/CBMid0FVX3lxTE9mYUNlQzl4VERLY0xfVGdRSjNjU2MxczR3QlZWU0YyTmlHdTZyenhESTJJWnJIbFB6TEUtdEhocGV3LXpJWGQzM1pOWDRrTUZFdGRYWUxINERKU0ZCYnNNOVVwRXI3ZW1zNUdQX0tjZjhWOUxrblpj?oc=5",
-      "source": "Spider's Web",
-      "badge": "sec",
-      "date": "09.12.2026, 13:51",
-      "timestamp": 1796824260.0
-    },
-    {
-      "title": "Urząd Transportu Kolejowego zhackowany (w tym system “Kolejowe e-Bezpieczeństwo”)",
-      "link": "https://sekurak.pl/urzad-transportu-kolejowego-zhackowany-w-tym-system-kolejowe-e-bezpieczenstwo/",
+      "title": "Uwaga, kolejna krytyczna podatność dotykająca IIS / Windows.",
+      "link": "https://sekurak.pl/uwaga-kolejna-krytyczna-podatnosc-dotykajaca-iis-windows/",
       "source": "Sekurak",
       "badge": "sec",
-      "date": "08.12.2026, 22:04",
-      "timestamp": 1796767486.0
+      "date": "10.12.2026, 22:27",
+      "timestamp": 1796941640.0
     },
     {
-      "title": "Krytyczna podatność w IIS / ASP.NET. Można przejmować serwery bez uwierzytelnienia. W domyślnej konfiguracji.",
-      "link": "https://sekurak.pl/krytyczna-podatnosc-w-iis-asp-net-mozna-przejmowac-serwery-bez-uwierzytelnienia-w-domyslnej-konfiguracji/",
+      "title": "Czy krzywe eliptyczne i RSA zostały złamane i czy przejście na PQC jest już niezbędne? Analiza najnowszych ostrzeżeń największych firm technologicznych.",
+      "link": "https://sekurak.pl/czy-krzywe-eliptyczne-i-rsa-zostaly-zlamane-i-czy-przejscie-na-pqc-jest-juz-niezbedne-analiza-najnowszych-ostrzezen-najwiekszych-firm-technologicznych/",
       "source": "Sekurak",
       "badge": "sec",
-      "date": "08.12.2026, 19:24",
-      "timestamp": 1796757875.0
+      "date": "10.12.2026, 16:12",
+      "timestamp": 1796919140.0
     },
     {
-      "title": "Hakerzy wykradli dane z ważnej polskiej instytucji. Zawieszono działanie aplikacji - Next Gazeta.pl",
-      "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOSnlEMmZfTll1N0VaQXppdmNLTzlldmU3STdxbWdESnBBQ1FFa1VGcHQ5Ui1FM0ZPMlQ2V3lzQkRmMF9xdHhSb3dzSl9RUU1fU2twTlF5Z2NQOWpsb2VON3hVNFlGLTZNd0czTnNLT1lHdjRUR3R1cmY0ZVg1aFpocDl6UW5HN0cwaW1OWWR6a25uTVJ2bGZEUE9wTC15VW5KbVl4dmw4MlZPV2FnMDA4T1d1Mm0?oc=5",
-      "source": "Next Gazeta.pl",
-      "badge": "sec",
-      "date": "08.12.2026, 11:40",
-      "timestamp": 1796730000.0
-    },
-    {
-      "title": "Szukamy kolejnego admina do sekuraka. Stanowisko: Administrator IT (Linux / Infrastructure / Security)",
-      "link": "https://sekurak.pl/szukamy-kolejnego-admina-do-sekuraka-stanowisko-administrator-it-linux-infrastructure-security/",
+      "title": "Luka one-click w Telegramie. Odtworzenie spreparowanej wiadomości głosowej prowadziło do RCE.",
+      "link": "https://sekurak.pl/luka-one-click-w-telegramie-odtworzenie-spreparowanej-wiadomosci-glosowej-prowadzilo-do-rce/",
       "source": "Sekurak",
       "badge": "sec",
-      "date": "08.12.2026, 08:59",
-      "timestamp": 1796720340.0
+      "date": "10.12.2026, 16:10",
+      "timestamp": 1796919030.0
+    },
+    {
+      "title": "Niemal 30 mln zł kary dla sieci laboratoriów. Poważne zaniedbania po wycieku danych pacjentów - Business Insider Polska",
+      "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxNRU51dkV6Ti1xYmJHWTZCQUFaSzlyZnRHc2dVOTNMOUtYbHJ0WmNzSDB6NUpaTWFTRVowWVdXNUpUdm9ZYlE3SURqd1dIS0NoY2NjUl8zODFuZXF6NjFPWmpjOXRRLTlEa2NnZHhkcEtIX19qeVZ6ZHpPY3hRZEs0SDJHaEloYlNHRzl6Yk5tMkpSQ0g0WjB1RTFHMTR2Qmx6aHluZTFrSFp3Z194VmxpZmlxaThUNFRsMnRPdEJUM0trc3o1U0lycw?oc=5",
+      "source": "Business Insider Polska",
+      "badge": "sec",
+      "date": "10.12.2026, 10:01",
+      "timestamp": 1796896860.0
+    },
+    {
+      "title": "Wyciek danych medycznych ponad 200 tys. Polaków. Rekordowa kara dla ALAB laboratoria - RMF24",
+      "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQRnpXaTh3RC1CdUZ1YWtBd09jSS16TU9rb1NiVUpxcDkwZFptT0ZCNnZRbGF2eDRDX3JzNEZ3Vi1QV0ZkWFRUN0pSX3c0Y3NIcFZ4TmJvM3ZjMWtBQVZkelBkanRRSW83YVp0RTczT0pGVEJrdU1qNU9nVlE1a0FiYjhKQmhnMWs1bmh4VUF4WHNFaTlCQnBVNUtBU01oNm5QSmktSzFINzMwVGhPbVJLVGxB?oc=5",
+      "source": "RMF24",
+      "badge": "sec",
+      "date": "10.12.2026, 09:55",
+      "timestamp": 1796896500.0
+    },
+    {
+      "title": "Finał głośnej sprawy. Rekordowa kara za wyciek danych pacjentów - Money.pl",
+      "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNcTZYMmduT0RIQ0lJWlFKZ1dfeHBBcWFQbjZaOGYzTXhBdXNINVRVOTl0RV9UaGk5NHdmTGNGTWYwLVlIYmt4S3c3aFk4MGZyQm8weG1obFdMOGc5bl9maG1UZkJZZjVJa0lRRVhCSTU4bHlwZ2J5R3ZkWjNHd2JxdFVqN1pjSE1PbkVGRmZCRmRWd2ZsTTRFUy1Sd21Rem1MbEQtZURTRVQ0dWFUcGlnNmJraEZwMHhV?oc=5",
+      "source": "Money.pl",
+      "badge": "sec",
+      "date": "10.12.2026, 08:33",
+      "timestamp": 1796891630.0
     }
   ],
   "it_games": [
     {
-      "title": "Sztuczna inteligencja w pracy pod lupą EBC: tylko połowa pracowników widzi poprawę jakości swoich zadań - MamStartup",
-      "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQQkFSUVJnLUpGbkJacjFOUjJUYzdvY2k4OFozZGhuLTZXUkJKSjB5aWVtWm5YUm5JMDhoNDdGbVNqSTNlQ1pZQWNJc2d0ZDJBeVRQRVo0TnprMW1Sczltb3NvMzhBLVMyQWFpRWk5U0xoYUw4QV9DMnVlQVo3U3JtcHRobEhKN3hON3pVSnRBNTIzYlRJbEFtRXJUbVBpd2NxRnQyRVVQdFpXUTEzenNOaDRiMlFjTEh0ZnRzOUNiVHdKTVU?oc=5",
-      "source": "MamStartup",
+      "title": "Sztuczna inteligencja odkrywa, jak kształtowana jest opinia publiczna - Wszystko co najważniejsze",
+      "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQRUNRWm1ReFhVWVRRSWhaalQ5WE5NZUF1WF9oRnJfbzVrclh1YXlYSWhDaFRXR2pHeW1ZTkNlYVJuN0NTQ0t0OHBOam1lRDZfeEFqU2M4TG9xckc2aE9temNNM01Mdk1SOG9STFZHazNSQ0xzT28wVXd0d29oRnZ0c2x1RDkwc3JNYjE5aG8zMDIyRjBJcDZPcGswMGRJN0pMRnFHc1FjNE9GWURId1hubVd3?oc=5",
+      "source": "Wszystko co najważniejsze",
       "badge": "sec",
-      "date": "09.12.2026, 20:37",
-      "timestamp": 1796848656.0
+      "date": "10.12.2026, 19:49",
+      "timestamp": 1796932146.0
     },
     {
-      "title": "Sztuczna inteligencja zrywa się nam z łańcucha. Microsoft bije na alarm - Antyweb",
-      "link": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5ySVI2MkItUDVxSWNCazhEWGhYa0dsMkxiRjIxQmZlVEluUUs5XzFvNjU4eUlGaWxNdXJ2NmNTRV81S2pQT1FvTS1adWNDenVlRTcwTjhsUTVsWkNhT0lpTDVfV09QUmc?oc=5",
-      "source": "Antyweb",
+      "title": "Premiera \"Farmbotic\" we wczesnym dostępie tylko na PC. Znamy cenę gry w USA - Bankier.pl",
+      "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNeldhLTNTd2RDWXhtQUhIVnVxVWthY1JvOS03SThMUEl0bVNvcHJCajM1cndwdHdFOWxVYWVsN1QxX01LN2Z6Q2NUYlNmQmJTYXZvVWs2cWhfQnpNd2FkYmhreFlBOFBmZDRNLWowcFV2Y0FWYXAtWDZmdHhPRGhSQVZOS2llcWEtRVpzcVlnVEZyOUladURpb25xTmtDMVN2bm05S3F1VXBxZjdPNVlvd3BB?oc=5",
+      "source": "Bankier.pl",
       "badge": "sec",
-      "date": "09.12.2026, 19:30",
-      "timestamp": 1796844625.0
+      "date": "10.12.2026, 18:35",
+      "timestamp": 1796927700.0
     },
     {
-      "title": "Kap Kap Kap. Premiera relaksującej gry solo od Meeplemood - Planszowe Newsy",
-      "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxPanRhMFl1S3V4Ym9IS1I2OEJWcDFhUl8tMXBRZjgtSEQ3Z1ZfVl9JQnpKdlpJTmRTdFZBWVJtbmpZRWo4ZDNaejRtUUxTdVNTVkNlMEhSVEVkWXRDWTdBMTBLTDJKbkdPVUhmaFMxM3RIM0ZUdU8yV0dnSEZSRVRjNlB4ZG9SOFVldlA5aGx2QmJ3TkNOd3dsUW9pZU45UQ?oc=5",
-      "source": "Planszowe Newsy",
+      "title": "Sztuczna inteligencja w energetyce. Są wyniki i wnioski z pierwszych wdrożeń - Forsal.pl",
+      "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxNMDRzUWJOVnQtQVE0UTZXSzRYb25SWVNZRENORnR3UllEdVhzOWFHZlczaHZkODI0d2FWdjMxNU1UWVZFRVA5Y1Q3ekEtVF9WeHdKeU14NDZBZHZiRnM3LXpqdmx5d0ozaEdTbjBTRF9hVG00MnN3aW1xdGV5WGU3MFAyZUlKN2hvWV84NkR4YUxpTjRGR3Itd2dpRm1jNnNCbi1JR3V4ZUc1VUxfUmVTck1iN2dYWmg1R2xJNEhOUUQ?oc=5",
+      "source": "Forsal.pl",
       "badge": "sec",
-      "date": "09.12.2026, 18:02",
-      "timestamp": 1796839370.0
+      "date": "10.12.2026, 15:00",
+      "timestamp": 1796914850.0
+    },
+    {
+      "title": "AI tworzy własny język. Ta książka przewidziała to 60 lat temu - Komputer Świat",
+      "link": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxNYWswZG5rQ19HNG1UMnZtOFpXTkdOVUk5elE2aVJBTC1tZXQxeEZ0S0ktQlQ2LVNEVHlnMmpKMEk5MkFfamhBUFo4OUp0UHF0N1owS0ZaaHFRRUM5dkN4ZkZNNURBTmR6ZW93TFFFcGdBZnBBM2Y1eWxuek1KYlc3cVRJbE83UjlWV21mTk8temgxS0tiNThPX28tZTgzWkhVVFJDMEstcUw1UWcwMHJHUTVMWkRETmRHRUlOVU81UE1ocGdYeW9JZmZDUHZycjNIN0lv?oc=5",
+      "source": "Komputer Świat",
+      "badge": "sec",
+      "date": "10.12.2026, 13:22",
+      "timestamp": 1796908933.0
+    },
+    {
+      "title": "Wardogs zgasiło Call of Duty i Battlefield pomimo przeciążonych serwerów. Potwierdzona premiera PS5 i XSX - PPE",
+      "link": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxQei1hNkVEWk9iUmVOX0FWT0xVZ2xteFVUbnlXZWs3Y3B1QjByd2NqdUg4d0JjdGU5eGhMNGgySFBfVVhOMnl3Z3FPWERPNDdmaFpoM2hmUkVPZ01kOExSUWZUMjcwQkV5QWVrQUhscGlNcWFzc25zeFFsYVBKUjhObWFiUGtLdng5OHVoa2swV3ZWQXhuVXdNcHQ0ZEc5Wkk5STJ6c2JqM0paU2RTaHpLT1N2ek83TmxhQTZMUzNrdURVSUprREUteWhpNE1fNmZ5LXNoaUF2Zw?oc=5",
+      "source": "PPE",
+      "badge": "sec",
+      "date": "10.12.2026, 08:42",
+      "timestamp": 1796892164.0
+    },
+    {
+      "title": "Od produkcji po handel detaliczny, fizyczna sztuczna inteligencja sprawia, że modernizacja staje się rzeczywistości­ą - NTT Data",
+      "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPcDlxMEhTamJ1Z05xUmhpalRxRmFyRnd5eWRXNDR6MHFYNnEtV1FhZVFlNU1PUldCN2tNWW4tTVgxS0tTclpvTzg1bDNMTW5qUUdqd3VYLXJzdlAxbk1mSWlsN3NBd3hNUkpmQmhpTmZNVXZobncwMEk1c3luVElKLXUwUzdrWDg?oc=5",
+      "source": "NTT Data",
+      "badge": "sec",
+      "date": "10.12.2026, 08:19",
+      "timestamp": 1796890774.0
     },
     {
       "title": "Premiera gry „Vampire Survivors: Netflix Edition” z postaciami Moonspell, Foscari i Bloodmoon - EGW.News",
@@ -84,36 +108,12 @@
       "timestamp": 1796823621.0
     },
     {
-      "title": "Tworzy polskie AI. Ostrzega: praca wyemigruje z Europy do USA - Money.pl",
-      "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNTzc2Y0liNjZuOUFoRkF6dFVzY1REZ3ZBbTEtaGtySjNSbEg3M05Hb0VDd0F4VzVjdTc0NTMxelFrNHlVSVJVbzBpUmVMWHZtb3RmbzZJaTJ3YzVrMVJVdjZqbTM1eWxHYlp6cXBLamhkLWVzcHNqeThTVWk1OS15blYzS0s4TDBqZjJKamFhMkdyaUFTQ3BXLTFHQ3U5cTlvRUVNWjBmVmhEbnlneWhV?oc=5",
-      "source": "Money.pl",
-      "badge": "sec",
-      "date": "09.12.2026, 04:48",
-      "timestamp": 1796791695.0
-    },
-    {
       "title": "AI a rynek pracy. Tym zawodom zagrozi sztuczna inteligencja - Do Rzeczy",
       "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQMlNNUHhmV3NZQ0tGYmxudWtYczYzRkpQYll5bTBBYlJmWmk3MGVmSmxUWWpKalpJekozeXVyMjNRT1d4Tk1IXzNRcFRFSUxmWUJYY3dQUi1fY0txczRhdWZBNFJZRUczTTlLVmxiMmQtdmlwS01CY3NQUXo1eHVmZkNkM1lsanRWSHRzTTNQNERBOVFOOWtKb2NJRFJORFFV0gGaAUFVX3lxTE4wb3ZwZGM3NTF0bXdXTDZ0RF9EcWI3VEFEa29tVkpyT1pZVFp3VTlTX2x0NGlVTHd6SFVYMjhOMW9uX1U0LXdmV3RYaU1wd3FnckxxWWd0OVNhZ3BzZ2ZJX2FleVF6MS1nNnBQejZtWERXa3BXNlZfQno4U2QwWC1waVpmaGRQVmFnRE9OSFpmOFdfNUwxT1d4cmc?oc=5",
       "source": "Do Rzeczy",
       "badge": "sec",
       "date": "09.12.2026, 04:30",
       "timestamp": 1796790600.0
-    },
-    {
-      "title": "Wiceprezes Microsoftu: sztuczna inteligencja wymyka się spod naszej kontroli - TVN24",
-      "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxOOXhSdkRXU1pGUG1EYkFFZVJrLTNTM2hBUUp2Mmttemh2M3FtMHc4RUZpckVvNDQwRkRTbFdMdUI5V292OS1vRXZXTlg3MjNWZmV5U0YzR1Rka0Z3WGVLQ1BVUURyekhkamFxeEduX2NhZVVyNnhfem8zcS16SVRRMGFWTTQ2anR4b3V5WWh5bEI1V21SN0REVTVuWElraEthN1g1OV95NG1WeEo4T3VVN3BIbDNPWHdWeDR2MllLUkxWTmM2OFhfM3o2SXdPV2RodzA1eA?oc=5",
-      "source": "TVN24",
-      "badge": "sec",
-      "date": "08.12.2026, 14:29",
-      "timestamp": 1796740180.0
-    },
-    {
-      "title": "Byli elitą rynku pracy. Dziś trafiają na bezrobocie - Business Insider Polska",
-      "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOdzNuZXlWSVNVZEdyTEZiNWhPYy01LTFqT0pDU2tKbHVCMXQybTRWV3BFajhCaUxZWVIzYm1xeHhGTVF3UUJiTTQweGJjejFUQXAzaGxUNV9TMHdseTZLVGtPUHZMaGxqa1BDRVFlSlEzQzJnQmstdEQxZFRkeG9Hckx0VkhuODk2b2RNTTBnbERuTEs0RktiQzZtejBCdjZ6M043WU9EUlRvZGVDLVltX2VZaDZDcEswV1RV?oc=5",
-      "source": "Business Insider Polska",
-      "badge": "sec",
-      "date": "07.12.2026, 19:57",
-      "timestamp": 1796673463.0
     }
   ],
   "leclerc": [
