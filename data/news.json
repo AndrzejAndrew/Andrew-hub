@@ -1,37 +1,37 @@
 {
-  "updated_at": "11.12.2026 23:51",
+  "updated_at": "12.12.2026 22:37",
   "security": [
     {
-      "title": "Ryanair ujawnił wyciek danych kilkuset tys. klientów. Powodem atak hakerski - Wiadomości Onet",
-      "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNT0lVbWstb2xmdUgtMGFCa09RZ1p3WGFZYlZ3bU5RUVJQQWxTalpMWWRRd3V4dVZUTE1FRV9hQklTS1pUSWVrRkJDOFZtX3Rza09LTzYxVEttUmFTeThEREs1MXZERWE5Q0F1TE1MQktOOXREV3F3T0haLXNWV1lvMHJrWUxCWEtkdmFhMUpDalozZ013a2JiSm1lajBQeGthcGNBbklwQkFFMGk1STVVcE1VaDlYemUyTGc?oc=5",
+      "title": "Wyciek danych 75 tys. klientów. Sklep ujawnia szczegóły cyberataku - Money.pl",
+      "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNcWJKVnItLWlsSWhuS3VxUkZfQTNOaDc4YW1rTk5JQ1YyMTZFVnRfNnhqRXRleWVtbE85Nl9BN0VsNk03ejNRbEo1a09TUkFCY1ltdkpnS1FKNWpZSmk1dy1jM01nTTRYSjktTmVhc0ZxWVhJV0cwSW85b3RBM1F1VGw5V2lXcm1tNWJhSng1MktqT1Y5WEloUE95V3dKXzRweXlSX0VrOU5mNHZJaFVXbjM4c3A5Nk5rVTRF?oc=5",
+      "source": "Money.pl",
+      "badge": "sec",
+      "date": "12.12.2026, 10:41",
+      "timestamp": 1797072104.0
+    },
+    {
+      "title": "Wyciek danych z polskiego sklepu. Przez tydzień działał fałszywy formularz - Wiadomości Onet",
+      "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPTDhoTUZPR3NfUDBXYnFYTmE2X2ZpalplY0QzMi1KaXZCQU93OU1RSHRORnV4MzMwcFdHN253Z25VbWxDV0NSUDM0SDZhTEo1YkhvNXFRUlBPc1RkYUpkQXRCY1Rma3pxVTZDR0ttM3lvNVpfZ2JGR25CNXhlR19tYkRQREphYi0yMEswSnlHdFBrZnl3RHRJMGlMd24xWFBESXM0NDcyc1J1NDI1a254UW5Ma0ExZw?oc=5",
       "source": "Wiadomości Onet",
       "badge": "sec",
-      "date": "11.12.2026, 23:24",
-      "timestamp": 1797031474.0
+      "date": "12.12.2026, 08:38",
+      "timestamp": 1797064686.0
     },
     {
-      "title": "Wyciekły dane klientów Ryanair. Jest komunikat przewoźnika - TVN24",
-      "link": "https://news.google.com/rss/articles/CBMiywFBVV95cUxNaHppQUhtNlRtNU1lMWdnb1A0ZmE2TW5vMW1IQ0lEWk8xcjhNTTFubGUzcjYwRXgwcEF0YTBseVFYNE15a1RrUlE0Uk42N3N3ZXpHVlZENzAxY0dpVDI4R2liODcwTm5ucUxDLTF3dzM2N08tUkFZdTlQLWJJUWh2ZnFBWHNIQV93dHhJRS1IRWFhZndMRVJrdVR2UnRWdW5Mb1JZcGpuN3pVeVhxWi1LVTg2cEhNMWVSQjdFanpRNVdNLTJtdDF1cXd1VQ?oc=5",
-      "source": "TVN24",
+      "title": "Wyciek haseł oraz e-maili z Wizz Air. Co robić?",
+      "link": "https://sekurak.pl/wyciek-hasel-oraz-e-maili-z-wizz-air-co-robic/",
+      "source": "Sekurak",
       "badge": "sec",
-      "date": "11.12.2026, 21:00",
-      "timestamp": 1797022815.0
+      "date": "12.12.2026, 08:22",
+      "timestamp": 1797063775.0
     },
     {
-      "title": "Wyciek z bazy Ryanair. Nazwiska pasażerów, dane kontaktowe, numery rezerwacji - RMF24",
-      "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxOSDlvbmMyN2lUUXJCSUtQOF9QYTVFTWNBNDlDcFdjOVVoZFlraEZOU01CN1FTLWRlZmNxZFFsMWt3U2FMNnRqVW9yNDZTc21ETWU1MjhYOXlaSUFoeHZZWGNlQ19sSzBXOXFQWGlPZllQR2VkeDBYSmNWcU9RcTlwRC1yXzgycEJPMi0xOHpjTDVFZXNUWDZkWF9jOURUQ0MzQjlXMmJIUkdfOWJ6WXVxbw?oc=5",
-      "source": "RMF24",
+      "title": "Wyciek danych klientów Ryanaira. Eksperci ostrzegają przed możliwymi oszustwami - Wyborcza.pl",
+      "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxORFlRTklTSEFXZVlJVXVWOVVPcmRSMzJtOWM3UTZLZUtDd0k5S2hPNEVNYVE5MXZ6eElldGZxcm1mdVVuZjJoVWJfRDJ4d1ZQNThsS3Vhd3h6cy14T09rdEQ2cVRnRlVxNGNsYXVQeXFRWXRLSnlhaG5JMjczbThkMWVZSWYtWkhEcXRXbV81MUNuQWs0WGhaZ3drazJ1RmFhN3BNLWIwUDlPa1hqUEE?oc=5",
+      "source": "Wyborcza.pl",
       "badge": "sec",
-      "date": "11.12.2026, 19:13",
-      "timestamp": 1797016380.0
-    },
-    {
-      "title": "Konkurent InPostu ma problem. Wyciekły dane firm i pracowników - Komputer Świat",
-      "link": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxQM2huYXA3ZVRXWWQ1V0ZyWFc4UW15ZHcxX3NxVEF3VjBCYUxUR2JKaWJUeUtRZl9LYVZQTVNVVFdRRWFWZ09kZy1Vek9xTkNQcUNRZ0hoaFBwOFNubjBfa2YxdFFXQ1BFbWdRTEVNLWFZSXdTTmNubE5SRk15bjd0Tk40MlNLTnNUMDZqSWNOempQUFdUc01XYWJpbjZmOWtsQ0N0R0R6a2VRRTNHTGJYVTJKaWh4TlRjZkRVcUVvZXZBMFdFbDZhcFJqRFQzSGkzYXpDVmJuYlQ?oc=5",
-      "source": "Komputer Świat",
-      "badge": "sec",
-      "date": "11.12.2026, 14:14",
-      "timestamp": 1796998472.0
+      "date": "11.12.2026, 21:09",
+      "timestamp": 1797023367.0
     },
     {
       "title": "Cyberatak na Certum, zapewniającej m.in. usługi potwierdzającej tożsamość w internecie.",
@@ -52,68 +52,68 @@
   ],
   "it_games": [
     {
-      "title": "Obsługa DLSS 5 w Atomic Heart: The Cube, premiera techniki NVIDIA Reflex 2 w The Finals i nowe gry w usłudze GeForce NOW - moviesroom.pl",
-      "link": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxOZ09tTzFWTTZrOVJXQWVNM1U1N1U5VFdnNGozdUdzZDhpSEVhT3pRNDZHVWh5WnpzUXVEQzRnVnJUTGNnZmxDTEo4eTFMaHJKNGVGOUZHU01xQmtNMUUxeGFETkZlcUtWaHRteFAyNGFBdmM0dTQ5bk04YldVUzJFUFBvMHRmRk9qSTZZcDA3X19OalRyU3lxZzdqUWZLZzR4OGQyd20wbm1GWE1tZTFrelFZZ0RhZ3dEYWpMMzBoM2QyVG1aWm5jYkIwWXBTamtIcnAtdlpWUEtIeWxBLTFNbmZWY2xoZw?oc=5",
-      "source": "moviesroom.pl",
-      "badge": "sec",
-      "date": "11.12.2026, 22:32",
-      "timestamp": 1797028350.0
-    },
-    {
-      "title": "Sztuczna inteligencja zmienia ocenianie uczniów. Czy wrócą egzaminy ustne? - Wszystko co najważniejsze",
-      "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNMjJCU1daV1RXZGRrc2VUVWliRHR2RXdkUG1UNzFPMzFhVTZVTzNvbW95d3o1UVVXVmRsTHpkcFZXSXV2OVhYZGowcnhzdVE5T2k3TUp1UThTWE1IQ2k0ZmYzc1MwU0RKaDVCU0FNWUlnanBsWlZfRjQ1T1F3YUM5UHU1M1RoZG8ycFpKbTZXTjdtN013X2VxOUI4clc?oc=5",
+      "title": "Sztuczna inteligencja w polskiej gospodarce. Przyspieszamy, ale liderzy Europy uciekają - Wszystko co najważniejsze",
+      "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxPYmk0dDlKWENnOGczZ09zOE5CSHJGYlZjSF82NE1sX0ZNRHVTV3RBRHR2SlVuZy1XQy1xZVc3Y2JnOGtWVGVsQUptSl9yN04yQXJHdnBfUWd2ZUt4R0hDczBuWFloSk92UTlDRUNjZzBDcllPNUpsOTBhUjNvNXpTUE00Vlg2RkgwZm9ldDM2SmRsYjdjS1hScXZCOTZ4aUZ5X3NMT3RTWG5qekxtT2Z6bEZ0d1ZnbTI3djFxRXFEcFJTMDNjckpwTA?oc=5",
       "source": "Wszystko co najważniejsze",
       "badge": "sec",
-      "date": "11.12.2026, 18:27",
-      "timestamp": 1797013646.0
+      "date": "12.12.2026, 19:06",
+      "timestamp": 1797102384.0
     },
     {
-      "title": "Premiera gry „Lords of the Fallen II” odbędzie się 29 kwietnia 2027 r.: CI Games ujawnia nowy zwiastun rozgrywki - EGW.News",
-      "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNZ21QbHVmNTlaYXp3TlJvWFByOGhNQXJTY2cyVDBWOGJfNUFuNlQzdnE1SUhQeWxOZjU2WURHc21VSlBzbmdWbjZ3elRyYnQ4SmN4LTQ2MXFUREpzUS1OU2JlaVUyN2Z6bFhsWUFlTGlYSUFBczNvX2llSHFwMlZwMDFnWWlnd0tfYVQwUnRJd0RBMTNIYkMyWld5bGdVUjg?oc=5",
-      "source": "EGW.News",
+      "title": "Taniej stworzyć, trudniej sprzedać. Nowa ekonomia rynku aplikacji - Gazeta Prawna",
+      "link": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxPUEs4QmJ6MS00VTR3S01LckJqRkFzZktQRUJnQmo5Znp1UGpJaWF1SnNfTzdlM01JOXZTa29IUzA1cGxVdWRRbjJjRElLaFZoazB6enhUbUQ3QUNrR2dlalljTXlQcDlzZXR1NVlTWVZGR3R5UjZUb243djFfSUd2NzJPZGlnRHl0eXJLWkxzVlB0QXJOZDFxa282X1FFQjAzeXVETHBwNFQ2Rm5RRXQ3aTJTMmZhZ3hlSUtlUUNORGNjSExKTExORktraTV0UXhO?oc=5",
+      "source": "Gazeta Prawna",
       "badge": "sec",
-      "date": "11.12.2026, 15:57",
-      "timestamp": 1797004645.0
+      "date": "12.12.2026, 08:32",
+      "timestamp": 1797064376.0
     },
     {
-      "title": "Haker kontra zabezpieczenia. Co zmieniła sztuczna inteligencja? - NASK – Państwowy Instytut Badawczy",
-      "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPb01scjh3TnlJNHdKckQ2S201cEg3Q3JScDFZM0RFWGFTOHRVbUxRZ1JRdHlNclBmdGZsYi1hZ29UbUdLdlFORGJBWWJwMjE1c01wa012dG9pdWFHTi1tN0FNQ2psY2ZWQ1JJd1Fnd052cEh0ZzZTTDc0NlQyLUREdUJRdVBOOXhMNHB1M0RLN2pqUU5SbC1JNw?oc=5",
-      "source": "NASK – Państwowy Instytut Badawczy",
+      "title": "Sztuczna inteligencja dominuje na Doha Forum: ostrzeżenia przed zagrożeniami i nierównościami - Euronews.com",
+      "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPQVp0bW5RM2E5Y2hxd1RmdGhKZk5SRExmd2o3cGNPcmpCRVg5a1VWVmVmUmozMG9EYTJFUFctVk5ZM1dDUTk5b1hDQ2Z0VjFQaXljVVpUODFzOUgyTUVPeDhDQWQzRXhvZXdZZDM0bXdLS3ItaWVmVTlaYjM3MXNITEVFaHBUWklERHhTZ0NWZ3BHUG9ySzJ1RkVoVXE5REtZUU1fTGRhRU5BMkdZQm9aUzBzZ0M3cGRmV1JwZklWR1h4aXc?oc=5",
+      "source": "Euronews.com",
       "badge": "sec",
-      "date": "11.12.2026, 15:15",
-      "timestamp": 1797002142.0
+      "date": "12.12.2026, 08:00",
+      "timestamp": 1797062454.0
     },
     {
-      "title": "Judas – gameplay nowej gry twórcy BioShocka. Kiedy premiera? - Komputronik Gaming",
-      "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTE41VHh0dC16azRHQVhQbzEtRmtfOHJwVVhyN1I2X3NXc3BKSGxUUXVGWXhtR2lXVEY3US15UkRCOWxkY09aSkxpd3V2R3BoRmRwT0czbjlHYUN0eFRxazJ5STVMOUtYNGptTU9mMlJob3dZTGNBdWdFM2tR?oc=5",
-      "source": "Komputronik Gaming",
+      "title": "Ludzie i sztuczna inteligencja wspólnie tworzą najbardziej kreatywne i różnorodne treści - wnp.pl",
+      "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQSXB1RXFyb3BmLVZVQUp3c1hZQURUMnpBTkZaaXN0WVBEYlk2WmpqNUFxRGNlLUFUb0FfMjNhcVV2SFJiZDdPbGt0YXJFdEJta3FGYkJnNXdySExDVGZYRWljTWZ6VE85b012dHhDVkRIRFRIR2tmald0MUxIb09qY0JZeERlc0FQWC12M0VMUVNSNHV1Njljc3p0empaVHB5V2xZS2FHclJ3VVZYd25tYWxaTnB4a05KcmdHQUFDVW1EdGs?oc=5",
+      "source": "wnp.pl",
       "badge": "sec",
-      "date": "11.12.2026, 13:23",
-      "timestamp": 1796995411.0
+      "date": "12.12.2026, 07:32",
+      "timestamp": 1797060720.0
     },
     {
-      "title": "Sztuczna inteligencja w edukacji – UniLodz w europejskim projekcie AI Academy - Uniwersytet Łódzki",
-      "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPTjZEVVpXcVRVVXVVWUFFV1Zsd21ZbEVIbnVmVFd4SmdDRTkyQmlOLS1IZ2FJMGtpTVF2Wk5vZEEtT0tQOUtqTVdyeUxrNV8xNXptbU9nZktJcW12MFp5c2NDUXFUNzdQRjYtMkVXTTMweUZLUGFQRXl6aldwbURfaVhhaTBrOThxelRPbnZGaFQtR1A2d0xWQTJtamFiTE01ZEI0X0VmbWh2X1NZRUFmRU1kME5YVTNVR2tfQQ?oc=5",
-      "source": "Uniwersytet Łódzki",
+      "title": "Plotka o złamanym szyfrze i tydzień awarii. \"Co tu się, do diabła, dzieje?\" - TVN24",
+      "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQODY0V1dsQm5CeHVtTHpBRXFMMnRrWGRVSkdrOExIa0toeWRtZjJhZU5KY0QtWEhPNlc4VWRyVjJIOHhiZk1vMk8zMkRUU21fZzNIVGhlMDY4U0U2MnZuYW0yN3JrRUhkRG5KaldCOU40OWpqS2xaUHpWdjNJd0hwUGV5QXNtVFBvWW82S3I0ZWZPbTNSRXl6U3Zvc0txRWhMWUpPVVNvRjY3TTN1dVVSRTN1VkQwRGZKOTVKbHJySQ?oc=5",
+      "source": "TVN24",
       "badge": "sec",
-      "date": "11.12.2026, 13:22",
-      "timestamp": 1796995357.0
+      "date": "11.12.2026, 10:45",
+      "timestamp": 1796985926.0
     },
     {
-      "title": "AI wywraca świat nauki do góry nogami. Naukowcy zaniepokojeni. \"Nigdy bym w to nie uwierzyła\" - Wiadomości Onet",
-      "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOYjJIU2tCb2lNclJGVHlzMnNvc0toRjJ4aGVGUzF3NjlVY2RiN1RTZjRBTnoyb3Z4UXdmRFhxU2Q0cFhGbTB0dkY0S0xYR3NHSUlxNXBFY1BZVzk4NTZhZUh1aWdBVzZCZklGSFloeFpXemxjMzV4ZDR4ZVY3YWpPRTZnRWZrR0s3ZzM0NnJ3OFFNOUlKd1BUM3pqbFQ3S0RLU19GZlBhR3k?oc=5",
-      "source": "Wiadomości Onet",
+      "title": "Judas twórcy serii Bioshock z nowym zwiastunem. Kiedy premiera gry? - naEKRANIE.pl",
+      "link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxNdnQzSUhya2xEbHFDSEM5U1VUM2N3STl3WFNTNVdKckR1c1dTbHdjMWNDRnFPYXNYTXFMVTR6UmpRVUJOMzlpd3ZONkdTXzVQN2lmbUZKMk1EMlVxQnZpa3VvZVNjelczOUVJWkFVSVJXVE9tSTZRU3ZvZWdCNUpQdnBCRW1zTExLSG8tdTNPa1NkeW5CUXllR2VB?oc=5",
+      "source": "naEKRANIE.pl",
       "badge": "sec",
-      "date": "11.12.2026, 13:16",
-      "timestamp": 1796994993.0
+      "date": "11.12.2026, 09:07",
+      "timestamp": 1796980042.0
     },
     {
-      "title": "Sztuczna inteligencja pomaga monitorować bezpieczeństwo leków - MedExpress.pl",
-      "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPVmRURHB2bmtLTkp1bV9kci1qRjZNaFBORGhJT3VUWldpYmhaTm9mOGRjenJMRWtFM3VmclBFYWhjVF80VXFicVhGb01SZXozMU91VlNmWFhuZGVnVVpIQlo1VUdQc2JINHkyQ2FoeC1DUFR0TXZzaEtaVWEwZWN2M3pxLXhuSnc3YlA3bFJrUE5NUkdnTHZVbmF4TmFfcjE5Sk9lbUVR?oc=5",
-      "source": "MedExpress.pl",
+      "title": "CRA: Producent gry może mieć tylko 24 godziny na zgłoszenie incydentu - Prawo.pl",
+      "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOV3FjeFd2dFVGWTE3UXQ0N2NfY08xSDJ0b2NBN2ZqVi1vZXRPd0NMSkYtY1NqUHBxbV9ySFJRUnI4RTFyM09WdWNrbVB0dnZCVWM3ZkphbGhfU255YzVnS3Ztem1Pb1R6cGlZUW5Kd05vOV92b0NoT1E1cm5HdkZiSzZiTjE5OGJmaktzeEI2SkxWbE4z?oc=5",
+      "source": "Prawo.pl",
       "badge": "sec",
-      "date": "11.12.2026, 12:04",
-      "timestamp": 1796990640.0
+      "date": "11.12.2026, 04:30",
+      "timestamp": 1796963400.0
+    },
+    {
+      "title": "Lady Gaga występuje na nowym zwiastunie gry Wiedźmin 4. Kiedy premiera gry? - IGN Polska",
+      "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPS1I5U3pJUHoweTBiVkVZSzFzRlVSQVRnTWlSQ01MS2NvNTlBT2pKamxHOUhzNUZwTmRiU1hEdGtHLWtUSjZEbnVIQ3dkTjM3ZE1sSGpNbGxPODFGNGJvQzlXOXJmeEVWOHZndWNTU3h2WGhVckkxVzJZNUtpMkFUS0dDXzlXM0ZQTFN0VGdTdnhEZmtiZjNhbUpSRGJlYVQxN3F1NjJaalJZczJreWc?oc=5",
+      "source": "IGN Polska",
+      "badge": "sec",
+      "date": "11.12.2026, 03:15",
+      "timestamp": 1796958956.0
     }
   ],
   "leclerc": [
@@ -134,12 +134,12 @@
       "timestamp": 1796373217.0
     },
     {
-      "title": "MKS Kalisz - E.Leclerc Radomka Radom gdzie oglądać mecz? Transmisja TV i online (22.11.2026) - Mecze24.pl",
-      "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNRExVdW5zMk5zaGVfLUtZaHh6WUQzeURpMUVZaWxQR3FGWlpWSjlSR2x5QnVFMmk5b2RCWjczdUJKT1NZMy1fejRCbDNMeXI0Unc1akRPMjU3WVFhOU1LZEY1VmVOdmstdmxRUzJPVm96WkxtcjZnMVRrVFdSVGxlbTlSakxQY1ZVT1ZzenhVUjZLWGRhbmF2Qmx3a3BZeDVDLXhDOXA3MFZyc3V1US1WdUNndXQ?oc=5",
-      "source": "Mecze24.pl",
+      "title": "E.Leclerc - rzeszow112.pl",
+      "link": "https://news.google.com/rss/articles/CBMibEFVX3lxTE11dUpGcXROWmxWMDRXVnNIMERCUzFOY3Jyd09tZktvckJqdnl5UHlxZnRCVUFzWGJDMjlCWWwxa2hia2psclNpelZGamZ0SjR1ZG1OOVZ3X2ljQWJYUDM3aE9lbWVWOW1mNkluZQ?oc=5",
+      "source": "rzeszow112.pl",
       "badge": "sec",
-      "date": "22.11.2026, 08:00",
-      "timestamp": 1795334400.0
+      "date": "24.11.2026, 05:26",
+      "timestamp": 1795498006.0
     },
     {
       "title": "Radomski E. Leclerc ogłosił godziny otwarcia sklepu w okresie Bożego Narodzenia i Nowego Roku - Radom24.pl",
