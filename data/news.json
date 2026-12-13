@@ -1,13 +1,21 @@
 {
-  "updated_at": "12.12.2026 22:37",
+  "updated_at": "13.12.2026 22:06",
   "security": [
     {
-      "title": "Wyciek danych 75 tys. klientów. Sklep ujawnia szczegóły cyberataku - Money.pl",
-      "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNcWJKVnItLWlsSWhuS3VxUkZfQTNOaDc4YW1rTk5JQ1YyMTZFVnRfNnhqRXRleWVtbE85Nl9BN0VsNk03ejNRbEo1a09TUkFCY1ltdkpnS1FKNWpZSmk1dy1jM01nTTRYSjktTmVhc0ZxWVhJV0cwSW85b3RBM1F1VGw5V2lXcm1tNWJhSng1MktqT1Y5WEloUE95V3dKXzRweXlSX0VrOU5mNHZJaFVXbjM4c3A5Nk5rVTRF?oc=5",
-      "source": "Money.pl",
+      "title": "Gry komputerowe uratują świat ;-) Badacze przetestowali sprytny sposób na zamulanie cyberataków prowadzonych z wykorzystaniem AI.",
+      "link": "https://sekurak.pl/gry-komputerowe-uratuja-swiat-badacze-przetestowali-sprytny-sposob-na-zamulanie-cyberatakow-prowadzonych-z-wykorzystaniem-ai/",
+      "source": "Sekurak",
       "badge": "sec",
-      "date": "12.12.2026, 10:41",
-      "timestamp": 1797072104.0
+      "date": "13.12.2026, 21:41",
+      "timestamp": 1797198100.0
+    },
+    {
+      "title": "Wyciek danych w sklepie internetowym giganta. Firma ostrzega klientów - Business Insider Polska",
+      "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPM1RpUDQ4TEQ5OEkyTE00QXR1QzJ0ZzlONUg3OFBmSkpJN2FQRGlud3NJeUQyUmdnTGlZYVBHd2FYR2V0b1ZmcGx4X3BfWlRiVW9oOWRlN0YwRy00UTVqVUtyTUNBYTdZanhWbjZGZlMyS3oyWkNDbkVfa0dZSWdPMzFaV0U4S3RHT3d1bU9mWGE0a0ZKOWZMVVFBYUJmSXB3RFlZM0s4YU1hNmRrNEl3MzhrOA?oc=5",
+      "source": "Business Insider Polska",
+      "badge": "sec",
+      "date": "13.12.2026, 10:45",
+      "timestamp": 1797158721.0
     },
     {
       "title": "Wyciek danych z polskiego sklepu. Przez tydzień działał fałszywy formularz - Wiadomości Onet",
@@ -34,86 +42,78 @@
       "timestamp": 1797023367.0
     },
     {
-      "title": "Cyberatak na Certum, zapewniającej m.in. usługi potwierdzającej tożsamość w internecie.",
-      "link": "https://sekurak.pl/cyberatak-na-certum-zapewniajacej-m-in-uslugi-potwierdzajacej-tozsamosc-w-internecie/",
-      "source": "Sekurak",
+      "title": "Wyciek danych tysięcy klientów. Chodzi o popularną sieć sklepów - TVN24",
+      "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQWWg5cUt5X2FyZlhKRWNwaXFYaE13WWdCV3FtdzRsc3NGajNuZEtLZzhyUFl0cEVVeFpWM2Z4cG1rbnp6aFFOX1VFR1NtZ0lHc05qUURDamJyMlhiTnNJNlVDM0RmYm5jWExDS0laYjVLY29QdzlQWVItd3pEeHRXVlRhSWwzVUN3VkhZMU5DU0FtNGc?oc=5",
+      "source": "TVN24",
       "badge": "sec",
-      "date": "11.12.2026, 13:28",
-      "timestamp": 1796995699.0
-    },
-    {
-      "title": "Jak społeczność Sekurak.Academy rządziła na dwudniowym MSHP 2026",
-      "link": "https://sekurak.pl/jak-spolecznosc-sekurak-academy-rzadzila-na-dwudniowym-mshp-2026/",
-      "source": "Sekurak",
-      "badge": "sec",
-      "date": "11.12.2026, 11:43",
-      "timestamp": 1796989388.0
+      "date": "11.12.2026, 13:58",
+      "timestamp": 1796997480.0
     }
   ],
   "it_games": [
     {
-      "title": "Sztuczna inteligencja w polskiej gospodarce. Przyspieszamy, ale liderzy Europy uciekają - Wszystko co najważniejsze",
-      "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxPYmk0dDlKWENnOGczZ09zOE5CSHJGYlZjSF82NE1sX0ZNRHVTV3RBRHR2SlVuZy1XQy1xZVc3Y2JnOGtWVGVsQUptSl9yN04yQXJHdnBfUWd2ZUt4R0hDczBuWFloSk92UTlDRUNjZzBDcllPNUpsOTBhUjNvNXpTUE00Vlg2RkgwZm9ldDM2SmRsYjdjS1hScXZCOTZ4aUZ5X3NMT3RTWG5qekxtT2Z6bEZ0d1ZnbTI3djFxRXFEcFJTMDNjckpwTA?oc=5",
-      "source": "Wszystko co najważniejsze",
+      "title": "Gry komputerowe uratują świat ;-) Badacze przetestowali sprytny sposób na zamulanie cyberataków prowadzonych z wykorzystaniem AI. - Sekurak",
+      "link": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxQb2hFNlVkcnpXVWJoTm90LXlWNlBLdktVakFvYm1GSHBOQXdWTTRtRGZwU0RNN2dXbjVGVld4Y1JnQXdfdi1ia0oxM2dfYUxMejV0UzUyc0FwcGs4cFV4Y2JLamF3RkxkMUJ1WkVnNU1XMnNfc3RFWFNsdlpSOWU1R1hhYmRjSXBaWl9NMU10OS1TdEpMa1cyVDQwVnY4aENZX0ZQQmxnUHV4M245QUc4S3lLZVhJVkkxSnJZTFZOZHBQTXFScnVwTDF2di1fejdZX1JlZTJkT1I3WEVm?oc=5",
+      "source": "Sekurak",
       "badge": "sec",
-      "date": "12.12.2026, 19:06",
-      "timestamp": 1797102384.0
+      "date": "13.12.2026, 21:41",
+      "timestamp": 1797198060.0
     },
     {
-      "title": "Taniej stworzyć, trudniej sprzedać. Nowa ekonomia rynku aplikacji - Gazeta Prawna",
-      "link": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxPUEs4QmJ6MS00VTR3S01LckJqRkFzZktQRUJnQmo5Znp1UGpJaWF1SnNfTzdlM01JOXZTa29IUzA1cGxVdWRRbjJjRElLaFZoazB6enhUbUQ3QUNrR2dlalljTXlQcDlzZXR1NVlTWVZGR3R5UjZUb243djFfSUd2NzJPZGlnRHl0eXJLWkxzVlB0QXJOZDFxa282X1FFQjAzeXVETHBwNFQ2Rm5RRXQ3aTJTMmZhZ3hlSUtlUUNORGNjSExKTExORktraTV0UXhO?oc=5",
-      "source": "Gazeta Prawna",
+      "title": "Roboty i sztuczna inteligencja zmienią ratownictwo - pb.pl",
+      "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQZVpRV2xLZmw4WkpkaXF3U0JZdUJTdVhSY3NEMUxmZnF1UnlZX0lleTRiZnJhSVZSbnJNaDNobE1jTzlmMlBXX1A2WVV6RkNRdnJKU0xQWUUwTWYyVVlaTHl1MWRSWFR3YVI0MU9PZ1VpTlloMGVNbFZsVXgxY2ZzU1p3?oc=5",
+      "source": "pb.pl",
       "badge": "sec",
-      "date": "12.12.2026, 08:32",
-      "timestamp": 1797064376.0
+      "date": "13.12.2026, 19:17",
+      "timestamp": 1797189420.0
     },
     {
-      "title": "Sztuczna inteligencja dominuje na Doha Forum: ostrzeżenia przed zagrożeniami i nierównościami - Euronews.com",
-      "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPQVp0bW5RM2E5Y2hxd1RmdGhKZk5SRExmd2o3cGNPcmpCRVg5a1VWVmVmUmozMG9EYTJFUFctVk5ZM1dDUTk5b1hDQ2Z0VjFQaXljVVpUODFzOUgyTUVPeDhDQWQzRXhvZXdZZDM0bXdLS3ItaWVmVTlaYjM3MXNITEVFaHBUWklERHhTZ0NWZ3BHUG9ySzJ1RkVoVXE5REtZUU1fTGRhRU5BMkdZQm9aUzBzZ0M3cGRmV1JwZklWR1h4aXc?oc=5",
-      "source": "Euronews.com",
+      "title": "Pawiany wybierają trudniejsze gry w eksperymencie CNRS - KarloBag.eu",
+      "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxOMzZlSTZCejdpd2MtT2l5eXRNTmVhemNZYThLLXFoU1VXR21JU3ZIQ2NMRmk1VUo3aG1XT19qWkZ1MWpvUmExTUNsM1pQZjJnX1BFNlduRjNlMUE0bzFPTFhrSUNDRHBIa3FBNmNuWFlFYlQ1SnY5dVRVd0pReUxQMll3TFB4dTFtdG1HdVNGZXRLVy1rREZMZ2wyQmZ0TnEzbzNkWnhqcFcyd1hXZzBVUWJhT2REWk1aMXFIZDNNRQ?oc=5",
+      "source": "KarloBag.eu",
       "badge": "sec",
-      "date": "12.12.2026, 08:00",
-      "timestamp": 1797062454.0
+      "date": "13.12.2026, 14:20",
+      "timestamp": 1797171617.0
     },
     {
-      "title": "Ludzie i sztuczna inteligencja wspólnie tworzą najbardziej kreatywne i różnorodne treści - wnp.pl",
-      "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQSXB1RXFyb3BmLVZVQUp3c1hZQURUMnpBTkZaaXN0WVBEYlk2WmpqNUFxRGNlLUFUb0FfMjNhcVV2SFJiZDdPbGt0YXJFdEJta3FGYkJnNXdySExDVGZYRWljTWZ6VE85b012dHhDVkRIRFRIR2tmald0MUxIb09qY0JZeERlc0FQWC12M0VMUVNSNHV1Njljc3p0empaVHB5V2xZS2FHclJ3VVZYd25tYWxaTnB4a05KcmdHQUFDVW1EdGs?oc=5",
-      "source": "wnp.pl",
+      "title": "Algorytm nie wygra meczu, choć może sporo namieszać. Jak sztuczna inteligencja zmienia sport? - Focus.pl",
+      "link": "https://news.google.com/rss/articles/CBMid0FVX3lxTE9ROWg2aXhkQ0lXSDVIQlBiS0NLbF9MTlNfeG5HZUFNOUR2OHMwOTVMcGI4TWdWU01jaVNKTHNNRXA5Z3BqY3pkVXZfcnloU2pBVmZKM3JadVVmMDI0WVZOa1ZCeWxIMWRxaUpfUGh1NmhXNlhrWVRv?oc=5",
+      "source": "Focus.pl",
       "badge": "sec",
-      "date": "12.12.2026, 07:32",
-      "timestamp": 1797060720.0
+      "date": "13.12.2026, 14:00",
+      "timestamp": 1797170400.0
     },
     {
-      "title": "Plotka o złamanym szyfrze i tydzień awarii. \"Co tu się, do diabła, dzieje?\" - TVN24",
-      "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQODY0V1dsQm5CeHVtTHpBRXFMMnRrWGRVSkdrOExIa0toeWRtZjJhZU5KY0QtWEhPNlc4VWRyVjJIOHhiZk1vMk8zMkRUU21fZzNIVGhlMDY4U0U2MnZuYW0yN3JrRUhkRG5KaldCOU40OWpqS2xaUHpWdjNJd0hwUGV5QXNtVFBvWW82S3I0ZWZPbTNSRXl6U3Zvc0txRWhMWUpPVVNvRjY3TTN1dVVSRTN1VkQwRGZKOTVKbHJySQ?oc=5",
-      "source": "TVN24",
+      "title": "Gdy sztuczna inteligencja przestaje myśleć słowami. Komunikacja w języku „neuralese” to problem - chip.pl",
+      "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxNczhXTzhfNjl6R2c3bnFLdmRLTE9NMkdHX2tpM0VRMEhjeDM1VUpVd2JlRm1venZfQm1FZUhPSjRRc0FvcGVGRnJyYnpiWVB1UjVtamlsWEZDRUhZODh3UU9MMFZNWk1ZSVBlM0QxRlB2dVhrQ1pXbExMdklnSi1NNHFtOVdlZFF3eVVTNTVyZkU2czZLSnd3TVEwQTJNME4yWnFrVmVQYWRqMnBUODZ5ckx0WGQtX0xfZGZ4eg?oc=5",
+      "source": "chip.pl",
       "badge": "sec",
-      "date": "11.12.2026, 10:45",
-      "timestamp": 1796985926.0
+      "date": "13.12.2026, 13:00",
+      "timestamp": 1797166800.0
     },
     {
-      "title": "Judas twórcy serii Bioshock z nowym zwiastunem. Kiedy premiera gry? - naEKRANIE.pl",
-      "link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxNdnQzSUhya2xEbHFDSEM5U1VUM2N3STl3WFNTNVdKckR1c1dTbHdjMWNDRnFPYXNYTXFMVTR6UmpRVUJOMzlpd3ZONkdTXzVQN2lmbUZKMk1EMlVxQnZpa3VvZVNjelczOUVJWkFVSVJXVE9tSTZRU3ZvZWdCNUpQdnBCRW1zTExLSG8tdTNPa1NkeW5CUXllR2VB?oc=5",
-      "source": "naEKRANIE.pl",
+      "title": "Dla wielu dzisiejsza premiera jest ważniejsza od GTA 6. Ostatnie godziny do darmowego debiutu - PPE",
+      "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxOa3hDdTBrbkNXQjg5YWU0QlB0Uy03SVlUWjRQWmtVY0ZzVEpsVy14LVpOejV1N1c4Vld3MDdCY183bGRoa1JSQXl3NkR2czY2MnNjdFRLdkhoQ0FJa1N4U2pUOHVZMGU3bFJveWN4LTR1Zi1OQnZpM3BFRHFEUEpNcEpwMjJ0V2N6V2tUekx6SnFFMWFOWEZ1M2VPNDlJZXFuenRYQTZMMDNNc3diaHJWZVJvNFBGYjZiZlFDN09ha0lOUFlZdzRv?oc=5",
+      "source": "PPE",
       "badge": "sec",
-      "date": "11.12.2026, 09:07",
-      "timestamp": 1796980042.0
+      "date": "13.12.2026, 11:20",
+      "timestamp": 1797160819.0
     },
     {
-      "title": "CRA: Producent gry może mieć tylko 24 godziny na zgłoszenie incydentu - Prawo.pl",
-      "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOV3FjeFd2dFVGWTE3UXQ0N2NfY08xSDJ0b2NBN2ZqVi1vZXRPd0NMSkYtY1NqUHBxbV9ySFJRUnI4RTFyM09WdWNrbVB0dnZCVWM3ZkphbGhfU255YzVnS3Ztem1Pb1R6cGlZUW5Kd05vOV92b0NoT1E1cm5HdkZiSzZiTjE5OGJmaktzeEI2SkxWbE4z?oc=5",
-      "source": "Prawo.pl",
+      "title": "Darmowe gry same trafią na twoje konto. To narzędzie odbierze je za ciebie - ITHardware",
+      "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxQdXBRTWpWRlpoYlB5Z0tFX0NSa1BfbzFmNGNieVQzYlVhYWRidFdkam1yZHVqaXQ3WlAxOEhGUnZtRXYxc3Uwd1RJVnVLa2dkNDg3WnNUM291U2tzRnhyeEphYWMxcHNkMHAwYjVKS0NJTV9IS2VCMi1IUWQ1VDhwNkNCOW5Ec1hteHplaHZwWlMyZU1iZkE?oc=5",
+      "source": "ITHardware",
       "badge": "sec",
-      "date": "11.12.2026, 04:30",
-      "timestamp": 1796963400.0
+      "date": "13.12.2026, 07:10",
+      "timestamp": 1797145850.0
     },
     {
-      "title": "Lady Gaga występuje na nowym zwiastunie gry Wiedźmin 4. Kiedy premiera gry? - IGN Polska",
-      "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPS1I5U3pJUHoweTBiVkVZSzFzRlVSQVRnTWlSQ01MS2NvNTlBT2pKamxHOUhzNUZwTmRiU1hEdGtHLWtUSjZEbnVIQ3dkTjM3ZE1sSGpNbGxPODFGNGJvQzlXOXJmeEVWOHZndWNTU3h2WGhVckkxVzJZNUtpMkFUS0dDXzlXM0ZQTFN0VGdTdnhEZmtiZjNhbUpSRGJlYVQxN3F1NjJaalJZczJreWc?oc=5",
-      "source": "IGN Polska",
+      "title": "Matematycy przeżyli szok. Teraz AI może zagrozić bezpieczeństwu naszych pieniędzy - lodz.wyborcza.pl",
+      "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOOHU1MjBzUkJBWkN5RGREQjFtU3hZRWtlOGJPSTU1U0VweTd0QWxTMGVpNlRPSU5WbmZQQlpkTkJBZ3BkaVdCQWFZNHN2dm00dURTR0dkQ3E3X3drZXBkU2kzbjhsWTAzTzlnYXRYZnZGd1QzZlcxS2QyeFpYcG0yeGlqQ1V1SkNUZlFHd1p5aUdXamw5NDBqS3M3eGp0VDZyZVRFazluMDdyWHVDVW9xRFU4UHhBQQ?oc=5",
+      "source": "lodz.wyborcza.pl",
       "badge": "sec",
-      "date": "11.12.2026, 03:15",
-      "timestamp": 1796958956.0
+      "date": "13.12.2026, 05:35",
+      "timestamp": 1797140100.0
     }
   ],
   "leclerc": [
@@ -134,12 +134,12 @@
       "timestamp": 1796373217.0
     },
     {
-      "title": "E.Leclerc - rzeszow112.pl",
-      "link": "https://news.google.com/rss/articles/CBMibEFVX3lxTE11dUpGcXROWmxWMDRXVnNIMERCUzFOY3Jyd09tZktvckJqdnl5UHlxZnRCVUFzWGJDMjlCWWwxa2hia2psclNpelZGamZ0SjR1ZG1OOVZ3X2ljQWJYUDM3aE9lbWVWOW1mNkluZQ?oc=5",
-      "source": "rzeszow112.pl",
+      "title": "MKS Kalisz - E.Leclerc Radomka Radom gdzie oglądać mecz? Transmisja TV i online (22.11.2026) - Mecze24.pl",
+      "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNRExVdW5zMk5zaGVfLUtZaHh6WUQzeURpMUVZaWxQR3FGWlpWSjlSR2x5QnVFMmk5b2RCWjczdUJKT1NZMy1fejRCbDNMeXI0Unc1akRPMjU3WVFhOU1LZEY1VmVOdmstdmxRUzJPVm96WkxtcjZnMVRrVFdSVGxlbTlSakxQY1ZVT1ZzenhVUjZLWGRhbmF2Qmx3a3BZeDVDLXhDOXA3MFZyc3V1US1WdUNndXQ?oc=5",
+      "source": "Mecze24.pl",
       "badge": "sec",
-      "date": "24.11.2026, 05:26",
-      "timestamp": 1795498006.0
+      "date": "22.11.2026, 08:00",
+      "timestamp": 1795334400.0
     },
     {
       "title": "Radomski E. Leclerc ogłosił godziny otwarcia sklepu w okresie Bożego Narodzenia i Nowego Roku - Radom24.pl",
