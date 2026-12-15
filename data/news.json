@@ -1,5 +1,5 @@
 {
-  "updated_at": "13.12.2026 22:06",
+  "updated_at": "15.12.2026 02:29",
   "security": [
     {
       "title": "Gry komputerowe uratują świat ;-) Badacze przetestowali sprytny sposób na zamulanie cyberataków prowadzonych z wykorzystaniem AI.",
@@ -18,6 +18,22 @@
       "timestamp": 1797158721.0
     },
     {
+      "title": "Wyciek danych tysięcy klientów. Chodzi o popularną sieć sklepów - TVN24",
+      "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQWWg5cUt5X2FyZlhKRWNwaXFYaE13WWdCV3FtdzRsc3NGajNuZEtLZzhyUFl0cEVVeFpWM2Z4cG1rbnp6aFFOX1VFR1NtZ0lHc05qUURDamJyMlhiTnNJNlVDM0RmYm5jWExDS0laYjVLY29QdzlQWVItd3pEeHRXVlRhSWwzVUN3VkhZMU5DU0FtNGc?oc=5",
+      "source": "TVN24",
+      "badge": "sec",
+      "date": "13.12.2026, 08:53",
+      "timestamp": 1797152036.0
+    },
+    {
+      "title": "Duży wyciek danych w JYSK. Hakerzy przejęli dane 30 tys. klientów - Interia Biznes",
+      "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQMUhtU2R2VGpjenBuZkp4YU10T1BzVEhwMTlGUUNudkxIUE9aMWl0QXNBYlAxVlRaNTlkYWtoRElWU2JrRFhLWkprcE5rVjc2ZXY4bmxtSFlvUmViUklGbUtGWWFySF9FT1RMRTJEVlZPd3FkTTg5R1gxOGxYS19UN21vaHRZeGZ5WmoyNWJzVnJzUkkzSXZhUTJUVFljM1pER1h2NXFybGl3ekRDQTNQRWxn?oc=5",
+      "source": "Interia Biznes",
+      "badge": "sec",
+      "date": "13.12.2026, 08:53",
+      "timestamp": 1797151980.0
+    },
+    {
       "title": "Wyciek danych z polskiego sklepu. Przez tydzień działał fałszywy formularz - Wiadomości Onet",
       "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPTDhoTUZPR3NfUDBXYnFYTmE2X2ZpalplY0QzMi1KaXZCQU93OU1RSHRORnV4MzMwcFdHN253Z25VbWxDV0NSUDM0SDZhTEo1YkhvNXFRUlBPc1RkYUpkQXRCY1Rma3pxVTZDR0ttM3lvNVpfZ2JGR25CNXhlR19tYkRQREphYi0yMEswSnlHdFBrZnl3RHRJMGlMd24xWFBESXM0NDcyc1J1NDI1a254UW5Ma0ExZw?oc=5",
       "source": "Wiadomości Onet",
@@ -32,88 +48,72 @@
       "badge": "sec",
       "date": "12.12.2026, 08:22",
       "timestamp": 1797063775.0
-    },
-    {
-      "title": "Wyciek danych klientów Ryanaira. Eksperci ostrzegają przed możliwymi oszustwami - Wyborcza.pl",
-      "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxORFlRTklTSEFXZVlJVXVWOVVPcmRSMzJtOWM3UTZLZUtDd0k5S2hPNEVNYVE5MXZ6eElldGZxcm1mdVVuZjJoVWJfRDJ4d1ZQNThsS3Vhd3h6cy14T09rdEQ2cVRnRlVxNGNsYXVQeXFRWXRLSnlhaG5JMjczbThkMWVZSWYtWkhEcXRXbV81MUNuQWs0WGhaZ3drazJ1RmFhN3BNLWIwUDlPa1hqUEE?oc=5",
-      "source": "Wyborcza.pl",
-      "badge": "sec",
-      "date": "11.12.2026, 21:09",
-      "timestamp": 1797023367.0
-    },
-    {
-      "title": "Wyciek danych tysięcy klientów. Chodzi o popularną sieć sklepów - TVN24",
-      "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQWWg5cUt5X2FyZlhKRWNwaXFYaE13WWdCV3FtdzRsc3NGajNuZEtLZzhyUFl0cEVVeFpWM2Z4cG1rbnp6aFFOX1VFR1NtZ0lHc05qUURDamJyMlhiTnNJNlVDM0RmYm5jWExDS0laYjVLY29QdzlQWVItd3pEeHRXVlRhSWwzVUN3VkhZMU5DU0FtNGc?oc=5",
-      "source": "TVN24",
-      "badge": "sec",
-      "date": "11.12.2026, 13:58",
-      "timestamp": 1796997480.0
     }
   ],
   "it_games": [
     {
-      "title": "Gry komputerowe uratują świat ;-) Badacze przetestowali sprytny sposób na zamulanie cyberataków prowadzonych z wykorzystaniem AI. - Sekurak",
-      "link": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxQb2hFNlVkcnpXVWJoTm90LXlWNlBLdktVakFvYm1GSHBOQXdWTTRtRGZwU0RNN2dXbjVGVld4Y1JnQXdfdi1ia0oxM2dfYUxMejV0UzUyc0FwcGs4cFV4Y2JLamF3RkxkMUJ1WkVnNU1XMnNfc3RFWFNsdlpSOWU1R1hhYmRjSXBaWl9NMU10OS1TdEpMa1cyVDQwVnY4aENZX0ZQQmxnUHV4M245QUc4S3lLZVhJVkkxSnJZTFZOZHBQTXFScnVwTDF2di1fejdZX1JlZTJkT1I3WEVm?oc=5",
-      "source": "Sekurak",
+      "title": "Media: AI może przekroczyć kolejną granicę. Przełom już w przyszłym roku - TVN24",
+      "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOaFhYT2JSM0ZuWFhHMnpFRXJJWUZ1UWZqNy14ckxvUEhiRlo1RkpJdmh4Qk92bDFiMDZkMG85bEMyYzNXM1RVdm9fQkpfSktJTEhkeHpzQkZ6WmdCRE5TY09kUkNtclZJUWVFWVQxU3BXS2E5OUpvUHdNVmh5aTNpNDV4bEd0MTNRVU5HVnZXbG91a0VKakt1TE9QY3dBUVpha1B1YnBXTlNfdld3Y1RRUFlOSEkzRm5nYl93?oc=5",
+      "source": "TVN24",
       "badge": "sec",
-      "date": "13.12.2026, 21:41",
-      "timestamp": 1797198060.0
+      "date": "14.12.2026, 19:04",
+      "timestamp": 1797275050.0
     },
     {
-      "title": "Roboty i sztuczna inteligencja zmienią ratownictwo - pb.pl",
-      "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQZVpRV2xLZmw4WkpkaXF3U0JZdUJTdVhSY3NEMUxmZnF1UnlZX0lleTRiZnJhSVZSbnJNaDNobE1jTzlmMlBXX1A2WVV6RkNRdnJKU0xQWUUwTWYyVVlaTHl1MWRSWFR3YVI0MU9PZ1VpTlloMGVNbFZsVXgxY2ZzU1p3?oc=5",
-      "source": "pb.pl",
+      "title": "Sztuczna inteligencja w biznesie. 5 trendów na 2027 rok - Magazyn MANAGER+",
+      "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5RZmlJQWNaZS1kV0pYZ2hwX3h5bWQyNjMwMzJndzBUaFB6VWk4eE8zNmdZMHdUTWkwNjhCZ2loZmlOVGJ2azc4eVZHQzN6X3R3emo4UERncU5rQjZDRGhQNG9LMVlWOXR1TEJxeUsxYUR3Q1J6RHh6UzdEX3BteW8?oc=5",
+      "source": "Magazyn MANAGER+",
       "badge": "sec",
-      "date": "13.12.2026, 19:17",
-      "timestamp": 1797189420.0
+      "date": "14.12.2026, 18:40",
+      "timestamp": 1797273605.0
     },
     {
-      "title": "Pawiany wybierają trudniejsze gry w eksperymencie CNRS - KarloBag.eu",
-      "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxOMzZlSTZCejdpd2MtT2l5eXRNTmVhemNZYThLLXFoU1VXR21JU3ZIQ2NMRmk1VUo3aG1XT19qWkZ1MWpvUmExTUNsM1pQZjJnX1BFNlduRjNlMUE0bzFPTFhrSUNDRHBIa3FBNmNuWFlFYlQ1SnY5dVRVd0pReUxQMll3TFB4dTFtdG1HdVNGZXRLVy1rREZMZ2wyQmZ0TnEzbzNkWnhqcFcyd1hXZzBVUWJhT2REWk1aMXFIZDNNRQ?oc=5",
-      "source": "KarloBag.eu",
+      "title": "„Sztuczna Inteligencja” zacznie sama rozwijać nowe formy AI? Tak sądzą eksperci - PCH24.pl",
+      "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPaS13WXpoemIzSmhzSUlmbGttcV85UkhEQzhXOWJIa1ptc251TkxlWkRXVXM5SWdfWC1OWmNFaF9OUURReVFxUExJR3oyZEctdmVQUGZobTFPdUVYT3V0TVd0OS1tZzZMMDVvcWFBaW5vRmNrODUtUkNuUUJFQTRQS01UdnJTZHlqMUVHUWlOMEk5YlBUOFlXV1NuYnZmbVIyUWp0Rm9jT1hKY255R1h1Vw?oc=5",
+      "source": "PCH24.pl",
       "badge": "sec",
-      "date": "13.12.2026, 14:20",
-      "timestamp": 1797171617.0
+      "date": "14.12.2026, 17:12",
+      "timestamp": 1797268320.0
     },
     {
-      "title": "Algorytm nie wygra meczu, choć może sporo namieszać. Jak sztuczna inteligencja zmienia sport? - Focus.pl",
-      "link": "https://news.google.com/rss/articles/CBMid0FVX3lxTE9ROWg2aXhkQ0lXSDVIQlBiS0NLbF9MTlNfeG5HZUFNOUR2OHMwOTVMcGI4TWdWU01jaVNKTHNNRXA5Z3BqY3pkVXZfcnloU2pBVmZKM3JadVVmMDI0WVZOa1ZCeWxIMWRxaUpfUGh1NmhXNlhrWVRv?oc=5",
-      "source": "Focus.pl",
+      "title": "Ta popularna gra jako pierwsza skorzysta z Unreal Engine 6. Szykuje się duża rewolucja - Interia Gry",
+      "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNTVVwWVRVN1NMZkM4VnZGN3d0dGtlZDE4dmpGYUl2ajlkbWZJbHd3RnlBb1VEbVV2cjhvR190dWU2bjNURTEzX3Z6Q0lYOUFMNFYtZmlDMXRxYnlCTXlhTGQwQ0hudHZVQ3dUT3NrZjkyaExuM1B2ZGN5Q01Qd1ZKVjlWYjFxdURBZVMybWNmZFJVcHpSRzF0b3VsM0lvTzJoODZFRWVXLU80dDFSaHVza05qcThUS3BtWVk0?oc=5",
+      "source": "Interia Gry",
       "badge": "sec",
-      "date": "13.12.2026, 14:00",
-      "timestamp": 1797170400.0
+      "date": "14.12.2026, 13:13",
+      "timestamp": 1797253994.0
     },
     {
-      "title": "Gdy sztuczna inteligencja przestaje myśleć słowami. Komunikacja w języku „neuralese” to problem - chip.pl",
-      "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxNczhXTzhfNjl6R2c3bnFLdmRLTE9NMkdHX2tpM0VRMEhjeDM1VUpVd2JlRm1venZfQm1FZUhPSjRRc0FvcGVGRnJyYnpiWVB1UjVtamlsWEZDRUhZODh3UU9MMFZNWk1ZSVBlM0QxRlB2dVhrQ1pXbExMdklnSi1NNHFtOVdlZFF3eVVTNTVyZkU2czZLSnd3TVEwQTJNME4yWnFrVmVQYWRqMnBUODZ5ckx0WGQtX0xfZGZ4eg?oc=5",
-      "source": "chip.pl",
+      "title": "Sztuczna inteligencja w służbie wojsk pancernych i zmechanizowanych - Wojsko-Polskie.pl",
+      "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxOanNrUk9LaTZaTVh1SFQ0WjJEVlhUSW1nMkM3V2FYVUw2S2NIM2t0bkp1VW0zNGlNcU5JVUtqWEZPWXdsRlBhM2ZkaUtRZEFvZGgtTS10b0V3ZHd2c2xBVVNONEE3dXJ1NTgtTC1pN0FKS3FhZXFRLXVxd2VvSFlDOWF3Mi1JQzRsbE0zTjZ0c2VGN3lFTnhGUFVwUEVXWnN4TWQ1a3pWdXJSc0ZBQnFoajEwR1RMYnEyUGluVHNJd0xydDcyd2dZQWthc2s1b0RhMkE?oc=5",
+      "source": "Wojsko-Polskie.pl",
       "badge": "sec",
-      "date": "13.12.2026, 13:00",
-      "timestamp": 1797166800.0
+      "date": "14.12.2026, 13:03",
+      "timestamp": 1797253390.0
     },
     {
-      "title": "Dla wielu dzisiejsza premiera jest ważniejsza od GTA 6. Ostatnie godziny do darmowego debiutu - PPE",
-      "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxOa3hDdTBrbkNXQjg5YWU0QlB0Uy03SVlUWjRQWmtVY0ZzVEpsVy14LVpOejV1N1c4Vld3MDdCY183bGRoa1JSQXl3NkR2czY2MnNjdFRLdkhoQ0FJa1N4U2pUOHVZMGU3bFJveWN4LTR1Zi1OQnZpM3BFRHFEUEpNcEpwMjJ0V2N6V2tUekx6SnFFMWFOWEZ1M2VPNDlJZXFuenRYQTZMMDNNc3diaHJWZVJvNFBGYjZiZlFDN09ha0lOUFlZdzRv?oc=5",
-      "source": "PPE",
+      "title": "Katowice Polską Stolicą Kultury. Od opery po gry komputerowe - INNPoland.pl",
+      "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNMWZ0QmplWGdWM2tVMUMxeHBRWlVodkhNZF9NTFZQRTRNbzhoLVMwWDFLOHRHM3UwZ2FaekN4RnBUOWExRFJMczB3RnNPUUZ3NUpoNW9RTnBTMkgyX1dfU1NVcEROeHJWdjUwYzdRZ0x3M3RxWUlFd3I4aE1OWG9WVnFnWG5jWXdpcFJiWnFjZkM?oc=5",
+      "source": "INNPoland.pl",
       "badge": "sec",
-      "date": "13.12.2026, 11:20",
-      "timestamp": 1797160819.0
+      "date": "14.12.2026, 11:54",
+      "timestamp": 1797249242.0
     },
     {
-      "title": "Darmowe gry same trafią na twoje konto. To narzędzie odbierze je za ciebie - ITHardware",
-      "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxQdXBRTWpWRlpoYlB5Z0tFX0NSa1BfbzFmNGNieVQzYlVhYWRidFdkam1yZHVqaXQ3WlAxOEhGUnZtRXYxc3Uwd1RJVnVLa2dkNDg3WnNUM291U2tzRnhyeEphYWMxcHNkMHAwYjVKS0NJTV9IS2VCMi1IUWQ1VDhwNkNCOW5Ec1hteHplaHZwWlMyZU1iZkE?oc=5",
-      "source": "ITHardware",
+      "title": "Startupy, inwestycje i sztuczna inteligencja. MasterClass z Maciejem Sadowskim - WSIiZ w Rzeszowie",
+      "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPam02Z3BFeXZRTUYwaWFrVTVJQjVVcTRfMVdraUpZZTRPcUI2RTRoU1FlTzNmcENFLWNGbU9jTDU3cE9NM1pzU2tFTWxWcHhCaEZIbVBiT0lBandpeUhyeFgyQ3VyR1ZRVm5hcnQ1emNLazRUZ01EbzMyM2tKNXlkMm5B?oc=5",
+      "source": "WSIiZ w Rzeszowie",
       "badge": "sec",
-      "date": "13.12.2026, 07:10",
-      "timestamp": 1797145850.0
+      "date": "14.12.2026, 11:27",
+      "timestamp": 1797247642.0
     },
     {
-      "title": "Matematycy przeżyli szok. Teraz AI może zagrozić bezpieczeństwu naszych pieniędzy - lodz.wyborcza.pl",
-      "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOOHU1MjBzUkJBWkN5RGREQjFtU3hZRWtlOGJPSTU1U0VweTd0QWxTMGVpNlRPSU5WbmZQQlpkTkJBZ3BkaVdCQWFZNHN2dm00dURTR0dkQ3E3X3drZXBkU2kzbjhsWTAzTzlnYXRYZnZGd1QzZlcxS2QyeFpYcG0yeGlqQ1V1SkNUZlFHd1p5aUdXamw5NDBqS3M3eGp0VDZyZVRFazluMDdyWHVDVW9xRFU4UHhBQQ?oc=5",
-      "source": "lodz.wyborcza.pl",
+      "title": "Stworzyli jedną z najpotężniejszych technologii świata. Teraz przyznają: nie wiemy, jak działa - Rzeczpospolita",
+      "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxOX1hsZjhidFVwX1Z6Q0ZGanBkaGc2UU94ZnBtZTdSSHFxa3ZBdDZHYjJQVF8zOXYtV284aDJ1ZS02bWZPTXU1emszWnlKZWs1U20tLXVUYzF4bXhMUFhqdWdhcTFxamlocnlueld6bTFLSWdHc0RmbjQ1VG5RcjNzVXVtVzQxUnZ0aUZfZXBYOGJjOVg0aF9NWVQ4MTcxMzRhNzUtc0lGajRsYjl6OEVTZklCcGRoTVZrRG5oSVdrOWh0Zw?oc=5",
+      "source": "Rzeczpospolita",
       "badge": "sec",
-      "date": "13.12.2026, 05:35",
-      "timestamp": 1797140100.0
+      "date": "14.12.2026, 07:19",
+      "timestamp": 1797232740.0
     }
   ],
   "leclerc": [
@@ -132,6 +132,14 @@
       "badge": "sec",
       "date": "04.12.2026, 08:33",
       "timestamp": 1796373217.0
+    },
+    {
+      "title": "E.Leclerc - rzeszow112.pl",
+      "link": "https://news.google.com/rss/articles/CBMibEFVX3lxTE11dUpGcXROWmxWMDRXVnNIMERCUzFOY3Jyd09tZktvckJqdnl5UHlxZnRCVUFzWGJDMjlCWWwxa2hia2psclNpelZGamZ0SjR1ZG1OOVZ3X2ljQWJYUDM3aE9lbWVWOW1mNkluZQ?oc=5",
+      "source": "rzeszow112.pl",
+      "badge": "sec",
+      "date": "24.11.2026, 05:26",
+      "timestamp": 1795498006.0
     },
     {
       "title": "MKS Kalisz - E.Leclerc Radomka Radom gdzie oglądać mecz? Transmisja TV i online (22.11.2026) - Mecze24.pl",
@@ -153,14 +161,6 @@
       "title": "E.Leclerc odłącza chłodnictwo od otwartego internetu. Zmienia zasady dostępu - Portal spożywczy",
       "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxNMzlPelgxdzA1alJ3QWN2LV9qU3VwVDB2ZW1Rb0FUdHFhM2pBdkNxaU5JLWlYRnhJdUUyRTVoRzVIZkRXYzg0Y3NicG01VEdHZUNmU1ZxQzNmNnFiQWRYRDcxalNnMEtOVHhZWEFEUDVPdGtiUGl1UGJhQWRQbndiMU96elJWY3hwT0ttVk1ValNEOThsNkkyQkhXeUl4QlJNQ3N0ODdqbXhMUWtYMktMZS1FeVdfZmt3S3Rsa1dLNkl5UUxwbzUwYXlPVHFncktvOUE?oc=5",
       "source": "Portal spożywczy",
-      "badge": "sec",
-      "date": "09.11.2026, 08:00",
-      "timestamp": 1794211200.0
-    },
-    {
-      "title": "E.Leclerc uszczelnia systemy IT. Sieć odłącza systemy chłodnicze od otwartego internetu - Wiadomości Handlowe",
-      "link": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxQZkh1WmYxTVl5VHdRenA5NnhUMTdrZ2RWaEpyQ0pWbFN0TGx1dzdHMnZWc0J2OTVDZlFlU0MzTDN5ZzlLTlRoemhBMjdHUExFdU5FM2xRVWEwUzJpeEU2WnVFUnpFY2I4cVJlZEhRektnWFNQYUQ4QWFrVVYtcUlqbWZ5dHlmNTVjVFhHS2FyRl9EblZPTlFCVmdIUG85QlRZX1BHXzJVNXN4NW1RcUcwT3ZKbW8wOTlNVUM3Q2tKdVhPc2xGWlQ0c1RuOGdvbUJvamdzbXI0MDNzN2pBdXNmOVYybw?oc=5",
-      "source": "Wiadomości Handlowe",
       "badge": "sec",
       "date": "09.11.2026, 08:00",
       "timestamp": 1794211200.0
