@@ -1,6 +1,46 @@
 {
-  "updated_at": "16.12.2026 02:33",
+  "updated_at": "16.12.2026 17:29",
   "security": [
+    {
+      "title": "Cyberatak na giganta cyberbezpieczeństwa. Trend Micro potwierdza wyciek danych - CyberDefence24",
+      "link": "https://news.google.com/rss/articles/CBMizwFBVV95cUxOdWlPREd0VlY3S3dYQVJGNE1CdjBKUDFqZ3QzUXdRWEhEV0oxOEdCc09Dby1UQU1EOVRvemhWUG5qS1RRUVVvR2hDNk9ENUdUNzRuTHF1N2dRSlRiTVBFWG1EWlV0bmhBN1RCSTB1SlU1MFVyNzdkdllSZ3dmcUMwWGNuUlNPRUMwNlp4NXdtLXVtYlEtZkQ5dWJuSDRrY1BLaHI0b0RSLUxOTTg1SGFDdFdwa3FJZEdHd3lkY1cyTjM1RVRncXhxQUNqVEE0WGM?oc=5",
+      "source": "CyberDefence24",
+      "badge": "sec",
+      "date": "16.12.2026, 13:00",
+      "timestamp": 1797426000.0
+    },
+    {
+      "title": "Co ma ze sobą wspólnego składany pecet z agentami AI i ARTEX-em?",
+      "link": "https://sekurak.pl/co-ma-ze-soba-wspolnego-skladany-pecet-z-agentami-ai-i-artex-em/",
+      "source": "Sekurak",
+      "badge": "sec",
+      "date": "16.12.2026, 12:52",
+      "timestamp": 1797425567.0
+    },
+    {
+      "title": "Wyciek danych klientów firmy ubezpieczeniowej. Najnowsze ustalenia - RMF24",
+      "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxONl81dXJKWEFtamRIbVgyV2lMcjQ5eXp3Q2xzQlRab1pMSW5vX1BEa0d3Ql81bmpoWkJHdl9jRFFaWEZQNkhpMlUzM2wyUTZTcEw5VFpuU3FQaTh1b2I3UzB6V2dtWUROWE9IbXl1cXFJX3BYbWVfSnRpdXBwQlR0SWdfTVF2MjQ0MGQ0TkJKaVhkUThlTHZNcnRRNUt3R3lIUjVnWllqdUJfdG5GeTBWa1ZB?oc=5",
+      "source": "RMF24",
+      "badge": "sec",
+      "date": "16.12.2026, 10:38",
+      "timestamp": 1797417480.0
+    },
+    {
+      "title": "Wyciek z Vienna Life (w szczególności wyciekły numery dowodów osobistych)",
+      "link": "https://sekurak.pl/wyciek-z-vienna-life-w-szczegolnosci-wyciekly-numery-dowodow-osobistych/",
+      "source": "Sekurak",
+      "badge": "sec",
+      "date": "16.12.2026, 09:18",
+      "timestamp": 1797412704.0
+    },
+    {
+      "title": "Wyciek danych polskich klientów u dużego ubezpieczyciela - Next Gazeta.pl",
+      "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPNlFGMXFYU29FOEhxQjZKcHhOQkpGcUdrTWdPLUhnVUtqckI5X0czT3JfM1FtUThvMHRIZzgzTlRTbHhkdmlnX0lfSU1nNVpibnZpRjBiX28tdHdEajg3bmJuZDU1bkw2S1dZVDRNNkFOWXcweGVQaVN2LXQwTGNQQlJ3X19OM3BYVkVkSTZRLUlmSUhnSXBQVE5STGN0U1Bfc2hLUmxQQUlwUWRneGVINw?oc=5",
+      "source": "Next Gazeta.pl",
+      "badge": "sec",
+      "date": "16.12.2026, 08:06",
+      "timestamp": 1797408362.0
+    },
     {
       "title": "ARTEX – hakerzy na autopilocie. Jak agenty AI piszą exploity, wynoszą sekrety i czy jesteśmy w stanie je zatrzymać? [WYWIAD]",
       "link": "https://sekurak.pl/artex-hakerzy-na-autopilocie-jak-agenty-ai-pisza-exploity-wynosza-sekrety-i-czy-jestesmy-w-stanie-je-zatrzymac-wywiad/",
@@ -8,80 +48,56 @@
       "badge": "sec",
       "date": "15.12.2026, 10:08",
       "timestamp": 1797329293.0
-    },
-    {
-      "title": "Anthropic wprowadza ograniczenia w zakresie kryptoanalizy dla modeli Opus, Fable i Mythos",
-      "link": "https://sekurak.pl/anthropic-wprowadza-ograniczenia-w-zakresie-kryptoanalizy-dla-modeli-opus-fable-i-mythos/",
-      "source": "Sekurak",
-      "badge": "sec",
-      "date": "15.12.2026, 05:10",
-      "timestamp": 1797311432.0
-    },
-    {
-      "title": "Gry komputerowe uratują świat ;-) Badacze przetestowali sprytny sposób na zamulanie cyberataków prowadzonych z wykorzystaniem AI.",
-      "link": "https://sekurak.pl/gry-komputerowe-uratuja-swiat-badacze-przetestowali-sprytny-sposob-na-zamulanie-cyberatakow-prowadzonych-z-wykorzystaniem-ai/",
-      "source": "Sekurak",
-      "badge": "sec",
-      "date": "13.12.2026, 21:41",
-      "timestamp": 1797198100.0
-    },
-    {
-      "title": "Wyciek haseł oraz e-maili z Wizz Air. Co robić?",
-      "link": "https://sekurak.pl/wyciek-hasel-oraz-e-maili-z-wizz-air-co-robic/",
-      "source": "Sekurak",
-      "badge": "sec",
-      "date": "12.12.2026, 08:22",
-      "timestamp": 1797063775.0
-    },
-    {
-      "title": "Cyberatak na Certum, zapewniającej m.in. usługi potwierdzającej tożsamość w internecie.",
-      "link": "https://sekurak.pl/cyberatak-na-certum-zapewniajacej-m-in-uslugi-potwierdzajacej-tozsamosc-w-internecie/",
-      "source": "Sekurak",
-      "badge": "sec",
-      "date": "11.12.2026, 13:28",
-      "timestamp": 1796995699.0
     }
   ],
   "it_games": [
     {
-      "title": "Haker kontra zabezpieczenia. Co zmieniła sztuczna inteligencja? - NASK – Państwowy Instytut Badawczy",
-      "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPb01scjh3TnlJNHdKckQ2S201cEg3Q3JScDFZM0RFWGFTOHRVbUxRZ1JRdHlNclBmdGZsYi1hZ29UbUdLdlFORGJBWWJwMjE1c01wa012dG9pdWFHTi1tN0FNQ2psY2ZWQ1JJd1Fnd052cEh0ZzZTTDc0NlQyLUREdUJRdVBOOXhMNHB1M0RLN2pqUU5SbC1JNw?oc=5",
-      "source": "NASK – Państwowy Instytut Badawczy",
+      "title": "Czego warto się uczyć w świecie, w którym odpowiedzi dostarcza sztuczna inteligencja? WSKZ o kompetencjach przyszłości - Spider's Web",
+      "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE11NXFTc25naWxsbUVIT0ZIZ09fRmdzN25tTmIybUN4LU4xSmp6dkpGVkNYaC1SSk9yRC10OWI4Yk93ci1TQ0ZJTjlMLWJ4Zm10eVN3anY2aVp2dnh3cHBqdnpXWGNHQUl5ajFWdTFxQ2lOMUs0Q2c?oc=5",
+      "source": "Spider's Web",
       "badge": "sec",
-      "date": "15.12.2026, 17:22",
-      "timestamp": 1797355341.0
+      "date": "16.12.2026, 13:54",
+      "timestamp": 1797429240.0
     },
     {
-      "title": "Premiera gry „Resident Evil: Veronica” odbędzie się jesienią 2027 roku - EGW.News",
-      "link": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPbG9qR2JRSHQtaVZQcEFfaXV0dEJfdFNZbWlrMVNoc3J5dTFHU09IUkF3ZGZmMkNIRktlXzJoN29CeEtrUTFXaWlrQUdWQnRzUG54VFdIVkJRbzNKSzJkNTNpME9pLVBSNzQwYW1hbmlOYmNjNG1yazNuMGNuVzdjREFsNFd5NVg4aUlrSlRmejZyaWNMQWtJ?oc=5",
-      "source": "EGW.News",
+      "title": "Sztuczna inteligencja prześwietla sortownie - Eplastics.pl",
+      "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNcEZzVzJQdXFFNDRxV0lMb05zWHJiYmZRUHZkNkZnU0diaTZHTGwtS2F5LU05T2pWckRVUVpvN2NaaktEY2JPX0k3RV9jTGNWVjZ5b1loR0NxNFdvNjM3MVdPa1J0dWxueWVwOWhMaE9XNGp3T3Z0V09HQ0NGZkZTRFBRSjZrb2dPVTl3SQ?oc=5",
+      "source": "Eplastics.pl",
       "badge": "sec",
-      "date": "15.12.2026, 16:21",
-      "timestamp": 1797351675.0
+      "date": "16.12.2026, 13:49",
+      "timestamp": 1797428949.0
     },
     {
-      "title": "Najbardziej zaawansowana sztuczna inteligencja a cyberbezpieczeństwo - Capgemini",
-      "link": "https://news.google.com/rss/articles/CBMipAJBVV95cUxNVUNiUGtIeHVGd1dCVDFRd2JCWnpEbVNaSmhNZ05hUHJZTjdSMEZkLXRPMlAyVlNLREszTzYybnliODNWa2pZSk44R1JQOTBxSElVNXJUZXhTdFpsd2k5SW5BNmxCbGFweklyWVNqZzFnVjZoRlp1Q1pSZjRPTmV1RGY2SGhyV0syS1NUV2hiSEx6aFVNRXdVSWlDQnZWMXlOdmRJOTdyYjNRMTd0ZHk4Z2hRcU9reG9mSzVYZm1TVUFlbUM2bTA3NDVZRWxxX1VWNnVGS2l0bDk2XzlhRXZ1XzhLSHp1c1ktd0pyQnh5OVgtWll1ZjNyMGxWMm9wd0JoSUtqdElGUGhRd3hlWGFwVFl6UF96MU5HZE5PSXd0a0poTVlG?oc=5",
-      "source": "Capgemini",
+      "title": "\"Tsunami nadeszło\". Sztuczna inteligencja przyspieszyła cyberataki - Euronews",
+      "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOOEpidDdsMEZ3Y0k4NERsdmhPRGdNb1RuYVRoQmJ5Qm9uWEtTa1JHdU84bURPd3ZtVEFqVWpOWE5mS3ozN0l0S0ZYQ0hCb2tFV3p0cHcyaVpjcWh3VHN2dnVuRldLSklBOTRUXzk1Nmh4NnVSckowNTYxOGpwQVVTU2xYMFBYT042LU9IREk2UHJ6M194X2Z0MnladktlSkk?oc=5",
+      "source": "Euronews",
       "badge": "sec",
-      "date": "15.12.2026, 13:50",
-      "timestamp": 1797342626.0
+      "date": "16.12.2026, 13:33",
+      "timestamp": 1797428008.0
     },
     {
-      "title": "Sztuczna inteligencja tworzy mało różnorodnie - nauka.wiara.pl",
-      "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPdXBmMUdXcUMyQkhoNk55Sy1Td2RnaWZNd2ZFV0FIdDhMMDYtdld6SVJFUXFwU3NqNW1LcHFWZE5LQUxYb0RQRncwRVlCQl9jbks0Njh4cTcxYUljZnNkczNYd284VWxSdHhHdnY3T2JWQlI0Q0FKbEl0MVJYQXI5VExQS00xMTA?oc=5",
-      "source": "nauka.wiara.pl",
+      "title": "Niszczarka dokumentów przegrała ze sztuczną inteligencją. Wystarczą ścinki - TVP Info",
+      "link": "https://news.google.com/rss/articles/CBMiowJBVV95cUxQV1gzMDJEZzQ3dzhpMkFUWkxlNzlMM2p1MDVHOVdXMUg5QmFlN3Z1WFZLQzhNM0thYldKMDRzRTR5V2t2QWpqWEc5VUN1bjVsUU5Ublkyd05uSERHdDdfdGNUMVhzeXdSdXFXV0dkSFY0dTVueE9zUjJKd0ZYSFR5VENQY2NvcVFUa3pIU2RVRUo4azFXN2dfN0F0NnBVVDJxOGZ6TVBmcWcxRmtNQzRzLTJWUTRyU0dEcFBMbHVGeV9JNVZUOU5BMGtoc3dhQm96WDRGSXBja3FMZk5HRk1jWmxyYUsxN05ubld5bXFRRk1RSXhrbUxiMFZCT0k1TWxqS2pXbUpWUVE5WDgzYXNWSXEtZ1ZNaHpGM1M5MnpVQU5vTFE?oc=5",
+      "source": "TVP Info",
       "badge": "sec",
-      "date": "15.12.2026, 10:45",
-      "timestamp": 1797331500.0
+      "date": "16.12.2026, 12:57",
+      "timestamp": 1797425820.0
     },
     {
-      "title": "\"Sześć miesięcy\". Światowi przywódcy ostrzegają przed AI. \"Sytuacja może całkowicie wymknąć się spod kontroli\" - Wiadomości Onet",
-      "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQSUZBTm1xcnVLQm12UHFYcW03dUpjam0zR1NuWTNpS0l0V2tkREQ1bWJJeU5rNHBvUURvVENkN3F3UFVwQ3ZyZnU2SHA4c3lrV2FlTEdYdXBGNDJXcDhyN1VVOXNFdzQxZnJzWEhFWnZ0bGJ5ZkExVnItZ2ZqcnphTmdlU1JyRFlLeWRTZDFtVVQwdjVPMnZSSWhuMDVvUjM1RHVXQkFuMUowYjY3ZVlaR0NHSDBDRHFYNWRQd19iUFE1dw?oc=5",
-      "source": "Wiadomości Onet",
+      "title": "Sztuczna inteligencja w sektorze publicznym. Jak korzystają z niej polskie instytucje? - Computerworld.pl",
+      "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxQS3RSRGxSZUVuUnM0U0MxVmM1RE9NNzRzTHJaT2Z2TTNQSDVXUUpnZ09LSExqb1poT19VZFVlZWd6Z1JqTm9XaVVrQXNFQUdqRm05ZVh1VDZRVlpnUVcxZTFwVDI1V0l4dW9TM1ctcHlzeVlzZ3BtRGtzLXFBbmkzcU5HTnlFWkpMTDV6ZmNUU1ZDR1lNbWNucWE1cXk5d3h1NkJFbTVwZS1qX0dsT2ZlMFR5N21kbEZGTHdMVXpqVlFhZjBUUi10TkhWMU52VjNaWUE?oc=5",
+      "source": "Computerworld.pl",
       "badge": "sec",
-      "date": "15.12.2026, 06:04",
-      "timestamp": 1797314673.0
+      "date": "16.12.2026, 10:37",
+      "timestamp": 1797417436.0
+    },
+    {
+      "title": "Ależ to dobrze wygląda! Premiera Star Wars Zero Company za 2 dni, wyciekł czysty gameplay - PPE",
+      "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxNUjNXTFZoQjk3Nk1JTEFpdHVQdG92U0FQb2RrRmJNT1lyWkhvQWV4ZGVvY2Z3aEZxU2Zwd2VpcmNkakVfakdvbkNhYzc1RlkzTWtGZmJWOE4xTDc1WWVaclhiYXdtTG43WF9FSXdQOHpLUDVJbUZxYkRTUHdlSlIyeEFoSERZUXB5MWZjU2V0RTN6Zno2aXhtNURsYWhKam5WZmxzeG9EelBkN2IyeTdqVk5jNERRVkJWc1FJZ2Y4UWQ?oc=5",
+      "source": "PPE",
+      "badge": "sec",
+      "date": "16.12.2026, 08:10",
+      "timestamp": 1797408651.0
     },
     {
       "title": "Media: AI może przekroczyć kolejną granicę. Przełom już w przyszłym roku - TVN24",
@@ -98,14 +114,6 @@
       "badge": "sec",
       "date": "14.12.2026, 13:13",
       "timestamp": 1797253994.0
-    },
-    {
-      "title": "Katowice Polską Stolicą Kultury. Od opery po gry komputerowe - INNPoland.pl",
-      "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNMWZ0QmplWGdWM2tVMUMxeHBRWlVodkhNZF9NTFZQRTRNbzhoLVMwWDFLOHRHM3UwZ2FaekN4RnBUOWExRFJMczB3RnNPUUZ3NUpoNW9RTnBTMkgyX1dfU1NVcEROeHJWdjUwYzdRZ0x3M3RxWUlFd3I4aE1OWG9WVnFnWG5jWXdpcFJiWnFjZkM?oc=5",
-      "source": "INNPoland.pl",
-      "badge": "sec",
-      "date": "14.12.2026, 11:54",
-      "timestamp": 1797249242.0
     }
   ],
   "leclerc": [
