@@ -1,13 +1,37 @@
 {
-  "updated_at": "16.12.2026 17:29",
+  "updated_at": "17.12.2026 13:39",
   "security": [
     {
-      "title": "Cyberatak na giganta cyberbezpieczeństwa. Trend Micro potwierdza wyciek danych - CyberDefence24",
-      "link": "https://news.google.com/rss/articles/CBMizwFBVV95cUxOdWlPREd0VlY3S3dYQVJGNE1CdjBKUDFqZ3QzUXdRWEhEV0oxOEdCc09Dby1UQU1EOVRvemhWUG5qS1RRUVVvR2hDNk9ENUdUNzRuTHF1N2dRSlRiTVBFWG1EWlV0bmhBN1RCSTB1SlU1MFVyNzdkdllSZ3dmcUMwWGNuUlNPRUMwNlp4NXdtLXVtYlEtZkQ5dWJuSDRrY1BLaHI0b0RSLUxOTTg1SGFDdFdwa3FJZEdHd3lkY1cyTjM1RVRncXhxQUNqVEE0WGM?oc=5",
+      "title": "Poważny cyberatak na Orlen. Występują problemy z dostępem do niektórych systemów. Trwa spotkanie zespołu kryzysowego.",
+      "link": "https://sekurak.pl/powazny-cyberatak-na-orlen-wystepuja-problemy-z-dostepem-do-niektorych-systemow/",
+      "source": "Sekurak",
+      "badge": "sec",
+      "date": "17.12.2026, 12:22",
+      "timestamp": 1797510141.0
+    },
+    {
+      "title": "Poważny wyciek danych u polskiego ubezpieczyciela. Wykradziono PESEL-e byłych klientów - Spider's Web",
+      "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQNDhYQmxkSjJHVDh6T2lUbHBUUGNWaHpDU3A2S1N1akYzVXFTUS1kM05lZTliMVdMcXpnSXNFeUFEZ1F0T1N6MUJncEZxWV9JLTNxNWhSTzdKaGFyZ0RrRDZFMW5IX1NWcF9wSTNHUE5xTmd0b2xXQTdkbElkSFdDZFZR?oc=5",
+      "source": "Spider's Web",
+      "badge": "sec",
+      "date": "17.12.2026, 11:48",
+      "timestamp": 1797508080.0
+    },
+    {
+      "title": "Wyciek danych z POLREGIO. Możesz już sprawdzić, czy Cię dotyczy - CyberDefence24",
+      "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPTktZd2ZnaDB5d0ZtMU16ekZBZ2VmTGV2WGtFTFh1dzJwcHdhcFlnaTBFX2JvR1FKVVFOOXIwcl9LNnFVa1NhTXJ4U1NmdC05LU1KU2w5QWpwdldvTGd0eC1Qei1uWlJ5NWsyY3BzdjBvMmZENm1PV1h4aVk3ck8tdzRtNWVHaXkwdW0xbjcyc2k4akJ5RXdoaTNMWENVNTh4QXd4clhaRjk0Ql80dmFtZzV2MEM2V1hDbTVkRDdQYw?oc=5",
       "source": "CyberDefence24",
       "badge": "sec",
+      "date": "17.12.2026, 10:37",
+      "timestamp": 1797503852.0
+    },
+    {
+      "title": "Poważny wyciek danych ubezpieczyciela. Dotyczył polskich klientów - Money.pl",
+      "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPUEtFaGd1Ny12ZzBXNF9Ec2xnNzJ6anFGYWdEZ0dabENNLS0yck5xZm91aktJeVR3OGpEN3E5VTczb19vUmlVeXFKQzFRYkxja2pKd0JueFhYSm5jc3FvamtsMWhuVGc4aHZHUEpRWXVXNG9QM1U3XzZIYUw3M0pRVkt4V3FSNG1DVDNCeEhpMzBwdWh5T19tOGI0a2EtdkVjWFhHTXBBYzZrV2htUUdYOVdkQWFVcW5jd3puNmxzSQ?oc=5",
+      "source": "Money.pl",
+      "badge": "sec",
       "date": "16.12.2026, 13:00",
-      "timestamp": 1797426000.0
+      "timestamp": 1797426038.0
     },
     {
       "title": "Co ma ze sobą wspólnego składany pecet z agentami AI i ARTEX-em?",
@@ -18,86 +42,70 @@
       "timestamp": 1797425567.0
     },
     {
-      "title": "Wyciek danych klientów firmy ubezpieczeniowej. Najnowsze ustalenia - RMF24",
-      "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxONl81dXJKWEFtamRIbVgyV2lMcjQ5eXp3Q2xzQlRab1pMSW5vX1BEa0d3Ql81bmpoWkJHdl9jRFFaWEZQNkhpMlUzM2wyUTZTcEw5VFpuU3FQaTh1b2I3UzB6V2dtWUROWE9IbXl1cXFJX3BYbWVfSnRpdXBwQlR0SWdfTVF2MjQ0MGQ0TkJKaVhkUThlTHZNcnRRNUt3R3lIUjVnWllqdUJfdG5GeTBWa1ZB?oc=5",
-      "source": "RMF24",
-      "badge": "sec",
-      "date": "16.12.2026, 10:38",
-      "timestamp": 1797417480.0
-    },
-    {
       "title": "Wyciek z Vienna Life (w szczególności wyciekły numery dowodów osobistych)",
       "link": "https://sekurak.pl/wyciek-z-vienna-life-w-szczegolnosci-wyciekly-numery-dowodow-osobistych/",
       "source": "Sekurak",
       "badge": "sec",
       "date": "16.12.2026, 09:18",
       "timestamp": 1797412704.0
-    },
-    {
-      "title": "Wyciek danych polskich klientów u dużego ubezpieczyciela - Next Gazeta.pl",
-      "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPNlFGMXFYU29FOEhxQjZKcHhOQkpGcUdrTWdPLUhnVUtqckI5X0czT3JfM1FtUThvMHRIZzgzTlRTbHhkdmlnX0lfSU1nNVpibnZpRjBiX28tdHdEajg3bmJuZDU1bkw2S1dZVDRNNkFOWXcweGVQaVN2LXQwTGNQQlJ3X19OM3BYVkVkSTZRLUlmSUhnSXBQVE5STGN0U1Bfc2hLUmxQQUlwUWRneGVINw?oc=5",
-      "source": "Next Gazeta.pl",
-      "badge": "sec",
-      "date": "16.12.2026, 08:06",
-      "timestamp": 1797408362.0
-    },
-    {
-      "title": "ARTEX – hakerzy na autopilocie. Jak agenty AI piszą exploity, wynoszą sekrety i czy jesteśmy w stanie je zatrzymać? [WYWIAD]",
-      "link": "https://sekurak.pl/artex-hakerzy-na-autopilocie-jak-agenty-ai-pisza-exploity-wynosza-sekrety-i-czy-jestesmy-w-stanie-je-zatrzymac-wywiad/",
-      "source": "Sekurak",
-      "badge": "sec",
-      "date": "15.12.2026, 10:08",
-      "timestamp": 1797329293.0
     }
   ],
   "it_games": [
     {
-      "title": "Czego warto się uczyć w świecie, w którym odpowiedzi dostarcza sztuczna inteligencja? WSKZ o kompetencjach przyszłości - Spider's Web",
-      "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE11NXFTc25naWxsbUVIT0ZIZ09fRmdzN25tTmIybUN4LU4xSmp6dkpGVkNYaC1SSk9yRC10OWI4Yk93ci1TQ0ZJTjlMLWJ4Zm10eVN3anY2aVp2dnh3cHBqdnpXWGNHQUl5ajFWdTFxQ2lOMUs0Q2c?oc=5",
-      "source": "Spider's Web",
+      "title": "Premiera gry „American Truck Simulator” na konsole: dlaczego firma SCS nazywa to zadaniem nadludzkim - EGW.News",
+      "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNV05DcU5obEhPS0NxYVhlVW1mRVVJNmx1YzZLNHZ3RURJdW9UZnhPRnVhZkZTQmhmZDNPVWpOTGN1cTV5ZTN0dWlhdTE4cW5kUVNXbEpyMGJ5SGM5ZGpESDZoaUFvSUlVS2xzZkRsRm8zWGJYb29Pc3NXbDhwZS1OMFFJWThkb2RFVmZIYWhlT1BXSHdnSC1qdEdSMTRwSTg?oc=5",
+      "source": "EGW.News",
       "badge": "sec",
-      "date": "16.12.2026, 13:54",
-      "timestamp": 1797429240.0
+      "date": "17.12.2026, 12:14",
+      "timestamp": 1797509688.0
     },
     {
-      "title": "Sztuczna inteligencja prześwietla sortownie - Eplastics.pl",
-      "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNcEZzVzJQdXFFNDRxV0lMb05zWHJiYmZRUHZkNkZnU0diaTZHTGwtS2F5LU05T2pWckRVUVpvN2NaaktEY2JPX0k3RV9jTGNWVjZ5b1loR0NxNFdvNjM3MVdPa1J0dWxueWVwOWhMaE9XNGp3T3Z0V09HQ0NGZkZTRFBRSjZrb2dPVTl3SQ?oc=5",
-      "source": "Eplastics.pl",
+      "title": "PIN w telefonie zagrożony. AI potrafi odgadnąć go z daleka tylko po ruchu palca - Rzeczpospolita",
+      "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxQQl9FeXltN1B4bjlxVUFlekJISnVaTVRxbnV0YXUyQmlPLUdXMWJPWS1yOUNwV3Z2a0NaR2VBUnJMMHJ4YlpsWWVUR3VUYzhKeDhDSkNGXzJhVFZ4NFVrQWx4Y0M1bmk0YjZwOEwyZDd5Ui02VEdPTzNPSlFNM3FvMnVhalZwTlNVNEhiVElXd1ZqY2JndHAzVXVGNHFXOVhNc2dwODdwblcyTE8xLXRmMDZpNTdkb2hnNVBNcWpVdkZoMEVSZGN0bjB6ZnZiSmcwcWRKNA?oc=5",
+      "source": "Rzeczpospolita",
       "badge": "sec",
-      "date": "16.12.2026, 13:49",
-      "timestamp": 1797428949.0
+      "date": "17.12.2026, 11:53",
+      "timestamp": 1797508402.0
     },
     {
-      "title": "\"Tsunami nadeszło\". Sztuczna inteligencja przyspieszyła cyberataki - Euronews",
-      "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOOEpidDdsMEZ3Y0k4NERsdmhPRGdNb1RuYVRoQmJ5Qm9uWEtTa1JHdU84bURPd3ZtVEFqVWpOWE5mS3ozN0l0S0ZYQ0hCb2tFV3p0cHcyaVpjcWh3VHN2dnVuRldLSklBOTRUXzk1Nmh4NnVSckowNTYxOGpwQVVTU2xYMFBYT042LU9IREk2UHJ6M194X2Z0MnladktlSkk?oc=5",
-      "source": "Euronews",
+      "title": "Google Lyria 4. Sztuczna inteligencja przestaje być generatorem piosenek, a staje się współproducentem - iMagazine",
+      "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxNejJVaUpfNVU0ZEVvVHVjdXMzNlV1aUZrLUFTWEhnYy1zRVNFR1V3V0NWaHpsQjQtbUo5YjY2TnlqNzhrYVBaVlN6YUcxbDVlR1dEaTQzWlpHckxEdWN0Z3ZSNm45eWNKTzQ1WEJLWTh2TVprZlNQUWFvQjJkZHQwRjRZMA?oc=5",
+      "source": "iMagazine",
       "badge": "sec",
-      "date": "16.12.2026, 13:33",
-      "timestamp": 1797428008.0
+      "date": "17.12.2026, 10:00",
+      "timestamp": 1797501640.0
     },
     {
-      "title": "Niszczarka dokumentów przegrała ze sztuczną inteligencją. Wystarczą ścinki - TVP Info",
-      "link": "https://news.google.com/rss/articles/CBMiowJBVV95cUxQV1gzMDJEZzQ3dzhpMkFUWkxlNzlMM2p1MDVHOVdXMUg5QmFlN3Z1WFZLQzhNM0thYldKMDRzRTR5V2t2QWpqWEc5VUN1bjVsUU5Ublkyd05uSERHdDdfdGNUMVhzeXdSdXFXV0dkSFY0dTVueE9zUjJKd0ZYSFR5VENQY2NvcVFUa3pIU2RVRUo4azFXN2dfN0F0NnBVVDJxOGZ6TVBmcWcxRmtNQzRzLTJWUTRyU0dEcFBMbHVGeV9JNVZUOU5BMGtoc3dhQm96WDRGSXBja3FMZk5HRk1jWmxyYUsxN05ubld5bXFRRk1RSXhrbUxiMFZCT0k1TWxqS2pXbUpWUVE5WDgzYXNWSXEtZ1ZNaHpGM1M5MnpVQU5vTFE?oc=5",
-      "source": "TVP Info",
+      "title": "Kamera w laptopie i AI wystarczyły, aby poznać hasło do smartfonu - Zero.pl",
+      "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQbkc4MXlQUXJnWmxNSWdRYUNYT0ZEMzU1ZFVwcFd2Ny0zWW1CQ1QzODV6UGxxTkl3NWkwMDlwLVRzRVAxMkVKMk9XV1ExZHdzcWxsQ19GalRUUFNyTG1PTXpaNERwR2M2RC16NFM4Mnd2LTNwYVNTNzZkcjFUTUNWdzNxX09QNmhJUVlPemxDWDZ3ZGI3UFhNcA?oc=5",
+      "source": "Zero.pl",
       "badge": "sec",
-      "date": "16.12.2026, 12:57",
-      "timestamp": 1797425820.0
+      "date": "17.12.2026, 09:46",
+      "timestamp": 1797500814.0
     },
     {
-      "title": "Sztuczna inteligencja w sektorze publicznym. Jak korzystają z niej polskie instytucje? - Computerworld.pl",
-      "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxQS3RSRGxSZUVuUnM0U0MxVmM1RE9NNzRzTHJaT2Z2TTNQSDVXUUpnZ09LSExqb1poT19VZFVlZWd6Z1JqTm9XaVVrQXNFQUdqRm05ZVh1VDZRVlpnUVcxZTFwVDI1V0l4dW9TM1ctcHlzeVlzZ3BtRGtzLXFBbmkzcU5HTnlFWkpMTDV6ZmNUU1ZDR1lNbWNucWE1cXk5d3h1NkJFbTVwZS1qX0dsT2ZlMFR5N21kbEZGTHdMVXpqVlFhZjBUUi10TkhWMU52VjNaWUE?oc=5",
-      "source": "Computerworld.pl",
+      "title": "Czy sztuczna inteligencja może mieć duszę? Kościół zna odpowiedź - Aleteia Polska",
+      "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxPby1WQWhnczNCbkktNmJvR2w4Z3o5NHNkM21uS19ieldyemtPVnY5d0RPS1ptMTB6QmpvQjNmV1RHYjFyRk5oWW9JODFQaXE3OTh6M0JRX2llR0dJR2s0Z1JMNktlcGNGNXZwZGEwV3dwbTJjTFNoZ0taYnJ3c05JOHZTYlBfMTBiaFFXemhGaGdfTHNOZ1hydUUxXzVHbU0?oc=5",
+      "source": "Aleteia Polska",
       "badge": "sec",
-      "date": "16.12.2026, 10:37",
-      "timestamp": 1797417436.0
+      "date": "17.12.2026, 07:12",
+      "timestamp": 1797491557.0
     },
     {
-      "title": "Ależ to dobrze wygląda! Premiera Star Wars Zero Company za 2 dni, wyciekł czysty gameplay - PPE",
-      "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxNUjNXTFZoQjk3Nk1JTEFpdHVQdG92U0FQb2RrRmJNT1lyWkhvQWV4ZGVvY2Z3aEZxU2Zwd2VpcmNkakVfakdvbkNhYzc1RlkzTWtGZmJWOE4xTDc1WWVaclhiYXdtTG43WF9FSXdQOHpLUDVJbUZxYkRTUHdlSlIyeEFoSERZUXB5MWZjU2V0RTN6Zno2aXhtNURsYWhKam5WZmxzeG9EelBkN2IyeTdqVk5jNERRVkJWc1FJZ2Y4UWQ?oc=5",
-      "source": "PPE",
+      "title": "Wikipedia karmi sztuczną inteligencję. Czy sztuczna inteligencja karmi Wikipedię? - Krytyka Polityczna",
+      "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxOTEtpWWNjV0d2WUFGYTN0UmkwOUp1cTJCdU5PaHRrclRTdnN3UER5UmVkSDJybVFMaThrUkd4YjcydnJVODZfWWs2cEJuTjRtMlg3Qm9ZNTVXUE5MbDZyYWJnaFFhLTdVaDZ5RE1OZDQ2aTlGcjh5R3ZjNGRQOGlleU95MmpFcUE?oc=5",
+      "source": "Krytyka Polityczna",
       "badge": "sec",
-      "date": "16.12.2026, 08:10",
-      "timestamp": 1797408651.0
+      "date": "17.12.2026, 05:15",
+      "timestamp": 1797484532.0
+    },
+    {
+      "title": "Premiera gry, lawina urlopów i wzrost L4. Zaskakujący zbieg wydarzeń - Strefa Biznesu",
+      "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxQRDV1TkQxTkNOTm9MT3c5QnJjZWZPMjRQcEk2REZqM2Q5c1VRdWtVMkVfWmJabnR1M2E2YlVDeFE4WDBqSy0ybmxNTldFcFE4b1JsSTVkNE5tdjRFRHlrR0RnTjB5Q0dHbC1RMXN1RHZ2VVlnaWU3MlhJOXlpYWJzbFpyNmdkWlEyQm05QldmUnpTZ2t0R2pmQTltdmlSNEp3ZmtmWjk5ZmxVNF9YY2djMHNmVFN1N1M2?oc=5",
+      "source": "Strefa Biznesu",
+      "badge": "sec",
+      "date": "16.12.2026, 16:00",
+      "timestamp": 1797436800.0
     },
     {
       "title": "Media: AI może przekroczyć kolejną granicę. Przełom już w przyszłym roku - TVN24",
@@ -106,14 +114,6 @@
       "badge": "sec",
       "date": "14.12.2026, 19:04",
       "timestamp": 1797275050.0
-    },
-    {
-      "title": "Ta popularna gra jako pierwsza skorzysta z Unreal Engine 6. Szykuje się duża rewolucja - Interia Gry",
-      "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNTVVwWVRVN1NMZkM4VnZGN3d0dGtlZDE4dmpGYUl2ajlkbWZJbHd3RnlBb1VEbVV2cjhvR190dWU2bjNURTEzX3Z6Q0lYOUFMNFYtZmlDMXRxYnlCTXlhTGQwQ0hudHZVQ3dUT3NrZjkyaExuM1B2ZGN5Q01Qd1ZKVjlWYjFxdURBZVMybWNmZFJVcHpSRzF0b3VsM0lvTzJoODZFRWVXLU80dDFSaHVza05qcThUS3BtWVk0?oc=5",
-      "source": "Interia Gry",
-      "badge": "sec",
-      "date": "14.12.2026, 13:13",
-      "timestamp": 1797253994.0
     }
   ],
   "leclerc": [
@@ -124,14 +124,6 @@
       "badge": "sec",
       "date": "15.12.2026, 07:25",
       "timestamp": 1797319500.0
-    },
-    {
-      "title": "Pachnąca Choinka w prezencie! 11. edycja akcji E.Leclerc Ostrołęka - Moja Ostrołęka",
-      "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNeG5TV1FvNzJ3c1hYWEtGQ1dDUEFmZ0VoRjZyLUJ1WkdVSUdyZmdrT0s2N2p0S3Flakw0cGtWc1A4aDQwUmU0cDZlRDhvdGMzOVV2WGNJVVZWMzRxZkxjYS1nM3VQU2hjZkZMbkt4LW1abnJaRWF3WjRoWEhXQlM2QVBIc25qU01UbVFDZHhMR1VxQ1JFZ3NwVXdjeV9nNEE?oc=5",
-      "source": "Moja Ostrołęka",
-      "badge": "sec",
-      "date": "15.12.2026, 07:12",
-      "timestamp": 1797318733.0
     },
     {
       "title": "Świąteczna akcja E.Leclerc. Bombki od 1,99 zł, nietypowe ozdoby i gotowe prezenty - Portal spożywczy",
@@ -148,6 +140,14 @@
       "badge": "sec",
       "date": "08.12.2026, 12:05",
       "timestamp": 1796731507.0
+    },
+    {
+      "title": "Magia Świąt w E.Leclerc. Mikołajki pełne uśmiechów już 5 grudnia! - Moja Ostrołęka",
+      "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxOMzRDOTlGMVBmUDVoemZPdmN4TWtZUEM4QlhjREdTT09vUFNISTBJR19Qazk2ZHNVWG11c2h2dlJ5Y2lLSzk1MW5oUEhqVVQ4MGpFSjR3eHhCSDJERWRRMUpGaWRYWEJYQ3c0Zl9wc0xfMDhrYzBraWEtWVMxTkwwbl9WcWxCOXVFTmdUTTJ2TmZTYlp3emNlekRrdGtYQQ?oc=5",
+      "source": "Moja Ostrołęka",
+      "badge": "sec",
+      "date": "04.12.2026, 08:33",
+      "timestamp": 1796373217.0
     },
     {
       "title": "MKS Kalisz - E.Leclerc Radomka Radom gdzie oglądać mecz? Transmisja TV i online (22.11.2026) - Mecze24.pl",
