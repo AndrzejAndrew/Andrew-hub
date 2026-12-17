@@ -1,56 +1,88 @@
 {
-  "updated_at": "17.12.2026 13:39",
+  "updated_at": "17.12.2026 19:13",
   "security": [
     {
-      "title": "Poważny cyberatak na Orlen. Występują problemy z dostępem do niektórych systemów. Trwa spotkanie zespołu kryzysowego.",
-      "link": "https://sekurak.pl/powazny-cyberatak-na-orlen-wystepuja-problemy-z-dostepem-do-niektorych-systemow/",
+      "title": "Comarch informuje o incydencie / potencjalnym wycieku w swojej platformie Business Intelligence (BI Point). Incydentem dotknięte są dane finansowe / biznesowe / osobowe.",
+      "link": "https://sekurak.pl/comarch-informuje-o-incydencie-potencjalnym-wycieku-w-swojej-platformie-business-intelligence-bi-point-incydentem-dotkniete-sa-dane-finansowe-biznesowe-osobowe/",
       "source": "Sekurak",
       "badge": "sec",
-      "date": "17.12.2026, 12:22",
-      "timestamp": 1797510141.0
+      "date": "17.12.2026, 17:23",
+      "timestamp": 1797528236.0
     },
     {
-      "title": "Poważny wyciek danych u polskiego ubezpieczyciela. Wykradziono PESEL-e byłych klientów - Spider's Web",
-      "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQNDhYQmxkSjJHVDh6T2lUbHBUUGNWaHpDU3A2S1N1akYzVXFTUS1kM05lZTliMVdMcXpnSXNFeUFEZ1F0T1N6MUJncEZxWV9JLTNxNWhSTzdKaGFyZ0RrRDZFMW5IX1NWcF9wSTNHUE5xTmd0b2xXQTdkbElkSFdDZFZR?oc=5",
-      "source": "Spider's Web",
+      "title": "Incydent bezpieczeństwa / wyciek w Tauron (TAURON Sprzedaż / TAURON Sprzedaż GZE)",
+      "link": "https://sekurak.pl/incydent-bezpieczenstwa-wyciek-w-tauron-tauron-sprzedaz-tauron-sprzedaz-gze/",
+      "source": "Sekurak",
       "badge": "sec",
-      "date": "17.12.2026, 11:48",
-      "timestamp": 1797508080.0
+      "date": "17.12.2026, 16:21",
+      "timestamp": 1797524519.0
     },
     {
-      "title": "Wyciek danych z POLREGIO. Możesz już sprawdzić, czy Cię dotyczy - CyberDefence24",
-      "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPTktZd2ZnaDB5d0ZtMU16ekZBZ2VmTGV2WGtFTFh1dzJwcHdhcFlnaTBFX2JvR1FKVVFOOXIwcl9LNnFVa1NhTXJ4U1NmdC05LU1KU2w5QWpwdldvTGd0eC1Qei1uWlJ5NWsyY3BzdjBvMmZENm1PV1h4aVk3ck8tdzRtNWVHaXkwdW0xbjcyc2k4akJ5RXdoaTNMWENVNTh4QXd4clhaRjk0Ql80dmFtZzV2MEM2V1hDbTVkRDdQYw?oc=5",
+      "title": "Incydent bezpieczeństwa / wyciek w Tauron (TAURON Sprzedaż / TAURON Sprzedaż GZE) - Sekurak",
+      "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQVVBKcnppdi1JWnNqUjRLTEhwZk53OVlTWWRTZVdIbmgxVEhkQ3RFSkNEZkhVcWFhdFEwS1NiV3RuSmI5Z2kxZmREdGJKUXZqZWZvOHJRemQ3aTlVc1lEZC1DYVNrQ1dVeURiQWpyVXdwaWNpNXowVnZRQTkwM3hNbEhxVzJTWFpkWE50Z3lwOG1ZS05LZnpoOUZFYw?oc=5",
+      "source": "Sekurak",
+      "badge": "sec",
+      "date": "17.12.2026, 16:21",
+      "timestamp": 1797524460.0
+    },
+    {
+      "title": "Możliwy wyciek danych klientów Taurona. Wicepremier zabrał głos - Rzeczpospolita",
+      "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxNblUxR29ZMjVGUE83WTNrQUNxY2IzbHpZLWtlbmJtOEVTam82RzhwWGNfUHU1czRfUFE1ZmcyNWpYRnF0ZkJvR0NTUGtMWFFYTmJ1d3BPYU1XVE91ekhYTnpEWkdTVjZJSFlMTEI3c2dIUlF6S01pTG1iYkUxSWNGYm45TmpSb3RWTzVDckdrZEhtUEtWVHRiREFWdTNnN0xRT1VoMmFQYzViX2hIZ21semlzNmd6WUE?oc=5",
+      "source": "Rzeczpospolita",
+      "badge": "sec",
+      "date": "17.12.2026, 16:14",
+      "timestamp": 1797524076.0
+    },
+    {
+      "title": "TAURON informuje o możliwym wycieku danych klientów - CyberDefence24",
+      "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxONFNITzluVGc2UnV3WllPbmM4Y2dqNzA2eUVpQXFBcEE0cDhWb1JQWGNNWnF0bzUwY2dQcTVsQU1CWjhjdnpNR3JaRnhPalo3eDdYNFBqaHdZb0J4SjZydG9uUDUxUFpoRll0MzFmaVowNFRFYmRFSTUzVUoxRldoQmIzWTNqYnMxN3h0UzRwTENDVVpN?oc=5",
       "source": "CyberDefence24",
       "badge": "sec",
-      "date": "17.12.2026, 10:37",
-      "timestamp": 1797503852.0
+      "date": "17.12.2026, 16:12",
+      "timestamp": 1797523943.0
     },
     {
-      "title": "Poważny wyciek danych ubezpieczyciela. Dotyczył polskich klientów - Money.pl",
-      "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPUEtFaGd1Ny12ZzBXNF9Ec2xnNzJ6anFGYWdEZ0dabENNLS0yck5xZm91aktJeVR3OGpEN3E5VTczb19vUmlVeXFKQzFRYkxja2pKd0JueFhYSm5jc3FvamtsMWhuVGc4aHZHUEpRWXVXNG9QM1U3XzZIYUw3M0pRVkt4V3FSNG1DVDNCeEhpMzBwdWh5T19tOGI0a2EtdkVjWFhHTXBBYzZrV2htUUdYOVdkQWFVcW5jd3puNmxzSQ?oc=5",
-      "source": "Money.pl",
+      "title": "Tauron padł ofiarą cyberataku, możliwy wyciek danych. Spółka wydała komunikat - Radio Zet",
+      "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxORlJIMUdXb3Z2UlF2R0R5bTZrQU9jYlpiemhweUFqbHNQVUw0V3lUSmFhamRSVm9kZU5QNzFyelExb29pUmVNdHhXTGoteTNHSGk1YmJCSU9IUmxQNlg5dHAwTFdHaVpHQnhaNTUtT19pMDR1a1AwLVpfNW5DZGlGVTF2dHcwMGZiRU9BM3M2SFBYZFRTdFg0ZEJNeVdsVzFPdUxlRWdLX2pxWHcwckxmWGVvSQ?oc=5",
+      "source": "Radio Zet",
       "badge": "sec",
-      "date": "16.12.2026, 13:00",
-      "timestamp": 1797426038.0
-    },
-    {
-      "title": "Co ma ze sobą wspólnego składany pecet z agentami AI i ARTEX-em?",
-      "link": "https://sekurak.pl/co-ma-ze-soba-wspolnego-skladany-pecet-z-agentami-ai-i-artex-em/",
-      "source": "Sekurak",
-      "badge": "sec",
-      "date": "16.12.2026, 12:52",
-      "timestamp": 1797425567.0
-    },
-    {
-      "title": "Wyciek z Vienna Life (w szczególności wyciekły numery dowodów osobistych)",
-      "link": "https://sekurak.pl/wyciek-z-vienna-life-w-szczegolnosci-wyciekly-numery-dowodow-osobistych/",
-      "source": "Sekurak",
-      "badge": "sec",
-      "date": "16.12.2026, 09:18",
-      "timestamp": 1797412704.0
+      "date": "17.12.2026, 16:10",
+      "timestamp": 1797523846.0
     }
   ],
   "it_games": [
+    {
+      "title": "Ayar: Dzieci Słońca – premiera gry euro od wydawnictwa Ogry Games! - Planszowe Newsy",
+      "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNWWk0ajkyUUVnaFRNdGgxS1RaOWRsQllKMkRTTWYwblVYOTRNMF9YYnVVcUVNaDVmTXRTRUFOanV1N0NlaW5xakF2MUQxcC1uVU1sWUZtUlNSdGhGY3RTNDJqSXBuUGxNN19wWnY3d25aTUN5Y0dxQmJUaG5oMXIxcnoydU44Ym8wQmdXOTZKYmNmUGZudzZ4cjZqMFhNZ2JyOW1vOC1n?oc=5",
+      "source": "Planszowe Newsy",
+      "badge": "sec",
+      "date": "17.12.2026, 19:02",
+      "timestamp": 1797534164.0
+    },
+    {
+      "title": "Czy sztuczna inteligencja może doprowadzić do wojny między wielkimi mocarstwami? [Benjamin HARACK] - Wszystko co najważniejsze",
+      "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQX1lvR1NyUWRGMzFYRUlkemFhOUljU21uM3hGU2dwZzU2SmpTRmh3YzgzTlMzQkVEOUdsaWxBaXY1bHJOa1F1bXVKaDVFMHdRMjdxY2VOMFl3VlNHWVNTYnptNjFGQ2UxenJ0VFJmeVoyUmliVy1JNHJOX21URWZXT3BEakZ2V1hWM3lVdDR6azE4Q28?oc=5",
+      "source": "Wszystko co najważniejsze",
+      "badge": "sec",
+      "date": "17.12.2026, 14:54",
+      "timestamp": 1797519241.0
+    },
+    {
+      "title": "Sztuczna inteligencja w służbie przedsiębiorcom. Jak wdrożyć innowacje oparte na AI w swojej firmie? - Money.pl",
+      "link": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxQSkEtVlBrX3VBY29nRXl2djRyeTBwUkRJdERDSmNBdjR3SzZfZVV1d3BjcE5xaTlGZWlJc2NPaXItUkFJRW85ZEM1ZFNBNm9PMGxBWmU4Zm9QV0M4ZHdyaHh3eC1mam9YQ0NvZXY3UVZkR1VrZXcza0thRHpXRkJIaEVQdy1jN3hLWWtwb3hWUWlWNGQwRi0tRDd3OWhOYlByYjc4dnYyV0xxWHdDRU9hQzN0VzJ6R0lFbVF5ODZUeUFad3lPT2JqeE1jZEMwdVNTZ05HSFVfV19RMm9wbGxYLXdCTTZSNS0y?oc=5",
+      "source": "Money.pl",
+      "badge": "sec",
+      "date": "17.12.2026, 13:25",
+      "timestamp": 1797513950.0
+    },
+    {
+      "title": "Wiadomości - Sztuczna inteligencja na uczelni - UwB podsumował projekt AI@UwB - Radio Akadera",
+      "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxOS1NZRHJMOWNYX21zaTNtcWx2eGtPVjVKODdMM05PWW84U3l5Wk9ueEc3RFZzcFViamluQV8zZENNcDlSNmV5Q0VDQ1VRa3JoSTVpUVhnTi1rdVFPODdaQnozdlE5TjV6UnZEMVhGaEJ1aEFGaTZ5QkVhY3ZaR083N2lJTmUwQlAzMEpTWEJUN05OWWw2UXc?oc=5",
+      "source": "Radio Akadera",
+      "badge": "sec",
+      "date": "17.12.2026, 12:46",
+      "timestamp": 1797511583.0
+    },
     {
       "title": "Premiera gry „American Truck Simulator” na konsole: dlaczego firma SCS nazywa to zadaniem nadludzkim - EGW.News",
       "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNV05DcU5obEhPS0NxYVhlVW1mRVVJNmx1YzZLNHZ3RURJdW9UZnhPRnVhZkZTQmhmZDNPVWpOTGN1cTV5ZTN0dWlhdTE4cW5kUVNXbEpyMGJ5SGM5ZGpESDZoaUFvSUlVS2xzZkRsRm8zWGJYb29Pc3NXbDhwZS1OMFFJWThkb2RFVmZIYWhlT1BXSHdnSC1qdEdSMTRwSTg?oc=5",
@@ -60,36 +92,12 @@
       "timestamp": 1797509688.0
     },
     {
-      "title": "PIN w telefonie zagrożony. AI potrafi odgadnąć go z daleka tylko po ruchu palca - Rzeczpospolita",
-      "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxQQl9FeXltN1B4bjlxVUFlekJISnVaTVRxbnV0YXUyQmlPLUdXMWJPWS1yOUNwV3Z2a0NaR2VBUnJMMHJ4YlpsWWVUR3VUYzhKeDhDSkNGXzJhVFZ4NFVrQWx4Y0M1bmk0YjZwOEwyZDd5Ui02VEdPTzNPSlFNM3FvMnVhalZwTlNVNEhiVElXd1ZqY2JndHAzVXVGNHFXOVhNc2dwODdwblcyTE8xLXRmMDZpNTdkb2hnNVBNcWpVdkZoMEVSZGN0bjB6ZnZiSmcwcWRKNA?oc=5",
-      "source": "Rzeczpospolita",
+      "title": "Chcą wstrzymać pracę nad AI. \"Nie panują nad tym\". Zadecyduje sąd - Wyborcza.biz",
+      "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQVmZPQ2JKZGJhTmNnM09wcF9sVGx4UkNVa2tzU0FKWWNOMkFGdFh0XzFHWEw3QVBVcW51Q1J5ZjV3eGZuQ0RxVzlSbzd4SHpVZXpLS29MMXIwUS1MUm1KSnZVNXZHZVdUVWt6RXhzdWRFZmloZERCdFdsR2Z2bkRPQ29CXzFYUW9OMy04MlZFLXhYa2tBaVlfTEdPTHNqU0x1NTNsQUQwYUtGMk9jN3ZDWA?oc=5",
+      "source": "Wyborcza.biz",
       "badge": "sec",
-      "date": "17.12.2026, 11:53",
-      "timestamp": 1797508402.0
-    },
-    {
-      "title": "Google Lyria 4. Sztuczna inteligencja przestaje być generatorem piosenek, a staje się współproducentem - iMagazine",
-      "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxNejJVaUpfNVU0ZEVvVHVjdXMzNlV1aUZrLUFTWEhnYy1zRVNFR1V3V0NWaHpsQjQtbUo5YjY2TnlqNzhrYVBaVlN6YUcxbDVlR1dEaTQzWlpHckxEdWN0Z3ZSNm45eWNKTzQ1WEJLWTh2TVprZlNQUWFvQjJkZHQwRjRZMA?oc=5",
-      "source": "iMagazine",
-      "badge": "sec",
-      "date": "17.12.2026, 10:00",
-      "timestamp": 1797501640.0
-    },
-    {
-      "title": "Kamera w laptopie i AI wystarczyły, aby poznać hasło do smartfonu - Zero.pl",
-      "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQbkc4MXlQUXJnWmxNSWdRYUNYT0ZEMzU1ZFVwcFd2Ny0zWW1CQ1QzODV6UGxxTkl3NWkwMDlwLVRzRVAxMkVKMk9XV1ExZHdzcWxsQ19GalRUUFNyTG1PTXpaNERwR2M2RC16NFM4Mnd2LTNwYVNTNzZkcjFUTUNWdzNxX09QNmhJUVlPemxDWDZ3ZGI3UFhNcA?oc=5",
-      "source": "Zero.pl",
-      "badge": "sec",
-      "date": "17.12.2026, 09:46",
-      "timestamp": 1797500814.0
-    },
-    {
-      "title": "Czy sztuczna inteligencja może mieć duszę? Kościół zna odpowiedź - Aleteia Polska",
-      "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxPby1WQWhnczNCbkktNmJvR2w4Z3o5NHNkM21uS19ieldyemtPVnY5d0RPS1ptMTB6QmpvQjNmV1RHYjFyRk5oWW9JODFQaXE3OTh6M0JRX2llR0dJR2s0Z1JMNktlcGNGNXZwZGEwV3dwbTJjTFNoZ0taYnJ3c05JOHZTYlBfMTBiaFFXemhGaGdfTHNOZ1hydUUxXzVHbU0?oc=5",
-      "source": "Aleteia Polska",
-      "badge": "sec",
-      "date": "17.12.2026, 07:12",
-      "timestamp": 1797491557.0
+      "date": "17.12.2026, 07:05",
+      "timestamp": 1797491102.0
     },
     {
       "title": "Wikipedia karmi sztuczną inteligencję. Czy sztuczna inteligencja karmi Wikipedię? - Krytyka Polityczna",
@@ -106,14 +114,6 @@
       "badge": "sec",
       "date": "16.12.2026, 16:00",
       "timestamp": 1797436800.0
-    },
-    {
-      "title": "Media: AI może przekroczyć kolejną granicę. Przełom już w przyszłym roku - TVN24",
-      "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOaFhYT2JSM0ZuWFhHMnpFRXJJWUZ1UWZqNy14ckxvUEhiRlo1RkpJdmh4Qk92bDFiMDZkMG85bEMyYzNXM1RVdm9fQkpfSktJTEhkeHpzQkZ6WmdCRE5TY09kUkNtclZJUWVFWVQxU3BXS2E5OUpvUHdNVmh5aTNpNDV4bEd0MTNRVU5HVnZXbG91a0VKakt1TE9QY3dBUVpha1B1YnBXTlNfdld3Y1RRUFlOSEkzRm5nYl93?oc=5",
-      "source": "TVN24",
-      "badge": "sec",
-      "date": "14.12.2026, 19:04",
-      "timestamp": 1797275050.0
     }
   ],
   "leclerc": [
