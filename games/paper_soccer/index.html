@@ -227,9 +227,9 @@
           <label for="bot-diff">Poziom trudności bota</label>
           <select id="bot-diff" class="input-control">
             <option value="1">1. Łatwy (losowe ruchy)</option>
-            <option value="2" selected>2. Średni (odbicia i unikanie samobója)</option>
-            <option value="3">3. Trudny (łańcuchy odbić i taktyka)</option>
-            <option value="4">4. Ekspert (głęboka analiza i presja)</option>
+            <option value="2" selected>2. Średni (przyjazny, wybacza błędy)</option>
+            <option value="3">3. Trudny (odbicia i bezlitosne karanie błędów)</option>
+            <option value="4">4. Arcymistrzowski (głęboka analiza i presja)</option>
           </select>
         </div>
         <button class="btn btn-primary" onclick="startBotGame()">Zagraj z botem</button>
@@ -1072,10 +1072,11 @@ async function resolvePlayerNick(session) {
     return best;
   }
 
-  function chooseBotMove() {
+function chooseBotMove() {
     const legal = getLegalMovesFrom(ball, usedLines);
     if (legal.length === 0) return null;
 
+    // 1. ŁATWY — losowe ruchy z unikaniem oczywistego samobója
     if (botDifficulty === 1) {
       const nonSuicide = legal.filter(m => {
         const nl = [...usedLines, { x1: ball.x, y1: ball.y, x2: m.x, y2: m.y, by: 'O' }];
@@ -1089,17 +1090,66 @@ async function resolvePlayerNick(session) {
     const { usedEdges, nodeDegree } = buildFastState();
     const u = ball.y * cols + ball.x;
 
-    const maxWinBounces = botDifficulty === 2 ? 1 : (botDifficulty === 3 ? 4 : 7);
+    // 2. ŚREDNI (NOWY) — przyjazny, szuka prostych okazji, ale wybacza błędy
+    if (botDifficulty === 2) {
+      const scored = [];
+      for (const m of legal) {
+        const v = m.y * cols + m.x;
+        const goal = goalOwnerIdx(v);
+        if (goal === 'O') return m; // oczywisty gol w 1 ruchu
+        if (goal === 'X') continue; // nie strzela samobója
+
+        const ek = fastEdgeKey(u, v);
+        usedEdges[ek] = 1;
+        nodeDegree[u]++;
+        nodeDegree[v]++;
+
+        let hasExit = false;
+        const vn = NEIGHBORS[v];
+        for (let j = 0; j < vn.length; j++) {
+          if (!usedEdges[fastEdgeKey(v, vn[j])]) {
+            hasExit = true;
+            break;
+          }
+        }
+
+        if (hasExit) {
+          const bounced = isWallIdx(v) || nodeDegree[v] >= 2;
+          // Prosta ocena pozycyjna + niewielka premia za odbicie + spora losowość
+          const score = (m.y - ball.y) * 35
+            - Math.abs(m.x - 4) * 6
+            + (bounced ? 18 : 0)
+            + Math.random() * 45;
+          scored.push({ m, score });
+        }
+
+        usedEdges[ek] = 0;
+        nodeDegree[u]--;
+        nodeDegree[v]--;
+      }
+
+      if (scored.length === 0) return legal[0];
+      scored.sort((a, b) => b.score - a.score);
+
+      // ~22% szans na wybór 2. lub 3. ruchu zamiast optymalnego
+      if (scored.length > 1 && Math.random() < 0.22) {
+        const pickIdx = 1 + Math.floor(Math.random() * Math.min(2, scored.length - 1));
+        return scored[pickIdx].m;
+      }
+      return scored[0].m;
+    }
+
+    // 3. TRUDNY (dawny Średni) & 4. ARCYMISTRZOWSKI (dawny Ekspert)
+    const maxWinBounces = botDifficulty === 3 ? 1 : 7;
     const winNextIdx = findWinningStepInOneTurn(u, 'O', usedEdges, nodeDegree, maxWinBounces);
     if (winNextIdx !== -1) {
       return { x: winNextIdx % cols, y: (winNextIdx / cols) | 0 };
     }
 
     const config = {
-      2: { maxDepth: 1, maxBounce: 2, timeMs: 80,  jitter: 35 },
-      3: { maxDepth: 2, maxBounce: 4, timeMs: 220, jitter: 8  },
+      3: { maxDepth: 1, maxBounce: 2, timeMs: 80,  jitter: 35 },
       4: { maxDepth: 4, maxBounce: 5, timeMs: 450, jitter: 0  }
-    }[botDifficulty] || { maxDepth: 2, maxBounce: 4, timeMs: 220, jitter: 8 };
+    }[botDifficulty] || { maxDepth: 1, maxBounce: 2, timeMs: 80, jitter: 35 };
 
     const deadline = performance.now() + config.timeMs;
     const sortedLegal = [...legal].sort((a, b) => b.y - a.y);
