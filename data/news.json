@@ -1,6 +1,22 @@
 {
-  "updated_at": "17.12.2026 19:13",
+  "updated_at": "18.12.2026 13:13",
   "security": [
+    {
+      "title": "Włamanie do 1Password rozpoczęło się od fałszywej rekrutacji na LinkedIn.",
+      "link": "https://sekurak.pl/wlamanie-do-1password-rozpoczelo-sie-od-falszywej-rekrutacji-na-linkedin/",
+      "source": "Sekurak",
+      "badge": "sec",
+      "date": "18.12.2026, 08:38",
+      "timestamp": 1797583104.0
+    },
+    {
+      "title": "Incydent / wyciek w CyberFolks. Atak z wykorzystaniem AI.",
+      "link": "https://sekurak.pl/incydent-wyciek-w-cyberfolks-atak-z-wykorzystaniem-ai/",
+      "source": "Sekurak",
+      "badge": "sec",
+      "date": "17.12.2026, 19:32",
+      "timestamp": 1797535927.0
+    },
     {
       "title": "Comarch informuje o incydencie / potencjalnym wycieku w swojej platformie Business Intelligence (BI Point). Incydentem dotknięte są dane finansowe / biznesowe / osobowe.",
       "link": "https://sekurak.pl/comarch-informuje-o-incydencie-potencjalnym-wycieku-w-swojej-platformie-business-intelligence-bi-point-incydentem-dotkniete-sa-dane-finansowe-biznesowe-osobowe/",
@@ -18,36 +34,12 @@
       "timestamp": 1797524519.0
     },
     {
-      "title": "Incydent bezpieczeństwa / wyciek w Tauron (TAURON Sprzedaż / TAURON Sprzedaż GZE) - Sekurak",
-      "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQVVBKcnppdi1JWnNqUjRLTEhwZk53OVlTWWRTZVdIbmgxVEhkQ3RFSkNEZkhVcWFhdFEwS1NiV3RuSmI5Z2kxZmREdGJKUXZqZWZvOHJRemQ3aTlVc1lEZC1DYVNrQ1dVeURiQWpyVXdwaWNpNXowVnZRQTkwM3hNbEhxVzJTWFpkWE50Z3lwOG1ZS05LZnpoOUZFYw?oc=5",
+      "title": "Poważny cyberatak na Orlen. Występują problemy z dostępem do niektórych systemów. Trwa spotkanie zespołu kryzysowego.",
+      "link": "https://sekurak.pl/powazny-cyberatak-na-orlen-wystepuja-problemy-z-dostepem-do-niektorych-systemow/",
       "source": "Sekurak",
       "badge": "sec",
-      "date": "17.12.2026, 16:21",
-      "timestamp": 1797524460.0
-    },
-    {
-      "title": "Możliwy wyciek danych klientów Taurona. Wicepremier zabrał głos - Rzeczpospolita",
-      "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxNblUxR29ZMjVGUE83WTNrQUNxY2IzbHpZLWtlbmJtOEVTam82RzhwWGNfUHU1czRfUFE1ZmcyNWpYRnF0ZkJvR0NTUGtMWFFYTmJ1d3BPYU1XVE91ekhYTnpEWkdTVjZJSFlMTEI3c2dIUlF6S01pTG1iYkUxSWNGYm45TmpSb3RWTzVDckdrZEhtUEtWVHRiREFWdTNnN0xRT1VoMmFQYzViX2hIZ21semlzNmd6WUE?oc=5",
-      "source": "Rzeczpospolita",
-      "badge": "sec",
-      "date": "17.12.2026, 16:14",
-      "timestamp": 1797524076.0
-    },
-    {
-      "title": "TAURON informuje o możliwym wycieku danych klientów - CyberDefence24",
-      "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxONFNITzluVGc2UnV3WllPbmM4Y2dqNzA2eUVpQXFBcEE0cDhWb1JQWGNNWnF0bzUwY2dQcTVsQU1CWjhjdnpNR3JaRnhPalo3eDdYNFBqaHdZb0J4SjZydG9uUDUxUFpoRll0MzFmaVowNFRFYmRFSTUzVUoxRldoQmIzWTNqYnMxN3h0UzRwTENDVVpN?oc=5",
-      "source": "CyberDefence24",
-      "badge": "sec",
-      "date": "17.12.2026, 16:12",
-      "timestamp": 1797523943.0
-    },
-    {
-      "title": "Tauron padł ofiarą cyberataku, możliwy wyciek danych. Spółka wydała komunikat - Radio Zet",
-      "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxORlJIMUdXb3Z2UlF2R0R5bTZrQU9jYlpiemhweUFqbHNQVUw0V3lUSmFhamRSVm9kZU5QNzFyelExb29pUmVNdHhXTGoteTNHSGk1YmJCSU9IUmxQNlg5dHAwTFdHaVpHQnhaNTUtT19pMDR1a1AwLVpfNW5DZGlGVTF2dHcwMGZiRU9BM3M2SFBYZFRTdFg0ZEJNeVdsVzFPdUxlRWdLX2pxWHcwckxmWGVvSQ?oc=5",
-      "source": "Radio Zet",
-      "badge": "sec",
-      "date": "17.12.2026, 16:10",
-      "timestamp": 1797523846.0
+      "date": "17.12.2026, 12:22",
+      "timestamp": 1797510141.0
     }
   ],
   "it_games": [
