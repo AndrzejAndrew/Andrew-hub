@@ -1,13 +1,45 @@
 {
-  "updated_at": "18.12.2026 19:11",
+  "updated_at": "19.12.2026 12:39",
   "security": [
     {
-      "title": "Wyciek danych z ministerstwa. Cyberprzestępcy mogli przejąć 5 tysięcy numerów PESEL - Bankier.pl",
-      "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxQZU5Rd01MMUZCX1U2TTZraDNNTEU5RkVDMmV2Vi1qbVkxdUtSVkQ5YXlTVmpmS0Y3aTlLSlF0NUlEbVRIZURCanZFbHhpYTQyYW9ZX2txRXVreWxteGx4WVFMOEFfVG5NRThSWmpOVkp6QnZ1dF81RzcxeDZOVHFmajMtNW10TDhBcHlWLTBOYUlRY1VRNmpieFpYZnhWaXdEcVJtOFpIX3l1c092eTZkZ29INklzM252dVlta2dRZUY1TWk2ZWFr?oc=5",
-      "source": "Bankier.pl",
+      "title": "Duży wyciek danych finansowych / księgowych z faktura.pl Dane z kilkunastu lat (!)",
+      "link": "https://sekurak.pl/duzy-wyciek-danych-finansowych-ksiegowych-z-faktura-pl-dane-z-kilkunastu-lat/",
+      "source": "Sekurak",
       "badge": "sec",
-      "date": "18.12.2026, 11:50",
-      "timestamp": 1797594600.0
+      "date": "19.12.2026, 11:40",
+      "timestamp": 1797680402.0
+    },
+    {
+      "title": "Duży wyciek danych finansowych / księgowych z faktura.pl Dane z kilkunastu lat (!) - Sekurak",
+      "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOUU44dmp1YzFNYmo3bTZTR2REMlFVbFo0NTZyYmpELXQzZ2tGakxLd1V6RTVSNS1lTlViMW9jSmpDakZ5VGhJSGYzcHFoTFYtYUdKWHdKWEh0RWVDdVJiV1ZXMmttQ3M3V3UzcWZfQmc3UDVScTczQ2lIUlpCVHFpS3ljSXNUN1gzV3FOMWxyakVWRlpkTjAzUFp4Tlg?oc=5",
+      "source": "Sekurak",
+      "badge": "sec",
+      "date": "19.12.2026, 11:40",
+      "timestamp": 1797680400.0
+    },
+    {
+      "title": "Cyberbezpieczeństwo. Ekspert o dwóch praktykach, które utrudniają atak hakerom - TVN24",
+      "link": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxQWHVkU1dRcGMyNGRIZnA1REhVd3c3YUQ5SEJKdzhOUjg3ZUpOTWlnQlB0U08xVzY5R0lGVDAyR1ZYY2xaQ1k4TzdVRFdVbzNvOFJHdXJGY3dJSGFadGNGRXd1M0QzTmkxLUo0LWd1d3FnOW9SMndwWnJiOWxtOXF0TzRhaUJtUHo2RGtSTHlYV1ZRN2txQ2hxTmRzRERia1ZNT0psZGNlbi00YkVkQjh2aWRMS0IwbFM2NFdaS1hYdkhpRU40VjBHVnpFbFFrOFBzOWpjeFN6TVQwYXM?oc=5",
+      "source": "TVN24",
+      "badge": "sec",
+      "date": "19.12.2026, 09:54",
+      "timestamp": 1797674066.0
+    },
+    {
+      "title": "Wyciek danych z Pepper.pl - CyberDefence24",
+      "link": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNNkVTQWtoT0Z0b0FZQ2duMFROQlE5Q1BkbkFzQjM5eU9pMGV1anRwMXhqdUY0czN0SGRJY3BhRWxsM1JWNVIyNmJ1RHB5VXRtbDBLWktpWXFXR0xGQ0RDUlZkZmJLVlhtTGhZMXR2dHM5OURrTTVjQ1Rfak10bzhpSWt6UUJSUThzUXdyR0hB?oc=5",
+      "source": "CyberDefence24",
+      "badge": "sec",
+      "date": "19.12.2026, 06:46",
+      "timestamp": 1797662809.0
+    },
+    {
+      "title": "Włamanie do pepper.pl – wyciekły hasła w formie hashy",
+      "link": "https://sekurak.pl/wlamanie-do-pepper-pl-wyciekly-hasla-w-formie-hashy/",
+      "source": "Sekurak",
+      "badge": "sec",
+      "date": "18.12.2026, 21:54",
+      "timestamp": 1797630868.0
     },
     {
       "title": "Możliwy wyciek danych z rządowego serwisu. Ministerstwo informuje o cyberataku - Wiadomości Onet",
@@ -16,56 +48,48 @@
       "badge": "sec",
       "date": "18.12.2026, 11:44",
       "timestamp": 1797594255.0
-    },
-    {
-      "title": "Dane 5 tys. osób mogły wyciec. Resort ostrzega po cyberataku - Business Insider Polska",
-      "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPOEZaTHBpX2pja0tfMm51M3NSYXJzMUZMc0w0TWtpdWo1UE4yMTR5V2ZyNnlIZE05Z3c4bDJvY0Q2aHNUOUs2UlQwdFNsVlVNVkpKalFlOVlrSXJoZWhmRVlMbG4zdlZjdGwyQ1pxV1NKUWh1enpmTnlFR0F5VDVQMkc4d1AzRHdXdi1BTXdJRkNQQUhUdFMxRjVqa08zT1VRTjZFMm1WLTlsYzU2?oc=5",
-      "source": "Business Insider Polska",
-      "badge": "sec",
-      "date": "18.12.2026, 11:44",
-      "timestamp": 1797594244.0
-    },
-    {
-      "title": "Resort potwierdza atak na stronę biznes.gov.pl. Wyciekły dane 5 tys. osób - Next Gazeta.pl",
-      "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQX040bG5UUzlUSm5CeG51d0xjNGZac19RUkhsWlM0ODBLNlUwc0FGRXhWcXBzRXB6eHNZYmI2LUZCemZPd1hhZUxkTVh6VGd4QVpncnEzc1I4bWF1SktiOWtJOHhTaFd5ekNVaVBIbkNwVVFVdjFWMWViNDVCWE9aSTZ6bFdMdjhfbURlQjNuYjBIak9RNXhtQ0NtOEpXV09SU0ZfTzBqSFljWjhYMDF4bw?oc=5",
-      "source": "Next Gazeta.pl",
-      "badge": "sec",
-      "date": "18.12.2026, 11:21",
-      "timestamp": 1797592907.0
-    },
-    {
-      "title": "Włamanie do 1Password rozpoczęło się od fałszywej rekrutacji na LinkedIn.",
-      "link": "https://sekurak.pl/wlamanie-do-1password-rozpoczelo-sie-od-falszywej-rekrutacji-na-linkedin/",
-      "source": "Sekurak",
-      "badge": "sec",
-      "date": "18.12.2026, 08:38",
-      "timestamp": 1797583104.0
-    },
-    {
-      "title": "Incydent / wyciek w CyberFolks. Atak z wykorzystaniem AI.",
-      "link": "https://sekurak.pl/incydent-wyciek-w-cyberfolks-atak-z-wykorzystaniem-ai/",
-      "source": "Sekurak",
-      "badge": "sec",
-      "date": "17.12.2026, 19:32",
-      "timestamp": 1797535927.0
     }
   ],
   "it_games": [
     {
-      "title": "Co się zmienia, gdy sztuczna inteligencja zaczyna nas pamiętać? - Wszystko co najważniejsze",
-      "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQNFpSSHBrUUVwajJmVmVzTUpMNUFWeTJESkpDS0hvN1pxdExVWWhUVWpiampLSzcwb0NMMmZfbEN2Y2ZWVHRyOGpDbG0tbzE5SElxZkJ5RXZrMWVENnpjcXNudzNFM0xncEprT1c1cldmRDZvM1d5a3BJdUZaeEl2ZDFDVGZOT3FmYTVfYnNmZE1nRDhidWlHcTd0Mnp6c09OTmZ1WkNiam8?oc=5",
-      "source": "Wszystko co najważniejsze",
+      "title": "AI doprowadzi do wyginięcia ludzkości? Ekspert Google'a wróży „Czarnobyl AI” - Rzeczpospolita",
+      "link": "https://news.google.com/rss/articles/CBMiygFBVV95cUxObl9OUmFJUG9VaFFLRVhhNGg0bWxlS2RQeVNnRGlzeHdiai1HR0RvLWlpUGx2Si1MSEJ6bE1kbzZqUTZrbElYT2NRMExZdkZZS1V1cHVvSHlWN2hVMU9XSEpDUDdlek1GblJPclZCN2JpdFNFNzM2VXNGaHFHQUhJMzMwenk3MEQ0dzBmb2FlSjdEQjZfcVEwalQ3bHNzUDRNdUdVLU0tM2htMVJCc2NjZ2MtMkNJNHY2N2NuSXZjTFZITHA2MUl4Tm1B?oc=5",
+      "source": "Rzeczpospolita",
       "badge": "sec",
-      "date": "18.12.2026, 17:21",
-      "timestamp": 1797614515.0
+      "date": "19.12.2026, 11:44",
+      "timestamp": 1797680672.0
     },
     {
-      "title": "Sztuczna inteligencja. Gdzie kończy się narzędzie, a zaczyna zastępowanie człowieka? - BRIEF.PL",
-      "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxPeFdOR3RISUY5bjVmckJJWWxkN0Izb3ZlMmNRaXlVNlBWY0VXMlItTkxaMUdOcFRvTTR6YUl4RFNtMEdlM2NtcnU5dEJKZlg3YTBYOVZDcDhUVVROWnRXOEsxdEFWRHhOMkxabVNQVnJlVldrNXU1b2RTb21RVHhkNjJ5cFpobGtqNVY2anRfOHZvSG4ya2tTV1FvNzItaGhL?oc=5",
-      "source": "BRIEF.PL",
+      "title": "Sztuczna inteligencja w Urzędzie Miejskim w Gdańsku - Radio Gdańsk",
+      "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxORWlleEtRUEdXbi1QQWd5OTRsY3g0ZGs5cHdGdjAwa1BwMjZuNkpwai0yVEVPVWVYOWZqOUlYc0hERkhlR3pxMG1kanBEODdvdDcwTXotU3lLdnVDdV9wMUkwUEY0YjhnejhoNTNUdkprNVU0dUtBdFZxOTIwREwwa2RHeFFJRDFtZWt2Ym9NVEM0eEJUYS14RTd6SE11ZzhPeU5sa2NqRXJMYy1k?oc=5",
+      "source": "Radio Gdańsk",
       "badge": "sec",
-      "date": "18.12.2026, 12:25",
-      "timestamp": 1797596749.0
+      "date": "19.12.2026, 11:33",
+      "timestamp": 1797680007.0
+    },
+    {
+      "title": "Skończył studia bez nauki. Wszystko zrobiła za niego sztuczna inteligencja - Benchmark.pl",
+      "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQallIemdpUHZwRXAwZmdlZ08tYkw3dmRkLU1zOVdsVGpjcEJxZlBha2U2RnNtTzNqNkVpOGRtN2FjZ0V3NnpOYlpNWjhzSTNrQVdvY0RaVkJjenRGejlnQndPXzhLTDJQdW1VVWxsZS14LW5yaUppaHFwV3UzMW1HRF83YTcyRUNBd0pEOURnN1hSd2luN2RjQzdXLVl1Z2RiWnNsdUNTNFRmVDl4TThUSjd1UGtCN2c?oc=5",
+      "source": "Benchmark.pl",
+      "badge": "sec",
+      "date": "19.12.2026, 11:06",
+      "timestamp": 1797678360.0
+    },
+    {
+      "title": "Twórca BioShocka wskazuje, gdzie w gamedevie jest miejsce AI. „Sztuczna inteligencja nie ma pieprzonego pojęcia o tym, czym jest dobra zabawa” - CD-Action",
+      "link": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxQa3pJc2U1VmNzbi0tU0dWOUtQZktSNWt2eEtZRHlvSEgxMDB5NEtmal9BZ2J3cTk4ZHhXYmRId2lKb2ljQlFjWGREVkV5aFl6WmRGM3JHWlRrNDQxbkh6NXZuZE55WXE2Vi1MdXVmdXM0UGpuclQwcFB3cGd1UklUVzVCcU42SEVYV0ZPcGNnUW5wZVZISmhhMzhrU0JhMFNhOUs0aGlsOFRjOFIxMnhnZ1RDV05tREprWG9wUU1PMmczNDE4eTRuUGhqNHQxby1kVlhNaGVDOGRaRS1XSFZfOU5iSmh4VHlLTU94UXEtRE1HX1l5Wi1Z?oc=5",
+      "source": "CD-Action",
+      "badge": "sec",
+      "date": "19.12.2026, 10:51",
+      "timestamp": 1797677468.0
+    },
+    {
+      "title": "Ekspert: sztuczna inteligencja nie może być dla śledczych wyrocznią - wnp.pl",
+      "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQY1lMRjc4ZlZ1Xy1LNXBTME5CdGFqRFdxNzdlWFZkelBaWm9JRU16NmJzSHFXanBjM3RwSmoyWEVXSUdHOE0yaFc4empacXFJd2V0ZkZLVVBTdGlBaVdWcExuOTZHNGNQVXFBM1ZIc25OMkJhZmQwNmpldnhBeDY5ZFl2S1pRX3NvU3VveFMwQnllNXhiQ3NMd1dINDFyZ3FGTXJ3X0Rn?oc=5",
+      "source": "wnp.pl",
+      "badge": "sec",
+      "date": "19.12.2026, 07:55",
+      "timestamp": 1797666900.0
     },
     {
       "title": "Powiedzmy to wprost: sztuczna inteligencja stała się bronią przestępców - Money.pl",
@@ -89,34 +113,18 @@
       "source": "PortalTechnologiczny.pl",
       "badge": "sec",
       "date": "18.12.2026, 09:56",
-      "timestamp": 1797587765.0
-    },
-    {
-      "title": "Sztuczna inteligencja w edukacji akademickiej – zapraszamy do dialogu - | Uniwersytet Gdański",
-      "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxPTVAyY1JSRUhldW5EdkZFcGJpY091MUxlOTJBSEZpN1BsWmFjaGp4dXl3SE52SmRFR2dmcjkxem9ZdG5kVlJGT0VKWklnWEZpZlVTWFlmdXZsU0ZjYkh3OWtyMHFaZ3JDcFpjYU5sSVVnRlpqNGhMUENEampJVTBPU0s1NjhYZnZtRkVfTGFTSTdrVm1QLWxDclZxNzJQWWhu?oc=5",
-      "source": "| Uniwersytet Gdański",
-      "badge": "sec",
-      "date": "18.12.2026, 09:30",
-      "timestamp": 1797586209.0
-    },
-    {
-      "title": "Haker kontra zabezpieczenia. Co zmieniła sztuczna inteligencja? - NASK – Państwowy Instytut Badawczy",
-      "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPb01scjh3TnlJNHdKckQ2S201cEg3Q3JScDFZM0RFWGFTOHRVbUxRZ1JRdHlNclBmdGZsYi1hZ29UbUdLdlFORGJBWWJwMjE1c01wa012dG9pdWFHTi1tN0FNQ2psY2ZWQ1JJd1Fnd052cEh0ZzZTTDc0NlQyLUREdUJRdVBOOXhMNHB1M0RLN2pqUU5SbC1JNw?oc=5",
-      "source": "NASK – Państwowy Instytut Badawczy",
-      "badge": "sec",
-      "date": "18.12.2026, 06:06",
-      "timestamp": 1797573996.0
-    },
-    {
-      "title": "Ayar: Dzieci Słońca – premiera gry euro od wydawnictwa Ogry Games! - Planszowe Newsy",
-      "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNWWk0ajkyUUVnaFRNdGgxS1RaOWRsQllKMkRTTWYwblVYOTRNMF9YYnVVcUVNaDVmTXRTRUFOanV1N0NlaW5xakF2MUQxcC1uVU1sWUZtUlNSdGhGY3RTNDJqSXBuUGxNN19wWnY3d25aTUN5Y0dxQmJUaG5oMXIxcnoydU44Ym8wQmdXOTZKYmNmUGZudzZ4cjZqMFhNZ2JyOW1vOC1n?oc=5",
-      "source": "Planszowe Newsy",
-      "badge": "sec",
-      "date": "17.12.2026, 19:02",
-      "timestamp": 1797534164.0
+      "timestamp": 1797587766.0
     }
   ],
   "leclerc": [
+    {
+      "title": "Gdzie oglądać Radomka Radom - Sokół Mogilno na żywo? Transmisja TV i online (18.12.2026) - Mecze24.pl",
+      "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNUnRwdTRmTUljaFBpY3p2MVVZV0RfNkx5WTVoTXhPclRaUjRxeWxIMlVJYzRjTU1MRUNsLWZHUnFJTGs0NkN2cTNKXzZ5V1FXUy1ESWtpOUVkZUdRVlpjN09hdWEyRzFZN2VYMnpERFZDbUlGbDFGNE81REdpLVJwX1NubnplX1lIYklGblNmalJnUE9FM2hmaXlyTDFDeGQ3?oc=5",
+      "source": "Mecze24.pl",
+      "badge": "sec",
+      "date": "19.12.2026, 09:33",
+      "timestamp": 1797672825.0
+    },
     {
       "title": "E.Leclerc obniża ceny AGD. Sprzęty Tefal z dodatkowym zwrotem pieniędzy - Biznes Wprost",
       "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOM1VvdFEzVUFnVXF1amZURzdBY012bThpUUQtcVZzYUhpOThSckFKSEYtTHVENElpRTVpNGFSVV9qaTVKWjRldkRkUjB6aW1JV0hWVHM3U056MHpCQ1Y1LTVleGhhQS1TUVliNzNKTTdqa3JPSUZwNUlYM2ZqcE5SV1hxN2RnMmR2Sy0zY05qUFRuMjdCTDVpTnNka1NtZmJxRk5JTWg5bUlUNDFqUXVFZ3Yzbl9hbTRxeS1YclFR0gGyAUFVX3lxTE9JTjdhZUJ1OTFjcE5xNXYyVWNrMG5hVnJHeTFlc0tvb0hUVHd4V2FzZ1pMWU4ycktib1RvSE85MFFZV2ZfbGxjbktBelU1d0FoTExoVDhITnBRdU9lNDVRbjl5TTBNWHBaS0lsUDlFMEc0Y1JiMUp3bjBrT1JXNkhfTFMydWFsVDJIeWR0N3ZhU05QMkN0VHYxVlU3dGtsVjNwU2V5b0swY01EZW1ZWFFjOEE?oc=5",
@@ -148,14 +156,6 @@
       "badge": "sec",
       "date": "08.12.2026, 12:05",
       "timestamp": 1796731507.0
-    },
-    {
-      "title": "Gdzie oglądać mecz E.Leclerc Radomka Radom - Grupa Azoty Chemik Police? Transmisja TV i online (12.11.2026) - Mecze24.pl",
-      "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxOMXdtWHljeEJIV2FsMXlhWGxnenVrOWxINllfWEE1NjR6b3pGc25zNkZKVEtUZVlyUHI0UTQtNlJYdUMxdDkxVDk2V0ZQblpaNGRzYWpUSE1HQkR2bll3UFBoM2RZNnN1SXJMR3JuMmN1S2Y5TnZaeHdDWk1uN01RLUNWanJBRTdjUENZaEsxb1JucDVPYkZLM0g1NVIxN1VvVVZLaTJybndxcGQtYnB3YXdnaHFvZEFIS09SLVVQUzNsaE1pTkJvRw?oc=5",
-      "source": "Mecze24.pl",
-      "badge": "sec",
-      "date": "12.11.2026, 08:00",
-      "timestamp": 1794470400.0
     },
     {
       "title": "E.Leclerc uszczelnia systemy IT. Sieć odłącza systemy chłodnicze od otwartego internetu - Wiadomości Handlowe",
