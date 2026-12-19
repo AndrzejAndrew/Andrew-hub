@@ -1,5 +1,5 @@
 {
-  "updated_at": "19.12.2026 12:39",
+  "updated_at": "19.12.2026 18:41",
   "security": [
     {
       "title": "Duży wyciek danych finansowych / księgowych z faktura.pl Dane z kilkunastu lat (!)",
@@ -16,14 +16,6 @@
       "badge": "sec",
       "date": "19.12.2026, 11:40",
       "timestamp": 1797680400.0
-    },
-    {
-      "title": "Cyberbezpieczeństwo. Ekspert o dwóch praktykach, które utrudniają atak hakerom - TVN24",
-      "link": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxQWHVkU1dRcGMyNGRIZnA1REhVd3c3YUQ5SEJKdzhOUjg3ZUpOTWlnQlB0U08xVzY5R0lGVDAyR1ZYY2xaQ1k4TzdVRFdVbzNvOFJHdXJGY3dJSGFadGNGRXd1M0QzTmkxLUo0LWd1d3FnOW9SMndwWnJiOWxtOXF0TzRhaUJtUHo2RGtSTHlYV1ZRN2txQ2hxTmRzRERia1ZNT0psZGNlbi00YkVkQjh2aWRMS0IwbFM2NFdaS1hYdkhpRU40VjBHVnpFbFFrOFBzOWpjeFN6TVQwYXM?oc=5",
-      "source": "TVN24",
-      "badge": "sec",
-      "date": "19.12.2026, 09:54",
-      "timestamp": 1797674066.0
     },
     {
       "title": "Wyciek danych z Pepper.pl - CyberDefence24",
@@ -48,9 +40,41 @@
       "badge": "sec",
       "date": "18.12.2026, 11:44",
       "timestamp": 1797594255.0
+    },
+    {
+      "title": "Włamanie do 1Password rozpoczęło się od fałszywej rekrutacji na LinkedIn.",
+      "link": "https://sekurak.pl/wlamanie-do-1password-rozpoczelo-sie-od-falszywej-rekrutacji-na-linkedin/",
+      "source": "Sekurak",
+      "badge": "sec",
+      "date": "18.12.2026, 08:38",
+      "timestamp": 1797583104.0
     }
   ],
   "it_games": [
+    {
+      "title": "Eksperyment, który pokazuję potęgę AI. \"Nie mogłem uwierzyć\" - Business Insider Polska",
+      "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQeDYtYzR5NDNwRFlUUUpjM2FYUmJ1QmI4a3FJcTFyZUx6M1FBZm5Wa2NwbVVyVnVRYWtWM3ZJV0g4bmZfUGV0S2VVN2FCcm1LamNiN2xPRU9aSjhSSW9XS2Mwd0ZlUjB5TWtacTdFekFoUjdIVDdNTXk3LVdRR2xJbVZJOXpyS09UZ180WGl6anhXUzgzUHRJYnM0eHFwa2x4MldGVWx5SkV6WUJlX2c?oc=5",
+      "source": "Business Insider Polska",
+      "badge": "sec",
+      "date": "19.12.2026, 12:49",
+      "timestamp": 1797684583.0
+    },
+    {
+      "title": "Odczytali tekst sprzed 2 tys. lat bez rozwijania zwojów. To jeden z pięciu przełomów dzięki AI - National Geographic Polska",
+      "link": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxNOTlHMlpsWk9BZVlQeVpvOUw2M3dRWkM1YU5rQTRKNUhPVTVqZ25ydTZ5VjU2eXNWRHR5NVhXQlBNMks0U2tSN1ktWHZsd0N4aWZoNnROOW5ndVBWaGMxU2hfZWV5Q1hFTUd5cTNDek43cVV1VXo2SDVseFZCYXJWSWQxZmJVeFNkVXdJcFNMQ3ZIMjZmRjdmT0hhdXd5WVBJQk9qTVdxT1RQamNDb19IdlZ3NXYwMG5FdzFXbEx6YVltTUE5Zk1ieGVVbzE0OFBUWGFHM0NWU1liM28zVlhFM19HY0tRa00?oc=5",
+      "source": "National Geographic Polska",
+      "badge": "sec",
+      "date": "19.12.2026, 12:44",
+      "timestamp": 1797684242.0
+    },
+    {
+      "title": "Sztuczna inteligencja w Urzędzie Miejskim w Gdańsku - Radio Gdańsk",
+      "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxORWlleEtRUEdXbi1QQWd5OTRsY3g0ZGs5cHdGdjAwa1BwMjZuNkpwai0yVEVPVWVYOWZqOUlYc0hERkhlR3pxMG1kanBEODdvdDcwTXotU3lLdnVDdV9wMUkwUEY0YjhnejhoNTNUdkprNVU0dUtBdFZxOTIwREwwa2RHeFFJRDFtZWt2Ym9NVEM0eEJUYS14RTd6SE11ZzhPeU5sa2NqRXJMYy1k?oc=5",
+      "source": "Radio Gdańsk",
+      "badge": "sec",
+      "date": "19.12.2026, 12:33",
+      "timestamp": 1797683580.0
+    },
     {
       "title": "AI doprowadzi do wyginięcia ludzkości? Ekspert Google'a wróży „Czarnobyl AI” - Rzeczpospolita",
       "link": "https://news.google.com/rss/articles/CBMiygFBVV95cUxObl9OUmFJUG9VaFFLRVhhNGg0bWxlS2RQeVNnRGlzeHdiai1HR0RvLWlpUGx2Si1MSEJ6bE1kbzZqUTZrbElYT2NRMExZdkZZS1V1cHVvSHlWN2hVMU9XSEpDUDdlek1GblJPclZCN2JpdFNFNzM2VXNGaHFHQUhJMzMwenk3MEQ0dzBmb2FlSjdEQjZfcVEwalQ3bHNzUDRNdUdVLU0tM2htMVJCc2NjZ2MtMkNJNHY2N2NuSXZjTFZITHA2MUl4Tm1B?oc=5",
@@ -60,36 +84,12 @@
       "timestamp": 1797680672.0
     },
     {
-      "title": "Sztuczna inteligencja w Urzędzie Miejskim w Gdańsku - Radio Gdańsk",
-      "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxORWlleEtRUEdXbi1QQWd5OTRsY3g0ZGs5cHdGdjAwa1BwMjZuNkpwai0yVEVPVWVYOWZqOUlYc0hERkhlR3pxMG1kanBEODdvdDcwTXotU3lLdnVDdV9wMUkwUEY0YjhnejhoNTNUdkprNVU0dUtBdFZxOTIwREwwa2RHeFFJRDFtZWt2Ym9NVEM0eEJUYS14RTd6SE11ZzhPeU5sa2NqRXJMYy1k?oc=5",
-      "source": "Radio Gdańsk",
-      "badge": "sec",
-      "date": "19.12.2026, 11:33",
-      "timestamp": 1797680007.0
-    },
-    {
       "title": "Skończył studia bez nauki. Wszystko zrobiła za niego sztuczna inteligencja - Benchmark.pl",
       "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQallIemdpUHZwRXAwZmdlZ08tYkw3dmRkLU1zOVdsVGpjcEJxZlBha2U2RnNtTzNqNkVpOGRtN2FjZ0V3NnpOYlpNWjhzSTNrQVdvY0RaVkJjenRGejlnQndPXzhLTDJQdW1VVWxsZS14LW5yaUppaHFwV3UzMW1HRF83YTcyRUNBd0pEOURnN1hSd2luN2RjQzdXLVl1Z2RiWnNsdUNTNFRmVDl4TThUSjd1UGtCN2c?oc=5",
       "source": "Benchmark.pl",
       "badge": "sec",
       "date": "19.12.2026, 11:06",
       "timestamp": 1797678360.0
-    },
-    {
-      "title": "Twórca BioShocka wskazuje, gdzie w gamedevie jest miejsce AI. „Sztuczna inteligencja nie ma pieprzonego pojęcia o tym, czym jest dobra zabawa” - CD-Action",
-      "link": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxQa3pJc2U1VmNzbi0tU0dWOUtQZktSNWt2eEtZRHlvSEgxMDB5NEtmal9BZ2J3cTk4ZHhXYmRId2lKb2ljQlFjWGREVkV5aFl6WmRGM3JHWlRrNDQxbkh6NXZuZE55WXE2Vi1MdXVmdXM0UGpuclQwcFB3cGd1UklUVzVCcU42SEVYV0ZPcGNnUW5wZVZISmhhMzhrU0JhMFNhOUs0aGlsOFRjOFIxMnhnZ1RDV05tREprWG9wUU1PMmczNDE4eTRuUGhqNHQxby1kVlhNaGVDOGRaRS1XSFZfOU5iSmh4VHlLTU94UXEtRE1HX1l5Wi1Z?oc=5",
-      "source": "CD-Action",
-      "badge": "sec",
-      "date": "19.12.2026, 10:51",
-      "timestamp": 1797677468.0
-    },
-    {
-      "title": "Ekspert: sztuczna inteligencja nie może być dla śledczych wyrocznią - wnp.pl",
-      "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQY1lMRjc4ZlZ1Xy1LNXBTME5CdGFqRFdxNzdlWFZkelBaWm9JRU16NmJzSHFXanBjM3RwSmoyWEVXSUdHOE0yaFc4empacXFJd2V0ZkZLVVBTdGlBaVdWcExuOTZHNGNQVXFBM1ZIc25OMkJhZmQwNmpldnhBeDY5ZFl2S1pRX3NvU3VveFMwQnllNXhiQ3NMd1dINDFyZ3FGTXJ3X0Rn?oc=5",
-      "source": "wnp.pl",
-      "badge": "sec",
-      "date": "19.12.2026, 07:55",
-      "timestamp": 1797666900.0
     },
     {
       "title": "Powiedzmy to wprost: sztuczna inteligencja stała się bronią przestępców - Money.pl",
