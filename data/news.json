@@ -1,6 +1,22 @@
 {
-  "updated_at": "19.12.2026 18:41",
+  "updated_at": "20.12.2026 12:46",
   "security": [
+    {
+      "title": "Wyciek danych z Faktura.pl. Pobrano dokumenty firmowe nawet sprzed kilkunastu lat - Interia Biznes",
+      "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQR0VVT2ZqZEFNbGlhY1A1Rmhnc3c2QUpFTzBCcS1qaVFfYV9QdEFIQnp3V3k3UkZZbjNhLUJGdnNPZzBRTk9aQlVPZUtSV0V4OWpLck5nT0NiWkZjN3ZhaFN5bGVZZHZ6ZG96d1pMWWFzZjBEUi1IOHFKbGVFVUREUFl3WjZxNUd5NjVsUEp3OEpjZFl5VjY0VWxqaDRTQmlzQnJkSEdPZ2k1TDdNLXA1Yl9QNXNlZw?oc=5",
+      "source": "Interia Biznes",
+      "badge": "sec",
+      "date": "20.12.2026, 11:37",
+      "timestamp": 1797766658.0
+    },
+    {
+      "title": "Wyciek danych u dużego ubezpieczyciela. Trzeba podziałać z PESEL-em [Aktualizacja] - Telepolis.pl",
+      "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNUVRSeTBHLURHNHlNRHRSMEFoYmRkTVdRcU5hangxaXNkZk1SVWtPaHhoWnJlMmxLRndRVXdUMDBkM25IbGdTMF9lR05zdnRNMWlFeG1LOEJya2x6Y1lZZWkwYTVrcjVnUi1ZbUlnaHFaLUI2UFlGNnhSejVFaHBsSW5rS3oxcVM4bnl5d2lMR1NkVXN5R21ONXVoS2pPUTg?oc=5",
+      "source": "Telepolis.pl",
+      "badge": "sec",
+      "date": "20.12.2026, 10:11",
+      "timestamp": 1797761470.0
+    },
     {
       "title": "Duży wyciek danych finansowych / księgowych z faktura.pl Dane z kilkunastu lat (!)",
       "link": "https://sekurak.pl/duzy-wyciek-danych-finansowych-ksiegowych-z-faktura-pl-dane-z-kilkunastu-lat/",
@@ -32,64 +48,48 @@
       "badge": "sec",
       "date": "18.12.2026, 21:54",
       "timestamp": 1797630868.0
-    },
-    {
-      "title": "Możliwy wyciek danych z rządowego serwisu. Ministerstwo informuje o cyberataku - Wiadomości Onet",
-      "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQZ1pKakZEYW5MSnQzc1pSY1NMbXRYcG05SEk1MzRjMEFhZjduYXVZcmJ1OExCN2sxbjM3d1Q1ODkzcExTUldvS2lkSlNIR3g2bmZ1V3hHVzljNkpUYXNZdExVVUV3QWNTNWlhc185WkctZ213THFRbUxzR2NtcldEOVdWVGFjd3Y3UF9PeXVIWWlzaFlGRHo0amYxcDVCSWMyazZ0cWFR?oc=5",
-      "source": "Wiadomości Onet",
-      "badge": "sec",
-      "date": "18.12.2026, 11:44",
-      "timestamp": 1797594255.0
-    },
-    {
-      "title": "Włamanie do 1Password rozpoczęło się od fałszywej rekrutacji na LinkedIn.",
-      "link": "https://sekurak.pl/wlamanie-do-1password-rozpoczelo-sie-od-falszywej-rekrutacji-na-linkedin/",
-      "source": "Sekurak",
-      "badge": "sec",
-      "date": "18.12.2026, 08:38",
-      "timestamp": 1797583104.0
     }
   ],
   "it_games": [
     {
-      "title": "Eksperyment, który pokazuję potęgę AI. \"Nie mogłem uwierzyć\" - Business Insider Polska",
-      "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQeDYtYzR5NDNwRFlUUUpjM2FYUmJ1QmI4a3FJcTFyZUx6M1FBZm5Wa2NwbVVyVnVRYWtWM3ZJV0g4bmZfUGV0S2VVN2FCcm1LamNiN2xPRU9aSjhSSW9XS2Mwd0ZlUjB5TWtacTdFekFoUjdIVDdNTXk3LVdRR2xJbVZJOXpyS09UZ180WGl6anhXUzgzUHRJYnM0eHFwa2x4MldGVWx5SkV6WUJlX2c?oc=5",
-      "source": "Business Insider Polska",
+      "title": "Twórca BioShocka wskazuje, gdzie w gamedevie jest miejsce AI. „Sztuczna inteligencja nie ma pieprzonego pojęcia o tym, czym jest dobra zabawa” - CD-Action",
+      "link": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxQa3pJc2U1VmNzbi0tU0dWOUtQZktSNWt2eEtZRHlvSEgxMDB5NEtmal9BZ2J3cTk4ZHhXYmRId2lKb2ljQlFjWGREVkV5aFl6WmRGM3JHWlRrNDQxbkh6NXZuZE55WXE2Vi1MdXVmdXM0UGpuclQwcFB3cGd1UklUVzVCcU42SEVYV0ZPcGNnUW5wZVZISmhhMzhrU0JhMFNhOUs0aGlsOFRjOFIxMnhnZ1RDV05tREprWG9wUU1PMmczNDE4eTRuUGhqNHQxby1kVlhNaGVDOGRaRS1XSFZfOU5iSmh4VHlLTU94UXEtRE1HX1l5Wi1Z?oc=5",
+      "source": "CD-Action",
       "badge": "sec",
-      "date": "19.12.2026, 12:49",
-      "timestamp": 1797684583.0
+      "date": "20.12.2026, 11:56",
+      "timestamp": 1797767811.0
     },
     {
-      "title": "Odczytali tekst sprzed 2 tys. lat bez rozwijania zwojów. To jeden z pięciu przełomów dzięki AI - National Geographic Polska",
-      "link": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxNOTlHMlpsWk9BZVlQeVpvOUw2M3dRWkM1YU5rQTRKNUhPVTVqZ25ydTZ5VjU2eXNWRHR5NVhXQlBNMks0U2tSN1ktWHZsd0N4aWZoNnROOW5ndVBWaGMxU2hfZWV5Q1hFTUd5cTNDek43cVV1VXo2SDVseFZCYXJWSWQxZmJVeFNkVXdJcFNMQ3ZIMjZmRjdmT0hhdXd5WVBJQk9qTVdxT1RQamNDb19IdlZ3NXYwMG5FdzFXbEx6YVltTUE5Zk1ieGVVbzE0OFBUWGFHM0NWU1liM28zVlhFM19HY0tRa00?oc=5",
-      "source": "National Geographic Polska",
+      "title": "W USA chcą powierzyć AI zadania kontrolerów. Media ujawniają plany - Podróże Onet",
+      "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNTzBibERKZ0ZDZEUxNm9YN1p3cXRwZFVoazU2NTRiYy1RWnFpS2ltOWgwWGR4RnRXY3htaEZfa1RJMkRvNWM5cy1adFNUcVlqT0g4dmRScmFPU2k5eEtXYXEwZ3ZXdEJBOXVnQ2pDU0lFY0RvYmJkR1FGMWxCWjFFNDQ1WWhfb1VzZlZiaVAxUGNTcUdtc2FPalItSXE2NEYyMlN3NDlvWjBiamo0T1E?oc=5",
+      "source": "Podróże Onet",
       "badge": "sec",
-      "date": "19.12.2026, 12:44",
-      "timestamp": 1797684242.0
+      "date": "20.12.2026, 10:54",
+      "timestamp": 1797764063.0
     },
     {
-      "title": "Sztuczna inteligencja w Urzędzie Miejskim w Gdańsku - Radio Gdańsk",
-      "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxORWlleEtRUEdXbi1QQWd5OTRsY3g0ZGs5cHdGdjAwa1BwMjZuNkpwai0yVEVPVWVYOWZqOUlYc0hERkhlR3pxMG1kanBEODdvdDcwTXotU3lLdnVDdV9wMUkwUEY0YjhnejhoNTNUdkprNVU0dUtBdFZxOTIwREwwa2RHeFFJRDFtZWt2Ym9NVEM0eEJUYS14RTd6SE11ZzhPeU5sa2NqRXJMYy1k?oc=5",
-      "source": "Radio Gdańsk",
+      "title": "Sztuczna inteligencja sprawia, że dziennikarze stają się „metapoznawczo leniwi” - Wszystko co najważniejsze",
+      "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQdV9iSTlBQ3VNcGZ3U0xjWGJ0Yk94c0NOekpCZk5tOEFKeDZWNGFMbWVnb05lSVhfVTNqd3liUlNCR3NSMEJfM0NOUUJIalVCMEdEV1VTcldUSjVPUWU1STkyN2N5ZjNZb2F6TmV2VXBSaFZ3QmZ1MTU4d1BneC12dDEzVXl3RVVBZE92X0F4bWJUNFZxbHRIX21vdmpma2V6Wk9QNWZJRDVfU3ZWRnNoRnF2cUJPUGdYMi1wNA?oc=5",
+      "source": "Wszystko co najważniejsze",
       "badge": "sec",
-      "date": "19.12.2026, 12:33",
-      "timestamp": 1797683580.0
+      "date": "20.12.2026, 09:55",
+      "timestamp": 1797760506.0
     },
     {
-      "title": "AI doprowadzi do wyginięcia ludzkości? Ekspert Google'a wróży „Czarnobyl AI” - Rzeczpospolita",
-      "link": "https://news.google.com/rss/articles/CBMiygFBVV95cUxObl9OUmFJUG9VaFFLRVhhNGg0bWxlS2RQeVNnRGlzeHdiai1HR0RvLWlpUGx2Si1MSEJ6bE1kbzZqUTZrbElYT2NRMExZdkZZS1V1cHVvSHlWN2hVMU9XSEpDUDdlek1GblJPclZCN2JpdFNFNzM2VXNGaHFHQUhJMzMwenk3MEQ0dzBmb2FlSjdEQjZfcVEwalQ3bHNzUDRNdUdVLU0tM2htMVJCc2NjZ2MtMkNJNHY2N2NuSXZjTFZITHA2MUl4Tm1B?oc=5",
+      "title": "Co, jeśli AI złamie szyfry banków i wojska? Amerykańskie służby już reagują - Rzeczpospolita",
+      "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNTW83NURFc0IyeWR0dUFGUkk5U0tsMTJhSDVDSURhZHJHWk84RzhEZmJBc01CZUstLU40b25KYXNYLXUwWnRtSk5NMFdMMG5HM2JEYnVFMmRTZk8zdll0LWxYM2RwNFFHdmRwUDVTOXZyNW41aTA5Vk5lcWk5VWdHQmc5Nmo5aVlLLWwzemZzbkdpdU5NVEZUYWlDR2xQc080LXF1RjZSbGxqdEs3RzZsOURydWVEVjM3a2ZF?oc=5",
       "source": "Rzeczpospolita",
       "badge": "sec",
-      "date": "19.12.2026, 11:44",
-      "timestamp": 1797680672.0
+      "date": "20.12.2026, 08:51",
+      "timestamp": 1797756660.0
     },
     {
-      "title": "Skończył studia bez nauki. Wszystko zrobiła za niego sztuczna inteligencja - Benchmark.pl",
-      "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQallIemdpUHZwRXAwZmdlZ08tYkw3dmRkLU1zOVdsVGpjcEJxZlBha2U2RnNtTzNqNkVpOGRtN2FjZ0V3NnpOYlpNWjhzSTNrQVdvY0RaVkJjenRGejlnQndPXzhLTDJQdW1VVWxsZS14LW5yaUppaHFwV3UzMW1HRF83YTcyRUNBd0pEOURnN1hSd2luN2RjQzdXLVl1Z2RiWnNsdUNTNFRmVDl4TThUSjd1UGtCN2c?oc=5",
-      "source": "Benchmark.pl",
+      "title": "Sztuczna inteligencja znalazła tysiące nieznanych tropów w biologii. Śledzi nowe mechanizmy życia - Focus.pl",
+      "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTFB6RHd6U2xRbTdwM1RhVW56TXlyZ2JuWG41a3NwR0xabUZicTlmTWZaQzdtcmFvUjBPM202cGVFV0E3Tng0VU1HaWJseWVpM0F4S3NPUmxCT29IOG53dXYxQzJJdmhaeWJNN1Y0aHQ1MmJCVUdGRUE?oc=5",
+      "source": "Focus.pl",
       "badge": "sec",
-      "date": "19.12.2026, 11:06",
-      "timestamp": 1797678360.0
+      "date": "20.12.2026, 07:51",
+      "timestamp": 1797753060.0
     },
     {
       "title": "Powiedzmy to wprost: sztuczna inteligencja stała się bronią przestępców - Money.pl",
@@ -122,8 +122,8 @@
       "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNUnRwdTRmTUljaFBpY3p2MVVZV0RfNkx5WTVoTXhPclRaUjRxeWxIMlVJYzRjTU1MRUNsLWZHUnFJTGs0NkN2cTNKXzZ5V1FXUy1ESWtpOUVkZUdRVlpjN09hdWEyRzFZN2VYMnpERFZDbUlGbDFGNE81REdpLVJwX1NubnplX1lIYklGblNmalJnUE9FM2hmaXlyTDFDeGQ3?oc=5",
       "source": "Mecze24.pl",
       "badge": "sec",
-      "date": "19.12.2026, 09:33",
-      "timestamp": 1797672825.0
+      "date": "18.12.2026, 11:04",
+      "timestamp": 1797591876.0
     },
     {
       "title": "E.Leclerc obniża ceny AGD. Sprzęty Tefal z dodatkowym zwrotem pieniędzy - Biznes Wprost",
