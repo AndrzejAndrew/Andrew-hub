@@ -1,5 +1,5 @@
 {
-  "updated_at": "20.12.2026 12:46",
+  "updated_at": "20.12.2026 18:43",
   "security": [
     {
       "title": "Wyciek danych z Faktura.pl. Pobrano dokumenty firmowe nawet sprzed kilkunastu lat - Interia Biznes",
@@ -10,12 +10,12 @@
       "timestamp": 1797766658.0
     },
     {
-      "title": "Wyciek danych u dużego ubezpieczyciela. Trzeba podziałać z PESEL-em [Aktualizacja] - Telepolis.pl",
-      "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNUVRSeTBHLURHNHlNRHRSMEFoYmRkTVdRcU5hangxaXNkZk1SVWtPaHhoWnJlMmxLRndRVXdUMDBkM25IbGdTMF9lR05zdnRNMWlFeG1LOEJya2x6Y1lZZWkwYTVrcjVnUi1ZbUlnaHFaLUI2UFlGNnhSejVFaHBsSW5rS3oxcVM4bnl5d2lMR1NkVXN5R21ONXVoS2pPUTg?oc=5",
-      "source": "Telepolis.pl",
+      "title": "Gigantyczny wyciek danych! Hakerzy przejęli wrażliwe informacje - Niezależna",
+      "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxORHRkRDdFZjl4TUlHb20tUUpDQ1Nrbk1nMlhENnhoeDJybW1jTElPRm9raHFnVlJjV0F5ZlIxaTNVMVNyRzVTSmVWYXRwdzVRY0paTzNfY0dyTEFDQ1NsRl9teVBsSFJ5ZXVXZ1VMVGVpRWhQdWw1a0J6SGw1d0xqQWdKNTliOG5ieWxTTUtoRV9hdGVEY19KNEpVT2NhUQ?oc=5",
+      "source": "Niezależna",
       "badge": "sec",
-      "date": "20.12.2026, 10:11",
-      "timestamp": 1797761470.0
+      "date": "20.12.2026, 07:18",
+      "timestamp": 1797751080.0
     },
     {
       "title": "Duży wyciek danych finansowych / księgowych z faktura.pl Dane z kilkunastu lat (!)",
@@ -52,20 +52,20 @@
   ],
   "it_games": [
     {
+      "title": "AI i ponury scenariusz Billa Gatesa. Ludzie mogą podzielić los koni - Business Insider Polska",
+      "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxOY2FCUkJnV3VfZkVvakJmNHQ0cTZyT01MX0xndmVaeDJtVm9ab09WdzVqRzdVMFFndHJKMmVBbkdsLTVBYnIzRDV1cmxQWDF0aG45RVdoZVZERy1hbzhhaFhNdXlxNTBjWTJFOXR0NEZfWlpsbE11bjFqWXNNUEpFOFA3MVhCbEN0UVNkSVhKbXdJN2FpLWprZWlWVmJMdExNMEpmal9mZHRkdw?oc=5",
+      "source": "Business Insider Polska",
+      "badge": "sec",
+      "date": "20.12.2026, 15:05",
+      "timestamp": 1797779126.0
+    },
+    {
       "title": "Twórca BioShocka wskazuje, gdzie w gamedevie jest miejsce AI. „Sztuczna inteligencja nie ma pieprzonego pojęcia o tym, czym jest dobra zabawa” - CD-Action",
       "link": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxQa3pJc2U1VmNzbi0tU0dWOUtQZktSNWt2eEtZRHlvSEgxMDB5NEtmal9BZ2J3cTk4ZHhXYmRId2lKb2ljQlFjWGREVkV5aFl6WmRGM3JHWlRrNDQxbkh6NXZuZE55WXE2Vi1MdXVmdXM0UGpuclQwcFB3cGd1UklUVzVCcU42SEVYV0ZPcGNnUW5wZVZISmhhMzhrU0JhMFNhOUs0aGlsOFRjOFIxMnhnZ1RDV05tREprWG9wUU1PMmczNDE4eTRuUGhqNHQxby1kVlhNaGVDOGRaRS1XSFZfOU5iSmh4VHlLTU94UXEtRE1HX1l5Wi1Z?oc=5",
       "source": "CD-Action",
       "badge": "sec",
       "date": "20.12.2026, 11:56",
       "timestamp": 1797767811.0
-    },
-    {
-      "title": "W USA chcą powierzyć AI zadania kontrolerów. Media ujawniają plany - Podróże Onet",
-      "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNTzBibERKZ0ZDZEUxNm9YN1p3cXRwZFVoazU2NTRiYy1RWnFpS2ltOWgwWGR4RnRXY3htaEZfa1RJMkRvNWM5cy1adFNUcVlqT0g4dmRScmFPU2k5eEtXYXEwZ3ZXdEJBOXVnQ2pDU0lFY0RvYmJkR1FGMWxCWjFFNDQ1WWhfb1VzZlZiaVAxUGNTcUdtc2FPalItSXE2NEYyMlN3NDlvWjBiamo0T1E?oc=5",
-      "source": "Podróże Onet",
-      "badge": "sec",
-      "date": "20.12.2026, 10:54",
-      "timestamp": 1797764063.0
     },
     {
       "title": "Sztuczna inteligencja sprawia, że dziennikarze stają się „metapoznawczo leniwi” - Wszystko co najważniejsze",
@@ -76,20 +76,20 @@
       "timestamp": 1797760506.0
     },
     {
-      "title": "Co, jeśli AI złamie szyfry banków i wojska? Amerykańskie służby już reagują - Rzeczpospolita",
-      "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNTW83NURFc0IyeWR0dUFGUkk5U0tsMTJhSDVDSURhZHJHWk84RzhEZmJBc01CZUstLU40b25KYXNYLXUwWnRtSk5NMFdMMG5HM2JEYnVFMmRTZk8zdll0LWxYM2RwNFFHdmRwUDVTOXZyNW41aTA5Vk5lcWk5VWdHQmc5Nmo5aVlLLWwzemZzbkdpdU5NVEZUYWlDR2xQc080LXF1RjZSbGxqdEs3RzZsOURydWVEVjM3a2ZF?oc=5",
+      "title": "AI doprowadzi do wyginięcia ludzkości? Ekspert Google'a wróży „Czarnobyl AI” - Rzeczpospolita",
+      "link": "https://news.google.com/rss/articles/CBMiygFBVV95cUxObl9OUmFJUG9VaFFLRVhhNGg0bWxlS2RQeVNnRGlzeHdiai1HR0RvLWlpUGx2Si1MSEJ6bE1kbzZqUTZrbElYT2NRMExZdkZZS1V1cHVvSHlWN2hVMU9XSEpDUDdlek1GblJPclZCN2JpdFNFNzM2VXNGaHFHQUhJMzMwenk3MEQ0dzBmb2FlSjdEQjZfcVEwalQ3bHNzUDRNdUdVLU0tM2htMVJCc2NjZ2MtMkNJNHY2N2NuSXZjTFZITHA2MUl4Tm1B?oc=5",
       "source": "Rzeczpospolita",
       "badge": "sec",
-      "date": "20.12.2026, 08:51",
-      "timestamp": 1797756660.0
+      "date": "19.12.2026, 11:44",
+      "timestamp": 1797680672.0
     },
     {
-      "title": "Sztuczna inteligencja znalazła tysiące nieznanych tropów w biologii. Śledzi nowe mechanizmy życia - Focus.pl",
-      "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTFB6RHd6U2xRbTdwM1RhVW56TXlyZ2JuWG41a3NwR0xabUZicTlmTWZaQzdtcmFvUjBPM202cGVFV0E3Tng0VU1HaWJseWVpM0F4S3NPUmxCT29IOG53dXYxQzJJdmhaeWJNN1Y0aHQ1MmJCVUdGRUE?oc=5",
-      "source": "Focus.pl",
+      "title": "Skończył studia bez nauki. Wszystko zrobiła za niego sztuczna inteligencja - Benchmark.pl",
+      "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQallIemdpUHZwRXAwZmdlZ08tYkw3dmRkLU1zOVdsVGpjcEJxZlBha2U2RnNtTzNqNkVpOGRtN2FjZ0V3NnpOYlpNWjhzSTNrQVdvY0RaVkJjenRGejlnQndPXzhLTDJQdW1VVWxsZS14LW5yaUppaHFwV3UzMW1HRF83YTcyRUNBd0pEOURnN1hSd2luN2RjQzdXLVl1Z2RiWnNsdUNTNFRmVDl4TThUSjd1UGtCN2c?oc=5",
+      "source": "Benchmark.pl",
       "badge": "sec",
-      "date": "20.12.2026, 07:51",
-      "timestamp": 1797753060.0
+      "date": "19.12.2026, 11:06",
+      "timestamp": 1797678360.0
     },
     {
       "title": "Powiedzmy to wprost: sztuczna inteligencja stała się bronią przestępców - Money.pl",
@@ -126,14 +126,6 @@
       "timestamp": 1797591876.0
     },
     {
-      "title": "E.Leclerc obniża ceny AGD. Sprzęty Tefal z dodatkowym zwrotem pieniędzy - Biznes Wprost",
-      "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOM1VvdFEzVUFnVXF1amZURzdBY012bThpUUQtcVZzYUhpOThSckFKSEYtTHVENElpRTVpNGFSVV9qaTVKWjRldkRkUjB6aW1JV0hWVHM3U056MHpCQ1Y1LTVleGhhQS1TUVliNzNKTTdqa3JPSUZwNUlYM2ZqcE5SV1hxN2RnMmR2Sy0zY05qUFRuMjdCTDVpTnNka1NtZmJxRk5JTWg5bUlUNDFqUXVFZ3Yzbl9hbTRxeS1YclFR0gGyAUFVX3lxTE9JTjdhZUJ1OTFjcE5xNXYyVWNrMG5hVnJHeTFlc0tvb0hUVHd4V2FzZ1pMWU4ycktib1RvSE85MFFZV2ZfbGxjbktBelU1d0FoTExoVDhITnBRdU9lNDVRbjl5TTBNWHBaS0lsUDlFMEc0Y1JiMUp3bjBrT1JXNkhfTFMydWFsVDJIeWR0N3ZhU05QMkN0VHYxVlU3dGtsVjNwU2V5b0swY01EZW1ZWFFjOEE?oc=5",
-      "source": "Biznes Wprost",
-      "badge": "sec",
-      "date": "15.12.2026, 07:25",
-      "timestamp": 1797319500.0
-    },
-    {
       "title": "Pachnąca Choinka w prezencie! 11. edycja akcji E.Leclerc Ostrołęka - Moja Ostrołęka",
       "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNeG5TV1FvNzJ3c1hYWEtGQ1dDUEFmZ0VoRjZyLUJ1WkdVSUdyZmdrT0s2N2p0S3Flakw0cGtWc1A4aDQwUmU0cDZlRDhvdGMzOVV2WGNJVVZWMzRxZkxjYS1nM3VQU2hjZkZMbkt4LW1abnJaRWF3WjRoWEhXQlM2QVBIc25qU01UbVFDZHhMR1VxQ1JFZ3NwVXdjeV9nNEE?oc=5",
       "source": "Moja Ostrołęka",
@@ -164,6 +156,14 @@
       "badge": "sec",
       "date": "09.11.2026, 08:00",
       "timestamp": 1794211200.0
+    },
+    {
+      "title": "Ruszyła zbiórka w sklepach E.Leclerc. Sieć po raz kolejny wesprze bezdomne zwierzęta - Wiadomości Spożywcze",
+      "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNYzJYMTVjNnZlb0xSLVlfaDZsdmdsRFlhWDJMTnZMWGZENVM1SWY5RHFGMElTOFpjbnZ5VEZQR0ZzT0UzN2N3Uy1pd2VQX0xLczRONnZGZTl2VXlEQzlpUm55SzlqWWpUbnNMUHV2cU9yS3hBeklXcTJsODhqWmtpdUpwVU1NTVBEczBPXzVnUG5tTU1FTVJGR0FhMkpiSVNrRnVzYWp4cWwzVjhKU2lPcFYwVEdoNmtWNkNsakZB?oc=5",
+      "source": "Wiadomości Spożywcze",
+      "badge": "sec",
+      "date": "11.09.2026, 12:21",
+      "timestamp": 1789129294.0
     }
   ]
 }
