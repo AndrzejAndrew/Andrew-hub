@@ -1,6 +1,38 @@
 {
-  "updated_at": "20.12.2026 18:43",
+  "updated_at": "21.12.2026 15:58",
   "security": [
+    {
+      "title": "Twoja infrastruktura zdradza więcej niż myślisz – sprawdź ją (za darmo!) zanim zrobią to inni",
+      "link": "https://sekurak.pl/twoja-infrastruktura-zdradza-wiecej-niz-myslisz-sprawdz-ja-za-darmo-zanim-zrobia-to-inni/",
+      "source": "Sekurak",
+      "badge": "sec",
+      "date": "21.12.2026, 15:18",
+      "timestamp": 1797866284.0
+    },
+    {
+      "title": "Wyciek danych z Eurostara. Oszuści mogą znać numer twojej rezerwacji - Spider's Web",
+      "link": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPNmdueFhoZFFkM3VfU19KZDc4bnY3QTBYZHhGU0NZbU9WQ1lTVm8zNUV1MFVqWVVaR3lqVEdidThNdU5jQ2V6QTRFR0FvaUY3VmZPU056ekxtcEZab1F5T1lDRzZ0OUlRVjRYcjJ2UVZycXFGbkk3NXBJZ3RyVlNPSlhQSlk2d2g4bkY2ODBB?oc=5",
+      "source": "Spider's Web",
+      "badge": "sec",
+      "date": "21.12.2026, 13:47",
+      "timestamp": 1797860820.0
+    },
+    {
+      "title": "Hakerzy wiedzą, gdzie mieszkają policjanci i sędziowie. Poważny wyciek danych w Szwajcarii - CyberDefence24",
+      "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxOb1QtWDJHT2VYYm9fTnd3UzhzZjNEUmFyMUNUeEFCYVg5QmU4X1RpcnN5TEZkQ0gwTmNqbnBISDA1SnQxRTl4TXhUVklsY3RkM3NXWmE5R3p2NS1hejlCclQ5cFItdmRXY1BJQVBXUk1uQ3ZTQm1jQWFlWmtXdy1DbkhScXUyS0E3TjVCRVlhZkpfWkJtZDZEWFZDUWFrMjUxZmx4MC1vcjcwaFE0RzhJRHFQR2lyS1hGT0Q4bkg0ODlnWkt1b0VvOVZKV2w2YnFrc1E?oc=5",
+      "source": "CyberDefence24",
+      "badge": "sec",
+      "date": "21.12.2026, 13:08",
+      "timestamp": 1797858481.0
+    },
+    {
+      "title": "Hakerzy zaatakowali browar. Możliwy wyciek danych z Carlsberg Polska - Newsmax Polska",
+      "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQNER4MGNnYmVJNFBFa2FHMnN5dUswMjhQN3NEYnl5Z1QyM2ZseHFORXhCSmNwSUVuV1BPYWlITk5aNHdlbWFpTXhyb1hPVHlHTk94X1IyZWk1c052bXptYkdXTG81Uk5wNXFRS0d6dGVCbjJjVkJDQ0FzaHJjTkJoUzRValNfeS1TV01Xd1NtdzItNWwyODhPdHhCdGx2RGZkM3RzSWZyMERtMXgxRzBmSlQzeUQ3R1RHSDN4b3RVR0pkc1U?oc=5",
+      "source": "Newsmax Polska",
+      "badge": "sec",
+      "date": "21.12.2026, 11:25",
+      "timestamp": 1797852300.0
+    },
     {
       "title": "Wyciek danych z Faktura.pl. Pobrano dokumenty firmowe nawet sprzed kilkunastu lat - Interia Biznes",
       "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQR0VVT2ZqZEFNbGlhY1A1Rmhnc3c2QUpFTzBCcS1qaVFfYV9QdEFIQnp3V3k3UkZZbjNhLUJGdnNPZzBRTk9aQlVPZUtSV0V4OWpLck5nT0NiWkZjN3ZhaFN5bGVZZHZ6ZG96d1pMWWFzZjBEUi1IOHFKbGVFVUREUFl3WjZxNUd5NjVsUEp3OEpjZFl5VjY0VWxqaDRTQmlzQnJkSEdPZ2k1TDdNLXA1Yl9QNXNlZw?oc=5",
@@ -10,70 +42,62 @@
       "timestamp": 1797766658.0
     },
     {
-      "title": "Gigantyczny wyciek danych! Hakerzy przejęli wrażliwe informacje - Niezależna",
-      "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxORHRkRDdFZjl4TUlHb20tUUpDQ1Nrbk1nMlhENnhoeDJybW1jTElPRm9raHFnVlJjV0F5ZlIxaTNVMVNyRzVTSmVWYXRwdzVRY0paTzNfY0dyTEFDQ1NsRl9teVBsSFJ5ZXVXZ1VMVGVpRWhQdWw1a0J6SGw1d0xqQWdKNTliOG5ieWxTTUtoRV9hdGVEY19KNEpVT2NhUQ?oc=5",
-      "source": "Niezależna",
-      "badge": "sec",
-      "date": "20.12.2026, 07:18",
-      "timestamp": 1797751080.0
-    },
-    {
       "title": "Duży wyciek danych finansowych / księgowych z faktura.pl Dane z kilkunastu lat (!)",
       "link": "https://sekurak.pl/duzy-wyciek-danych-finansowych-ksiegowych-z-faktura-pl-dane-z-kilkunastu-lat/",
       "source": "Sekurak",
       "badge": "sec",
       "date": "19.12.2026, 11:40",
       "timestamp": 1797680402.0
-    },
-    {
-      "title": "Duży wyciek danych finansowych / księgowych z faktura.pl Dane z kilkunastu lat (!) - Sekurak",
-      "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOUU44dmp1YzFNYmo3bTZTR2REMlFVbFo0NTZyYmpELXQzZ2tGakxLd1V6RTVSNS1lTlViMW9jSmpDakZ5VGhJSGYzcHFoTFYtYUdKWHdKWEh0RWVDdVJiV1ZXMmttQ3M3V3UzcWZfQmc3UDVScTczQ2lIUlpCVHFpS3ljSXNUN1gzV3FOMWxyakVWRlpkTjAzUFp4Tlg?oc=5",
-      "source": "Sekurak",
-      "badge": "sec",
-      "date": "19.12.2026, 11:40",
-      "timestamp": 1797680400.0
-    },
-    {
-      "title": "Wyciek danych z Pepper.pl - CyberDefence24",
-      "link": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNNkVTQWtoT0Z0b0FZQ2duMFROQlE5Q1BkbkFzQjM5eU9pMGV1anRwMXhqdUY0czN0SGRJY3BhRWxsM1JWNVIyNmJ1RHB5VXRtbDBLWktpWXFXR0xGQ0RDUlZkZmJLVlhtTGhZMXR2dHM5OURrTTVjQ1Rfak10bzhpSWt6UUJSUThzUXdyR0hB?oc=5",
-      "source": "CyberDefence24",
-      "badge": "sec",
-      "date": "19.12.2026, 06:46",
-      "timestamp": 1797662809.0
-    },
-    {
-      "title": "Włamanie do pepper.pl – wyciekły hasła w formie hashy",
-      "link": "https://sekurak.pl/wlamanie-do-pepper-pl-wyciekly-hasla-w-formie-hashy/",
-      "source": "Sekurak",
-      "badge": "sec",
-      "date": "18.12.2026, 21:54",
-      "timestamp": 1797630868.0
     }
   ],
   "it_games": [
     {
-      "title": "AI i ponury scenariusz Billa Gatesa. Ludzie mogą podzielić los koni - Business Insider Polska",
-      "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxOY2FCUkJnV3VfZkVvakJmNHQ0cTZyT01MX0xndmVaeDJtVm9ab09WdzVqRzdVMFFndHJKMmVBbkdsLTVBYnIzRDV1cmxQWDF0aG45RVdoZVZERy1hbzhhaFhNdXlxNTBjWTJFOXR0NEZfWlpsbE11bjFqWXNNUEpFOFA3MVhCbEN0UVNkSVhKbXdJN2FpLWprZWlWVmJMdExNMEpmal9mZHRkdw?oc=5",
-      "source": "Business Insider Polska",
-      "badge": "sec",
-      "date": "20.12.2026, 15:05",
-      "timestamp": 1797779126.0
-    },
-    {
-      "title": "Twórca BioShocka wskazuje, gdzie w gamedevie jest miejsce AI. „Sztuczna inteligencja nie ma pieprzonego pojęcia o tym, czym jest dobra zabawa” - CD-Action",
-      "link": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxQa3pJc2U1VmNzbi0tU0dWOUtQZktSNWt2eEtZRHlvSEgxMDB5NEtmal9BZ2J3cTk4ZHhXYmRId2lKb2ljQlFjWGREVkV5aFl6WmRGM3JHWlRrNDQxbkh6NXZuZE55WXE2Vi1MdXVmdXM0UGpuclQwcFB3cGd1UklUVzVCcU42SEVYV0ZPcGNnUW5wZVZISmhhMzhrU0JhMFNhOUs0aGlsOFRjOFIxMnhnZ1RDV05tREprWG9wUU1PMmczNDE4eTRuUGhqNHQxby1kVlhNaGVDOGRaRS1XSFZfOU5iSmh4VHlLTU94UXEtRE1HX1l5Wi1Z?oc=5",
-      "source": "CD-Action",
-      "badge": "sec",
-      "date": "20.12.2026, 11:56",
-      "timestamp": 1797767811.0
-    },
-    {
-      "title": "Sztuczna inteligencja sprawia, że dziennikarze stają się „metapoznawczo leniwi” - Wszystko co najważniejsze",
-      "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQdV9iSTlBQ3VNcGZ3U0xjWGJ0Yk94c0NOekpCZk5tOEFKeDZWNGFMbWVnb05lSVhfVTNqd3liUlNCR3NSMEJfM0NOUUJIalVCMEdEV1VTcldUSjVPUWU1STkyN2N5ZjNZb2F6TmV2VXBSaFZ3QmZ1MTU4d1BneC12dDEzVXl3RVVBZE92X0F4bWJUNFZxbHRIX21vdmpma2V6Wk9QNWZJRDVfU3ZWRnNoRnF2cUJPUGdYMi1wNA?oc=5",
+      "title": "Czy sztuczna inteligencja potrafi przewidywać zachowanie rynków finansowych? - Wszystko co najważniejsze",
+      "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxPb3BtbjVyMGV5MzFpdmVpWkUzM2V6QVJWRUZsWTd1aWhqSVFsREdrTzdQUzNtdHRCa0g5ZFh3VXpRcEFockxsYWl1SWQwck1kYVUzNWUwMk9leVdHV1hoaVhYNXVZc202cE41LTVQbXg2TkUxMFN3MllhdFJjTk02ZkttTHlvOUhkTjF4aEQtT1hDZEc4ZlVDVDdWeTM3eVZTLXZuOTVHS3o5Yi13QTh3c1NSUHlWdlV2N0Zv?oc=5",
       "source": "Wszystko co najważniejsze",
       "badge": "sec",
-      "date": "20.12.2026, 09:55",
-      "timestamp": 1797760506.0
+      "date": "21.12.2026, 15:43",
+      "timestamp": 1797867828.0
+    },
+    {
+      "title": "Mniej rutyny, większa satysfakcja. Jak sztuczna inteligencja zmienia pracę europejskich pracowników - PARP",
+      "link": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxQN2xfbzE3LVVMSC13RXpPdFgwMG51V2c1S2FnNWRVNVR3Zkp2RlJ0TjdmanFUd2sySFpsYk1DanNJUV9JLThTUWVfNE5EWmdNSXBtTlpZTDlnb1EwZkl4b0d1ZTFqOEI3bk5LbDZMMERrWXJhTUVWZ082X0tWVVd2MG1YblhqbE41RC1vYlBMUkp3b0lyTzlQT0NOQWx3aURmZExMRm1sWk01am5CTVhPWmdLOTVKYnFKS3l3ZWlpVE1wTVRiVWJjZzRSUXRkbnNhYWtidGlySGpUNzdoamw4NXplUkVqcVI1?oc=5",
+      "source": "PARP",
+      "badge": "sec",
+      "date": "21.12.2026, 12:02",
+      "timestamp": 1797854561.0
+    },
+    {
+      "title": "Były pracownik Google ostrzega przed sztuczną inteligencją. Grozi drugim Czarnobylem - Next Gazeta.pl",
+      "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQMk5iX196dGl6OWdoR2p5TnM2S2ZPYkUzZ05rWGpsYUJqVWRJTWJhSVZSaUo0aTNtM240bk9aU2ItNVZzNVV5cWNDaVAyRjYyWHU1dE52UTBZazBDOUdNbVUzclEyR2Nuc1hyOTgwekRGTTQ4clpXSXBpOVk5ckhnX0hYWEpiMkx2U2VLOFN4UjctcVRjNkoweGtxMnduaFFpR2FlNmxqcnpqQnN5VHRB?oc=5",
+      "source": "Next Gazeta.pl",
+      "badge": "sec",
+      "date": "21.12.2026, 10:48",
+      "timestamp": 1797850134.0
+    },
+    {
+      "title": "Ta gra zdmuchnie nowe Call of Duty. Dziś premiera najważniejszej strzelanki 2026 roku - PPE",
+      "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQUm53TUdKdUtJLTI0Uy1uNTU0YTA3dEkteWlUN25mV1RDRUdoQkZUQWE2VDVCYk16R1pIZVZFRzZmVGZwTWp1aWZMdVpDQXAzenNKRURWU05lNElsR3c1VGtlNms1OXQxWi1laTg5dTZaNzNZZ09EX05vMlVobGJGeTQtVHNqd3d0WWpLLWd4TWJHdjB5cDB4c2FDTzBZbExXaW9udGtNY1RBMkJpQ2FzTEJUMUp5VFRnMG1Qbw?oc=5",
+      "source": "PPE",
+      "badge": "sec",
+      "date": "21.12.2026, 10:03",
+      "timestamp": 1797847381.0
+    },
+    {
+      "title": "„Akademia AI – sztuczna inteligencja w nauce i badaniach” – podsumowanie realizacji minigrantu Koła Naukowego Zarządzania „Menedżer” - Uniwersytet Ekonomiczny w Katowicach",
+      "link": "https://news.google.com/rss/articles/CBMikwJBVV95cUxQYnI5TGticGxLcWlZdHFGNWhMWU5iM0dsRkFIcDFGM2dyc2RlNktub29qajRueUQ4WXFyVDBnTnNWTDNsckk2TFdpLXRyTXNJZ25uX2FxOW92RThpU2owTGVtR3JJMUd1UElHYXFHb0F1S2RVbUx3Rk8yaG5sTi0wbGUtVUJhdTQtQVJ1VHVBT1BfLUFFcVRacXJoSEE3cEdFTS0tY2FiZmdiT055cm1pMVBiMzhJYnlBMGxQLW5MdnFaNUZ6R3ZUVlJPOVJVN1ZQbEgwaXRiSU02YWVDUlJIckVibGVSdGw3SVJqZkotcHZFTDNsY2JmNWN0eXJYS1dlZ0FLQVFlU1FJVFJPdXNrR1RhZw?oc=5",
+      "source": "Uniwersytet Ekonomiczny w Katowicach",
+      "badge": "sec",
+      "date": "21.12.2026, 09:28",
+      "timestamp": 1797845280.0
+    },
+    {
+      "title": "Sztuczna inteligencja wymknęła się spod kontroli. Stworzyła „córkę” - Strefa Biznesu",
+      "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQcWpZU01HdjRKLTRjaGpKZHVITHZsX18wNjhoQUZxb05tMGhHOHFLcnB2c196ZTA5TXFnSTJxajdQTFVEM1E2V2llbDNqVmc3Ulc5VjlleHZPTDlFMnR1LWRnQTQwQzlzV0MtRzNvLUpLLW4xVi1oeWJMd0RSdU50WFhSa2pKZVVzaFNOQmNVZkpIZDduN0dscVk5amRFY1BUMVRTeVB5cXVFdw?oc=5",
+      "source": "Strefa Biznesu",
+      "badge": "sec",
+      "date": "21.12.2026, 07:35",
+      "timestamp": 1797838508.0
     },
     {
       "title": "AI doprowadzi do wyginięcia ludzkości? Ekspert Google'a wróży „Czarnobyl AI” - Rzeczpospolita",
@@ -84,46 +108,38 @@
       "timestamp": 1797680672.0
     },
     {
-      "title": "Skończył studia bez nauki. Wszystko zrobiła za niego sztuczna inteligencja - Benchmark.pl",
-      "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQallIemdpUHZwRXAwZmdlZ08tYkw3dmRkLU1zOVdsVGpjcEJxZlBha2U2RnNtTzNqNkVpOGRtN2FjZ0V3NnpOYlpNWjhzSTNrQVdvY0RaVkJjenRGejlnQndPXzhLTDJQdW1VVWxsZS14LW5yaUppaHFwV3UzMW1HRF83YTcyRUNBd0pEOURnN1hSd2luN2RjQzdXLVl1Z2RiWnNsdUNTNFRmVDl4TThUSjd1UGtCN2c?oc=5",
-      "source": "Benchmark.pl",
+      "title": "3R Games S.A.: Aktualizacja gry „Cave Crave” i premiera płatnych dodatków na platformie Steam - Bankier.pl",
+      "link": "https://news.google.com/rss/articles/CBMizwFBVV95cUxPY1hQYWZaVGR5Mk50S1h5ZXpsVEhTaTN0eHhCWHVZQWdzbnVuOTB3bmllQlNvLXZWRGl4Z1Bid3ZmQmtEa0pZM0E2RGotcGpaSmtuTHpjRndMY09HOTBrQUhudmprSkp1dElnNnJPOXNleTgwUDhjTzRhWVdDLVdhekZXdndMcXhEWUhVQ1VCUFh1bGJieWs2eS1nd3p6TzRjUEJKdXhzbndwMWx3SEE5SC0xT2dtTzc1MlluckhBblprUFBlV0x6bnZlVE9mZFU?oc=5",
+      "source": "Bankier.pl",
       "badge": "sec",
-      "date": "19.12.2026, 11:06",
-      "timestamp": 1797678360.0
-    },
-    {
-      "title": "Powiedzmy to wprost: sztuczna inteligencja stała się bronią przestępców - Money.pl",
-      "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxOb1BNalJPRU1wbDNoTEU5c3hMN2VRdFQ1cnBTblkxYXd0N1pLdXBaQUF4dW51bHNHLS1Za3BwUTN4TlhmeVd3TGZCV3U3eWJfOHZFX2pLX21PRm85dWdBdFdXY2Z3QkI0azlaUmtEVHN1enRlOTRsUjZ2LW1iek91WGxEWDVzZzdzdWRaaE5kVWlod2ZRSzRVbEtCb0ZDbEtKaFc3ZUFCZWpZQ3o2WTdJRVdFX1pINjI3U1JaM0hOaHBESW8?oc=5",
-      "source": "Money.pl",
-      "badge": "sec",
-      "date": "18.12.2026, 10:52",
-      "timestamp": 1797591159.0
-    },
-    {
-      "title": "GTA 6 to największa premiera gry w historii USA. Analityk dzieli się danymi - CD-Action",
-      "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxOMDEzbXNMNHowdm91M0IwTmh3b3ltQXZoUXp5UlhoV1lqOVhJbjU4aVZoVE9mbW9ON2V2ZGlqb3ZJaWJrVVJpMWxUdGoya2FDdGFFUS0yME9FTXdxbVdldDMyMGRpdzVCemRBY09hSTVEZFczck5sakpsOWpBNTl0SmpDaTFwSzgwR0lVY3dDbkhITlpHaElINExQcWF1TWloemY0?oc=5",
-      "source": "CD-Action",
-      "badge": "sec",
-      "date": "18.12.2026, 10:06",
-      "timestamp": 1797588367.0
-    },
-    {
-      "title": "Chińskie firmy zatrudniają Afrykanów do grania w gry komputerowe - PortalTechnologiczny.pl",
-      "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxPeUxMa2FZTEo4WEV3XzlOY0h6ZThHVlNkb1dyUDdBVXRSU0NCenNhU3dYNmpJN25LMVl2MEdDSEdSOU5oWktrbEoyYjNjaGtlZDZ1ZUJhUlZQYWN3U01WaVh2bFNZSFI1QUNqUTBVY0JoMXlmMjJXYzVGOGVrdmpXNTlPOEtHcjViUGFqdEg2S0ROWjNnYlRLeV9JNUtqZw?oc=5",
-      "source": "PortalTechnologiczny.pl",
-      "badge": "sec",
-      "date": "18.12.2026, 09:56",
-      "timestamp": 1797587766.0
+      "date": "18.12.2026, 19:08",
+      "timestamp": 1797620880.0
     }
   ],
   "leclerc": [
+    {
+      "title": "Anne Magre, E.Leclerc Polska: w 2027 r. stawiamy na wspólny e-commerce i AI - Wiadomości handlowe",
+      "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxNbjFrZ3N5VzVvYUpLUUZNUjFMSktFQklheFZGSHVSenQ2NnRWYXJHbFZqM25EMlFET3ZBOVBEeHZEUzgzZlZaRXJuRFNzY0NtMml0VWNFOTBCOEhjMzI0aUpHTVY2bTNnWE1GN2NRUFpvUkI4LUdGeGVsMWVEUGlkQ3pxZldaendMWGMtZlhtSU00VEdfclF2RHNuMW5Lc2RuWVNuVFV2c3l3eVdlOWxGX21ZQjFURVdpRUNPZUJkZUd6a2RMZGhr?oc=5",
+      "source": "Wiadomości handlowe",
+      "badge": "sec",
+      "date": "21.12.2026, 10:07",
+      "timestamp": 1797847657.0
+    },
     {
       "title": "Gdzie oglądać Radomka Radom - Sokół Mogilno na żywo? Transmisja TV i online (18.12.2026) - Mecze24.pl",
       "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNUnRwdTRmTUljaFBpY3p2MVVZV0RfNkx5WTVoTXhPclRaUjRxeWxIMlVJYzRjTU1MRUNsLWZHUnFJTGs0NkN2cTNKXzZ5V1FXUy1ESWtpOUVkZUdRVlpjN09hdWEyRzFZN2VYMnpERFZDbUlGbDFGNE81REdpLVJwX1NubnplX1lIYklGblNmalJnUE9FM2hmaXlyTDFDeGQ3?oc=5",
       "source": "Mecze24.pl",
       "badge": "sec",
-      "date": "18.12.2026, 11:04",
-      "timestamp": 1797591876.0
+      "date": "18.12.2026, 10:51",
+      "timestamp": 1797591104.0
+    },
+    {
+      "title": "E.Leclerc: nowy cyberatak i wyciek danych klientów - KarloBag.eu",
+      "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPdlV2d29mRVdGVVhaaDZUaFRRaV9RTXZ1TFlGenoxbzBXMlFLYjRrMmw5WmtFbkpPTWNOdjVRM1pSQ0hyR1diTllqeE14cFBjZ2NrTkY1UnVLVG90ZGU4aEs3WlRLcmswRnpEbnlrbzdWdDBqcWEzNmJYaTZmVDF3MThIR2tndzhEbEc4WE40V0QxRUhBUXo4YW9xMkNwTjZjbmpCVlo1bDNuUXhpUVNoSURfUnlXRHlWTjEyb2F0MA?oc=5",
+      "source": "KarloBag.eu",
+      "badge": "sec",
+      "date": "18.12.2026, 08:00",
+      "timestamp": 1797580800.0
     },
     {
       "title": "Pachnąca Choinka w prezencie! 11. edycja akcji E.Leclerc Ostrołęka - Moja Ostrołęka",
@@ -148,22 +164,6 @@
       "badge": "sec",
       "date": "08.12.2026, 12:05",
       "timestamp": 1796731507.0
-    },
-    {
-      "title": "E.Leclerc uszczelnia systemy IT. Sieć odłącza systemy chłodnicze od otwartego internetu - Wiadomości Handlowe",
-      "link": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxQZkh1WmYxTVl5VHdRenA5NnhUMTdrZ2RWaEpyQ0pWbFN0TGx1dzdHMnZWc0J2OTVDZlFlU0MzTDN5ZzlLTlRoemhBMjdHUExFdU5FM2xRVWEwUzJpeEU2WnVFUnpFY2I4cVJlZEhRektnWFNQYUQ4QWFrVVYtcUlqbWZ5dHlmNTVjVFhHS2FyRl9EblZPTlFCVmdIUG85QlRZX1BHXzJVNXN4NW1RcUcwT3ZKbW8wOTlNVUM3Q2tKdVhPc2xGWlQ0c1RuOGdvbUJvamdzbXI0MDNzN2pBdXNmOVYybw?oc=5",
-      "source": "Wiadomości Handlowe",
-      "badge": "sec",
-      "date": "09.11.2026, 08:00",
-      "timestamp": 1794211200.0
-    },
-    {
-      "title": "Ruszyła zbiórka w sklepach E.Leclerc. Sieć po raz kolejny wesprze bezdomne zwierzęta - Wiadomości Spożywcze",
-      "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNYzJYMTVjNnZlb0xSLVlfaDZsdmdsRFlhWDJMTnZMWGZENVM1SWY5RHFGMElTOFpjbnZ5VEZQR0ZzT0UzN2N3Uy1pd2VQX0xLczRONnZGZTl2VXlEQzlpUm55SzlqWWpUbnNMUHV2cU9yS3hBeklXcTJsODhqWmtpdUpwVU1NTVBEczBPXzVnUG5tTU1FTVJGR0FhMkpiSVNrRnVzYWp4cWwzVjhKU2lPcFYwVEdoNmtWNkNsakZB?oc=5",
-      "source": "Wiadomości Spożywcze",
-      "badge": "sec",
-      "date": "11.09.2026, 12:21",
-      "timestamp": 1789129294.0
     }
   ]
 }
