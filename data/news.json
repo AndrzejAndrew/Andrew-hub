@@ -1,6 +1,14 @@
 {
-  "updated_at": "22.12.2026 14:29",
+  "updated_at": "22.12.2026 20:30",
   "security": [
+    {
+      "title": "Cyberatak na KIR: wyciek danych osobowych, numerów PESEL i dokumentów tożsamości. Komunikat instytucji - Gazeta Prawna",
+      "link": "https://news.google.com/rss/articles/CBMi-AFBVV95cUxNQ0p4dUJqLWdBOU81eWdFdV9ZVFFEaVdrem9FNVBmLWpqbmdqY3M2Tm1Ib0s3eFNfTVNiMkRSMENMTUdpSnA0eVktbG5VN3dZMTB2WDNwYjVQUmRzYXU0ekNOQjVMaG1lUWdXWVFvWjd3WVhQd0Y2ZkRTXzd6blhESnNfbWI4NkFVb0RjTHJrZnhsUUJBZEUyMnpKVXo2YWV1MXp1NFVTNDJTOWtJX2Fjb3p1NElNOHdCbURWLWxDMW1Id3FuRlNtMUdxTFhzMWtIcndhTzJRTU9LWlpFdU9VelRxUHhjNVhoa2hPcnVYSy00SHdVOHlaRw?oc=5",
+      "source": "Gazeta Prawna",
+      "badge": "sec",
+      "date": "22.12.2026, 13:58",
+      "timestamp": 1797947934.0
+    },
     {
       "title": "Czy AI coś przed nami ukrywa?",
       "link": "https://sekurak.pl/czy-ai-cos-przed-nami-ukrywa/",
@@ -26,14 +34,6 @@
       "timestamp": 1797927038.0
     },
     {
-      "title": "IKEA potwierdza wyciek danych Polaków. Klienci mają czekać na jedną wiadomość - naTemat.pl",
-      "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOLU05ZklYdUZyLVFhMG1kNmNpMzNMSl9QQVFBQXVVRGJtMFpDdE5XSW9GaDdfVzZWd1lpenowSTV5bE9CTFJwQV92cTBhZEpRVExxNFprY0VKMU9BQVBwVkVwd19pRFNzbVBXaTJwcFUwUl8zdjRDNTZmZTdsUk8tLXdYdlJuOGY3cDVzWWNIZFJZVkFvOUJRejc0N0xVTFN6allUbQ?oc=5",
-      "source": "naTemat.pl",
-      "badge": "sec",
-      "date": "22.12.2026, 07:47",
-      "timestamp": 1797925671.0
-    },
-    {
       "title": "Wyciekły dane klientów sieci Ikea - TVN24",
       "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxOU3V5NFJqcFFNQ3ExblgwbXFidW1SMzBlWjJXQ215LXNzclZTVGV1T3NSa3pKWjQwa3JDM0hFWHk5YnRsWVN6M2V4b005TjRmT1VXRVdfLW8yejVMRUpIbkRyT2FHaWpjdTlNNUtrcTg5aUlxQVNuUnF3YkpzSUlwamxQbw?oc=5",
       "source": "TVN24",
@@ -42,15 +42,47 @@
       "timestamp": 1797917624.0
     },
     {
-      "title": "Wyciek danych klientów Ikei obejmuje także Polskę. Firma uspokaja klientów - Business Insider Polska",
-      "link": "https://news.google.com/rss/articles/CBMiywFBVV95cUxOVGpnQ1l0WThZaHpZcUFiSXBPOVY4V25URWpTRG5wVWM3TE9oQ1BwN2NFN3RVanRUeU5vTUJGYXVnUnRsa1V6cGdnUVlJMGxFamt6Y3VrbUxBbXRZNGNoSWxaNGRxT0U0dXBrWF92OGJFR0M1ZExnbGFrWl9Qc1dMb19KWG1ITjB4MHIwN0JaeVRkenp6WkNNS1g0bzZxMmQtalhGS3JSbmF0RklETmFjOFRJS3FIdmtnbVc1cUV4eGRpS1gtQ0VReXY0WQ?oc=5",
-      "source": "Business Insider Polska",
+      "title": "Twoja infrastruktura zdradza więcej niż myślisz – sprawdź ją (za darmo!) zanim zrobią to inni",
+      "link": "https://sekurak.pl/twoja-infrastruktura-zdradza-wiecej-niz-myslisz-sprawdz-ja-za-darmo-zanim-zrobia-to-inni/",
+      "source": "Sekurak",
       "badge": "sec",
-      "date": "21.12.2026, 20:27",
-      "timestamp": 1797884829.0
+      "date": "21.12.2026, 15:18",
+      "timestamp": 1797866284.0
     }
   ],
   "it_games": [
+    {
+      "title": "3R Games S.A.: Premiera płatnego dodatku „Deadly Crawlspace” do gry „Cave Crave” na platformach Meta Quest i Steam - Bankier.pl",
+      "link": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxOUFZXdV9XM2tXQ01MSFJtNjFVVHRzT0FWMHZxUlp4NGZ6NWlZT1VUeVpSclhaSzE4M0tKUVFiZ0tjZHY4TVc2R2JVeGlKMVdidTVqaEtwTXJ2M0JudC1TTU16WDk5ZEQ0bUY1aG1kbC1lMWF5YXhGSkw5ZnRpV2pJVjlIMU5uMENGdlRocWJGUWp2QWxTNzM5WW5MY0JJYVpuOW9VZW5Gd2VxM3JMZjlkbnJkRHlmMlRHU0hpREFkeGdGUHdsbHAtQXRiNC1wRXQ4Ni1ZMGRObXYxRHE5TElyZ2lPUTVWUDNn?oc=5",
+      "source": "Bankier.pl",
+      "badge": "sec",
+      "date": "22.12.2026, 20:12",
+      "timestamp": 1797970320.0
+    },
+    {
+      "title": "Technologiczny boom amortyzuje gospodarcze wstrząsy - Gazeta Prawna",
+      "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPdko3XzBtWHFOeVFqRHVDUlltZTdQaFVhVTFuT1piRkx3MDRGUWlwNG1MUXFaWjZjMS1rME5ZbU04a1hiNHF0MkJLb2FGaDVoSHRfQ3BNeWtoYXBiNDgtTWtSYVhWWnFqWDZnd295RmRtUHVDVmpaVm82TGxIZDlCWXlVcm1Xam9rWDNXQU9MMGhsQlBYelA3MmhMOEZIWXIwak51ZkJ3?oc=5",
+      "source": "Gazeta Prawna",
+      "badge": "sec",
+      "date": "22.12.2026, 19:59",
+      "timestamp": 1797969599.0
+    },
+    {
+      "title": "Marrakesz – premiera gry od wydawnictwa Lucrum Games! - Planszowe Newsy",
+      "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPemtvS19DODZYNElWakVwMEV6UGpRMlRvSWlSMFp2aTNqakVJTFJpRFJNOVNhb1BETWIwdTgwY3dRb3ZkNTY2RDZzaHYtMEhPZ3dCZFh0TXFoNUlIQUd6eC1MYVVrOG5PUnVHV3MycDQzWmZ3ZE12Ujl4c3dmRll2RUlXVk9qbUczb0pqdjA3UFBBRUZXeFE?oc=5",
+      "source": "Planszowe Newsy",
+      "badge": "sec",
+      "date": "22.12.2026, 18:02",
+      "timestamp": 1797962558.0
+    },
+    {
+      "title": "Diablo 5 nadchodzi. Zebraliśmy wszystko, co wiemy o kolejnej wielkiej odsłonie kultowej sagi - Interia Gry",
+      "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPTk8wRUs1WC1jQnhDN184d1FmZjJPd0NRQU5YMDgzS3hDZkNCYWZIZVhhUXJyZWV6N211VkU0VUpwRnk2ZXhfWkw5UkJhNU9BV2prNG5wRWQtUjdsT3oxQWVNbXlYTmlLTUhrY2h6S29fVlo5QTZkVnlsYzUtQmdaR3RIYzhNcU5hUUZPejdIVFNleWtjWGdnWlRzZ2xMcVU5X2R4eUMxX3FGcjkteHR5aQ?oc=5",
+      "source": "Interia Gry",
+      "badge": "sec",
+      "date": "22.12.2026, 13:39",
+      "timestamp": 1797946789.0
+    },
     {
       "title": "Cyberprzestępcy wykorzystują przedświąteczny pośpiech. Sztuczna inteligencja zwiększa skalę zagrożeń - Portal spożywczy",
       "link": "https://news.google.com/rss/articles/CBMi-AFBVV95cUxQaHJSX1prZ2tBaGhDYlJCNnctT1JGa2tLZHozbHhKaXZlZXo1UU9iN19zZ2E0bDZCc3hWNmQ1NTFOTWIxMTBidFlBZHh3YXEweXk4akZLSFpNZGY3cDUxM3VGY2N3dUNUaTFwYnZxdUo0OThjRkF2YXVNUXR5QlE3am55Ump0Rm5qRV9ZLVhUd2t0QXZTZW5KTGxIbkpQXzdnUHRXSHhYLVFxYTBHN1cyLXNBdml2WG9ZTndXTTM0dlN2ZGNWZ0pVWjJaczhCRWVUdDNPLVlFVmtpSTRwdkc4OXYwMmZlU3c0OG0ydnZwNE1RempfQ2V2Zg?oc=5",
@@ -58,22 +90,6 @@
       "badge": "sec",
       "date": "22.12.2026, 12:59",
       "timestamp": 1797944340.0
-    },
-    {
-      "title": "AI nie zastąpi przygotowanego zespołu. Jak wdrażać sztuczną inteligencję w firmie? - - Onet",
-      "link": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxQRkZNT0VwdEVJM0FzZ19OZ2tUMWpXbkdnbS1qQmZ3VTRBUlpraS10NVMyTU1DU25jdW5DTUs3NFhESmlpSmRMZFY2LWJIUm9QTFVhcEJYdnQwWVhVNWp4REVqa2dFeHZ3MW5lSnZtZUU0NVhMWlRvOF9lbHJkalRTYzI4MGNwYTRtaUVPSnNrdHlMaUV2d0lULUZWMVZ0UnQzcDZrNDFjRGVOanJabkg4MlVfU1BGVTFKWHdjY2plakZhSExKMXdCeE40emNWYWptckJhYWpPOFlRb0E2S0JVdw?oc=5",
-      "source": "Onet",
-      "badge": "sec",
-      "date": "22.12.2026, 12:15",
-      "timestamp": 1797941726.0
-    },
-    {
-      "title": "Samodoskonaląca się AI już w 2027? Wyciekły wewnętrzne plany Anthropic - Bankier.pl",
-      "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNZlJ6UkJ6cTRwNUpUVEpfTmlFaVFrZm1DQ2xZcjVTQUx3bGo2MU1hUDBfZjVoTGt5a2tiRlJwUnBwOVNLMVhfcU1SRDFxZTBqcUlDMzBPSzhPeVptUUM4VUNybXBKSW1NbUgxWDdyZVJtWlVDaGw0ZmpVQ2doN21oaXdVZ0tkMnNSWVRBQ0NkbW1CQWZjXzZkaGpWZlFpYWZDaXd2SDZPeXJnVUdwcFpobWpreW9Wdw?oc=5",
-      "source": "Bankier.pl",
-      "badge": "sec",
-      "date": "22.12.2026, 12:00",
-      "timestamp": 1797940800.0
     },
     {
       "title": "Nowa gra Rockstar Games zdetronizuje GTA 6. Premiera ma nastąpić bardzo szybko - PPE",
@@ -98,22 +114,6 @@
       "badge": "sec",
       "date": "22.12.2026, 08:03",
       "timestamp": 1797926626.0
-    },
-    {
-      "title": "AI doprowadzi do wyginięcia ludzkości? Ekspert Google'a wróży „Czarnobyl AI” - Rzeczpospolita",
-      "link": "https://news.google.com/rss/articles/CBMiygFBVV95cUxObl9OUmFJUG9VaFFLRVhhNGg0bWxlS2RQeVNnRGlzeHdiai1HR0RvLWlpUGx2Si1MSEJ6bE1kbzZqUTZrbElYT2NRMExZdkZZS1V1cHVvSHlWN2hVMU9XSEpDUDdlek1GblJPclZCN2JpdFNFNzM2VXNGaHFHQUhJMzMwenk3MEQ0dzBmb2FlSjdEQjZfcVEwalQ3bHNzUDRNdUdVLU0tM2htMVJCc2NjZ2MtMkNJNHY2N2NuSXZjTFZITHA2MUl4Tm1B?oc=5",
-      "source": "Rzeczpospolita",
-      "badge": "sec",
-      "date": "19.12.2026, 11:44",
-      "timestamp": 1797680672.0
-    },
-    {
-      "title": "GTA 6 to największa premiera gry w historii USA. Analityk dzieli się danymi - CD-Action",
-      "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxOMDEzbXNMNHowdm91M0IwTmh3b3ltQXZoUXp5UlhoV1lqOVhJbjU4aVZoVE9mbW9ON2V2ZGlqb3ZJaWJrVVJpMWxUdGoya2FDdGFFUS0yME9FTXdxbVdldDMyMGRpdzVCemRBY09hSTVEZFczck5sakpsOWpBNTl0SmpDaTFwSzgwR0lVY3dDbkhITlpHaElINExQcWF1TWloemY0?oc=5",
-      "source": "CD-Action",
-      "badge": "sec",
-      "date": "18.12.2026, 10:06",
-      "timestamp": 1797588367.0
     }
   ],
   "leclerc": [
