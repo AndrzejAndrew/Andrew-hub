@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tysiąc // Andrew Hub</title>
+  <style>
+    :root {
+      --bg: #070d12;
+      --felt: radial-gradient(circle at 50% 38%, #144936, #082218 76%);
+      --panel: rgba(11, 20, 28, 0.94);
+      --border: rgba(255, 255, 255, 0.13);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #fbbf24;
+      --ok: #34d399;
+      --warn: #fb7185;
+      --accent: #38bdf8;
+      --purple: #c084fc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      user-select: none;
+    }
+    .wrap { max-width: 1160px; margin: 0 auto; }
+
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 11px 16px;
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0; font-size: 1.25rem; }
+    .sub { color: var(--muted); font-size: 0.8rem; }
+
+    .mode-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 9px 14px;
+      margin-bottom: 10px;
+    }
+    .seg {
+      display: inline-flex; gap: 4px; background: rgba(0,0,0,0.35);
+      padding: 4px; border-radius: 10px; border: 1px solid var(--border);
+    }
+    .seg-btn {
+      background: transparent; border: none; color: var(--muted);
+      padding: 6px 12px; border-radius: 7px; cursor: pointer; font-weight: 600; font-size: 0.8rem;
+    }
+    .seg-btn:hover { color: var(--text); }
+    .seg-btn.active {
+      background: rgba(56,189,248,0.22); color: #bae6fd;
+      box-shadow: inset 0 0 0 1px rgba(56,189,248,0.48);
+    }
+
+    .btn {
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.16);
+      color: var(--text); padding: 7px 12px; border-radius: 9px; cursor: pointer;
+      font-weight: 600; font-size: 0.81rem; transition: all 0.12s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(56,189,248,0.16); }
+    .btn:disabled { opacity: 0.36; cursor: not-allowed; }
+    .btn.sm { padding: 5px 9px; font-size: 0.76rem; }
+    .btn.gold { background: rgba(251,191,36,0.18); border-color: rgba(251,191,36,0.5); color: var(--gold); }
+    .btn.ok { background: rgba(52,211,153,0.18); border-color: rgba(52,211,153,0.5); color: var(--ok); }
+    .btn.warn { background: rgba(251,113,133,0.16); border-color: rgba(251,113,133,0.45); color: #fecdd3; }
+
+    /* TABLICA WYNIKÓW GRACZY */
+    .scoreboard {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 9px; margin-bottom: 10px;
+    }
+    .p-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 9px 13px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .p-card.turn { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(251,191,36,0.28); }
+    .p-card.declarer { border-color: var(--accent); }
+    .p-name { font-weight: 700; font-size: 0.88rem; display: flex; align-items: center; gap: 6px; }
+    .p-meta { font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
+    .p-pts { font-size: 1.15rem; font-weight: 800; color: var(--gold); text-align: right; }
+    .badge {
+      display: inline-block; font-size: 0.67rem; padding: 1px 6px; border-radius: 99px;
+      background: rgba(255,255,255,0.1); color: #e2e8f0; font-weight: 700;
+    }
+    .badge.barrel { background: rgba(251,113,133,0.22); color: #fda4af; border: 1px solid rgba(251,113,133,0.45); }
+    .badge.kontrakt { background: rgba(56,189,248,0.22); color: #bae6fd; border: 1px solid rgba(56,189,248,0.45); }
+
+    /* SAMOUCZEK */
+    .tutorial-bar {
+      display: none; margin-bottom: 10px; padding: 11px 15px; border-radius: 13px;
+      background: linear-gradient(90deg, rgba(251,191,36,0.18), rgba(56,189,248,0.12));
+      border: 1px solid rgba(251,191,36,0.55); align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .tutorial-bar.show { display: flex; }
+    .tut-hi {
+      outline: 2px solid var(--gold) !important;
+      box-shadow: 0 0 0 4px rgba(251,191,36,0.24) !important;
+      border-radius: 13px;
+    }
+
+    /* STÓŁ KARCIANY */
+    .table {
+      background: var(--felt); border: 2px solid rgba(255,255,255,0.14);
+      border-radius: 22px; padding: 18px; min-height: 500px;
+      box-shadow: inset 0 0 85px rgba(0,0,0,0.58), 0 18px 40px rgba(0,0,0,0.5);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    }
+
+    .table-top {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;
+    }
+    .info-pill {
+      background: rgba(0,0,0,0.38); border: 1px solid rgba(255,255,255,0.14);
+      padding: 8px 13px; border-radius: 12px; font-size: 0.83rem;
+    }
+    .bots-row {
+      display: flex; justify-content: center; gap: 18px; flex-wrap: wrap;
+    }
+    .bot-seat {
+      background: rgba(0,0,0,0.26); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px; padding: 9px 13px; min-width: 175px; text-align: center;
+    }
+    .bot-seat.active { border-color: var(--gold); box-shadow: 0 0 14px rgba(251,191,36,0.3); }
+    .mini-backs { display: flex; justify-content: center; gap: 3px; margin-top: 6px; min-height: 28px; }
+    .mini-card {
+      width: 18px; height: 27px; border-radius: 4px;
+      background: repeating-linear-gradient(45deg, #1d4ed8, #1d4ed8 3px, #1e3a8a 3px, #1e3a8a 6px);
+      border: 1px solid #93c5fd;
+    }
+
+    /* ŚRODEK STOŁU: LEWA / LICYTACJA / MUSIK */
+    .center-arena {
+      min-height: 185px; border-radius: 16px; background: rgba(0,0,0,0.22);
+      border: 1px dashed rgba(255,255,255,0.15); padding: 14px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    }
+    .trick-slots {
+      display: flex; gap: 16px; align-items: center; justify-content: center; flex-wrap: wrap;
+    }
+    .trick-item { text-align: center; }
+    .trick-who { font-size: 0.74rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+
+    /* RĘKA GRACZA */
+    .player-zone {
+      background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px; padding: 12px 14px;
+    }
+    .hand-head {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+      flex-wrap: wrap; gap: 8px; font-size: 0.84rem;
+    }
+    .hand-cards {
+      display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; min-height: 106px;
+    }
+
+    /* KARTY */
+    .card {
+      width: 72px; height: 104px; border-radius: 10px; background: #f8fafc; color: #0f172a;
+      display: flex; flex-direction: column; justify-content: space-between; padding: 6px 7px;
+      font-weight: 800; font-size: 0.95rem; box-shadow: 0 6px 15px rgba(0,0,0,0.45);
+      border: 1px solid #cbd5e1; position: relative; transition: transform 0.12s, box-shadow 0.12s;
+    }
+    .card.red { color: #dc2626; }
+    .card.back {
+      background: repeating-linear-gradient(45deg, #1d4ed8, #1d4ed8 6px, #1e3a8a 6px, #1e3a8a 12px);
+      border-color: #93c5fd; color: transparent;
+    }
+    .card.playable {
+      cursor: pointer;
+      outline: 2px solid rgba(52,211,153,0.8);
+      box-shadow: 0 6px 16px rgba(52,211,153,0.25);
+    }
+    .card.playable:hover { transform: translateY(-7px); box-shadow: 0 12px 24px rgba(52,211,153,0.4); }
+    .card.meld-ready::after {
+      content: '👑'; position: absolute; top: -9px; right: -6px;
+      font-size: 0.9rem; background: #0f172a; border: 1px solid var(--gold);
+      border-radius: 99px; padding: 1px 4px;
+    }
+    .card.disabled-card { opacity: 0.52; cursor: not-allowed; }
+    .card .c-mid { text-align: center; font-size: 1.55rem; line-height: 1; }
+    .card .c-pts { font-size: 0.68rem; color: #64748b; font-weight: 700; }
+
+    .status-bar {
+      margin-top: 10px; padding: 10px 14px; border-radius: 12px;
+      background: var(--panel); border: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      font-size: 0.85rem;
+    }
+
+    /* MODAL ZASAD I PODSUMOWANIA ROZDANIA */
+    .backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(2,6,14,0.82);
+      z-index: 60; align-items: center; justify-content: center; padding: 16px;
+    }
+    .backdrop.show { display: flex; }
+    .modal {
+      background: #0d1624; border: 1px solid var(--border); border-radius: 16px;
+      max-width: 680px; width: 100%; padding: 20px; max-height: 88vh; overflow-y: auto;
+    }
+    .modal h4 { margin: 14px 0 6px; color: var(--accent); }
+    .modal ul { margin: 4px 0; padding-left: 18px; line-height: 1.58; color: #cbd5e1; font-size: 0.86rem; }
+    .rules-tbl { width: 100%; border-collapse: collapse; font-size: 0.83rem; margin: 8px 0; }
+    .rules-tbl th, .rules-tbl td { border: 1px solid rgba(255,255,255,0.12); padding: 6px 8px; text-align: left; }
+    .rules-tbl th { background: rgba(255,255,255,0.06); color: var(--gold); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <!-- NAGŁÓWEK -->
+  <div class="topbar">
+    <div>
+      <h1>👑 Tysiąc (1000)</h1>
+      <div class="sub">24 karty (9–A) • Licytacja i Musik • Meldunki 100/80/60/40 • Beczka na 900 pkt</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn gold" onclick="startTutorial()">📘 Samouczek</button>
+      <button class="btn" onclick="toggleRules(true)">❓ Zasady i tabela pkt</button>
+      <button class="btn" onclick="startMatch(numPlayers)">↻ Nowy mecz</button>
+    </div>
+  </div>
+
+  <!-- WYBÓR LICZBY GRACZY -->
+  <div class="mode-bar" id="zone-modes">
+    <div class="seg">
+      <button class="seg-btn" id="p-2" onclick="startMatch(2)">👥 2 Graczy (2 musiki po 2)</button>
+      <button class="seg-btn active" id="p-3" onclick="startMatch(3)">👤👤👤 3 Graczy (Klasyczny)</button>
+      <button class="seg-btn" id="p-4" onclick="startMatch(4)">四人 4 Graczy (z Dziadkiem)</button>
+    </div>
+    <div class="sub" id="round-info">Rozdanie #1 • Cel: 1 000 pkt</div>
+  </div>
+
+  <!-- TABLICA WYNIKÓW -->
+  <div class="scoreboard" id="zone-scores"></div>
+
+  <!-- SAMOUCZEK -->
+  <div class="tutorial-bar" id="tut-bar">
+    <div>
+      <strong id="tut-title">Samouczek</strong>
+      <div class="sub" id="tut-text" style="color:#e2e8f0;margin-top:2px;"></div>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button class="btn sm" onclick="stepTut(-1)">←</button>
+      <button class="btn sm ok" id="tut-next" onclick="stepTut(1)">Dalej →</button>
+      <button class="btn sm" onclick="closeTut()">Zamknij</button>
+    </div>
+  </div>
+
+  <!-- STÓŁ GRY -->
+  <div class="table">
+    <div class="table-top">
+      <div class="info-pill" id="zone-contract">
+        <div>Kontrakt: <strong id="lbl-contract" style="color:var(--gold);">Licytacja...</strong></div>
+        <div class="sub" id="lbl-trump">Atut (meldunek): brak</div>
+      </div>
+
+      <div class="bots-row" id="bots-row"></div>
+
+      <div class="info-pill" id="zone-musik-info" style="text-align:right;">
+        <div>Musik: <strong id="lbl-musik">3 zakryte karty</strong></div>
+        <div class="sub" id="lbl-trick-pts">Twoje lewy + meldunki: 0 pkt</div>
+      </div>
+    </div>
+
+    <!-- ARENA ŚRODKOWA (LICYTACJA / MUSIK / LEWA) -->
+    <div class="center-arena" id="zone-arena"></div>
+
+    <!-- RĘKA GRACZA -->
+    <div class="player-zone" id="zone-hand">
+      <div class="hand-head">
+        <span>🧑 <strong>Twoja ręka</strong> <span class="sub" id="hand-hint">(zielona obwódka = dozwolony ruch, 👑 = para K+Q do meldunku)</span></span>
+        <span class="sub" id="meld-hint"></span>
+      </div>
+      <div class="hand-cards" id="player-cards"></div>
+    </div>
+  </div>
+
+  <div class="status-bar">
+    <span id="status-msg">Rozpoczynamy partię Tysiąca!</span>
+    <span class="sub">Skróty: <code>1–9</code> zagraj kartę • <code>+</code> podbij o 10 • <code>P</code> pasuj</span>
+  </div>
+</div>
+
+<!-- MODAL ZASAD I PORADNIKA -->
+<div class="backdrop" id="rules-modal" onclick="if(event.target===this)toggleRules(false)">
+  <div class="modal">
+    <h3 style="margin-top:0;color:var(--gold);">👑 Tysiąc — Pełne zasady i poradnik</h3>
+    <p class="sub" style="color:#cbd5e1;font-size:0.86rem;line-height:1.5;">
+      <strong>Tysiąc</strong> to najpopularniejsza polska gra licytacyjno-lewowa dla 2, 3 lub 4 osób. Wygrywa gracz, który pierwszy osiągnie co najmniej <strong>1 000 punktów</strong>.
+    </p>
+
+    <h4>1. Talia (24 karty) i starszeństwo</h4>
+    <table class="rules-tbl">
+      <thead><tr><th>Karta</th><th>As (A)</th><th>Dziesiątka (10)</th><th>Król (K)</th><th>Dama (Q)</th><th>Walet (J)</th><th>Dziewiątka (9)</th></tr></thead>
+      <tbody><tr><td><strong>Wartość</strong></td><td><strong>11 pkt</strong></td><td><strong>10 pkt</strong></td><td><strong>4 pkt</strong></td><td><strong>3 pkt</strong></td><td><strong>2 pkt</strong></td><td><strong>0 pkt</strong></td></tr></tbody>
+    </table>
+    <div class="sub">Uwaga: <strong>Dziesiątka (10) jest starsza od Króla, Damy i Waleta!</strong> Kolejność bicia: <code>A &gt; 10 &gt; K &gt; Q &gt; J &gt; 9</code>. Suma punktów ze wszystkich kart w talii wynosi <strong>120 pkt</strong>.</div>
+
+    <h4>2. Meldunki (kolory atutowe)</h4>
+    <table class="rules-tbl">
+      <thead><tr><th>Kolor pary (K + Q)</th><th>♥️ Kier</th><th>♦️ Karo</th><th>♣️ Trefl</th><th>♠️ Pik</th></tr></thead>
+      <tbody><tr><td><strong>Wartość meldunku</strong></td><td><strong>100 pkt</strong></td><td><strong>80 pkt</strong></td><td><strong>60 pkt</strong></td><td><strong>40 pkt</strong></td></tr></tbody>
+    </table>
+    <ul>
+      <li>Aby zameldować, musisz <strong>wygrać lewę</strong>, a następnie <strong>wyjść do kolejnej lewy Królem lub Damą</strong>, mając drugą kartę z tej pary na ręce (gra zgłasza meldunek automatycznie przy wyjściu K lub Q — poznasz je po ikonie 👑).</li>
+      <li>Zameldowany kolor staje się <strong>atutem (kozerą)</strong> aż do momentu, gdy ktoś zamelduje inny kolor.</li>
+    </ul>
+
+    <h4>3. Licytacja, Musik i blokada „na 120”</h4>
+    <ul>
+      <li>Gracz na lewo od rozdającego otwiera obowiązkowym kontraktem <strong>100</strong>. Kolejni gracze podbijają co 10 pkt lub pasują.</li>
+      <li><strong>Blokada powyżej 120:</strong> nie wolno licytować <strong>130 ani więcej</strong>, jeśli w trakcie licytacji nie posiadasz na ręce choć jednego meldunku (K+Q)!</li>
+      <li>Zwycięzca licytacji odkrywa <strong>Musik</strong>, zabiera karty na rękę i oddaje rywalom nadmiarowe karty (w 3/4 os. po 1 karcie każdemu z dwóch rywali; w 2 os. wybiera jeden z dwóch 2-kartowych musików i odrzuca 2 karty). Po obejrzeniu musiku może podnieść swój kontrakt lub rzucić <strong>Bombę</strong> (raz w meczu — rywale dostają po +60 pkt, a rozdanie przepada bez straty dla rozgrywającego).</li>
+    </ul>
+
+    <h4>4. Obowiązek bicia i Beczka na 900 pkt</h4>
+    <ul>
+      <li>W Tysiącu obowiązuje: <strong>dokładanie do koloru</strong> oraz <strong>przebijanie starszą kartą</strong>. Jeśli nie masz koloru wyjścia, a jest aktywny atut (meldunek) — musisz przebić atutem!</li>
+      <li><strong>Rozliczenie:</strong> jeśli rozgrywający ugra co najmniej tyle, ile wylicytował, dopisuje sobie dokładnie wartość kontraktu; jeśli mniej — odejmuje wartość kontraktu. Broniący dopisują swoje ugrane punkty (zaokrąglone do pełnych 10: od 5 w górę).</li>
+      <li><strong>Próg 900 pkt („Beczka”):</strong> gracz mający 900–990 pkt nie otrzymuje już punktów z obrony — aby przekroczyć 1000, musi sam wygrać licytację i ugrać swój kontrakt!</li>
+    </ul>
+
+    <div style="text-align:right;margin-top:12px;">
+      <button class="btn ok" onclick="toggleRules(false)">Rozumiem, gramy!</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SUITS = ['♥', '♦', '♣', '♠'];
+  const MELD_VALUES = { '♥': 100, '♦': 80, '♣': 60, '♠': 40 };
+  const SUIT_NAMES = { '♥': 'Kier (100)', '♦': 'Karo (80)', '♣': 'Trefl (60)', '♠': 'Pik (40)' };
+  // Od najsłabszej do najstarszej
+  const RANKS = ['9', 'J', 'Q', 'K', '10', 'A'];
+  const CARD_PTS = { '9': 0, 'J': 2, 'Q': 3, 'K': 4, '10': 10, 'A': 11 };
+
+  const TUT_STEPS = [
+    { target: 'zone-scores', title: 'Krok 1/6 — Wyścig do 1000 i Beczka (900)', text: 'Każdy gracz zbiera punkty do 1000. Od 900 pkt jesteś „na beczce” — punkty z obrony już nie rosną, musisz sam wygrać licytację!' },
+    { target: 'zone-modes', title: 'Krok 2/6 — 2, 3 lub 4 graczy', text: 'W 3 osoby gracie klasycznie z 3-kartowym musikiem. W 4 osoby rozdający pauzuje jako Dziadek. W 2 osoby na stole leżą dwa musiki po 2 karty.' },
+    { target: 'zone-arena', title: 'Krok 3/6 — Licytacja i blokada 120', text: 'Licytacja startuje od 100 co 10 pkt. Powyżej 120 możesz licytować tylko wtedy, gdy masz już na ręce parę Król + Dama w jednym kolorze!' },
+    { target: 'zone-musik-info', title: 'Krok 4/6 — Musik i Bomba', text: 'Zwycięzca licytacji bierze karty z musiku, oddaje nadmiarowe karty i może podnieść kontrakt albo (raz na mecz) rzucić Bombę.' },
+    { target: 'zone-hand', title: 'Krok 5/6 — Meldunki (100/80/60/40) i obowiązek bicia', text: 'Zielona ramka oznacza legalny ruch (w Tysiącu trzeba dokładać do koloru i przebijać!). Wyjście Królem lub Damą z ikoną 👑 automatycznie melduje atut.' },
+    { target: 'zone-contract', title: 'Krok 6/6 — Podgląd kontraktu i atutu', text: 'Tutaj zawsze widzisz aktualny kontrakt do ugrania oraz obowiązujący kolor atutowy (meldunek).' }
+  ];
+
+  let numPlayers = 3;
+  let players = [];
+  let dealerIdx = 0;
+  let roundNo = 1;
+  let M = null; // stan bieżącego rozdania
+  let tutIdx = -1;
+  let botTimer = null;
+
+  function isRed(s) { return s === '♥' || s === '♦'; }
+  function rankPower(r) { return RANKS.indexOf(r); }
+
+  function buildDeck24() {
+    const d = [];
+    let id = 1;
+    for (const s of SUITS) {
+      for (const r of RANKS) {
+        d.push({ id: id++, s, r, pts: CARD_PTS[r], pow: rankPower(r) });
+      }
+    }
+    for (let i = d.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [d[i], d[j]] = [d[j], d[i]];
+    }
+    return d;
+  }
+
+  function sortHand(cards) {
+    const sOrder = { '♥': 0, '♦': 1, '♣': 2, '♠': 3 };
+    return cards.sort((a, b) => (sOrder[a.s] - sOrder[b.s]) || (b.pow - a.pow));
+  }
+
+  function hasAnyMarriage(hand) {
+    for (const s of SUITS) {
+      if (hand.some(c => c.s === s && c.r === 'K') && hand.some(c => c.s === s && c.r === 'Q')) return true;
+    }
+    return false;
+  }
+
+  function hasSuitMarriage(hand, suit) {
+    return hand.some(c => c.s === suit && c.r === 'K') && hand.some(c => c.s === suit && c.r === 'Q');
+  }
+
+  function roundToTen(pts) {
+    return Math.round(pts / 10) * 10;
+  }
+
+  // START MECZU
+  function startMatch(n) {
+    if (botTimer) clearTimeout(botTimer);
+    numPlayers = n;
+    [2, 3, 4].forEach(k => document.getElementById(`p-${k}`).classList.toggle('active', k === n));
+
+    const botNames = ['Janek (Bot)', 'Zosia (Bot)', 'Marek (Bot)'];
+    players = [{ id: 0, name: 'Ty', isHuman: true, score: 0, bombUsed: false }];
+    for (let i = 1; i < n; i++) {
+      players.push({ id: i, name: botNames[i - 1], isHuman: false, score: 0, bombUsed: false });
+    }
+
+    dealerIdx = n - 1;
+    roundNo = 1;
+    startRound();
+  }
+
+  function activeSeatsForRound() {
+    // W 4 graczy rozdający jest "dziadkiem" i nie bierze udziału w licytacji/lewach
+    if (numPlayers === 4) {
+      const res = [];
+      for (let i = 1; i <= 3; i++) res.push((dealerIdx + i) % 4);
+      return res;
+    }
+    const res = [];
+    for (let i = 1; i <= numPlayers; i++) res.push((dealerIdx + i) % numPlayers);
+    return res;
+  }
+
+  function startRound() {
+    if (botTimer) clearTimeout(botTimer);
+    const deck = buildDeck24();
+    const active = activeSeatsForRound();
+    const hands = Object.fromEntries(players.map(p => [p.id, []]));
+    let musik = [];
+    let musik2 = [];
+
+    if (numPlayers === 2) {
+      for (let i = 0; i < 10; i++) {
+        hands[active[0]].push(deck.pop());
+        hands[active[1]].push(deck.pop());
+      }
+      musik = [deck.pop(), deck.pop()];
+      musik2 = [deck.pop(), deck.pop()];
+    } else {
+      for (let i = 0; i < 7; i++) {
+        for (const pid of active) hands[pid].push(deck.pop());
+      }
+      musik = [deck.pop(), deck.pop(), deck.pop()];
+    }
+
+    for (const pid of active) sortHand(hands[pid]);
+
+    const mandatoryBidder = active[0]; // siedzący na lewo od rozdającego ma obowiązkowe 100
+
+    M = {
+      active,
+      dziadek: numPlayers === 4 ? dealerIdx : null,
+      dziadekBonus: 0,
+      hands,
+      musik,
+      musik2,
+      musikRevealed: false,
+      chosenMusik: null,
+      giveTargets: [],   // lista id graczy, którym trzeba oddać po 1 karcie (w 3/4 os.) lub 'trash' x2 (w 2 os.)
+      phase: 'bidding',  // 'bidding' | 'pick_musik2' | 'discard' | 'raise_or_play' | 'trick' | 'round_end' | 'match_end'
+      currentBid: 100,
+      highBidder: mandatoryBidder,
+      passed: Object.fromEntries(active.map(id => [id, false])),
+      turnSeat: active[1 % active.length], // pierwszy po obowiązkowym 100 decyduje czy podbija na 110
+      declarer: null,
+      contract: 100,
+      trump: null,
+      meldedSuits: [],
+      trick: [],         // [{ pid, card }]
+      leadSuit: null,
+      roundPts: Object.fromEntries(players.map(p => [p.id, 0])),
+      meldPts: Object.fromEntries(players.map(p => [p.id, 0])),
+      tricksWon: Object.fromEntries(players.map(p => [p.id, 0])),
+      summaryHtml: ''
+    };
+
+    // Jeśli w 2 osoby obowiązkowe 100 ma gracz 0, kolej przechodzi na drugiego; jeśli wszyscy poza jednym spasują -> koniec licytacji
+    setStatus(`Rozdanie #${roundNo}. ${players[mandatoryBidder].name} otwiera obowiązkowym 100.`);
+    render();
+    scheduleBotIfNeeded();
+  }
+
+  // SZACOWANIE SIŁY RĘKI PRZEZ BOTA DO LICYTACJI
+  function evaluateBotMaxBid(pid) {
+    const h = M.hands[pid];
+    let est = 0;
+    for (const c of h) {
+      if (c.r === 'A') est += 11;
+      else if (c.r === '10') est += 8;
+      else if (c.r === 'K') est += 3;
+    }
+    est += 18; // wartość oczekiwana z musiku
+    let bestMeld = 0;
+    for (const s of SUITS) {
+      if (hasSuitMarriage(h, s)) bestMeld = Math.max(bestMeld, MELD_VALUES[s]);
+    }
+    est += bestMeld;
+    let maxBid = Math.floor(est / 10) * 10;
+    if (!hasAnyMarriage(h)) maxBid = Math.min(120, maxBid);
+    return Math.min(240, Math.max(100, maxBid));
+  }
+
+  function maxAllowedBidFor(pid) {
+    return hasAnyMarriage(M.hands[pid]) ? 300 : 120;
+  }
+
+  function makeBid(pid, amount) {
+    if (M.phase !== 'bidding' || M.turnSeat !== pid) return;
+    if (amount === 'pass') {
+      M.passed[pid] = true;
+      setStatus(`${players[pid].name}: Pas.`);
+    } else {
+      const nextVal = M.currentBid + 10;
+      if (amount < nextVal || amount > maxAllowedBidFor(pid)) return;
+      M.currentBid = amount;
+      M.highBidder = pid;
+      setStatus(`${players[pid].name} licytuje ${amount}!`);
+    }
+
+    const stillIn = M.active.filter(id => !M.passed[id]);
+    if (stillIn.length <= 1) {
+      finishBidding(M.highBidder);
+      return;
+    }
+
+    // Następny aktywny niepasujący gracz
+    let idx = M.active.indexOf(pid);
+    for (let step = 1; step <= M.active.length; step++) {
+      const cand = M.active[(idx + step) % M.active.length];
+      if (!M.passed[cand] && cand !== M.highBidder) {
+        M.turnSeat = cand;
+        render();
+        scheduleBotIfNeeded();
+        return;
+      }
+    }
+    finishBidding(M.highBidder);
+  }
+
+  function finishBidding(winnerId) {
+    M.declarer = winnerId;
+    M.contract = M.currentBid;
+    M.turnSeat = winnerId;
+
+    if (numPlayers === 2) {
+      M.phase = 'pick_musik2';
+      setStatus(`${players[winnerId].name} wygrywa licytację (${M.contract}) i wybiera jeden z dwóch musików.`);
+      render();
+      scheduleBotIfNeeded();
+      return;
+    }
+
+    // 3 lub 4 graczy: musik jest odkrywany dla wszystkich
+    M.musikRevealed = true;
+    if (M.dziadek !== null) {
+      // Tradycyjna premia dziadka: punkty za Asy w musiku + ewentualny pełny meldunek w samym musiku
+      let dzPts = M.musik.filter(c => c.r === 'A').length * 11;
+      for (const s of SUITS) {
+        if (hasSuitMarriage(M.musik, s)) dzPts += MELD_VALUES[s];
+      }
+      dzPts = roundToTen(dzPts);
+      if (dzPts > 0 && players[M.dziadek].score < 900) {
+        players[M.dziadek].score = Math.min(900, players[M.dziadek].score + dzPts);
+        M.dziadekBonus = dzPts;
+      }
+    }
+
+    M.hands[winnerId].push(...M.musik);
+    sortHand(M.hands[winnerId]);
+    M.giveTargets = M.active.filter(id => id !== winnerId);
+    M.phase = 'discard';
+    setStatus(`${players[winnerId].name} zabiera odkryty musik (${M.musik.map(c => c.r + c.s).join(', ')}) i oddaje po 1 karcie rywalom.`);
+    render();
+    scheduleBotIfNeeded();
+  }
+
+  function chooseMusikPile(pileNo) {
+    if (M.phase !== 'pick_musik2') return;
+    const chosen = pileNo === 1 ? M.musik : M.musik2;
+    M.chosenMusik = chosen;
+    M.hands[M.declarer].push(...chosen);
+    sortHand(M.hands[M.declarer]);
+    M.giveTargets = ['trash', 'trash'];
+    M.phase = 'discard';
+    setStatus(`${players[M.declarer].name} zabiera musik #${pileNo} i odrzuca 2 niepotrzebne karty.`);
+    render();
+    scheduleBotIfNeeded();
+  }
+
+  function giveCardFromHand(cardId) {
+    if (M.phase !== 'discard' || !M.giveTargets.length) return;
+    const hand = M.hands[M.declarer];
+    const idx = hand.findIndex(c => c.id === cardId);
+    if (idx === -1) return;
+
+    const [card] = hand.splice(idx, 1);
+    const target = M.giveTargets.shift();
+    if (target !== 'trash') {
+      M.hands[target].push(card);
+      sortHand(M.hands[target]);
+    }
+
+    if (M.giveTargets.length === 0) {
+      M.phase = 'raise_or_play';
+      setStatus(`${players[M.declarer].name} decyduje o ostatecznej wysokości kontraktu (obecnie ${M.contract}).`);
+    }
+    render();
+    scheduleBotIfNeeded();
+  }
+
+  function confirmContractOrBomb(action, newVal) {
+    if (M.phase !== 'raise_or_play') return;
+    const dec = M.declarer;
+
+    if (action === 'bomb') {
+      if (players[dec].bombUsed) return;
+      players[dec].bombUsed = true;
+      const defenders = M.active.filter(id => id !== dec);
+      for (const d of defenders) {
+        if (players[d].score < 900) {
+          players[d].score = Math.min(900, players[d].score + 60);
+        }
+      }
+      M.phase = 'round_end';
+      M.summaryHtml = `💣 <strong>${players[dec].name} rzuca Bombę!</strong> Rozdanie anulowane bez punktów ujemnych, obrońcy spoza beczki otrzymują po +60 pkt.`;
+      setStatus('Rzucono Bombę! Koniec rozdania.');
+      render();
+      return;
+    }
+
+    if (action === 'raise' && newVal > M.contract) {
+      if (newVal > 120 && !hasAnyMarriage(M.hands[dec])) return;
+      M.contract = newVal;
+    }
+
+    M.phase = 'trick';
+    M.turnSeat = dec;
+    setStatus(`Gramy kontrakt ${M.contract} (${players[dec].name}). Pierwsze wyjście!`);
+    render();
+    scheduleBotIfNeeded();
+  }
+
+  // WYZNACZANIE DOZWOLONYCH KART ZGODNIE Z OBOWIĄZKIEM DOKŁADANIA I PRZEBIJANIA W TYSIĄCU
+  function getLegalCards(pid) {
+    const hand = M.hands[pid];
+    if (!M.trick.length) return hand; // wychodzący może zagrać dowolną kartę
+
+    const leadSuit = M.leadSuit;
+    const currentWin = currentTrickWinner();
+    const sameSuit = hand.filter(c => c.s === leadSuit);
+
+    if (sameSuit.length > 0) {
+      // Jeśli aktualnie wygrywa karta w kolorze wyjścia (a nie przebita już atutem), trzeba przebić wyższą w tym kolorze
+      if (currentWin.card.s === leadSuit) {
+        const higher = sameSuit.filter(c => c.pow > currentWin.card.pow);
+        if (higher.length > 0) return higher;
+      }
+      return sameSuit;
+    }
+
+    // Brak koloru wyjścia — sprawdzamy obowiązek bicia atutem (jeśli atut istnieje)
+    if (M.trump) {
+      const trumps = hand.filter(c => c.s === M.trump);
+      if (trumps.length > 0) {
+        if (currentWin.card.s === M.trump) {
+          const higherTrumps = trumps.filter(c => c.pow > currentWin.card.pow);
+          if (higherTrumps.length > 0) return higherTrumps;
+          // W Tysiącu przy braku koloru trzeba dołożyć atut nawet mniejszy, jeśli się go ma
+          return trumps;
+        }
+        return trumps;
+      }
+    }
+
+    return hand;
+  }
+
+  function currentTrickWinner() {
+    let best = M.trick[0];
+    for (let i = 1; i < M.trick.length; i++) {
+      const cur = M.trick[i];
+      if (cur.card.s === best.card.s && cur.card.pow > best.card.pow) {
+        best = cur;
+      } else if (M.trump && cur.card.s === M.trump && best.card.s !== M.trump) {
+        best = cur;
+      }
+    }
+    return best;
+  }
+
+  function playCard(pid, cardId) {
+    if (M.phase !== 'trick' || M.turnSeat !== pid) return;
+    if (M.trick.length >= M.active.length) return;
+
+    const legal = getLegalCards(pid);
+    if (!legal.some(c => c.id === cardId)) return;
+
+    const hand = M.hands[pid];
+    const idx = hand.findIndex(c => c.id === cardId);
+    const [card] = hand.splice(idx, 1);
+
+    // Sprawdzenie meldunku: wychodzący do lewy zagrywa K lub Q, mając drugą figurę z tej pary w ręce
+    let meldMsg = '';
+    if (M.trick.length === 0 && (card.r === 'K' || card.r === 'Q')) {
+      const mateRank = card.r === 'K' ? 'Q' : 'K';
+      if (hand.some(c => c.s === card.s && c.r === mateRank) && !M.meldedSuits.includes(card.s)) {
+        const val = MELD_VALUES[card.s];
+        M.trump = card.s;
+        M.meldedSuits.push(card.s);
+        M.meldPts[pid] += val;
+        meldMsg = ` 👑 MELDUNEK ${card.s} (+${val} pkt, nowy atut)!`;
+      }
+    }
+
+    if (M.trick.length === 0) M.leadSuit = card.s;
+    M.trick.push({ pid, card });
+    setStatus(`${players[pid].name} zagrywa ${card.r}${card.s}.${meldMsg}`);
+
+    if (M.trick.length < M.active.length) {
+      const curPos = M.active.indexOf(pid);
+      M.turnSeat = M.active[(curPos + 1) % M.active.length];
+      render();
+      scheduleBotIfNeeded();
+    } else {
+      // Rozstrzygnięcie lewy z krótką pauzą, by gracz widział karty na stole
+      render();
+      botTimer = setTimeout(resolveTrick, 850);
+    }
+  }
+
+  function resolveTrick() {
+    const win = currentTrickWinner();
+    const pts = M.trick.reduce((s, t) => s + t.card.pts, 0);
+    M.roundPts[win.pid] += pts;
+    M.tricksWon[win.pid] += 1;
+
+    M.trick = [];
+    M.leadSuit = null;
+    M.turnSeat = win.pid;
+
+    const cardsLeft = M.hands[win.pid].length;
+    if (cardsLeft === 0) {
+      scoreFinishedRound();
+      return;
+    }
+
+    setStatus(`${players[win.pid].name} bierze lewę (+${pts} pkt) i wychodzi.`);
+    render();
+    scheduleBotIfNeeded();
+  }
+
+  // ROZLICZENIE ROZDANIA (KONTRAKT, MELDUNKI BEZ LEWY = 0, ZAOKRĄGLENIE I BECZKA 900)
+  function scoreFinishedRound() {
+    const dec = M.declarer;
+    const lines = [];
+
+    for (const pid of M.active) {
+      // W Tysiącu meldunek liczy się tylko wtedy, gdy gracz wziął w rozdaniu chociaż jedną lewę
+      const validMeld = M.tricksWon[pid] > 0 ? M.meldPts[pid] : 0;
+      const rawTotal = M.roundPts[pid] + validMeld;
+
+      if (pid === dec) {
+        if (rawTotal >= M.contract) {
+          players[pid].score += M.contract;
+          lines.push(`✓ <strong>${players[pid].name}</strong> ugrał kontrakt <strong>${M.contract}</strong> (zebrał ${rawTotal} pkt) → <strong>+${M.contract} pkt</strong>.`);
+        } else {
+          players[pid].score -= M.contract;
+          lines.push(`✗ <strong>${players[pid].name}</strong> wpadł na kontrakcie <strong>${M.contract}</strong> (zebrał tylko ${rawTotal} pkt) → <strong>-${M.contract} pkt</strong>.`);
+        }
+      } else {
+        const rounded = roundToTen(rawTotal);
+        if (players[pid].score >= 900) {
+          lines.push(`🛢️ <strong>${players[pid].name}</strong> jest na beczce (${players[pid].score} pkt) — +0 pkt z obrony (zebrał ${rawTotal}).`);
+        } else {
+          const before = players[pid].score;
+          players[pid].score = Math.min(900, players[pid].score + rounded);
+          const gained = players[pid].score - before;
+          lines.push(`• <strong>${players[pid].name}</strong>: ${rawTotal} pkt → dopisano <strong>+${gained} pkt</strong>.`);
+        }
+      }
+    }
+
+    if (M.dziadek !== null && M.dziadekBonus > 0) {
+      lines.push(`🪑 Dziadek (${players[M.dziadek].name}) otrzymał z musiku +${M.dziadekBonus} pkt.`);
+    }
+
+    // Sprawdzenie zwycięzcy meczu (>= 1000 pkt; wygrać może rozgrywający przekraczający 1000)
+    const winner = players.find(p => p.score >= 1000);
+    if (winner) {
+      M.phase = 'match_end';
+      M.summaryHtml = `<div style="font-size:1.05rem;color:var(--gold);margin-bottom:6px;">🏆 Koniec meczu! Wygrywa ${winner.name} (${winner.score} pkt)!</div>` + lines.join('<br>');
+      setStatus(`Mecz zakończony! Zwycięzca: ${winner.name}.`);
+      syncHubScore(winner.id === 0);
+    } else {
+      M.phase = 'round_end';
+      M.summaryHtml = lines.join('<br>');
+      setStatus('Rozdanie podliczone. Kliknij „Następne rozdanie”.');
+    }
+    render();
+  }
+
+  function nextRound() {
+    dealerIdx = (dealerIdx + 1) % numPlayers;
+    roundNo++;
+    startRound();
+  }
+
+  function syncHubScore(humanWon) {
+    if (window.parent && typeof window.parent.saveGameScore === 'function') {
+      const myScore = players[0].score;
+      window.parent.saveGameScore('tysiac', `${numPlayers}p`, humanWon ? 'win' : 'finish', Math.max(0, myScore), {
+        rounds: roundNo,
+        players: numPlayers
+      });
+    }
+  }
+
+  // SZTUCZNA INTELIGENCJA BOTÓW
+  function scheduleBotIfNeeded() {
+    if (botTimer) clearTimeout(botTimer);
+    if (!M || ['round_end', 'match_end'].includes(M.phase)) return;
+    if (M.trick.length >= M.active.length) return;
+
+    const actor = M.turnSeat;
+    if (actor === null || players[actor].isHuman) return;
+
+    botTimer = setTimeout(() => runBotTurn(actor), 520);
+  }
+
+  function runBotTurn(pid) {
+    if (M.phase === 'bidding') {
+      const maxBid = evaluateBotMaxBid(pid);
+      const nextVal = M.currentBid + 10;
+      if (nextVal <= maxBid && nextVal <= maxAllowedBidFor(pid)) {
+        makeBid(pid, nextVal);
+      } else {
+        makeBid(pid, 'pass');
+      }
+      return;
+    }
+
+    if (M.phase === 'pick_musik2') {
+      chooseMusikPile(Math.random() < 0.5 ? 1 : 2);
+      return;
+    }
+
+    if (M.phase === 'discard') {
+      // Bot oddaje najsłabsze karty, które nie rozbijają meldunku i nie są Asem
+      const hand = M.hands[pid];
+      const scored = hand.map(c => {
+        let keepVal = c.pts * 2 + c.pow;
+        if ((c.r === 'K' || c.r === 'Q') && hasSuitMarriage(hand, c.s)) keepVal += 60;
+        return { card: c, keepVal };
+      }).sort((a, b) => a.keepVal - b.keepVal);
+      giveCardFromHand(scored[0].card.id);
+      return;
+    }
+
+    if (M.phase === 'raise_or_play') {
+      const est = evaluateBotMaxBid(pid) - 12;
+      if (est < M.contract - 30 && !players[pid].bombUsed && M.contract >= 130) {
+        confirmContractOrBomb('bomb');
+      } else if (est >= M.contract + 10 && (M.contract + 10 <= 120 || hasAnyMarriage(M.hands[pid]))) {
+        confirmContractOrBomb('raise', Math.min(maxAllowedBidFor(pid), M.contract + 10));
+      } else {
+        confirmContractOrBomb('play');
+      }
+      return;
+    }
+
+    if (M.phase === 'trick') {
+      const legal = getLegalCards(pid);
+      if (M.trick.length === 0) {
+        // Jeśli bot ma niezgłoszony meldunek i choć jednego Asa lub bezpieczne wyjście, melduje najwyższy kolor
+        const meldCard = legal.find(c =>
+          (c.r === 'K' || c.r === 'Q') &&
+          hasSuitMarriage(M.hands[pid], c.s) &&
+          !M.meldedSuits.includes(c.s)
+        );
+        if (meldCard) { playCard(pid, meldCard.id); return; }
+        // W przeciwnym razie wychodzi z Asa albo najniższej blotki
+        const ace = legal.find(c => c.r === 'A');
+        if (ace) { playCard(pid, ace.id); return; }
+        const lowest = [...legal].sort((a, b) => a.pow - b.pow)[0];
+        playCard(pid, lowest.id);
+      } else {
+        // Dokładając: zrzuć najmniejszą z legalnych (jeśli legalne wymuszają bicie, zagra najniższą bijącą)
+        const sorted = [...legal].sort((a, b) => a.pow - b.pow);
+        playCard(pid, sorted[0].id);
+      }
+    }
+  }
+
+  // RENDEROWANIE INTERFEJSU
+  function setStatus(txt) {
+    document.getElementById('status-msg').innerHTML = txt;
+  }
+
+  function renderCardEl(c, extraCls = '', onclickAttr = '') {
+    const red = isRed(c.s) ? 'red' : '';
+    return `
+      <div class="card ${red} ${extraCls}" ${onclickAttr}>
+        <div style="display:flex;justify-content:space-between;line-height:1;">
+          <span>${c.r}</span><span>${c.s}</span>
+        </div>
+        <div class="c-mid">${c.s}</div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;line-height:1;">
+          <span class="c-pts">${c.pts}p</span>
+          <span>${c.r}</span>
+        </div>
+      </div>`;
+  }
+
+  function render() {
+    if (!M) return;
+    document.getElementById('round-info').textContent =
+      `Rozdanie #${roundNo} • Rozdaje: ${players[dealerIdx].name}${M.dziadek !== null ? ' (Dziadek)' : ''}`;
+
+    // Tablica wyników
+    document.getElementById('zone-scores').innerHTML = players.map(p => {
+      const isTurn = M.turnSeat === p.id && !['round_end', 'match_end'].includes(M.phase);
+      const isDec = M.declarer === p.id;
+      const isDziadek = M.dziadek === p.id;
+      const barrel = p.score >= 900 && p.score < 1000;
+      const curRound = (M.roundPts[p.id] || 0) + (M.meldPts[p.id] || 0);
+      return `
+        <div class="p-card ${isTurn ? 'turn' : ''} ${isDec ? 'declarer' : ''}">
+          <div>
+            <div class="p-name">
+              <span>${p.isHuman ? '🧑' : '🤖'} ${p.name}</span>
+              ${isDec ? `<span class="badge kontrakt">${M.contract}</span>` : ''}
+              ${barrel ? `<span class="badge barrel">Beczka 900+</span>` : ''}
+              ${isDziadek ? `<span class="badge">Dziadek</span>` : ''}
+            </div>
+            <div class="p-meta">W rozdaniu: ${curRound} pkt ${p.bombUsed ? '• 💣 użyta' : ''}</div>
+          </div>
+          <div class="p-pts">${p.score}</div>
+        </div>`;
+    }).join('');
+
+    // Informacja o kontrakcie i atucie
+    document.getElementById('lbl-contract').textContent = M.declarer !== null
+      ? `${M.contract} (${players[M.declarer].name})`
+      : `${M.currentBid} (${players[M.highBidder].name})`;
+    document.getElementById('lbl-trump').textContent = M.trump
+      ? `Atut: ${M.trump} ${SUIT_NAMES[M.trump]}`
+      : 'Atut (meldunek): brak';
+
+    if (numPlayers === 2) {
+      document.getElementById('lbl-musik').textContent = M.chosenMusik ? 'Musik pobrany' : '2 pakiety po 2 karty';
+    } else {
+      document.getElementById('lbl-musik').textContent = M.musikRevealed
+        ? M.musik.map(c => `${c.r}${c.s}`).join(' ')
+        : '3 zakryte karty';
+    }
+    document.getElementById('lbl-trick-pts').textContent =
+      `Twoje lewy + meldunki: ${M.roundPts[0] + M.meldPts[0]} pkt (lewy: ${M.tricksWon[0]})`;
+
+    // Miejsca botów
+    const bots = players.filter(p => !p.isHuman);
+    document.getElementById('bots-row').innerHTML = bots.map(b => {
+      const cnt = M.hands[b.id] ? M.hands[b.id].length : 0;
+      const active = M.turnSeat === b.id && !['round_end', 'match_end'].includes(M.phase);
+      const backs = M.dziadek === b.id
+        ? `<span class="sub">Pauzuje jako Dziadek</span>`
+        : Array.from({ length: cnt }, () => `<div class="mini-card"></div>`).join('');
+      return `
+        <div class="bot-seat ${active ? 'active' : ''}">
+          <div style="font-weight:700;font-size:0.84rem;">🤖 ${b.name}</div>
+          <div class="sub">${M.passed[b.id] && M.phase === 'bidding' ? 'Pas' : `Kart: ${cnt}`}</div>
+          <div class="mini-backs">${backs}</div>
+        </div>`;
+    }).join('');
+
+    renderArena();
+    renderPlayerHand();
+    applyTutHighlight();
+  }
+
+  function renderArena() {
+    const arena = document.getElementById('zone-arena');
+
+    if (M.phase === 'bidding') {
+      const humanTurn = M.turnSeat === 0;
+      const nextVal = M.currentBid + 10;
+      const maxHuman = maxAllowedBidFor(0);
+      const canBid = humanTurn && nextVal <= maxHuman;
+      const blockNote = (!hasAnyMarriage(M.hands[0]) && nextVal > 120)
+        ? `<div class="sub" style="color:var(--warn);">Blokada powyżej 120 pkt — nie masz na ręce pary K+Q (meldunku).</div>`
+        : '';
+
+      arena.innerHTML = `
+        <div style="font-size:1rem;font-weight:700;">🔨 Licytacja — najwyższa stawka: <span style="color:var(--gold);">${M.currentBid}</span> (${players[M.highBidder].name})</div>
+        ${blockNote}
+        ${humanTurn ? `
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
+            <button class="btn ok" ${canBid ? '' : 'disabled'} onclick="makeBid(0, ${nextVal})">Licytuj ${nextVal} (+)</button>
+            ${nextVal + 10 <= maxHuman ? `<button class="btn" onclick="makeBid(0, ${nextVal + 10})">Licytuj ${nextVal + 10}</button>` : ''}
+            <button class="btn warn" onclick="makeBid(0, 'pass')">Pasuj (P)</button>
+          </div>
+        ` : `<div class="sub">Czekaj na decyzję gracza: <strong>${players[M.turnSeat].name}</strong>...</div>`}
+      `;
+      return;
+    }
+
+    if (M.phase === 'pick_musik2') {
+      if (M.declarer === 0) {
+        arena.innerHTML = `
+          <div style="font-weight:700;">Wybierz jeden z dwóch zakrytych musików (po 2 karty):</div>
+          <div style="display:flex;gap:14px;margin-top:6px;">
+            <button class="btn gold" onclick="chooseMusikPile(1)">📦 Musik #1 (2 karty)</button>
+            <button class="btn gold" onclick="chooseMusikPile(2)">📦 Musik #2 (2 karty)</button>
+          </div>
+        `;
+      } else {
+        arena.innerHTML = `<div class="sub">${players[M.declarer].name} wybiera musik...</div>`;
+      }
+      return;
+    }
+
+    if (M.phase === 'discard') {
+      const targetId = M.giveTargets[0];
+      const targetLabel = targetId === 'trash'
+        ? `odrzucenia na bok (pozostało: ${M.giveTargets.length})`
+        : `oddania graczowi: <strong>${players[targetId].name}</strong>`;
+
+      const musikPreview = M.musikRevealed
+        ? `<div style="display:flex;gap:8px;align-items:center;"><span class="sub">Odkryty musik:</span>${M.musik.map(c => renderCardEl(c)).join('')}</div>`
+        : '';
+
+      arena.innerHTML = `
+        ${musikPreview}
+        <div style="margin-top:6px;font-size:0.92rem;">
+          ${M.declarer === 0
+            ? `Kliknij kartę ze swojej ręki poniżej do ${targetLabel}.`
+            : `${players[M.declarer].name} rozdaje karty po musiku...`}
+        </div>
+      `;
+      return;
+    }
+
+    if (M.phase === 'raise_or_play') {
+      if (M.declarer !== 0) {
+        arena.innerHTML = `<div class="sub">${players[M.declarer].name} ustala kontrakt...</div>`;
+        return;
+      }
+      const maxH = maxAllowedBidFor(0);
+      const opts = [];
+      for (let v = M.contract + 10; v <= Math.min(maxH, M.contract + 60); v += 10) {
+        opts.push(`<button class="btn gold" onclick="confirmContractOrBomb('raise', ${v})">Podnieś na ${v}</button>`);
+      }
+      arena.innerHTML = `
+        <div style="font-weight:700;">Twój kontrakt: <span style="color:var(--gold);">${M.contract}</span>. Chcesz grać, podnieść stawkę czy rzucić Bombę?</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px;">
+          <button class="btn ok" onclick="confirmContractOrBomb('play')">▶ Graj ${M.contract}</button>
+          ${opts.join('')}
+          <button class="btn warn" ${players[0].bombUsed ? 'disabled' : ''} onclick="confirmContractOrBomb('bomb')">
+            ${players[0].bombUsed ? '💣 Bomba już użyta' : '💣 Rzuć Bombę (rywale +60)'}
+          </button>
+        </div>
+      `;
+      return;
+    }
+
+    if (M.phase === 'trick') {
+      if (!M.trick.length) {
+        arena.innerHTML = `<div class="sub">Stół pusty — wychodzi <strong>${players[M.turnSeat].name}</strong>.</div>`;
+        return;
+      }
+      const cardsHtml = M.trick.map(t => `
+        <div class="trick-item">
+          <div class="trick-who">${players[t.pid].name}</div>
+          ${renderCardEl(t.card)}
+        </div>
+      `).join('');
+      arena.innerHTML = `<div class="trick-slots">${cardsHtml}</div>`;
+      return;
+    }
+
+    if (M.phase === 'round_end' || M.phase === 'match_end') {
+      arena.innerHTML = `
+        <div style="max-width:600px;line-height:1.6;font-size:0.87rem;text-align:left;">${M.summaryHtml}</div>
+        <div style="margin-top:8px;">
+          ${M.phase === 'match_end'
+            ? `<button class="btn ok" onclick="startMatch(numPlayers)">🏆 Nowy mecz</button>`
+            : `<button class="btn ok" onclick="nextRound()">Następne rozdanie →</button>`}
+        </div>
+      `;
+    }
+  }
+
+  function renderPlayerHand() {
+    const box = document.getElementById('player-cards');
+    const hand = M.hands[0] || [];
+
+    if (M.dziadek === 0) {
+      document.getElementById('meld-hint').textContent = 'W tym rozdaniu jesteś Dziadkiem (pauzujesz i zbierasz premię z musiku).';
+      box.innerHTML = `<div class="sub" style="align-self:center;">Odpoczywasz w tym rozdaniu jako Dziadek.</div>`;
+      return;
+    }
+
+    const melds = SUITS.filter(s => hasSuitMarriage(hand, s)).map(s => `${s}${MELD_VALUES[s]}`);
+    document.getElementById('meld-hint').textContent = melds.length
+      ? `Meldunki na ręce: ${melds.join(', ')}`
+      : 'Brak pary K+Q na ręce';
+
+    const canDiscard = M.phase === 'discard' && M.declarer === 0;
+    const canPlay = M.phase === 'trick' && M.turnSeat === 0 && M.trick.length < M.active.length;
+    const legalIds = canPlay ? new Set(getLegalCards(0).map(c => c.id)) : new Set();
+
+    box.innerHTML = hand.map(c => {
+      let cls = '';
+      let attr = '';
+      const isMeldPiece = (c.r === 'K' || c.r === 'Q') && hasSuitMarriage(hand, c.s) && !M.meldedSuits.includes(c.s);
+      if (isMeldPiece && (!M.trick.length || M.phase !== 'trick')) cls += ' meld-ready';
+
+      if (canDiscard) {
+        cls += ' playable';
+        attr = `onclick="giveCardFromHand(${c.id})"`;
+      } else if (canPlay) {
+        if (legalIds.has(c.id)) {
+          cls += ' playable';
+          attr = `onclick="playCard(0, ${c.id})"`;
+        } else {
+          cls += ' disabled-card';
+        }
+      }
+      return renderCardEl(c, cls, attr);
+    }).join('');
+  }
+
+  // SAMOUCZEK I MODAL ZASAD
+  function toggleRules(show) {
+    document.getElementById('rules-modal').classList.toggle('show', !!show);
+  }
+
+  function startTutorial() { tutIdx = 0; renderTut(); }
+  function stepTut(d) {
+    tutIdx += d;
+    if (tutIdx >= TUT_STEPS.length) { closeTut(); return; }
+    if (tutIdx < 0) tutIdx = 0;
+    renderTut();
+  }
+  function closeTut() {
+    tutIdx = -1;
+    document.getElementById('tut-bar').classList.remove('show');
+    document.querySelectorAll('.tut-hi').forEach(e => e.classList.remove('tut-hi'));
+    localStorage.setItem('tys_tut_seen', '1');
+  }
+  function renderTut() {
+    const s = TUT_STEPS[tutIdx];
+    if (!s) return;
+    document.getElementById('tut-bar').classList.add('show');
+    document.getElementById('tut-title').textContent = s.title;
+    document.getElementById('tut-text').textContent = s.text;
+    document.getElementById('tut-next').textContent = tutIdx === TUT_STEPS.length - 1 ? 'Zakończ ✓' : 'Dalej →';
+    applyTutHighlight();
+  }
+  function applyTutHighlight() {
+    document.querySelectorAll('.tut-hi').forEach(e => e.classList.remove('tut-hi'));
+    if (tutIdx < 0 || !TUT_STEPS[tutIdx]) return;
+    const el = document.getElementById(TUT_STEPS[tutIdx].target);
+    if (el) el.classList.add('tut-hi');
+  }
+
+  // SKRÓTY KLAWISZOWE
+  document.addEventListener('keydown', e => {
+    if (!M) return;
+    const k = e.key.toLowerCase();
+    if (M.phase === 'bidding' && M.turnSeat === 0) {
+      if (k === 'p') makeBid(0, 'pass');
+      else if (k === '+' || k === '=') makeBid(0, M.currentBid + 10);
+    } else if (M.phase === 'trick' && M.turnSeat === 0 && k >= '1' && k <= '9') {
+      const idx = Number(k) - 1;
+      const hand = M.hands[0] || [];
+      if (hand[idx]) playCard(0, hand[idx].id);
+    }
+  });
+
+  startMatch(3);
+  if (!localStorage.getItem('tys_tut_seen')) startTutorial();
+</script>
+</body>
+</html>
