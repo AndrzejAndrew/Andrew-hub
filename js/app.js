@@ -11,6 +11,7 @@ let currentUserId = null;
 window.currentPlayerNick = 'Gracz';
 
 let currentActivityStatus = 'W hubie';
+let currentActiveGameId = '';
 let currentActiveGameTitle = '';
 let currentActiveGameUrl = '';
 let currentActiveRoomCode = '';
@@ -23,18 +24,810 @@ let favoriteIds = [];
 let customOrderIds = [];
 let isLayoutEditMode = false;
 
+// Widok główny: 'bento' (klasyczny) | 'deck' (kompaktowy launcher z ikonami)
+let hubViewMode = localStorage.getItem('andrew_hub_view_mode') || 'bento';
+let deckSearchQuery = '';
+let recentGameIds = [];
+
+// Pamięć podręczna zapisanych sesji gier (gameId -> { gameId, summary, state, updatedAt })
+let savedSessionsMap = {};
+const dirtyCloudSaves = new Set();
+let cloudFlushTimer = null;
+
 const LOCAL_FAVS_KEY = 'andrew_hub_guest_favs';
 const LOCAL_ORDER_KEY = 'andrew_hub_guest_order';
+const LOCAL_RECENT_KEY = 'andrew_hub_recent_games';
+const LOCAL_SAVE_PREFIX = 'andrew_hub_save_';
+const CLEANUP_TS_KEY = 'andrew_hub_last_cleanup_ts';
 
-// 1. Inicjalizacja portalu
+// =========================================================
+// STYL DODATKOWY WSTRZYKIWANY PRZEZ APP.JS (WIDOK IKON + TAG-GOLD)
+// =========================================================
+function injectHubEnhancementStyles() {
+  if (document.getElementById('hub-enhanced-styles')) return;
+  const st = document.createElement('style');
+  st.id = 'hub-enhanced-styles';
+  st.textContent = `
+    .tag-gold {
+      background: rgba(251, 191, 36, 0.15);
+      color: #fbbf24;
+      border-color: rgba(251, 191, 36, 0.38);
+    }
+    body.festive-winter .tag-gold {
+      background: rgba(251, 191, 36, 0.22);
+      color: #fde68a;
+      border-color: rgba(251, 191, 36, 0.55);
+    }
+    .btn-view-switch {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(56, 189, 248, 0.13);
+      color: #7dd3fc;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .btn-view-switch:hover {
+      background: rgba(56, 189, 248, 0.25);
+      border-color: #38bdf8;
+    }
+
+    /* KONTENER WIDOKU IKON (ARCADE DECK / LAUNCHPAD) */
+    .deck-view {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .deck-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+    }
+    .deck-search {
+      flex: 1;
+      min-width: 220px;
+      max-width: 380px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(0, 0, 0, 0.35);
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .deck-search:focus {
+      border-color: var(--accent-cyan);
+    }
+    .deck-section-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      margin: 0 0 10px 2px;
+      font-weight: 700;
+    }
+    .resume-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 12px;
+    }
+    .resume-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--bg-card);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .resume-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-mint);
+    }
+    .resume-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(52, 211, 153, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+      flex-shrink: 0;
+    }
+    .resume-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .resume-info strong {
+      display: block;
+      font-size: 0.92rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .resume-info span {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--accent-mint);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .launchpad-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+      gap: 12px;
+    }
+    .lp-tile {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 9px;
+      padding: 16px 10px 13px;
+      border-radius: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      min-height: 128px;
+    }
+    .lp-tile:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent-cyan);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+    }
+    .lp-tile.has-save {
+      border-color: rgba(52, 211, 153, 0.55);
+    }
+    .lp-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.75rem;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(192, 132, 252, 0.14));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .lp-title {
+      font-size: 0.84rem;
+      font-weight: 600;
+      line-height: 1.25;
+      max-width: 100%;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .lp-badges {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      display: flex;
+      gap: 4px;
+      font-size: 0.74rem;
+    }
+    .lp-fav-btn {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      background: transparent;
+      border: none;
+      color: #64748b;
+      font-size: 0.88rem;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+    .lp-fav-btn.is-fav { color: #fbbf24; }
+    .lp-fav-btn:hover { color: #fbbf24; }
+
+    .deck-inspector {
+      padding: 12px 16px;
+      border-radius: 13px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .save-pill-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.4);
+    }
+
+    /* Wsparcie motywów Light / Dark / Terminal dla Widoku Ikon */
+    body[data-theme="dark"] .lp-tile,
+    body[data-theme="dark"] .resume-card,
+    body[data-theme="dark"] .deck-toolbar,
+    body[data-theme="dark"] .deck-inspector {
+      background: #111216 !important;
+      border-color: #23262f !important;
+    }
+    body[data-theme="light"] .lp-tile,
+    body[data-theme="light"] .resume-card,
+    body[data-theme="light"] .deck-toolbar,
+    body[data-theme="light"] .deck-inspector {
+      background: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05) !important;
+    }
+    body[data-theme="light"] .deck-search {
+      background: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+    body[data-theme="terminal"] .lp-tile,
+    body[data-theme="terminal"] .resume-card,
+    body[data-theme="terminal"] .deck-toolbar,
+    body[data-theme="terminal"] .deck-inspector,
+    body[data-theme="terminal"] .deck-search {
+      background: #040a04 !important;
+      border: 1px solid #00aa44 !important;
+      color: #00ff66 !important;
+    }
+  `;
+  document.head.appendChild(st);
+}
+
+// =========================================================
+// MOSTEK SKÓREK DO IFRAME (SPÓJNY WYGLĄD HANZY, KARCIANEK I INNYCH GIER)
+// =========================================================
+const IFRAME_THEME_BRIDGE_CSS = `
+  /* MOTYW CIEMNY (OBSIDIAN) */
+  body[data-hub-theme="dark"] {
+    --bg: #070709 !important;
+    --panel: #111216 !important;
+    --panel-soft: #16181e !important;
+    --border: #23262f !important;
+    background: #070709 !important;
+  }
+  body[data-hub-theme="dark"] .panel,
+  body[data-hub-theme="dark"] .topbar,
+  body[data-hub-theme="dark"] .stat-box,
+  body[data-hub-theme="dark"] .stat,
+  body[data-hub-theme="dark"] .p-card,
+  body[data-hub-theme="dark"] .mode-bar,
+  body[data-hub-theme="dark"] .status-bar {
+    background: #111216 !important;
+    border-color: #23262f !important;
+    box-shadow: none !important;
+  }
+
+  /* MOTYW JASNY (DAYLIGHT) */
+  body[data-hub-theme="light"] {
+    --bg: #f1f5f9 !important;
+    --panel: #ffffff !important;
+    --panel-soft: #f8fafc !important;
+    --border: #cbd5e1 !important;
+    --text: #0f172a !important;
+    --muted: #475569 !important;
+    --gold: #b45309 !important;
+    --ok: #15803d !important;
+    --accent: #0284c7 !important;
+    --felt: radial-gradient(circle at 50% 30%, #1e7a56, #13543b 80%) !important;
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+  }
+  body[data-hub-theme="light"] .panel,
+  body[data-hub-theme="light"] .topbar,
+  body[data-hub-theme="light"] .stat-box,
+  body[data-hub-theme="light"] .stat,
+  body[data-hub-theme="light"] .p-card,
+  body[data-hub-theme="light"] .mode-bar,
+  body[data-hub-theme="light"] .status-bar,
+  body[data-hub-theme="light"] .status-strip,
+  body[data-hub-theme="light"] .hud-bar,
+  body[data-hub-theme="light"] .orient-bar,
+  body[data-hub-theme="light"] .modal {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06) !important;
+  }
+  body[data-hub-theme="light"] h1,
+  body[data-hub-theme="light"] h2,
+  body[data-hub-theme="light"] h3,
+  body[data-hub-theme="light"] th,
+  body[data-hub-theme="light"] td {
+    color: #0f172a !important;
+    border-color: #e2e8f0 !important;
+  }
+  body[data-hub-theme="light"] .btn,
+  body[data-hub-theme="light"] .tab-btn,
+  body[data-hub-theme="light"] .seg-btn,
+  body[data-hub-theme="light"] .pill-btn {
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+  }
+  body[data-hub-theme="light"] .seg-group,
+  body[data-hub-theme="light"] .seg {
+    background: #e2e8f0 !important;
+    border-color: #cbd5e1 !important;
+  }
+  body[data-hub-theme="light"] .item-card,
+  body[data-hub-theme="light"] .kpi-card,
+  body[data-hub-theme="light"] .log-item {
+    background: #f8fafc !important;
+    border-color: #e2e8f0 !important;
+    color: #1e293b !important;
+  }
+  body[data-hub-theme="light"] svg.map {
+    background: radial-gradient(circle at 45% 40%, #dbeafe, #bfdbfe 88%) !important;
+    border-color: #93c5fd !important;
+  }
+  body[data-hub-theme="light"] .port-label { fill: #0f172a !important; }
+  body[data-hub-theme="light"] .port-meta { fill: #334155 !important; }
+  body[data-hub-theme="light"] .route-line { stroke: rgba(15, 23, 42, 0.3) !important; }
+
+  /* MOTYW TERMINAL / DEV CLI */
+  body[data-hub-theme="terminal"],
+  body[data-hub-theme="terminal"] * {
+    border-radius: 0 !important;
+    font-family: 'JetBrains Mono', 'Fira Code', Consolas, 'Courier New', monospace !important;
+  }
+  body[data-hub-theme="terminal"] {
+    --bg: #020502 !important;
+    --panel: #040a04 !important;
+    --panel-soft: #061106 !important;
+    --border: #00aa44 !important;
+    --text: #00ff66 !important;
+    --muted: #2eb85c !important;
+    --accent: #00ff66 !important;
+    --gold: #b8ff33 !important;
+    --ok: #00ff66 !important;
+    --warn: #ff5555 !important;
+    --purple: #66ffcc !important;
+    --felt: radial-gradient(circle at 50% 35%, #051608, #020803 86%) !important;
+    background: #020502 !important;
+    color: #00ff66 !important;
+  }
+  body[data-hub-theme="terminal"] .panel,
+  body[data-hub-theme="terminal"] .topbar,
+  body[data-hub-theme="terminal"] .table,
+  body[data-hub-theme="terminal"] .stat-box,
+  body[data-hub-theme="terminal"] .stat,
+  body[data-hub-theme="terminal"] .p-card,
+  body[data-hub-theme="terminal"] .mode-bar,
+  body[data-hub-theme="terminal"] .status-bar,
+  body[data-hub-theme="terminal"] .status-strip,
+  body[data-hub-theme="terminal"] .hud-bar,
+  body[data-hub-theme="terminal"] .item-card,
+  body[data-hub-theme="terminal"] .sail-bar,
+  body[data-hub-theme="terminal"] .modal {
+    background: #040a04 !important;
+    border: 1px solid #00aa44 !important;
+    box-shadow: 0 0 12px rgba(0, 255, 102, 0.08) !important;
+    color: #00ff66 !important;
+  }
+  body[data-hub-theme="terminal"] .btn,
+  body[data-hub-theme="terminal"] .tab-btn,
+  body[data-hub-theme="terminal"] .seg-btn,
+  body[data-hub-theme="terminal"] .choice-btn,
+  body[data-hub-theme="terminal"] input,
+  body[data-hub-theme="terminal"] select {
+    background: #061206 !important;
+    border: 1px solid #00aa44 !important;
+    color: #00ff66 !important;
+  }
+  body[data-hub-theme="terminal"] .btn:hover:not(:disabled),
+  body[data-hub-theme="terminal"] .tab-btn.active,
+  body[data-hub-theme="terminal"] .seg-btn.active {
+    background: #00ff66 !important;
+    color: #020502 !important;
+  }
+  body[data-hub-theme="terminal"] svg.map {
+    background: #020802 !important;
+    border: 1px solid #00ff66 !important;
+  }
+  body[data-hub-theme="terminal"] .port-circle { fill: #041504 !important; stroke: #00ff66 !important; }
+  body[data-hub-theme="terminal"] .port-label { fill: #00ff66 !important; }
+  body[data-hub-theme="terminal"] .route-line { stroke: rgba(0, 255, 102, 0.35) !important; }
+  body[data-hub-theme="terminal"] .card:not(.back) {
+    background: #041104 !important;
+    border: 1px solid #00ff66 !important;
+    color: #00ff66 !important;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.7) !important;
+  }
+  body[data-hub-theme="terminal"] .card.red {
+    color: #ccff33 !important;
+    border-color: #99ee22 !important;
+  }
+  body[data-hub-theme="terminal"] .card.back {
+    background: repeating-linear-gradient(45deg, #031506, #031506 6px, #008833 6px, #008833 12px) !important;
+    border-color: #00ff66 !important;
+  }
+`;
+
+function syncIframeTheme() {
+  if (!gameIframe) return;
+  try {
+    const doc = gameIframe.contentDocument;
+    if (!doc || !doc.head || !doc.body) return;
+    if (gameIframe.src === 'about:blank' || !gameIframe.src) return;
+
+    let styleEl = doc.getElementById('hub-theme-bridge');
+    if (!styleEl) {
+      styleEl = doc.createElement('style');
+      styleEl.id = 'hub-theme-bridge';
+      styleEl.textContent = IFRAME_THEME_BRIDGE_CSS;
+      doc.head.appendChild(styleEl);
+    }
+    const activeTheme = document.body.getAttribute('data-theme') || 'default';
+    doc.body.setAttribute('data-hub-theme', activeTheme);
+  } catch (_) {
+    // Bezpieczne wyciszenie dla ewentualnych ramek cross-origin
+  }
+}
+
+// =========================================================
+// HYBRYDOWY ZAPIS STANU GRY (LOCALSTORAGE + 1 SLOT W SUPABASE NA GRĘ)
+// =========================================================
+function normalizeGameId(rawId, fallbackUrl = '') {
+  if (rawId) return String(rawId).trim().toLowerCase();
+  const m = String(fallbackUrl).match(/games\/([^/]+)\//i);
+  return m ? m[1].toLowerCase() : '';
+}
+
+function loadLocalSavedSessions() {
+  try {
+    recentGameIds = JSON.parse(localStorage.getItem(LOCAL_RECENT_KEY) || '[]');
+    if (!Array.isArray(recentGameIds)) recentGameIds = [];
+  } catch (_) {
+    recentGameIds = [];
+  }
+
+  const now = Date.now();
+  const maxAgeMs = 30 * 24 * 3600 * 1000; // 30 dni TTL lokalnie
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (!k || !k.startsWith(LOCAL_SAVE_PREFIX)) continue;
+    try {
+      const parsed = JSON.parse(localStorage.getItem(k));
+      if (!parsed || !parsed.gameId || !parsed.state) continue;
+      if (parsed.updatedAt && (now - parsed.updatedAt > maxAgeMs)) {
+        localStorage.removeItem(k);
+        continue;
+      }
+      savedSessionsMap[parsed.gameId] = parsed;
+    } catch (_) {}
+  }
+}
+
+function recordRecentGame(gameId) {
+  const gid = normalizeGameId(gameId);
+  if (!gid || gid === 'leaderboard' || gid === 'feedback') return;
+  recentGameIds = [gid, ...recentGameIds.filter(x => x !== gid)].slice(0, 8);
+  localStorage.setItem(LOCAL_RECENT_KEY, JSON.stringify(recentGameIds));
+}
+
+// Wywoływane przez gry (np. window.parent.saveHubSession('rummy', 'Rozdanie 2/3 • +80 pkt', G))
+window.saveHubSession = function(gameId, summary, stateObj) {
+  const gid = normalizeGameId(gameId);
+  if (!gid || !stateObj) return;
+
+  const entry = {
+    gameId: gid,
+    summary: String(summary || 'Zapisana rozgrywka').slice(0, 80),
+    state: stateObj,
+    updatedAt: Date.now()
+  };
+
+  savedSessionsMap[gid] = entry;
+  try {
+    localStorage.setItem(LOCAL_SAVE_PREFIX + gid, JSON.stringify(entry));
+  } catch (_) {}
+
+  dirtyCloudSaves.add(gid);
+  scheduleCloudSavesFlush(45000); // Oszczędny debounce: max 1 zapis do Supabase co 45s lub przy zamknięciu gry
+};
+
+window.loadHubSession = function(gameId) {
+  const gid = normalizeGameId(gameId);
+  return savedSessionsMap[gid] || null;
+};
+
+window.clearHubSession = async function(gameId) {
+  const gid = normalizeGameId(gameId);
+  if (!gid) return;
+  delete savedSessionsMap[gid];
+  dirtyCloudSaves.delete(gid);
+  localStorage.removeItem(LOCAL_SAVE_PREFIX + gid);
+
+  if (isLoggedIn && currentUserId && window.dbClient) {
+    try {
+      await window.dbClient
+        .from('game_saves')
+        .delete()
+        .eq('user_id', currentUserId)
+        .eq('game_id', gid);
+    } catch (_) {}
+  }
+};
+
+function scheduleCloudSavesFlush(delayMs = 45000) {
+  if (cloudFlushTimer) clearTimeout(cloudFlushTimer);
+  cloudFlushTimer = setTimeout(() => {
+    flushDirtySavesToSupabase();
+  }, delayMs);
+}
+
+async function flushDirtySavesToSupabase() {
+  if (cloudFlushTimer) {
+    clearTimeout(cloudFlushTimer);
+    cloudFlushTimer = null;
+  }
+  if (!isLoggedIn || !currentUserId || !window.dbClient || !dirtyCloudSaves.size) return;
+
+  const idsToFlush = Array.from(dirtyCloudSaves);
+  dirtyCloudSaves.clear();
+
+  const rows = idsToFlush
+    .map(gid => savedSessionsMap[gid])
+    .filter(Boolean)
+    .map(entry => ({
+      user_id: currentUserId,
+      game_id: entry.gameId,
+      summary: entry.summary,
+      state: entry.state,
+      updated_at: new Date(entry.updatedAt).toISOString()
+    }));
+
+  if (!rows.length) return;
+
+  try {
+    await window.dbClient
+      .from('game_saves')
+      .upsert(rows, { onConflict: 'user_id,game_id' });
+  } catch (err) {
+    console.warn('Nie udało się zsynchronizować zapisu gry z chmurą:', err);
+  }
+}
+
+async function syncCloudSavesFromSupabase(userId) {
+  if (!userId || !window.dbClient) return;
+  try {
+    const { data, error } = await window.dbClient
+      .from('game_saves')
+      .select('game_id, summary, state, updated_at')
+      .eq('user_id', userId);
+
+    if (error || !Array.isArray(data)) return;
+
+    for (const row of data) {
+      const gid = normalizeGameId(row.game_id);
+      const cloudTs = new Date(row.updated_at).getTime() || 0;
+      const localEntry = savedSessionsMap[gid];
+
+      if (!localEntry || cloudTs > (localEntry.updatedAt || 0)) {
+        const merged = {
+          gameId: gid,
+          summary: row.summary || 'Zapisana sesja',
+          state: row.state,
+          updatedAt: cloudTs
+        };
+        savedSessionsMap[gid] = merged;
+        try {
+          localStorage.setItem(LOCAL_SAVE_PREFIX + gid, JSON.stringify(merged));
+        } catch (_) {}
+      }
+    }
+    renderActiveDashboardView();
+  } catch (_) {}
+}
+
+async function maybeRunPeriodicSupabaseCleanup() {
+  if (!isLoggedIn || !window.dbClient) return;
+  const last = Number(localStorage.getItem(CLEANUP_TS_KEY) || 0);
+  if (Date.now() - last < 12 * 3600 * 1000) return; // maksymalnie raz na 12h na przeglądarkę
+  localStorage.setItem(CLEANUP_TS_KEY, String(Date.now()));
+  try {
+    await window.dbClient.rpc('cleanup_stale_hub_sessions');
+  } catch (_) {}
+}
+
+// Automatyczne przechwycenie i przywrócenie sesji dla gier solo/bot w iframe (np. Pasjans, Remik, Kierki, Tysiąc)
+function captureIframeGameStateBeforeClose() {
+  if (!gameIframe || !currentActiveGameId) return;
+  try {
+    const win = gameIframe.contentWindow;
+    if (!win || gameIframe.src === 'about:blank') return;
+
+    // 1. Pasjans (zmienne G, mode, klondikeDraw, klondikeScoring, spiderSuits, timerSec)
+    if (currentActiveGameId === 'solitaire' && win.G) {
+      if (win.G.won) {
+        window.clearHubSession('solitaire');
+      } else if (win.G.moves > 0) {
+        const modeNames = { klondike: 'Klondike', spider: 'Pająk', freecell: 'FreeCell', tripeaks: 'TriPeaks' };
+        const label = `${modeNames[win.mode] || 'Pasjans'} • ${win.G.moves} ruchów`;
+        window.saveHubSession('solitaire', label, {
+          mode: win.mode,
+          klondikeDraw: win.klondikeDraw,
+          klondikeScoring: win.klondikeScoring,
+          spiderSuits: win.spiderSuits,
+          timerSec: win.timerSec || 0,
+          G: win.G
+        });
+      }
+      return;
+    }
+
+    // 2. Gry karciane z botem (Remibrydż, Tysiąc, Kierki) — zapisujemy TYLKO mecze z botami, nie pokoje online
+    if (['rummy', 'tysiac', 'hearts'].includes(currentActiveGameId) && win.G && win.matchMode === 'bot') {
+      if (win.G.phase === 'match_end') {
+        window.clearHubSession(currentActiveGameId);
+      } else {
+        const myScore = win.G.players?.[0]?.score ?? 0;
+        const summary = `Rozdanie #${win.G.roundNo || 1} • Wynik: ${myScore} pkt`;
+        window.saveHubSession(currentActiveGameId, summary, {
+          matchMode: 'bot',
+          G: win.G
+        });
+      }
+    }
+  } catch (_) {}
+}
+
+function tryRestoreIframeGameStateOnLoad() {
+  if (!gameIframe || !currentActiveGameId || pendingJoinRoomCode) return;
+  const saved = window.loadHubSession(currentActiveGameId);
+  if (!saved || !saved.state) return;
+
+  try {
+    const win = gameIframe.contentWindow;
+    if (!win) return;
+
+    // Auto-wznowienie Pasjansa
+    if (currentActiveGameId === 'solitaire' && saved.state.G && typeof win.render === 'function') {
+      win.mode = saved.state.mode || 'klondike';
+      if (saved.state.klondikeDraw) win.klondikeDraw = saved.state.klondikeDraw;
+      if (saved.state.klondikeScoring) win.klondikeScoring = saved.state.klondikeScoring;
+      if (saved.state.spiderSuits) win.spiderSuits = saved.state.spiderSuits;
+      win.timerSec = saved.state.timerSec || 0;
+      win.G = JSON.parse(JSON.stringify(saved.state.G));
+
+      ['klondike', 'spider', 'freecell', 'tripeaks'].forEach(m => {
+        win.document.getElementById(`m-${m}`)?.classList.toggle('active', m === win.mode);
+      });
+      if (typeof win.renderVariantControls === 'function') win.renderVariantControls();
+      if (typeof win.setMsg === 'function') {
+        win.setMsg('💾 Wznowiono Twoją ostatnią sesję Pasjansa! (Kliknij „Nowe rozdanie”, aby zacząć od nowa).');
+      }
+      win.render();
+      return;
+    }
+
+    // Wstrzyknięcie wygodnego przycisku "▶ Wznów zapisany mecz z botami" do Menu w Remiku, Tysiącu i Kierkach
+    if (['rummy', 'tysiac', 'hearts'].includes(currentActiveGameId) && saved.state.G) {
+      const doc = win.document;
+      const firstPanel = doc?.querySelector('#view-menu .panel');
+      if (firstPanel && !doc.getElementById('hub-resume-bot-btn')) {
+        const resumeBtn = doc.createElement('button');
+        resumeBtn.id = 'hub-resume-bot-btn';
+        resumeBtn.type = 'button';
+        resumeBtn.className = 'btn gold full';
+        resumeBtn.style.marginBottom = '10px';
+        resumeBtn.innerHTML = `💾 Wznów zapisany mecz (${escapeHtmlHub(saved.summary)})`;
+        resumeBtn.addEventListener('click', () => {
+          win.matchMode = 'bot';
+          win.isHost = true;
+          win.mySeat = 0;
+          win.G = JSON.parse(JSON.stringify(saved.state.G));
+          if (typeof win.switchView === 'function') win.switchView('view-game');
+          if (typeof win.render === 'function') win.render();
+          if (typeof win.scheduleHostActions === 'function') win.scheduleHostActions();
+          if (typeof win.scheduleHostBot === 'function') win.scheduleHostBot();
+        });
+        const primaryBtn = firstPanel.querySelector('button.full');
+        if (primaryBtn) {
+          primaryBtn.insertAdjacentElement('beforebegin', resumeBtn);
+        } else {
+          firstPanel.appendChild(resumeBtn);
+        }
+      }
+    }
+  } catch (_) {}
+}
+
+// =========================================================
+// 1. INICJALIZACJA PORTALU
+// =========================================================
 async function initHub() {
+  injectHubEnhancementStyles();
+  loadLocalSavedSessions();
   initTheme();
   initCli();
+  ensureViewModeButtonInTopbar();
   ensureLayoutButtonInTopbar();
   ensureOnlineCounterPill();
   loadGuestPrefs();
+
+  if (gameIframe) {
+    gameIframe.addEventListener('load', () => {
+      syncIframeTheme();
+      tryRestoreIframeGameStateOnLoad();
+    });
+  }
+
+  window.addEventListener('beforeunload', () => {
+    captureIframeGameStateBeforeClose();
+    flushDirtySavesToSupabase();
+  });
+
   await Promise.all([loadGames(), loadNews()]);
   attachSpotlightEffect();
+}
+
+function ensureViewModeButtonInTopbar() {
+  const topbarWidgets = document.querySelector('.topbar-widgets');
+  if (!topbarWidgets || document.getElementById('btn-switch-view')) return;
+
+  const btn = document.createElement('button');
+  btn.id = 'btn-switch-view';
+  btn.type = 'button';
+  btn.className = 'btn-view-switch';
+  btn.addEventListener('click', () => {
+    setHubViewMode(hubViewMode === 'bento' ? 'deck' : 'bento');
+  });
+
+  topbarWidgets.insertBefore(btn, topbarWidgets.firstChild);
+  updateViewModeButtonLabel();
+}
+
+function updateViewModeButtonLabel() {
+  const btn = document.getElementById('btn-switch-view');
+  if (!btn) return;
+  btn.textContent = hubViewMode === 'bento' ? '🎛️ Widok: Ikony' : '⊞ Widok: Kafelki Bento';
+  btn.title = hubViewMode === 'bento'
+    ? 'Przełącz na kompaktowy ekran z ikonami i paskiem Wznów grę'
+    : 'Wróć do klasycznej siatki opisowej Bento Grid';
+
+  const layoutBtn = document.getElementById('btn-toggle-layout');
+  if (layoutBtn) {
+    layoutBtn.style.display = hubViewMode === 'bento' ? 'inline-block' : 'none';
+  }
+}
+
+function setHubViewMode(mode) {
+  hubViewMode = mode === 'deck' ? 'deck' : 'bento';
+  localStorage.setItem('andrew_hub_view_mode', hubViewMode);
+  if (hubViewMode === 'deck' && isLayoutEditMode) {
+    setLayoutEditMode(false);
+  }
+  updateViewModeButtonLabel();
+  renderActiveDashboardView();
 }
 
 function ensureLayoutButtonInTopbar() {
@@ -54,6 +847,7 @@ function ensureLayoutButtonInTopbar() {
   } else {
     topbarWidgets.insertBefore(btn, topbarWidgets.firstChild);
   }
+  updateViewModeButtonLabel();
 }
 
 function ensureOnlineCounterPill() {
@@ -261,6 +1055,9 @@ function setTheme(themeName) {
   if (cliBar && chosen === 'terminal') {
     cliBar.classList.remove('hidden');
   }
+
+  // Natychmiast zsynchronizuj skórkę w otwartej grze (iframe)
+  syncIframeTheme();
 }
 
 function initTheme() {
@@ -294,7 +1091,21 @@ function executeCliCommand(rawCmd) {
   const arg = parts.slice(1).join(' ').toLowerCase();
 
   if (cmd === 'help') {
-    cliPrint('Komendy:\n  ls                                       - lista gier i projektów\n  play <nazwa/id>                          - uruchom grę\n  lobby                                    - otwórz/zamknij lobby graczy online\n  theme <default|dark|light|terminal>      - zmień skórkę\n  filter <all|favorites|strategy|arcade>   - filtruj kafelki\n  winter / santa                           - tryb zimowy ⛄\n  close                                    - zamknij grę\n  clear                                    - wyczyść konsolę');
+    cliPrint('Komendy:\n  ls                                            - lista gier i projektów\n  play <nazwa/id>                               - uruchom grę\n  view <bento|deck>                             - przełącz widok kafelków / ikon\n  lobby                                         - otwórz/zamknij lobby graczy online\n  theme <default|dark|light|terminal>           - zmień skórkę (także wewnątrz gier)\n  filter <all|favorites|strategy|cards|arcade>  - filtruj gry\n  winter / santa                                - tryb zimowy ⛄\n  close                                         - zamknij grę (z zapisem sesji)\n  clear                                         - wyczyść konsolę');
+    return;
+  }
+
+  if (cmd === 'view') {
+    if (arg === 'deck' || arg === 'icons' || arg === 'ikony') {
+      setHubViewMode('deck');
+      cliPrint('Przełączono na Widok Ikon (Arcade Deck).');
+    } else if (arg === 'bento' || arg === 'grid') {
+      setHubViewMode('bento');
+      cliPrint('Przełączono na klasyczną siatkę Bento Grid.');
+    } else {
+      setHubViewMode(hubViewMode === 'bento' ? 'deck' : 'bento');
+      cliPrint(`Aktywny widok: ${hubViewMode}`);
+    }
     return;
   }
 
@@ -325,7 +1136,8 @@ function executeCliCommand(rawCmd) {
     }
     const list = loadedGamesCache.map(g => {
       const star = favoriteIds.includes(g.id) ? ' ★' : '';
-      return `  [${g.id}] ${g.title}${star} (${g.newTab ? 'nowa karta' : g.mode})`;
+      const hasSave = savedSessionsMap[normalizeGameId(g.id, g.url)] ? ' [💾 zapis]' : '';
+      return `  [${g.id}] ${g.title}${star}${hasSave} (${g.newTab ? 'nowa karta' : g.mode})`;
     }).join('\n');
     cliPrint('Moduły:\n' + list);
     return;
@@ -347,7 +1159,7 @@ function executeCliCommand(rawCmd) {
       btn.click();
       cliPrint(`Filtr: ${arg}`);
     } else {
-      cliPrint('Użycie: filter all | favorites | strategy | arcade | news');
+      cliPrint('Użycie: filter all | favorites | strategy | cards | arcade | news');
     }
     return;
   }
@@ -360,7 +1172,7 @@ function executeCliCommand(rawCmd) {
 
   if (cmd === 'play' || cmd === 'run' || cmd === 'open') {
     if (!arg) {
-      cliPrint('Podaj nazwę lub ID, np. "play evolve".');
+      cliPrint('Podaj nazwę lub ID, np. "play hanza" lub "play rummy".');
       return;
     }
     const found = loadedGamesCache.find(g =>
@@ -374,7 +1186,7 @@ function executeCliCommand(rawCmd) {
     }
     const isExternal = Boolean(found.newTab || found.mode === 'newtab' || /^https?:\/\//i.test(found.url));
     cliPrint(`Otwieranie: ${found.title}...`);
-    launchGame(found.title, found.url, found.mode, isExternal);
+    launchGame(found.title, found.url, found.mode, isExternal, found.id);
     return;
   }
 
@@ -401,7 +1213,38 @@ function initCli() {
   });
 }
 
-// 2. Dynamiczne renderowanie kafelków gier z data/games.json
+// =========================================================
+// 2. RENDEROWANIE GIER (BENTO GRID + NOWY WIDOK IKON LAUNCHPAD)
+// =========================================================
+function getGameIcon(game) {
+  if (game.icon) return game.icon;
+  const key = `${game.id} ${game.title}`.toLowerCase();
+  if (key.includes('quiz')) return '🧠';
+  if (key.includes('fabryka')) return '🏭';
+  if (key.includes('evolve')) return '🧬';
+  if (key.includes('gridland')) return '⚔️';
+  if (key.includes('towarowa')) return '🏢';
+  if (key.includes('pokój') || key.includes('dark-room')) return '🔥';
+  if (key.includes('paper') || key.includes('piłka')) return '⚽';
+  if (key.includes('hangman') || key.includes('wisielec')) return '🔤';
+  if (key.includes('statki')) return '🚢';
+  if (key.includes('krzyżyk') || key.includes('tic')) return '❌';
+  if (key.includes('snake') || key.includes('wąż')) return '🐍';
+  if (key.includes('memory') || key.includes('pamięci')) return '🧩';
+  if (key.includes('space')) return '🚀';
+  if (key.includes('kalambury')) return '🎨';
+  if (key.includes('breaker')) return '🧱';
+  if (key.includes('maze')) return '🌀';
+  if (key.includes('checker') || key.includes('warcaby')) return '⚫';
+  if (key.includes('hanza')) return '⚓';
+  if (key.includes('blackjack')) return '🎰';
+  if (key.includes('solitaire') || key.includes('pasjans')) return '♠️';
+  if (key.includes('tysiac') || key.includes('tysiąc')) return '👑';
+  if (key.includes('hearts') || key.includes('kierki')) return '♥️';
+  if (key.includes('rummy') || key.includes('remi')) return '🃏';
+  return '🎮';
+}
+
 async function loadGames() {
   try {
     const res = await fetch('./data/games.json?t=' + Date.now());
@@ -527,6 +1370,10 @@ async function renderGamesGrid() {
 
   orderedGames.forEach((game, index) => {
     const isFav = favoriteIds.includes(game.id);
+    const normId = normalizeGameId(game.id, game.url);
+    const savedSession = savedSessionsMap[normId];
+    const icon = getGameIcon(game);
+
     const article = document.createElement('article');
     const spotlightClass = game.spotlight ? `is-spotlight spotlight-${game.spotlight}` : '';
     article.className = `bento-item ${game.span || 'span-1x1'} ${game.featured ? 'card-featured' : ''} ${spotlightClass}`.trim();
@@ -539,28 +1386,34 @@ async function renderGamesGrid() {
     const modeLabel = isExternalNewTab ? 'Nowa Karta ↗' : (game.mode === 'fullscreen' ? 'Pełny Ekran' : 'Widok z Menu');
     const safeTitle = String(game.title || '').replace(/'/g, "\\'");
     const safeUrl = String(game.url || '').replace(/'/g, "\\'");
+    const safeId = String(game.id || '').replace(/'/g, "\\'");
+
+    const launchLabel = savedSession
+      ? `▶ Wznów (${escapeHtmlHub(savedSession.summary)})`
+      : (isExternalNewTab ? 'Otwórz ↗' : 'Graj');
+
     const btnHtml = game.featured
-      ? `<button class="btn-launch" onclick="launchGame('${safeTitle}', '${safeUrl}', '${game.mode}', ${isExternalNewTab})">Uruchom ${game.title} ${isExternalNewTab ? '↗' : '→'}</button>`
-      : `<button class="btn-launch-sm" onclick="launchGame('${safeTitle}', '${safeUrl}', '${game.mode}', ${isExternalNewTab})">${isExternalNewTab ? 'Otwórz ↗' : 'Graj'}</button>`;
+      ? `<button class="btn-launch" onclick="launchGame('${safeTitle}', '${safeUrl}', '${game.mode}', ${isExternalNewTab}, '${safeId}')">${icon} Uruchom ${escapeHtmlHub(game.title)} ${isExternalNewTab ? '↗' : '→'}</button>`
+      : `<button class="btn-launch-sm" onclick="launchGame('${safeTitle}', '${safeUrl}', '${game.mode}', ${isExternalNewTab}, '${safeId}')">${launchLabel}</button>`;
 
     article.innerHTML = `
       <div class="card-glow"></div>
       <div class="card-top">
-        <span class="tag tag-${game.tagColor || 'cyan'}">${game.tag || 'Gra'}</span>
+        <span class="tag tag-${game.tagColor || 'cyan'}">${icon} ${escapeHtmlHub(game.tag || 'Gra')}</span>
         <div class="card-top-right">
-          <span class="tag tag-outline">${modeLabel}</span>
-          <button type="button" class="btn-fav ${isFav ? 'is-fav' : ''}" title="${isFav ? 'Usuń z ulubionych' : 'Dodaj do ulubionych'}" onclick="toggleFavoriteGame(event, '${game.id}')">${isFav ? '★' : '☆'}</button>
+          ${savedSession ? '<span class="save-pill-indicator" title="Masz zapisaną sesję tej gry">💾 Zapis</span>' : `<span class="tag tag-outline">${modeLabel}</span>`}
+          <button type="button" class="btn-fav ${isFav ? 'is-fav' : ''}" title="${isFav ? 'Usuń z ulubionych' : 'Dodaj do ulubionych'}" onclick="toggleFavoriteGame(event, '${safeId}')">${isFav ? '★' : '☆'}</button>
         </div>
       </div>
       <div class="card-body">
-        <h3>${game.title}</h3>
-        <p>${game.description || ''}</p>
+        <h3>${escapeHtmlHub(game.title)}</h3>
+        <p>${escapeHtmlHub(game.description || '')}</p>
       </div>
       <div class="card-actions">
         ${btnHtml}
         <div class="reorder-controls">
-          <button type="button" class="btn-move-card" title="Przesuń wcześniej" onclick="moveGameCard('${game.id}', -1)">◀</button>
-          <button type="button" class="btn-move-card" title="Przesuń dalej" onclick="moveGameCard('${game.id}', 1)">▶</button>
+          <button type="button" class="btn-move-card" title="Przesuń wcześniej" onclick="moveGameCard('${safeId}', -1)">◀</button>
+          <button type="button" class="btn-move-card" title="Przesuń dalej" onclick="moveGameCard('${safeId}', 1)">▶</button>
         </div>
       </div>
     `;
@@ -572,7 +1425,174 @@ async function renderGamesGrid() {
     }
   });
 
-  applyCurrentFilter();
+  renderActiveDashboardView();
+}
+
+function renderDeckLauncherView() {
+  let deckEl = document.getElementById('deck-dashboard');
+  if (!deckEl && dashboard && dashboard.parentNode) {
+    deckEl = document.createElement('section');
+    deckEl.id = 'deck-dashboard';
+    deckEl.className = 'deck-view hidden';
+    dashboard.parentNode.insertBefore(deckEl, dashboard);
+  }
+  if (!deckEl) return;
+
+  const ordered = getOrderedGames();
+  const q = deckSearchQuery.trim().toLowerCase();
+
+  const filtered = ordered.filter(g => {
+    if (activeFilter === 'favorites' && !favoriteIds.includes(g.id)) return false;
+    if (!['all', 'favorites', 'news'].includes(activeFilter) && g.category !== activeFilter) return false;
+    if (q) {
+      const hay = `${g.title} ${g.tag || ''} ${g.description || ''} ${g.id}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  // Półka "Wznów sesję / Ostatnio grane"
+  const resumeCandidates = [];
+  const addedNorm = new Set();
+
+  // Najpierw gry z aktywnym zapisem stanu
+  for (const g of ordered) {
+    const nid = normalizeGameId(g.id, g.url);
+    if (savedSessionsMap[nid] && !addedNorm.has(nid)) {
+      resumeCandidates.push({ game: g, save: savedSessionsMap[nid] });
+      addedNorm.add(nid);
+    }
+  }
+  // Potem ostatnio uruchamiane gry (do 4 pozycji łącznie)
+  for (const rid of recentGameIds) {
+    if (resumeCandidates.length >= 4) break;
+    const g = ordered.find(x => normalizeGameId(x.id, x.url) === rid);
+    if (g && !addedNorm.has(rid)) {
+      resumeCandidates.push({ game: g, save: null });
+      addedNorm.add(rid);
+    }
+  }
+
+  const resumeSectionHtml = (!q && activeFilter === 'all' && resumeCandidates.length > 0) ? `
+    <div>
+      <div class="deck-section-title">⏱️ Wznów sesję & Ostatnio grane</div>
+      <div class="resume-strip">
+        ${resumeCandidates.slice(0, 4).map(({ game, save }) => {
+          const isExt = Boolean(game.newTab || game.mode === 'newtab' || /^https?:\/\//i.test(game.url));
+          const safeTitle = String(game.title || '').replace(/'/g, "\\'");
+          const safeUrl = String(game.url || '').replace(/'/g, "\\'");
+          const safeId = String(game.id || '').replace(/'/g, "\\'");
+          const subTxt = save ? `💾 ${escapeHtmlHub(save.summary)}` : `Ostatnio grane • Kliknij, aby otworzyć`;
+          return `
+            <div class="resume-card" onclick="launchGame('${safeTitle}', '${safeUrl}', '${game.mode}', ${isExt}, '${safeId}')">
+              <div class="resume-icon">${getGameIcon(game)}</div>
+              <div class="resume-info">
+                <strong>${escapeHtmlHub(game.title)}</strong>
+                <span>${subTxt}</span>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  ` : '';
+
+  const tilesHtml = filtered.map(game => {
+    const isFav = favoriteIds.includes(game.id);
+    const nid = normalizeGameId(game.id, game.url);
+    const hasSave = Boolean(savedSessionsMap[nid]);
+    const isExt = Boolean(game.newTab || game.mode === 'newtab' || /^https?:\/\//i.test(game.url));
+    const isMulti = /multi|online|realtime|quiz/i.test(`${game.tag || ''} ${game.category || ''} ${game.description || ''}`) || ['tysiac', 'hearts', 'rummy'].includes(nid);
+
+    const safeTitle = String(game.title || '').replace(/'/g, "\\'");
+    const safeUrl = String(game.url || '').replace(/'/g, "\\'");
+    const safeId = String(game.id || '').replace(/'/g, "\\'");
+    const safeDesc = escapeHtmlHub(game.description || game.tag || '');
+
+    return `
+      <div class="lp-tile ${hasSave ? 'has-save' : ''}"
+           data-desc="${safeDesc}"
+           data-title="${escapeHtmlHub(game.title)}"
+           data-tag="${escapeHtmlHub(game.tag || 'Gra')}"
+           onmouseenter="previewDeckTile(this)"
+           onclick="launchGame('${safeTitle}', '${safeUrl}', '${game.mode}', ${isExt}, '${safeId}')">
+        <button type="button" class="lp-fav-btn ${isFav ? 'is-fav' : ''}" title="Ulubione" onclick="toggleFavoriteGame(event, '${safeId}')">${isFav ? '★' : '☆'}</button>
+        <div class="lp-badges">
+          ${hasSave ? '<span title="Zapisana rozgrywka">💾</span>' : ''}
+          ${isMulti ? '<span title="Obsługuje Multiplayer Online">🌐</span>' : ''}
+          ${isExt ? '<span title="Otwiera w nowej karcie">↗</span>' : ''}
+        </div>
+        <div class="lp-icon">${getGameIcon(game)}</div>
+        <div class="lp-title">${escapeHtmlHub(game.title)}</div>
+      </div>
+    `;
+  }).join('');
+
+  deckEl.innerHTML = `
+    <div class="deck-toolbar">
+      <input type="text" id="deck-search-input" class="deck-search" placeholder="🔍 Szukaj gry po nazwie lub kategorii..." value="${escapeHtmlHub(deckSearchQuery)}">
+      <span style="font-size:0.82rem;color:var(--text-secondary);">
+        Wyświetlono: <strong>${filtered.length}</strong> z ${ordered.length} modułów • 💾 = zapisana sesja • 🌐 = multiplayer
+      </span>
+    </div>
+    ${resumeSectionHtml}
+    <div>
+      <div class="deck-section-title">🎛️ Biblioteka gier</div>
+      <div class="launchpad-grid">
+        ${tilesHtml || '<p style="color:var(--text-secondary);grid-column:1/-1;">Brak gier pasujących do wyszukiwania.</p>'}
+      </div>
+    </div>
+    <div class="deck-inspector" id="deck-inspector">
+      <span>Najedź kursorem na dowolną ikonę powyżej, aby przeczytać opis gry.</span>
+    </div>
+  `;
+
+  const searchInput = document.getElementById('deck-search-input');
+  if (searchInput) {
+    searchInput.addEventListener('input', (e) => {
+      const pos = e.target.selectionStart;
+      deckSearchQuery = e.target.value;
+      renderDeckLauncherView();
+      const refreshed = document.getElementById('deck-search-input');
+      if (refreshed) {
+        refreshed.focus();
+        refreshed.setSelectionRange(pos, pos);
+      }
+    });
+  }
+}
+
+window.previewDeckTile = function(tileEl) {
+  const insp = document.getElementById('deck-inspector');
+  if (!insp || !tileEl) return;
+  const title = tileEl.dataset.title || '';
+  const tag = tileEl.dataset.tag || '';
+  const desc = tileEl.dataset.desc || '';
+  insp.innerHTML = `
+    <div><strong style="color:var(--text-primary);">${escapeHtmlHub(title)}</strong> <span class="tag tag-outline" style="margin-left:6px;">${escapeHtmlHub(tag)}</span> — ${escapeHtmlHub(desc)}</div>
+  `;
+};
+
+function renderActiveDashboardView() {
+  const isGameOpen = !gameRunner.classList.contains('hidden');
+  const deckEl = document.getElementById('deck-dashboard');
+
+  // Prasówka zawsze renderuje się w klasycznym kontenerze Bento
+  if (isGameOpen) {
+    dashboard.classList.add('hidden');
+    deckEl?.classList.add('hidden');
+    return;
+  }
+
+  if (hubViewMode === 'deck' && activeFilter !== 'news') {
+    dashboard.classList.add('hidden');
+    renderDeckLauncherView();
+    document.getElementById('deck-dashboard')?.classList.remove('hidden');
+  } else {
+    deckEl?.classList.add('hidden');
+    dashboard.classList.remove('hidden');
+    applyCurrentFilter();
+  }
 }
 
 function applyCurrentFilter() {
@@ -618,9 +1638,9 @@ async function loadNews() {
     if (secFeed && secItems.length) {
       secFeed.innerHTML = secItems.map(item => `
         <li>
-          <span class="source-badge ${item.badge || 'sec'}">${item.source || 'Info'}</span>
-          <a href="${item.link || '#'}" target="_blank" rel="noopener">${item.title || 'Bez tytułu'}</a>
-          <time>${item.date || ''}</time>
+          <span class="source-badge ${escapeHtmlHub(item.badge || 'sec')}">${escapeHtmlHub(item.source || 'Info')}</span>
+          <a href="${escapeHtmlHub(item.link || '#')}" target="_blank" rel="noopener">${escapeHtmlHub(item.title || 'Bez tytułu')}</a>
+          <time>${escapeHtmlHub(item.date || '')}</time>
         </li>
       `).join('');
     }
@@ -630,9 +1650,9 @@ async function loadNews() {
     if (itGamesFeed && itGamesItems.length) {
       itGamesFeed.innerHTML = itGamesItems.map(item => `
         <li>
-          <span class="source-badge ${item.badge || 'sec'}">${item.source || 'Info'}</span>
-          <a href="${item.link || '#'}" target="_blank" rel="noopener">${item.title || 'Bez tytułu'}</a>
-          <time>${item.date || ''}</time>
+          <span class="source-badge ${escapeHtmlHub(item.badge || 'sec')}">${escapeHtmlHub(item.source || 'Info')}</span>
+          <a href="${escapeHtmlHub(item.link || '#')}" target="_blank" rel="noopener">${escapeHtmlHub(item.title || 'Bez tytułu')}</a>
+          <time>${escapeHtmlHub(item.date || '')}</time>
         </li>
       `).join('');
     } else if (itGamesFeed) {
@@ -666,9 +1686,9 @@ function renderLeclercFeed() {
       <ul class="news-list">
         ${leclercItems.map(item => `
           <li>
-            <span class="source-badge ${item.badge || 'sec'}">${item.source || 'Info'}</span>
-            <a href="${item.link || '#'}" target="_blank" rel="noopener">${item.title || 'Bez tytułu'}</a>
-            <time>${item.date || ''}</time>
+            <span class="source-badge ${escapeHtmlHub(item.badge || 'sec')}">${escapeHtmlHub(item.source || 'Info')}</span>
+            <a href="${escapeHtmlHub(item.link || '#')}" target="_blank" rel="noopener">${escapeHtmlHub(item.title || 'Bez tytułu')}</a>
+            <time>${escapeHtmlHub(item.date || '')}</time>
           </li>
         `).join('')}
       </ul>
@@ -678,25 +1698,35 @@ function renderLeclercFeed() {
   }
 }
 
-// 4. Uruchamianie gier (zewnętrzne zawsze w nowej karcie, lokalne w ramce)
-function launchGame(title, url, mode = 'sidebar', newTab = false) {
+// 4. Uruchamianie gier (zewnętrzne w nowej karcie, lokalne w ramce z synchronizacją skórki i sesji)
+function launchGame(title, url, mode = 'sidebar', newTab = false, explicitGameId = '') {
+  // Jeśli w tle była otwarta inna gra lokalna, najpierw przechwyć jej stan
+  captureIframeGameStateBeforeClose();
+
+  const resolvedId = normalizeGameId(explicitGameId, url);
+  if (resolvedId) recordRecentGame(resolvedId);
+
   const isExternal = Boolean(newTab || mode === 'newtab' || /^https?:\/\//i.test(url));
   if (isExternal) {
     window.open(url, '_blank', 'noopener,noreferrer');
+    renderActiveDashboardView();
     return;
   }
 
   dashboard.classList.add('hidden');
+  document.getElementById('deck-dashboard')?.classList.add('hidden');
   gameRunner.classList.remove('hidden');
   activeGameTitle.textContent = title;
-  gameIframe.src = url;
 
+  currentActiveGameId = resolvedId;
   currentActiveGameTitle = title;
   currentActiveGameUrl = url;
   currentActiveRoomCode = '';
   currentRoomPhase = 'lobby';
   currentRoomIsFull = false;
   currentActivityStatus = `W grze: ${title}`;
+
+  gameIframe.src = url;
   ensureRunnerRoomBar();
   syncMyPresenceTrack();
 
@@ -754,11 +1784,14 @@ function triggerAutoJoinInIframe(roomCode) {
 }
 
 function closeGame() {
+  captureIframeGameStateBeforeClose();
+  flushDirtySavesToSupabase();
+
   gameIframe.src = 'about:blank';
   gameRunner.classList.add('hidden');
-  dashboard.classList.remove('hidden');
   appLayout.classList.remove('fullscreen-mode');
 
+  currentActiveGameId = '';
   currentActiveGameTitle = '';
   currentActiveGameUrl = '';
   currentActiveRoomCode = '';
@@ -766,6 +1799,8 @@ function closeGame() {
   currentRoomIsFull = false;
   pendingJoinRoomCode = '';
   currentActivityStatus = 'W hubie';
+
+  renderGamesGrid();
   syncMyPresenceTrack();
 }
 
@@ -780,8 +1815,11 @@ document.querySelectorAll('.nav-btn[data-filter]').forEach(btn => {
     btn.classList.add('active');
 
     activeFilter = btn.dataset.filter;
-    closeGame();
-    applyCurrentFilter();
+    if (!gameRunner.classList.contains('hidden')) {
+      closeGame();
+    } else {
+      renderActiveDashboardView();
+    }
   });
 });
 
@@ -820,6 +1858,7 @@ let isRegisterMode = false;
 
 btnAuth.addEventListener('click', async () => {
   if (isLoggedIn) {
+    await flushDirtySavesToSupabase();
     await window.dbClient.auth.signOut();
   } else {
     authModal.classList.remove('hidden');
@@ -849,10 +1888,10 @@ btnSubmitAuth.addEventListener('click', async () => {
     return;
   }
 
-  btnSubmitAuth.textContent = "Przetwarzanie...";
+  btnSubmitAuth.textContent = 'Przetwarzanie...';
 
   if (isRegisterMode) {
-    const { data, error } = await window.dbClient.auth.signUp({ email, password });
+    const { error } = await window.dbClient.auth.signUp({ email, password });
     if (error) {
       showAuthMsg('Błąd: ' + error.message, false);
     } else {
@@ -861,7 +1900,7 @@ btnSubmitAuth.addEventListener('click', async () => {
       authPassword.value = '';
     }
   } else {
-    const { data, error } = await window.dbClient.auth.signInWithPassword({ email, password });
+    const { error } = await window.dbClient.auth.signInWithPassword({ email, password });
     if (error) {
       showAuthMsg('Błąd logowania. Sprawdź dane lub zaloguj się przez Discorda.', false);
     } else {
@@ -895,7 +1934,11 @@ window.dbClient.auth.onAuthStateChange(async (event, session) => {
     btnAuth.textContent = 'Wyloguj';
     document.getElementById('lock-indicator').textContent = '🔓 Odblokowano';
     ensureEditNickButton();
-    await syncUserPrefsFromSupabase(currentUserId);
+    await Promise.all([
+      syncUserPrefsFromSupabase(currentUserId),
+      syncCloudSavesFromSupabase(currentUserId)
+    ]);
+    maybeRunPeriodicSupabaseCleanup();
     await connectOnlineLobby(true);
   } else {
     window.currentPlayerNick = 'Gracz';
@@ -930,10 +1973,13 @@ function attachSpotlightEffect() {
 // 8. Zegar
 // =========================================================
 function updateClock() {
-  document.getElementById('clock-widget').textContent = new Date().toLocaleTimeString('pl-PL', {
-    hour: '2-digit',
-    minute: '2-digit'
-  });
+  const el = document.getElementById('clock-widget');
+  if (el) {
+    el.textContent = new Date().toLocaleTimeString('pl-PL', {
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  }
 }
 setInterval(updateClock, 1000);
 updateClock();
@@ -950,11 +1996,12 @@ window.saveGameScore = async function(gameId, mode, result, score, meta = {}) {
       return { ok: false, reason: 'not_logged_in' };
     }
     const nick = window.currentPlayerNick || await loadOrCreatePlayerProfile(session);
+    const normalizedId = normalizeGameId(gameId);
 
     const { error } = await window.dbClient.from('game_results').insert([{
       user_id: session.user.id,
       nick,
-      game_id: gameId,
+      game_id: normalizedId,
       mode,
       result,
       score: Math.max(0, Math.round(Number(score) || 0)),
@@ -990,9 +2037,10 @@ function getInvitableGamesList() {
   const excludedIds = new Set([
     'leaderboard', 'feedback',
     'snake', 'space-impact', 'space_impact', 'memory',
-    'evolve', 'vallheru', 'kittens', 'dark-room', 'bitburner', '2048', 'minesweeper'
+    'evolve', 'vallheru', 'kittens', 'dark-room', 'bitburner', '2048', 'minesweeper',
+    'solitaire', 'blackjack', 'hanza', 'breaker', 'maze'
   ]);
-  const excludedTitlePattern = /(wąż|snake|space impact|pamięci|memory|evolve|vallheru|kittens|dark room|bitburner|2048|saper)/i;
+  const excludedTitlePattern = /(wąż|snake|space impact|pamięci|memory|evolve|vallheru|kittens|dark room|bitburner|2048|saper|pasjans|blackjack|hanzeatycki)/i;
 
   const localGames = loadedGamesCache.filter(g => {
     const isExternal = Boolean(g.newTab || g.mode === 'newtab' || /^https?:\/\//i.test(g.url));
@@ -1290,7 +2338,7 @@ window.sendGameInvite = async function(targetUserId) {
   });
 
   if (currentActiveGameUrl !== gameObj.url) {
-    launchGame(gameObj.title, gameObj.url, 'sidebar', false);
+    launchGame(gameObj.title, gameObj.url, 'sidebar', false, gameObj.id);
   }
 
   showHubToast(`Wysłano zaproszenie do gry <strong>${escapeHtmlHub(gameObj.title)}</strong>!`);
@@ -1339,7 +2387,7 @@ function showIncomingInviteToast(invite) {
       try { await navigator.clipboard.writeText(invite.roomCode); } catch (_) {}
     }
     pendingJoinRoomCode = invite.roomCode || '';
-    launchGame(invite.gameTitle, invite.gameUrl, 'sidebar', false);
+    launchGame(invite.gameTitle, invite.gameUrl, 'sidebar', false, invite.gameId || '');
     toast.remove();
   });
 
