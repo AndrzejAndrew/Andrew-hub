@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kierki // Andrew Hub</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #070d12;
+      --felt: radial-gradient(circle at 50% 38%, #144936, #082218 76%);
+      --panel: rgba(11, 20, 28, 0.94);
+      --border: rgba(255, 255, 255, 0.13);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #fbbf24;
+      --ok: #34d399;
+      --warn: #fb7185;
+      --accent: #38bdf8;
+      --purple: #c084fc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 14px; background: var(--bg); color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif; user-select: none;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 11px 16px;
+      margin-bottom: 12px;
+    }
+    h1 { margin: 0; font-size: 1.28rem; }
+    .sub { color: var(--muted); font-size: 0.81rem; }
+
+    .view-section { display: none; }
+    .view-section.active-view { display: block; }
+
+    .grid-2 {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px;
+    }
+    .panel {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px; box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+    }
+    .input-group { margin-bottom: 12px; }
+    .input-group label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; }
+    .input-control {
+      width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(0,0,0,0.45); color: var(--text); font-size: 0.92rem; outline: none;
+    }
+    .code-display {
+      font-size: 2.2rem; font-weight: 800; letter-spacing: 5px; color: var(--ok);
+      text-align: center; margin: 10px 0;
+    }
+    .seat-list {
+      display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 14px 0 18px;
+    }
+    .seat-pill {
+      padding: 9px 14px; border-radius: 11px; background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border); font-size: 0.86rem; font-weight: 600;
+    }
+
+    .btn {
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.16);
+      color: var(--text); padding: 8px 13px; border-radius: 9px; cursor: pointer;
+      font-weight: 600; font-size: 0.82rem; transition: all 0.12s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(56,189,248,0.16); }
+    .btn:disabled { opacity: 0.36; cursor: not-allowed; }
+    .btn.sm { padding: 5px 9px; font-size: 0.76rem; }
+    .btn.full { width: 100%; padding: 11px; font-size: 0.94rem; }
+    .btn.gold { background: rgba(251,191,36,0.18); border-color: rgba(251,191,36,0.5); color: var(--gold); }
+    .btn.ok { background: rgba(52,211,153,0.18); border-color: rgba(52,211,153,0.5); color: var(--ok); }
+    .btn.warn { background: rgba(251,113,133,0.16); border-color: rgba(251,113,133,0.45); color: #fecdd3; }
+
+    /* TABLICA WYNIKÓW (MNIEJ = LEPIEJ) */
+    .scoreboard {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin-bottom: 10px;
+    }
+    @media (max-width: 780px) { .scoreboard { grid-template-columns: repeat(2, 1fr); } }
+    .p-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 9px 13px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .p-card.turn { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(251,191,36,0.28); }
+    .p-name { font-weight: 700; font-size: 0.86rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .p-meta { font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
+    .p-pts { font-size: 1.15rem; font-weight: 800; color: var(--ok); text-align: right; }
+    .p-pts.danger { color: var(--warn); }
+    .badge {
+      display: inline-block; font-size: 0.68rem; padding: 1px 6px; border-radius: 99px;
+      background: rgba(255,255,255,0.1); color: #e2e8f0; font-weight: 700;
+    }
+    .badge.queen { background: rgba(192,132,252,0.24); color: #e9d5ff; border: 1px solid rgba(192,132,252,0.5); }
+
+    /* SAMOUCZEK */
+    .tutorial-bar {
+      display: none; margin-bottom: 10px; padding: 11px 15px; border-radius: 13px;
+      background: linear-gradient(90deg, rgba(251,191,36,0.18), rgba(56,189,248,0.12));
+      border: 1px solid rgba(251,191,36,0.55); align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .tutorial-bar.show { display: flex; }
+    .tut-hi {
+      outline: 2px solid var(--gold) !important;
+      box-shadow: 0 0 0 4px rgba(251,191,36,0.24) !important;
+      border-radius: 13px;
+    }
+
+    /* STÓŁ KARCIANY */
+    .table {
+      background: var(--felt); border: 2px solid rgba(255,255,255,0.14);
+      border-radius: 22px; padding: 18px; min-height: 500px;
+      box-shadow: inset 0 0 85px rgba(0,0,0,0.58), 0 18px 40px rgba(0,0,0,0.5);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    }
+    .table-top {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;
+    }
+    .info-pill {
+      background: rgba(0,0,0,0.38); border: 1px solid rgba(255,255,255,0.14);
+      padding: 8px 13px; border-radius: 12px; font-size: 0.83rem;
+    }
+    .opps-row { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+    .opp-seat {
+      background: rgba(0,0,0,0.26); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px; padding: 8px 12px; min-width: 155px; text-align: center;
+    }
+    .opp-seat.active { border-color: var(--gold); box-shadow: 0 0 14px rgba(251,191,36,0.3); }
+    .mini-backs { display: flex; justify-content: center; gap: 2px; margin-top: 5px; min-height: 24px; }
+    .mini-card {
+      width: 12px; height: 22px; border-radius: 3px;
+      background: repeating-linear-gradient(45deg, #1d4ed8, #1d4ed8 3px, #1e3a8a 3px, #1e3a8a 6px);
+      border: 1px solid #93c5fd;
+    }
+
+    .center-arena {
+      min-height: 185px; border-radius: 16px; background: rgba(0,0,0,0.22);
+      border: 1px dashed rgba(255,255,255,0.15); padding: 14px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    }
+    .trick-slots { display: flex; gap: 16px; align-items: center; justify-content: center; flex-wrap: wrap; }
+    .trick-item { text-align: center; }
+    .trick-who { font-size: 0.74rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+
+    .player-zone {
+      background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px; padding: 12px 14px;
+    }
+    .hand-head {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+      flex-wrap: wrap; gap: 8px; font-size: 0.84rem;
+    }
+    .hand-cards { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; min-height: 104px; }
+
+    .card {
+      width: 66px; height: 98px; border-radius: 9px; background: #f8fafc; color: #0f172a;
+      display: flex; flex-direction: column; justify-content: space-between; padding: 5px 6px;
+      font-weight: 800; font-size: 0.9rem; box-shadow: 0 6px 15px rgba(0,0,0,0.45);
+      border: 1px solid #cbd5e1; position: relative; transition: transform 0.12s, box-shadow 0.12s;
+    }
+    .card.red { color: #dc2626; }
+    .card.qs-danger {
+      background: linear-gradient(180deg, #faf5ff, #f3e8ff);
+      border-color: #a855f7; color: #581c87;
+    }
+    .card.playable {
+      cursor: pointer; outline: 2px solid rgba(52,211,153,0.85);
+      box-shadow: 0 6px 16px rgba(52,211,153,0.25);
+    }
+    .card.playable:hover { transform: translateY(-7px); box-shadow: 0 12px 24px rgba(52,211,153,0.4); }
+    .card.pass-pick {
+      transform: translateY(-10px);
+      outline: 3px solid var(--gold) !important;
+      box-shadow: 0 12px 24px rgba(251,191,36,0.45) !important;
+    }
+    .card.disabled-card { opacity: 0.48; cursor: not-allowed; }
+    .card .c-mid { text-align: center; font-size: 1.45rem; line-height: 1; }
+    .card .c-pen { font-size: 0.65rem; font-weight: 800; color: #dc2626; }
+
+    .status-bar {
+      margin-top: 10px; padding: 10px 14px; border-radius: 12px;
+      background: var(--panel); border: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      font-size: 0.84rem;
+    }
+
+    .backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(2,6,14,0.82);
+      z-index: 60; align-items: center; justify-content: center; padding: 16px;
+    }
+    .backdrop.show { display: flex; }
+    .modal {
+      background: #0d1624; border: 1px solid var(--border); border-radius: 16px;
+      max-width: 660px; width: 100%; padding: 20px; max-height: 88vh; overflow-y: auto;
+    }
+    .modal h4 { margin: 14px 0 6px; color: var(--accent); }
+    .modal ul { margin: 4px 0; padding-left: 18px; line-height: 1.58; color: #cbd5e1; font-size: 0.86rem; }
+    .rules-tbl { width: 100%; border-collapse: collapse; font-size: 0.83rem; margin: 8px 0; }
+    .rules-tbl th, .rules-tbl td { border: 1px solid rgba(255,255,255,0.12); padding: 6px 8px; text-align: left; }
+    .rules-tbl th { background: rgba(255,255,255,0.06); color: var(--gold); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <!-- PASEK GÓRNY -->
+  <div class="topbar">
+    <div>
+      <h1>♥️ Kierki (Hearts)</h1>
+      <div class="sub" id="auth-status">Łączenie z bazą...</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn gold" onclick="startTutorial()">📘 Samouczek</button>
+      <button class="btn" onclick="toggleRules(true)">❓ Zasady i poradnik</button>
+      <button class="btn" id="btn-leave" style="display:none;" onclick="leaveToMenu()">← Menu stołów</button>
+    </div>
+  </div>
+
+  <!-- SAMOUCZEK -->
+  <div class="tutorial-bar" id="tut-bar">
+    <div>
+      <strong id="tut-title">Samouczek</strong>
+      <div class="sub" id="tut-text" style="color:#e2e8f0;margin-top:2px;"></div>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button class="btn sm" onclick="stepTut(-1)">←</button>
+      <button class="btn sm ok" id="tut-next" onclick="stepTut(1)">Dalej →</button>
+      <button class="btn sm" onclick="closeTut()">Zamknij</button>
+    </div>
+  </div>
+
+  <!-- WIDOK 1: MENU -->
+  <div id="view-menu" class="view-section active-view">
+    <div class="grid-2">
+      <div class="panel">
+        <h2 style="margin-top:0;color:var(--ok);">🤖 Gra lokalna z Botami (4 graczy)</h2>
+        <p class="sub" style="margin-top:0;line-height:1.5;">
+          Unikaj brania lew z kierami (1 pkt) oraz Damy Pik (13 pkt) — albo zgarnij wszystkie 26 pkt i zestrzel Księżyc!
+        </p>
+        <div class="input-group">
+          <label for="bot-limit">Limit punktów końca meczu</label>
+          <select id="bot-limit" class="input-control">
+            <option value="50">Szybki mecz — do 50 pkt</option>
+            <option value="100" selected>Klasyczny mecz — do 100 pkt</option>
+          </select>
+        </div>
+        <button class="btn ok full" onclick="startLocalBotMatch()">Zagraj z 3 botami</button>
+      </div>
+
+      <div class="panel">
+        <h2 style="margin-top:0;color:var(--accent);">🌐 Stół Online (4 miejsca • Supabase)</h2>
+        <div class="input-group">
+          <label for="online-nick">Twój nick przy stole</label>
+          <input type="text" id="online-nick" class="input-control" placeholder="Twój nick">
+        </div>
+        <div class="input-group">
+          <label for="online-limit">Limit punktów (jako Host)</label>
+          <select id="online-limit" class="input-control">
+            <option value="50">Szybki mecz — do 50 pkt</option>
+            <option value="100" selected>Klasyczny mecz — do 100 pkt</option>
+          </select>
+        </div>
+        <button class="btn ok full" style="margin-bottom:12px;" onclick="createOnlineRoom()">Utwórz pokój Online</button>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="join-code" class="input-control" maxlength="5" placeholder="KOD POKOJU" style="text-transform:uppercase;text-align:center;font-weight:800;letter-spacing:2px;">
+          <button class="btn" onclick="joinOnlineRoom()">Dołącz</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WIDOK 2: POCZEKALNIA ONLINE -->
+  <div id="view-lobby" class="view-section">
+    <div class="panel" style="text-align:center;">
+      <h2 style="margin-top:0;">Poczekalnia stołu Kierek (4 graczy)</h2>
+      <p class="sub">Podaj kod znajomym — brakujące miejsca możesz też obsadzić botami:</p>
+      <div class="code-display" id="lobby-code">-----</div>
+      <div class="seat-list" id="lobby-seats"></div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn" id="btn-add-bot" onclick="lobbyAddBot()">🤖 Dodaj Bota na wolne krzesło</button>
+        <button class="btn ok" id="btn-start-online" onclick="hostStartOnlineMatch()">▶ Rozpocznij mecz</button>
+        <button class="btn warn" onclick="leaveToMenu()">Opuść pokój</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WIDOK 3: STÓŁ GRY -->
+  <div id="view-game" class="view-section">
+    <div class="scoreboard" id="zone-scores"></div>
+
+    <div class="table">
+      <div class="table-top">
+        <div class="info-pill" id="zone-rules-state">
+          <div>Rozdanie #<span id="lbl-round">1</span> • Przekazywanie: <strong id="lbl-pass" style="color:var(--gold);">W lewo</strong></div>
+          <div class="sub" id="lbl-broken">♥️ Kiery: jeszcze niezłamane</div>
+        </div>
+
+        <div class="opps-row" id="opps-row"></div>
+
+        <div class="info-pill" id="zone-round-pen" style="text-align:right;">
+          <div>Limit meczu: <strong id="lbl-limit">100 pkt</strong></div>
+          <div class="sub" id="lbl-my-pen">Twoje kary w tym rozdaniu: 0 pkt</div>
+        </div>
+      </div>
+
+      <div class="center-arena" id="zone-arena"></div>
+
+      <div class="player-zone" id="zone-hand">
+        <div class="hand-head">
+          <span>🧑 <strong id="my-seat-label">Twoja ręka</strong> <span class="sub" id="hand-sub">(zielona obwódka = dozwolona karta)</span></span>
+          <span class="sub" id="queen-warn"></span>
+        </div>
+        <div class="hand-cards" id="player-cards"></div>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <span id="status-msg">Rozpoczynamy Kierki!</span>
+      <span class="sub">Skróty: <code>1–9</code> wybierz kartę • <code>Spacja</code> zatwierdź przekazanie 3 kart</span>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ZASAD I PORADNIKA -->
+<div class="backdrop" id="rules-modal" onclick="if(event.target===this)toggleRules(false)">
+  <div class="modal">
+    <h3 style="margin-top:0;color:var(--gold);">♥️ Kierki — Zasady, punktacja i taktyka</h3>
+    <p class="sub" style="color:#cbd5e1;font-size:0.86rem;line-height:1.5;">
+      W Kierkach gra zawsze <strong>4 graczy</strong> pełną talią 52 kart (po 13 kart). <strong>Wygrywa osoba z najmniejszą liczbą punktów karnych</strong> w momencie, gdy którykolwiek gracz osiągnie limit meczu (100 lub 50 pkt).
+    </p>
+
+    <h4>1. Punkty karne i Strzał w Księżyc</h4>
+    <table class="rules-tbl">
+      <thead><tr><th>Karta w wygranej lewie</th><th>Punkty karne</th></tr></thead>
+      <tbody>
+        <tr><td>Każda karta w kolorze <strong>♥️ Kier</strong> (od 2♥️ do A♥️)</td><td><strong>+1 pkt</strong> (łącznie 13 pkt)</td></tr>
+        <tr><td><strong>♠️ Dama Pik (Q♠)</strong> — „Czarna Mańka”</td><td><strong>+13 pkt</strong></td></tr>
+        <tr><td>Wszystkie pozostałe karty (♣️ Trefl, ♦️ Karo, inne ♠️ Piki)</td><td><strong>0 pkt</strong></td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li><strong>🌙 Strzał w Księżyc (Shoot the Moon):</strong> jeśli w jednym rozdaniu zbierzesz <strong>wszystkie 13 kierów ORAZ Damę Pik (26 pkt)</strong>, zamiast punktów karnych otrzymujesz <strong>0 pkt</strong>, a każdy z trzech rywali dostaje po <strong>+26 pkt</strong>!</li>
+    </ul>
+
+    <h4>2. Cykl przekazywania 3 kart</h4>
+    <ul>
+      <li>Przed rozpoczęciem większości rozdań wybierasz ze swojej ręki <strong>3 karty</strong> i przekazujesz je innemu graczowi w cyklu: <strong>1. W lewo → 2. W prawo → 3. Naprzeciwko → 4. Bez przekazywania</strong>.</li>
+    </ul>
+
+    <h4>3. Przebieg lew i wyjątki (2♣ oraz łamanie kierów)</h4>
+    <ul>
+      <li><strong>Otwarcie z 2♣:</strong> pierwszą lewę zawsze rozpoczyna gracz posiadający <strong>Dwójkę Trefl (2♣)</strong>, kładąc ją na stół.</li>
+      <li><strong>Obowiązek dokładania do koloru:</strong> musisz dołożyć kartę w kolorze wyjścia. W Kierkach <strong>nie ma atutu ani obowiązku przebijania</strong> — lewę bierze najwyższa karta w kolorze wyjścia (<code>A &gt; K &gt; Q &gt; J &gt; 10 ... &gt; 2</code>).</li>
+      <li><strong>Ochrona 1. lewy:</strong> w pierwszej lewie (tej z 2♣) nie wolno zrzucić żadnego kiera ani Damy Pik (chyba że masz na ręce wyłącznie karty punktowe).</li>
+      <li><strong>Łamanie kierów:</strong> nie wolno wyjść do nowej lewy kierem, dopóki kier nie zostanie „złamany” (zrzucony przez kogoś, kto nie miał koloru wyjścia) albo gdy zostały Ci na ręce już same kiery.</li>
+    </ul>
+
+    <h4>4. Wskazówki taktyczne</h4>
+    <ul>
+      <li>Przy przekazywaniu kart pozbywaj się wysokich pików (<code>A♠, K♠</code> grożą złapaniem <code>Q♠</code>) albo „wyczyść” krótki kolor (np. karo/trefl), aby od drugiej lewy zrzucać rywalom punkty.</li>
+      <li>Jeśli posiadasz <code>Q♠</code> wraz z 3–4 niskimi pikami, często bezpieczniej ją zatrzymać i podrzucić przeciwnikowi wychodzącemu z <code>A♠/K♠</code>.</li>
+    </ul>
+
+    <div style="text-align:right;margin-top:12px;">
+      <button class="btn ok" onclick="toggleRules(false)">Rozumiem, do stołu!</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SUPABASE_URL = 'https://wtgibsqcxwkylhsfidgy.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_Xa3OHOsKSa0_ZTJiHRY45A_fpUfBgpp';
+  const dbClient = (window.parent && window.parent.dbClient) || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  const SUITS = ['♣', '♦', '♠', '♥'];
+  const RANKS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+  // Kierunki wymiany: 0 = lewo (+1), 1 = prawo (+3), 2 = naprzeciwko (+2), 3 = brak wymiany
+  const PASS_DIRS = [
+    { offset: 1, label: 'W lewo (→)' },
+    { offset: 3, label: 'W prawo (←)' },
+    { offset: 2, label: 'Naprzeciwko (↔)' },
+    { offset: 0, label: 'Bez przekazywania (•)' }
+  ];
+
+  const TUT_STEPS = [
+    { target: 'zone-scores', title: 'Krok 1/5 — Im mniej punktów, tym lepiej!', text: 'Każdy kier w wygranej lewie to +1 pkt karny, a Dama Pik (Q♠) to aż +13 pkt. Mecz kończy się po przekroczeniu limitu (100/50 pkt) — wygrywa najniższy wynik!' },
+    { target: 'zone-arena', title: 'Krok 2/5 — Przekazywanie 3 kart', text: 'Na starcie rozdania wybierasz 3 niebezpieczne karty do oddania sąsiadowi (w lewo, w prawo, naprzeciwko; co czwarte rozdanie bez wymiany).' },
+    { target: 'zone-rules-state', title: 'Krok 3/5 — Dwójka Trefl (2♣) i łamanie kierów', text: 'Pierwszą lewę otwiera posiadacz 2♣ (w 1. lewie nie wolno zrzucać punktów!). Wychodzić kierem można dopiero po „złamaniu kierów”.' },
+    { target: 'zone-hand', title: 'Krok 4/5 — Brak obowiązku przebijania', text: 'Trzeba dokładać do koloru, ale w przeciwieństwie do Tysiąca NIE musisz przebijać starszą kartą — często opłaca się położyć niższą, by nie wziąć lewy!' },
+    { target: 'zone-round-pen', title: 'Krok 5/5 — Strzał w Księżyc (26 pkt)', text: 'Zbierzesz w jednym rozdaniu wszystkie 13 kierów i Damę Pik? Dostajesz 0 pkt, a wszyscy trzej rywale otrzymują po +26 pkt!' }
+  ];
+
+  let currentUser = null;
+  let myNick = 'Gracz';
+
+  let matchMode = 'bot'; // 'bot' | 'online'
+  let roomRow = null;
+  let roomChannel = null;
+  let isHost = true;
+  let mySeat = 0;
+
+  let G = null;
+  let localPassPick = []; // lokalnie zaznaczone 3 karty przed wysłaniem
+  let botTimer = null;
+  let trickResolveTimer = null;
+  let tutIdx = -1;
+  let scoreRecordedForMatch = false;
+
+  function esc(s) {
+    return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function isRed(s) { return s === '♥' || s === '♦'; }
+  function cardPenalty(c) {
+    if (c.s === '♥') return 1;
+    if (c.s === '♠' && c.r === 'Q') return 13;
+    return 0;
+  }
+
+  function switchView(id) {
+    document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active-view'));
+    document.getElementById(id).classList.add('active-view');
+    document.getElementById('btn-leave').style.display = id === 'view-menu' ? 'none' : 'inline-block';
+  }
+
+  async function initAuth() {
+    const { data: { session } } = await dbClient.auth.getSession();
+    if (session && session.user) {
+      currentUser = session.user;
+      const pNick = window.parent?.currentPlayerNick;
+      const fallback = (currentUser.email || 'Gracz').split('@')[0];
+      myNick = (pNick && pNick !== 'Gracz') ? String(pNick).trim().slice(0, 22) : (fallback.charAt(0).toUpperCase() + fallback.slice(1));
+      document.getElementById('online-nick').value = myNick;
+      document.getElementById('auth-status').textContent = `Zalogowano jako: ${myNick} • Boty oraz Stoły Online 4-osobowe`;
+    } else {
+      document.getElementById('online-nick').value = 'Gracz';
+      document.getElementById('auth-status').textContent = 'Tryb lokalny • Zaloguj się w Hubie, aby grać Online';
+    }
+  }
+
+  function buildDeck52() {
+    const d = [];
+    let id = 1;
+    for (const s of SUITS) {
+      for (let i = 0; i < RANKS.length; i++) {
+        d.push({ id: id++, s, r: RANKS[i], pow: i });
+      }
+    }
+    for (let i = d.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [d[i], d[j]] = [d[j], d[i]];
+    }
+    return d;
+  }
+
+  function sortHand(cards) {
+    const sOrder = { '♣': 0, '♦': 1, '♠': 2, '♥': 3 };
+    return cards.sort((a, b) => (sOrder[a.s] - sOrder[b.s]) || (a.pow - b.pow));
+  }
+
+  // --- START Z BOTAMI ---
+  function startLocalBotMatch() {
+    clearTimers();
+    matchMode = 'bot';
+    isHost = true;
+    mySeat = 0;
+    scoreRecordedForMatch = false;
+    localPassPick = [];
+
+    const limit = parseInt(document.getElementById('bot-limit').value, 10) || 100;
+    const seats = [
+      { seat: 0, name: myNick || 'Ty', isBot: false, userId: currentUser?.id || 'local', score: 0 },
+      { seat: 1, name: 'Klara (Bot)', isBot: true, userId: 'bot-1', score: 0 },
+      { seat: 2, name: 'Wiktor (Bot)', isBot: true, userId: 'bot-2', score: 0 },
+      { seat: 3, name: 'Helena (Bot)', isBot: true, userId: 'bot-3', score: 0 }
+    ];
+
+    G = createFreshMatchState(seats, limit);
+    dealNewRoundInPlace(G);
+    switchView('view-game');
+    render();
+    scheduleHostActions();
+  }
+
+  // --- MULTIPLAYER ONLINE (card_rooms, game_type = 'hearts') ---
+  async function createOnlineRoom() {
+    if (!currentUser) return alert('Zaloguj się w Andrew-hub, aby utworzyć stół online.');
+    const limit = parseInt(document.getElementById('online-limit').value, 10) || 100;
+    myNick = (document.getElementById('online-nick').value || myNick).trim().slice(0, 22) || 'Gracz';
+    const code = Math.random().toString(36).substring(2, 7).toUpperCase();
+
+    const initialPlayers = [{ seat: 0, userId: currentUser.id, name: myNick, isBot: false, score: 0 }];
+
+    const { data, error } = await dbClient
+      .from('card_rooms')
+      .insert([{
+        game_type: 'hearts',
+        room_code: code,
+        host_id: currentUser.id,
+        status: 'waiting',
+        max_players: 4,
+        players: initialPlayers,
+        state: { targetLimit: limit }
+      }])
+      .select()
+      .single();
+
+    if (error) return alert('Błąd tworzenia pokoju: ' + error.message);
+
+    matchMode = 'online';
+    isHost = true;
+    mySeat = 0;
+    roomRow = data;
+    subscribeRoom(data.id);
+    renderLobby();
+    switchView('view-lobby');
+  }
+
+  async function joinOnlineRoom() {
+    if (!currentUser) return alert('Zaloguj się w Andrew-hub, aby dołączyć do pokoju.');
+    const code = document.getElementById('join-code').value.trim().toUpperCase();
+    if (!code) return alert('Podaj 5-literowy kod pokoju.');
+    myNick = (document.getElementById('online-nick').value || myNick).trim().slice(0, 22) || 'Gracz';
+
+    const { data: room, error } = await dbClient
+      .from('card_rooms')
+      .select('*')
+      .eq('room_code', code)
+      .eq('game_type', 'hearts')
+      .single();
+
+    if (error || !room) return alert('Nie znaleziono pokoju Kierek o podanym kodzie.');
+
+    let pls = Array.isArray(room.players) ? [...room.players] : [];
+    const existing = pls.find(p => p.userId === currentUser.id);
+
+    if (existing) {
+      mySeat = existing.seat;
+    } else {
+      if (room.status !== 'waiting') return alert('Gra przy tym stole już się rozpoczęła.');
+      if (pls.length >= 4) return alert('Wszystkie 4 krzesła przy tym stole są już zajęte.');
+      mySeat = pls.length;
+      pls.push({ seat: mySeat, userId: currentUser.id, name: myNick, isBot: false, score: 0 });
+      const { data: updated, error: uErr } = await dbClient
+        .from('card_rooms')
+        .update({ players: pls, updated_at: new Date().toISOString() })
+        .eq('id', room.id)
+        .select()
+        .single();
+      if (uErr) return alert('Błąd dołączania: ' + uErr.message);
+      roomRow = updated;
+    }
+
+    matchMode = 'online';
+    roomRow = roomRow || room;
+    isHost = (roomRow.host_id === currentUser.id);
+    subscribeRoom(room.id);
+
+    if (roomRow.status === 'playing' && roomRow.state && roomRow.state.players) {
+      G = roomRow.state;
+      switchView('view-game');
+      render();
+    } else {
+      renderLobby();
+      switchView('view-lobby');
+    }
+  }
+
+  function subscribeRoom(id) {
+    if (roomChannel) dbClient.removeChannel(roomChannel);
+    roomChannel = dbClient.channel('hearts-room-' + id)
+      .on('postgres_changes', {
+        event: 'UPDATE', schema: 'public', table: 'card_rooms', filter: `id=eq.${id}`
+      }, payload => {
+        roomRow = payload.new;
+        isHost = (currentUser && roomRow.host_id === currentUser.id);
+        const me = (roomRow.players || []).find(p => p.userId === currentUser?.id);
+        if (me) mySeat = me.seat;
+
+        if (roomRow.status === 'waiting') {
+          renderLobby();
+          switchView('view-lobby');
+        } else if (roomRow.state && roomRow.state.players) {
+          G = roomRow.state;
+          if (G.phase !== 'passing') localPassPick = [];
+          switchView('view-game');
+          render();
+          checkAndRecordMatchEnd();
+          scheduleHostActions();
+        }
+      })
+      .subscribe();
+  }
+
+  async function lobbyAddBot() {
+    if (!isHost || !roomRow) return;
+    const pls = [...(roomRow.players || [])];
+    if (pls.length >= 4) return;
+    const botNames = ['Klara (Bot)', 'Wiktor (Bot)', 'Helena (Bot)'];
+    const seatNo = pls.length;
+    pls.push({
+      seat: seatNo,
+      userId: `bot-${seatNo}-${Date.now()}`,
+      name: botNames[(seatNo - 1) % botNames.length],
+      isBot: true,
+      score: 0
+    });
+    const { data } = await dbClient
+      .from('card_rooms')
+      .update({ players: pls, updated_at: new Date().toISOString() })
+      .eq('id', roomRow.id)
+      .select()
+      .single();
+    if (data) { roomRow = data; renderLobby(); }
+  }
+
+  async function hostStartOnlineMatch() {
+    if (!isHost || !roomRow) return;
+    const pls = [...(roomRow.players || [])];
+    if (pls.length < 4) return alert('Kierki wymagają 4 graczy — poczekaj na znajomych albo dodaj Boty.');
+    scoreRecordedForMatch = false;
+    localPassPick = [];
+    const limit = roomRow.state?.targetLimit || 100;
+    const st = createFreshMatchState(pls, limit);
+    dealNewRoundInPlace(st);
+
+    await dbClient.from('card_rooms').update({
+      status: 'playing',
+      state: st,
+      updated_at: new Date().toISOString()
+    }).eq('id', roomRow.id);
+  }
+
+  function renderLobby() {
+    if (!roomRow) return;
+    document.getElementById('lobby-code').textContent = roomRow.room_code;
+    const pls = roomRow.players || [];
+    let html = '';
+    for (let i = 0; i < 4; i++) {
+      const p = pls[i];
+      html += p
+        ? `<div class="seat-pill" style="border-color:var(--ok);">${p.isBot ? '🤖' : '🧑'} Miejsce #${i + 1}: ${esc(p.name)}</div>`
+        : `<div class="seat-pill" style="color:var(--muted);">⏳ Miejsce #${i + 1}: Wolne...</div>`;
+    }
+    document.getElementById('lobby-seats').innerHTML = html;
+    document.getElementById('btn-add-bot').style.display = (isHost && pls.length < 4) ? 'inline-block' : 'none';
+    document.getElementById('btn-start-online').style.display = isHost ? 'inline-block' : 'none';
+    document.getElementById('btn-start-online').disabled = pls.length < 4;
+  }
+
+  async function pushState() {
+    if (matchMode === 'online' && roomRow) {
+      await dbClient.from('card_rooms').update({
+        state: G,
+        status: G.phase === 'match_end' ? 'finished' : 'playing',
+        updated_at: new Date().toISOString()
+      }).eq('id', roomRow.id);
+    } else {
+      render();
+      checkAndRecordMatchEnd();
+      scheduleHostActions();
+    }
+  }
+
+  function leaveToMenu() {
+    clearTimers();
+    if (roomChannel) { dbClient.removeChannel(roomChannel); roomChannel = null; }
+    roomRow = null;
+    G = null;
+    localPassPick = [];
+    switchView('view-menu');
+  }
+
+  function clearTimers() {
+    if (botTimer) { clearTimeout(botTimer); botTimer = null; }
+    if (trickResolveTimer) { clearTimeout(trickResolveTimer); trickResolveTimer = null; }
+  }
+
+  // --- LOGIKA KIEREK ---
+  function createFreshMatchState(seats, targetLimit) {
+    return {
+      targetLimit: targetLimit || 100,
+      roundNo: 1,
+      players: seats.map((p, idx) => ({
+        seat: idx,
+        userId: p.userId,
+        name: p.name,
+        isBot: !!p.isBot,
+        score: p.score || 0
+      })),
+      statusText: 'Rozdajemy karty!'
+    };
+  }
+
+  function findTwoOfClubsSeat(hands) {
+    for (let s = 0; s < 4; s++) {
+      if (hands[s].some(c => c.s === '♣' && c.r === '2')) return s;
+    }
+    return 0;
+  }
+
+  function dealNewRoundInPlace(st) {
+    localPassPick = [];
+    const deck = buildDeck52();
+    const hands = { 0: [], 1: [], 2: [], 3: [] };
+    for (let i = 0; i < 52; i++) hands[i % 4].push(deck[i]);
+    for (let s = 0; s < 4; s++) sortHand(hands[s]);
+
+    const passInfo = PASS_DIRS[(st.roundNo - 1) % 4];
+    st.hands = hands;
+    st.passOffset = passInfo.offset;
+    st.passLabel = passInfo.label;
+    st.passSelections = {}; // seat -> [cardId, cardId, cardId]
+    st.heartsBroken = false;
+    st.trickNo = 1;
+    st.trick = [];
+    st.leadSuit = null;
+    st.roundPen = { 0: 0, 1: 0, 2: 0, 3: 0 };
+    st.tookQueen = { 0: false, 1: false, 2: false, 3: false };
+    st.summaryHtml = '';
+    st.winnerSeat = null;
+
+    // Boty od razu przygotowują swoje 3 karty do przekazania
+    if (passInfo.offset !== 0) {
+      st.phase = 'passing';
+      for (const p of st.players) {
+        if (p.isBot) st.passSelections[p.seat] = chooseBotPassIds(hands[p.seat]);
+      }
+      st.turnSeat = null;
+      st.statusText = `Rozdanie #${st.roundNo}. Wybierz 3 karty do przekazania: ${passInfo.label}.`;
+    } else {
+      st.phase = 'trick';
+      st.turnSeat = findTwoOfClubsSeat(hands);
+      st.statusText = `Rozdanie #${st.roundNo} (bez przekazywania). Zaczyna ${st.players[st.turnSeat].name} od Dwójki Trefl (2♣).`;
+    }
+  }
+
+  function chooseBotPassIds(hand) {
+    // Bot chętnie oddaje Q♠/K♠/A♠ oraz wysokie kiery i pojedyncze wysokie karty z krótkich kolorów
+    const scored = hand.map(c => {
+      let danger = c.pow;
+      if (c.s === '♠' && c.r === 'Q') {
+        const spadeCount = hand.filter(x => x.s === '♠').length;
+        danger = spadeCount <= 3 ? 100 : 28;
+      } else if (c.s === '♠' && (c.r === 'A' || c.r === 'K')) {
+        danger = 85 + c.pow;
+      } else if (c.s === '♥' && c.pow >= 9) {
+        danger = 65 + c.pow;
+      }
+      return { id: c.id, danger };
+    }).sort((a, b) => b.danger - a.danger);
+    return scored.slice(0, 3).map(x => x.id);
+  }
+
+  function togglePassCard(cardId) {
+    if (!G || G.phase !== 'passing' || G.passSelections[mySeat]) return;
+    const idx = localPassPick.indexOf(cardId);
+    if (idx !== -1) {
+      localPassPick.splice(idx, 1);
+    } else if (localPassPick.length < 3) {
+      localPassPick.push(cardId);
+    }
+    render();
+  }
+
+  async function submitMyPass() {
+    if (!G || G.phase !== 'passing' || localPassPick.length !== 3) return;
+    if (G.passSelections[mySeat]) return;
+
+    // W online pobierz najświeższy stan z bazy przed scaleniem passSelections, aby nie nadpisać wyboru innego gracza
+    if (matchMode === 'online' && roomRow) {
+      const { data: fresh } = await dbClient.from('card_rooms').select('state').eq('id', roomRow.id).single();
+      if (fresh && fresh.state && fresh.state.passSelections) {
+        G = fresh.state;
+      }
+    }
+
+    G.passSelections[mySeat] = [...localPassPick];
+
+    const allReady = [0, 1, 2, 3].every(s => Array.isArray(G.passSelections[s]) && G.passSelections[s].length === 3);
+    if (allReady) {
+      applyAllPassesInPlace();
+    } else {
+      G.statusText = `${G.players[mySeat].name} zatwierdził 3 karty. Oczekiwanie na pozostałych graczy...`;
+    }
+    await pushState();
+  }
+
+  function applyAllPassesInPlace() {
+    const incoming = { 0: [], 1: [], 2: [], 3: [] };
+    for (let s = 0; s < 4; s++) {
+      const ids = new Set(G.passSelections[s]);
+      const dest = (s + G.passOffset) % 4;
+      const give = G.hands[s].filter(c => ids.has(c.id));
+      G.hands[s] = G.hands[s].filter(c => !ids.has(c.id));
+      incoming[dest].push(...give);
+    }
+    for (let s = 0; s < 4; s++) {
+      G.hands[s].push(...incoming[s]);
+      sortHand(G.hands[s]);
+    }
+    localPassPick = [];
+    G.phase = 'trick';
+    G.turnSeat = findTwoOfClubsSeat(G.hands);
+    G.statusText = `Karty wymienione! Pierwszą lewę otwiera ${G.players[G.turnSeat].name} od Dwójki Trefl (2♣).`;
+  }
+
+  // --- LEGALNE RUCHY W KIERKACH ---
+  function getLegalCards(seat) {
+    const hand = G.hands[seat] || [];
+    if (!hand.length) return [];
+
+    // 1. Pierwsze wyjście w 1. lewie: obowiązkowo 2♣
+    if (G.trickNo === 1 && G.trick.length === 0) {
+      const c2 = hand.filter(c => c.s === '♣' && c.r === '2');
+      return c2.length ? c2 : hand;
+    }
+
+    // 2. Wyjście do nowej lewy (poza 1. lewą)
+    if (G.trick.length === 0) {
+      if (G.heartsBroken) return hand;
+      const nonHearts = hand.filter(c => c.s !== '♥');
+      return nonHearts.length > 0 ? nonHearts : hand; // jeśli ma wyłącznie kiery, wolno wyjść kierem
+    }
+
+    // 3. Dokładanie do koloru wyjścia
+    const sameSuit = hand.filter(c => c.s === G.leadSuit);
+    if (sameSuit.length > 0) return sameSuit;
+
+    // 4. Brak koloru w 1. lewie: zakaz zrzucania kierów i Q♠ (chyba że ma na ręce wyłącznie punkty)
+    if (G.trickNo === 1) {
+      const safe = hand.filter(c => cardPenalty(c) === 0);
+      if (safe.length > 0) return safe;
+    }
+
+    return hand;
+  }
+
+  function currentTrickWinner() {
+    let best = G.trick[0];
+    for (let i = 1; i < G.trick.length; i++) {
+      const cur = G.trick[i];
+      if (cur.card.s === G.leadSuit && cur.card.pow > best.card.pow) best = cur;
+    }
+    return best;
+  }
+
+  async function actionPlayCard(seat, cardId) {
+    if (!G || G.phase !== 'trick' || G.turnSeat !== seat || G.trick.length >= 4) return;
+    const legal = getLegalCards(seat);
+    if (!legal.some(c => c.id === cardId)) return;
+
+    const hand = G.hands[seat];
+    const idx = hand.findIndex(c => c.id === cardId);
+    const [card] = hand.splice(idx, 1);
+
+    if (G.trick.length === 0) G.leadSuit = card.s;
+    let brokeMsg = '';
+    if (card.s === '♥' && !G.heartsBroken) {
+      G.heartsBroken = true;
+      brokeMsg = ' 💔 Kiery zostały złamane!';
+    }
+
+    G.trick.push({ seat, card });
+    G.statusText = `${G.players[seat].name} zagrywa ${card.r}${card.s}.${brokeMsg}`;
+
+    if (G.trick.length < 4) {
+      G.turnSeat = (seat + 1) % 4;
+    }
+    await pushState();
+  }
+
+  async function hostResolveFullTrick() {
+    if (!G || G.phase !== 'trick' || G.trick.length < 4) return;
+    const win = currentTrickWinner();
+    const pen = G.trick.reduce((s, t) => s + cardPenalty(t.card), 0);
+    const hasQS = G.trick.some(t => t.card.s === '♠' && t.card.r === 'Q');
+
+    G.roundPen[win.seat] += pen;
+    if (hasQS) G.tookQueen[win.seat] = true;
+
+    G.trick = [];
+    G.leadSuit = null;
+    G.turnSeat = win.seat;
+    G.trickNo++;
+
+    if (G.hands[win.seat].length === 0) {
+      scoreFinishedRoundInPlace();
+    } else {
+      const penTxt = pen > 0 ? ` (+${pen} pkt karnych!)` : ' (czysta lewa)';
+      G.statusText = `${G.players[win.seat].name} bierze lewę${penTxt} i wychodzi.`;
+    }
+    await pushState();
+  }
+
+  function scoreFinishedRoundInPlace() {
+    const lines = [];
+    // Sprawdzenie Strzału w Księżyc (26 pkt u jednego gracza)
+    const moonShooter = [0, 1, 2, 3].find(s => G.roundPen[s] === 26);
+
+    if (moonShooter !== undefined) {
+      const sName = esc(G.players[moonShooter].name);
+      lines.push(`🌙 <strong>STRZAŁ W KSIĘŻYC! ${sName}</strong> zebrał wszystkie 13 kierów i Damę Pik!`);
+      for (const p of G.players) {
+        if (p.seat === moonShooter) {
+          lines.push(`• <strong>${esc(p.name)}</strong>: +0 pkt (razem: ${p.score} pkt)`);
+        } else {
+          p.score += 26;
+          lines.push(`• <strong>${esc(p.name)}</strong>: +26 pkt karnych (razem: ${p.score} pkt)`);
+        }
+      }
+    } else {
+      for (const p of G.players) {
+        const pen = G.roundPen[p.seat] || 0;
+        p.score += pen;
+        lines.push(`• <strong>${esc(p.name)}</strong>: +${pen} pkt karnych (łącznie: <strong>${p.score} pkt</strong>)`);
+      }
+    }
+
+    const overLimit = G.players.some(p => p.score >= G.targetLimit);
+    if (overLimit) {
+      const minScore = Math.min(...G.players.map(p => p.score));
+      const winners = G.players.filter(p => p.score === minScore);
+      // Jeśli remis na 1. miejscu, gramy dogrywkowe rozdanie!
+      if (winners.length === 1) {
+        G.phase = 'match_end';
+        G.winnerSeat = winners[0].seat;
+        G.summaryHtml = `<div style="font-size:1.06rem;color:var(--gold);margin-bottom:6px;">🏆 Koniec meczu! Wygrywa ${esc(winners[0].name)} z najniższym wynikiem (${winners[0].score} pkt)!</div>` + lines.join('<br>');
+        G.statusText = `Mecz zakończony! Zwycięzca: ${winners[0].name}.`;
+        return;
+      } else {
+        lines.push(`⚖️ Remis na prowadzeniu (${minScore} pkt) — gramy dogrywkowe rozdanie!`);
+      }
+    }
+
+    G.phase = 'round_end';
+    G.summaryHtml = lines.join('<br>');
+    G.statusText = 'Rozdanie zakończone.';
+  }
+
+  async function actionNextRound() {
+    if (!G || (matchMode === 'online' && !isHost)) return;
+    if (G.phase === 'match_end') {
+      for (const p of G.players) p.score = 0;
+      G.roundNo = 1;
+      scoreRecordedForMatch = false;
+    } else {
+      G.roundNo++;
+    }
+    dealNewRoundInPlace(G);
+    await pushState();
+  }
+
+  function checkAndRecordMatchEnd() {
+    if (!G || G.phase !== 'match_end' || scoreRecordedForMatch) return;
+    scoreRecordedForMatch = true;
+    if (window.parent && typeof window.parent.saveGameScore === 'function') {
+      const me = G.players[mySeat];
+      if (!me) return;
+      const hasHumanOpp = G.players.some((p, idx) => idx !== mySeat && !p.isBot);
+      const modeTag = hasHumanOpp ? 'online' : 'bot';
+      const res = G.winnerSeat === mySeat ? 'win' : 'loss';
+      // W Kierkach mniej punktów karnych = lepszy występ -> konwersja na punkty rankingowe Huba
+      const hubPts = Math.max(10, (G.targetLimit + 50) - me.score + (res === 'win' ? 40 : 0));
+      window.parent.saveGameScore('hearts', modeTag, res, hubPts, {
+        penaltyPoints: me.score,
+        rounds: G.roundNo
+      });
+    }
+  }
+
+  // --- SZTUCZNA INTELIGENCJA BOTÓW W KIERKACH ---
+  function scheduleHostActions() {
+    clearTimers();
+    if (!G || (matchMode === 'online' && !isHost)) return;
+    if (['passing', 'round_end', 'match_end'].includes(G.phase)) return;
+
+    if (G.phase === 'trick' && G.trick.length >= 4) {
+      trickResolveTimer = setTimeout(() => hostResolveFullTrick(), 900);
+      return;
+    }
+
+    const actor = G.players[G.turnSeat];
+    if (actor && actor.isBot) {
+      botTimer = setTimeout(() => executeBotPlay(G.turnSeat), 520);
+    }
+  }
+
+  async function executeBotPlay(seat) {
+    if (!G || G.phase !== 'trick' || G.turnSeat !== seat) return;
+    const legal = getLegalCards(seat);
+    if (!legal.length) return;
+
+    // 1. Wychodzenie do lewy: graj niską kartę (lub niskiego pika poniżej Q, żeby wykurzyć Q♠ u rywali)
+    if (G.trick.length === 0) {
+      const hasQS = legal.some(c => c.s === '♠' && c.r === 'Q');
+      if (!hasQS) {
+        const lowSpade = legal.filter(c => c.s === '♠' && c.pow < 10).sort((a, b) => b.pow - a.pow)[0];
+        if (lowSpade && Math.random() < 0.55) {
+          await actionPlayCard(seat, lowSpade.id);
+          return;
+        }
+      }
+      const lowest = [...legal].sort((a, b) => a.pow - b.pow)[0];
+      await actionPlayCard(seat, lowest.id);
+      return;
+    }
+
+    // 2. Dokładanie w kolorze wyjścia
+    const inLead = legal.every(c => c.s === G.leadSuit);
+    if (inLead) {
+      const curWin = currentTrickWinner();
+      const trickHasPoints = G.trick.some(t => cardPenalty(t.card) > 0);
+      const underCards = legal.filter(c => c.pow < curWin.card.pow).sort((a, b) => b.pow - a.pow);
+
+      // Unikaj zagrania Q♠ jeśli trzeba bić samemu, a jest inna karta
+      const nonQS = legal.filter(c => !(c.s === '♠' && c.r === 'Q'));
+
+      if (underCards.length > 0) {
+        // Bezpieczne podłożenie najwyższej karty niebijącej
+        const pick = underCards.find(c => !(c.s === '♠' && c.r === 'Q')) || underCards[0];
+        await actionPlayCard(seat, pick.id);
+        return;
+      }
+
+      // Jeśli to ostatni (4.) gracz w lewie i lewa jest czysta (0 pkt), może zrzucić najwyższą bezpieczną kartę
+      if (G.trick.length === 3 && !trickHasPoints && nonQS.length > 0) {
+        const highestSafe = [...nonQS].sort((a, b) => b.pow - a.pow)[0];
+        await actionPlayCard(seat, highestSafe.id);
+        return;
+      }
+
+      // W przeciwnym razie graj najniższą bijącą (bez Q♠ jeśli to możliwe)
+      const pool = nonQS.length > 0 ? nonQS : legal;
+      const lowest = [...pool].sort((a, b) => a.pow - b.pow)[0];
+      await actionPlayCard(seat, lowest.id);
+      return;
+    }
+
+    // 3. Brak koloru wyjścia — zrzutka! Najpierw Dama Pik, potem najwyższy Kier, potem A♠/K♠, potem najwyższa karta
+    const qs = legal.find(c => c.s === '♠' && c.r === 'Q');
+    if (qs) { await actionPlayCard(seat, qs.id); return; }
+
+    const hearts = legal.filter(c => c.s === '♥').sort((a, b) => b.pow - a.pow);
+    if (hearts.length > 0) { await actionPlayCard(seat, hearts[0].id); return; }
+
+    const highSpade = legal.filter(c => c.s === '♠' && c.pow > 10).sort((a, b) => b.pow - a.pow);
+    if (highSpade.length > 0) { await actionPlayCard(seat, highSpade[0].id); return; }
+
+    const highest = [...legal].sort((a, b) => b.pow - a.pow)[0];
+    await actionPlayCard(seat, highest.id);
+  }
+
+  // --- RENDEROWANIE INTERFEJSU ---
+  function renderCardEl(c, extraCls = '', onclickAttr = '') {
+    const isQS = c.s === '♠' && c.r === 'Q';
+    const colorCls = isQS ? 'qs-danger' : (isRed(c.s) ? 'red' : '');
+    const pen = cardPenalty(c);
+    return `
+      <div class="card ${colorCls} ${extraCls}" ${onclickAttr}>
+        <div style="display:flex;justify-content:space-between;line-height:1;">
+          <span>${c.r}</span><span>${c.s}</span>
+        </div>
+        <div class="c-mid">${c.s}</div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;line-height:1;">
+          <span class="c-pen">${pen > 0 ? `+${pen}` : ''}</span><span>${c.r}</span>
+        </div>
+      </div>`;
+  }
+
+  function render() {
+    if (!G) return;
+    document.getElementById('status-msg').textContent = G.statusText || '';
+    document.getElementById('lbl-round').textContent = G.roundNo;
+    document.getElementById('lbl-pass').textContent = G.passLabel;
+    document.getElementById('lbl-broken').textContent = G.heartsBroken
+      ? '💔 Kiery złamane (można wychodzić kierem)'
+      : '♥️ Kiery niezłamane (zakaz wyjścia kierem)';
+    document.getElementById('lbl-limit').textContent = `${G.targetLimit} pkt`;
+    document.getElementById('lbl-my-pen').textContent = `Twoje kary w tym rozdaniu: ${G.roundPen[mySeat] || 0} pkt`;
+
+    // Tablica wyników
+    document.getElementById('zone-scores').innerHTML = G.players.map(p => {
+      const isTurn = G.phase === 'trick' && G.turnSeat === p.seat && G.trick.length < 4;
+      const rPen = G.roundPen[p.seat] || 0;
+      const meTag = p.seat === mySeat ? ' (Ty)' : '';
+      const danger = p.score >= G.targetLimit * 0.75 ? 'danger' : '';
+      return `
+        <div class="p-card ${isTurn ? 'turn' : ''}">
+          <div>
+            <div class="p-name">
+              <span>${p.isBot ? '🤖' : '🧑'} ${esc(p.name)}${meTag}</span>
+              ${G.tookQueen[p.seat] ? `<span class="badge queen">Q♠ +13</span>` : ''}
+            </div>
+            <div class="p-meta">W tym rozdaniu: +${rPen} pkt</div>
+          </div>
+          <div class="p-pts ${danger}">${p.score}</div>
+        </div>`;
+    }).join('');
+
+    // Pozostali 3 gracze
+    const opps = [1, 2, 3].map(off => G.players[(mySeat + off) % 4]);
+    document.getElementById('opps-row').innerHTML = opps.map(o => {
+      const cnt = (G.hands[o.seat] || []).length;
+      const act = G.phase === 'trick' && G.turnSeat === o.seat && G.trick.length < 4;
+      const passReady = G.phase === 'passing' && G.passSelections[o.seat];
+      return `
+        <div class="opp-seat ${act ? 'active' : ''}">
+          <div style="font-weight:700;font-size:0.83rem;">${o.isBot ? '🤖' : '🧑'} ${esc(o.name)}</div>
+          <div class="sub">${G.phase === 'passing' ? (passReady ? '✓ Karty wybrane' : 'Wybiera 3 karty...') : `Kart: ${cnt}`}</div>
+          <div class="mini-backs">${Array.from({ length: Math.min(cnt, 13) }, () => `<div class="mini-card"></div>`).join('')}</div>
+        </div>`;
+    }).join('');
+
+    renderArena();
+    renderMyHand();
+    applyTutHighlight();
+  }
+
+  function renderArena() {
+    const arena = document.getElementById('zone-arena');
+
+    if (G.phase === 'passing') {
+      const destSeat = (mySeat + G.passOffset) % 4;
+      const alreadySent = !!G.passSelections[mySeat];
+      arena.innerHTML = alreadySent
+        ? `<div class="sub">Karty wybrane! Oczekiwanie na pozostałych graczy przy stole...</div>`
+        : `<div style="font-weight:700;font-size:0.98rem;">
+             Przekaż 3 karty graczowi: <span style="color:var(--gold);">${esc(G.players[destSeat].name)}</span> (${esc(G.passLabel)})
+           </div>
+           <div class="sub">Zaznaczono: <strong>${localPassPick.length} / 3</strong> kart na Twojej ręce poniżej</div>
+           <button class="btn ok" ${localPassPick.length === 3 ? '' : 'disabled'} onclick="submitMyPass()">
+             Przekaż wybrane 3 karty (Spacja) →
+           </button>`;
+      return;
+    }
+
+    if (G.phase === 'trick') {
+      if (!G.trick.length) {
+        const extra = G.trickNo === 1 ? ' (obowiązkowo 2♣)' : '';
+        arena.innerHTML = `<div class="sub">Lewa #${G.trickNo} — wychodzi <strong>${esc(G.players[G.turnSeat].name)}</strong>${extra}.</div>`;
+        return;
+      }
+      arena.innerHTML = `<div class="trick-slots">${G.trick.map(t => `
+        <div class="trick-item">
+          <div class="trick-who">${esc(G.players[t.seat].name)}</div>
+          ${renderCardEl(t.card)}
+        </div>`).join('')}</div>`;
+      return;
+    }
+
+    if (G.phase === 'round_end' || G.phase === 'match_end') {
+      const canAdv = (matchMode === 'bot' || isHost);
+      arena.innerHTML = `
+        <div style="max-width:580px;line-height:1.6;font-size:0.87rem;text-align:left;">${G.summaryHtml}</div>
+        <div style="margin-top:8px;">
+          ${canAdv
+            ? `<button class="btn ok" onclick="actionNextRound()">${G.phase === 'match_end' ? '🏆 Nowy mecz' : 'Następne rozdanie →'}</button>`
+            : `<span class="sub">Oczekiwanie na Hosta...</span>`}
+        </div>`;
+    }
+  }
+
+  function renderMyHand() {
+    const box = document.getElementById('player-cards');
+    const hand = G.hands[mySeat] || [];
+    document.getElementById('my-seat-label').textContent = `Twoja ręka (${G.players[mySeat].name})`;
+
+    const hasQS = hand.some(c => c.s === '♠' && c.r === 'Q');
+    document.getElementById('queen-warn').innerHTML = hasQS
+      ? `<span style="color:#e9d5ff;">⚠️ Masz Damę Pik (Q♠ = 13 pkt)!</span>`
+      : '';
+
+    const isPassing = G.phase === 'passing' && !G.passSelections[mySeat];
+    const canPlay = G.phase === 'trick' && G.turnSeat === mySeat && G.trick.length < 4;
+    const legalIds = canPlay ? new Set(getLegalCards(mySeat).map(c => c.id)) : new Set();
+
+    document.getElementById('hand-sub').textContent = isPassing
+      ? '(kliknij 3 karty do oddania)'
+      : '(zielona ramka = legalny ruch)';
+
+    box.innerHTML = hand.map(c => {
+      let cls = '';
+      let attr = '';
+      if (isPassing) {
+        cls = 'playable' + (localPassPick.includes(c.id) ? ' pass-pick' : '');
+        attr = `onclick="togglePassCard(${c.id})"`;
+      } else if (canPlay) {
+        if (legalIds.has(c.id)) {
+          cls = 'playable';
+          attr = `onclick="actionPlayCard(${mySeat}, ${c.id})"`;
+        } else {
+          cls = 'disabled-card';
+        }
+      }
+      return renderCardEl(c, cls, attr);
+    }).join('');
+  }
+
+  // --- SAMOUCZEK I ZASADY ---
+  function toggleRules(show) { document.getElementById('rules-modal').classList.toggle('show', !!show); }
+  function startTutorial() { tutIdx = 0; renderTut(); }
+  function stepTut(d) {
+    tutIdx += d;
+    if (tutIdx >= TUT_STEPS.length) { closeTut(); return; }
+    if (tutIdx < 0) tutIdx = 0;
+    renderTut();
+  }
+  function closeTut() {
+    tutIdx = -1;
+    document.getElementById('tut-bar').classList.remove('show');
+    document.querySelectorAll('.tut-hi').forEach(e => e.classList.remove('tut-hi'));
+    localStorage.setItem('hearts_tut_seen', '1');
+  }
+  function renderTut() {
+    const s = TUT_STEPS[tutIdx];
+    if (!s) return;
+    document.getElementById('tut-bar').classList.add('show');
+    document.getElementById('tut-title').textContent = s.title;
+    document.getElementById('tut-text').textContent = s.text;
+    document.getElementById('tut-next').textContent = tutIdx === TUT_STEPS.length - 1 ? 'Zakończ ✓' : 'Dalej →';
+    applyTutHighlight();
+  }
+  function applyTutHighlight() {
+    document.querySelectorAll('.tut-hi').forEach(e => e.classList.remove('tut-hi'));
+    if (tutIdx < 0 || !TUT_STEPS[tutIdx]) return;
+    const el = document.getElementById(TUT_STEPS[tutIdx].target);
+    if (el) el.classList.add('tut-hi');
+  }
+
+  document.addEventListener('keydown', e => {
+    if (!G || ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target?.tagName)) return;
+    if (e.key === ' ' && G.phase === 'passing' && localPassPick.length === 3) {
+      e.preventDefault();
+      submitMyPass();
+    } else if (e.key >= '1' && e.key <= '9') {
+      const card = (G.hands[mySeat] || [])[Number(e.key) - 1];
+      if (!card) return;
+      if (G.phase === 'passing') togglePassCard(card.id);
+      else if (G.phase === 'trick' && G.turnSeat === mySeat) actionPlayCard(mySeat, card.id);
+    }
+  });
+
+  initAuth();
+  if (!localStorage.getItem('hearts_tut_seen')) startTutorial();
+</script>
+</body>
+</html>
