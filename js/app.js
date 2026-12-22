@@ -24,15 +24,16 @@ let favoriteIds = [];
 let customOrderIds = [];
 let isLayoutEditMode = false;
 
-// Widok główny: 'bento' (klasyczny) | 'deck' (kompaktowy launcher z ikonami)
 let hubViewMode = localStorage.getItem('andrew_hub_view_mode') || 'bento';
 let deckSearchQuery = '';
 let recentGameIds = [];
 
-// Pamięć podręczna zapisanych sesji gier (gameId -> { gameId, summary, state, updatedAt })
+// Pamięć podręczna zapisanych sesji gier
 let savedSessionsMap = {};
 const dirtyCloudSaves = new Set();
 let cloudFlushTimer = null;
+let autoSaveIntervalId = null;
+let lastSerializedSnapshot = '';
 
 const LOCAL_FAVS_KEY = 'andrew_hub_guest_favs';
 const LOCAL_ORDER_KEY = 'andrew_hub_guest_order';
@@ -40,8 +41,10 @@ const LOCAL_RECENT_KEY = 'andrew_hub_recent_games';
 const LOCAL_SAVE_PREFIX = 'andrew_hub_save_';
 const CLEANUP_TS_KEY = 'andrew_hub_last_cleanup_ts';
 
+const SAVEABLE_GAMES = new Set(['solitaire', 'rummy', 'tysiac', 'hearts', 'blackjack', 'hanza']);
+
 // =========================================================
-// STYL DODATKOWY WSTRZYKIWANY PRZEZ APP.JS (WIDOK IKON + TAG-GOLD)
+// STYL DODATKOWY (PRZYCISK ZAPISU, WIDOK IKON, TAG-GOLD)
 // =========================================================
 function injectHubEnhancementStyles() {
   if (document.getElementById('hub-enhanced-styles')) return;
@@ -74,7 +77,49 @@ function injectHubEnhancementStyles() {
       border-color: #38bdf8;
     }
 
-    /* KONTENER WIDOKU IKON (ARCADE DECK / LAUNCHPAD) */
+    /* FIZYCZNY PRZYCISK ZAPISU STANU GRY W PASKU RUNNERA */
+    .hub-save-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-hub-save {
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      background: linear-gradient(180deg, rgba(251, 191, 36, 0.24), rgba(251, 191, 36, 0.1));
+      color: #fbbf24;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn-hub-save:hover {
+      background: rgba(251, 191, 36, 0.34);
+      border-color: #fbbf24;
+      transform: translateY(-1px);
+    }
+    .btn-hub-save.just-saved {
+      border-color: #34d399;
+      background: rgba(52, 211, 153, 0.25);
+      color: #34d399;
+    }
+    .hub-autosave-status {
+      font-size: 0.74rem;
+      color: #94a3b8;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      white-space: nowrap;
+    }
+    .hub-autosave-status.ok {
+      color: #34d399;
+      border-color: rgba(52, 211, 153, 0.3);
+    }
+
+    /* WIDOK IKON (ARCADE DECK) */
     .deck-view {
       display: flex;
       flex-direction: column;
@@ -126,7 +171,7 @@ function injectHubEnhancementStyles() {
       padding: 12px 14px;
       border-radius: 14px;
       background: var(--bg-card);
-      border: 1px solid rgba(52, 211, 153, 0.35);
+      border: 1px solid rgba(52, 211, 153, 0.4);
       cursor: pointer;
       transition: transform 0.16s ease, border-color 0.16s ease;
     }
@@ -146,10 +191,7 @@ function injectHubEnhancementStyles() {
       font-size: 1.45rem;
       flex-shrink: 0;
     }
-    .resume-info {
-      min-width: 0;
-      flex: 1;
-    }
+    .resume-info { min-width: 0; flex: 1; }
     .resume-info strong {
       display: block;
       font-size: 0.92rem;
@@ -193,9 +235,7 @@ function injectHubEnhancementStyles() {
       border-color: var(--accent-cyan);
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
     }
-    .lp-tile.has-save {
-      border-color: rgba(52, 211, 153, 0.55);
-    }
+    .lp-tile.has-save { border-color: rgba(52, 211, 153, 0.6); }
     .lp-icon {
       width: 52px;
       height: 52px;
@@ -236,8 +276,7 @@ function injectHubEnhancementStyles() {
       cursor: pointer;
       padding: 2px 4px;
     }
-    .lp-fav-btn.is-fav { color: #fbbf24; }
-    .lp-fav-btn:hover { color: #fbbf24; }
+    .lp-fav-btn.is-fav, .lp-fav-btn:hover { color: #fbbf24; }
 
     .deck-inspector {
       padding: 12px 16px;
@@ -266,7 +305,6 @@ function injectHubEnhancementStyles() {
       border: 1px solid rgba(52, 211, 153, 0.4);
     }
 
-    /* Wsparcie motywów Light / Dark / Terminal dla Widoku Ikon */
     body[data-theme="dark"] .lp-tile,
     body[data-theme="dark"] .resume-card,
     body[data-theme="dark"] .deck-toolbar,
@@ -292,9 +330,11 @@ function injectHubEnhancementStyles() {
     body[data-theme="terminal"] .resume-card,
     body[data-theme="terminal"] .deck-toolbar,
     body[data-theme="terminal"] .deck-inspector,
-    body[data-theme="terminal"] .deck-search {
+    body[data-theme="terminal"] .deck-search,
+    body[data-theme="terminal"] .btn-hub-save,
+    body[data-theme="terminal"] .hub-autosave-status {
       background: #040a04 !important;
-      border: 1px solid #00aa44 !important;
+      border: 1px solid #00ff66 !important;
       color: #00ff66 !important;
     }
   `;
@@ -302,10 +342,9 @@ function injectHubEnhancementStyles() {
 }
 
 // =========================================================
-// MOSTEK SKÓREK DO IFRAME (SPÓJNY WYGLĄD HANZY, KARCIANEK I INNYCH GIER)
+// MOSTEK SKÓREK DO IFRAME
 // =========================================================
 const IFRAME_THEME_BRIDGE_CSS = `
-  /* MOTYW CIEMNY (OBSIDIAN) */
   body[data-hub-theme="dark"] {
     --bg: #070709 !important;
     --panel: #111216 !important;
@@ -325,7 +364,6 @@ const IFRAME_THEME_BRIDGE_CSS = `
     box-shadow: none !important;
   }
 
-  /* MOTYW JASNY (DAYLIGHT) */
   body[data-hub-theme="light"] {
     --bg: #f1f5f9 !important;
     --panel: #ffffff !important;
@@ -392,7 +430,6 @@ const IFRAME_THEME_BRIDGE_CSS = `
   body[data-hub-theme="light"] .port-meta { fill: #334155 !important; }
   body[data-hub-theme="light"] .route-line { stroke: rgba(15, 23, 42, 0.3) !important; }
 
-  /* MOTYW TERMINAL / DEV CLI */
   body[data-hub-theme="terminal"],
   body[data-hub-theme="terminal"] * {
     border-radius: 0 !important;
@@ -487,18 +524,25 @@ function syncIframeTheme() {
     }
     const activeTheme = document.body.getAttribute('data-theme') || 'default';
     doc.body.setAttribute('data-hub-theme', activeTheme);
-  } catch (_) {
-    // Bezpieczne wyciszenie dla ewentualnych ramek cross-origin
-  }
+  } catch (_) {}
 }
 
 // =========================================================
-// HYBRYDOWY ZAPIS STANU GRY (LOCALSTORAGE + 1 SLOT W SUPABASE NA GRĘ)
+// SYSTEM ZAPISU STANU GIER (AUTO-ZAPIS JAK W EVOLVE + PRZYCISK FIZYCZNY)
 // =========================================================
+
+// Mapuje rozmaite ID z games.json (np. "Tysiac", "Hearts") oraz URL na spójny klucz folderu gry
 function normalizeGameId(rawId, fallbackUrl = '') {
-  if (rawId) return String(rawId).trim().toLowerCase();
-  const m = String(fallbackUrl).match(/games\/([^/]+)\//i);
-  return m ? m[1].toLowerCase() : '';
+  const m = String(fallbackUrl || '').match(/games\/([^/]+)\//i);
+  if (m && m[1]) {
+    const folder = m[1].toLowerCase();
+    if (folder === 'paper_soccer') return 'papersoccer';
+    if (folder === 'tic_tac_toe') return 'tictactoe';
+    return folder;
+  }
+  const s = String(rawId || '').trim().toLowerCase();
+  if (s === 'kółko i krzyżyk') return 'tictactoe';
+  return s;
 }
 
 function loadLocalSavedSessions() {
@@ -510,7 +554,7 @@ function loadLocalSavedSessions() {
   }
 
   const now = Date.now();
-  const maxAgeMs = 30 * 24 * 3600 * 1000; // 30 dni TTL lokalnie
+  const maxAgeMs = 30 * 24 * 3600 * 1000;
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
     if (!k || !k.startsWith(LOCAL_SAVE_PREFIX)) continue;
@@ -533,25 +577,61 @@ function recordRecentGame(gameId) {
   localStorage.setItem(LOCAL_RECENT_KEY, JSON.stringify(recentGameIds));
 }
 
-// Wywoływane przez gry (np. window.parent.saveHubSession('rummy', 'Rozdanie 2/3 • +80 pkt', G))
-window.saveHubSession = function(gameId, summary, stateObj) {
+function updateSaveIndicatorUi(text, isHighlight = false) {
+  const statusEl = document.getElementById('hub-autosave-status');
+  const saveBtn = document.getElementById('btn-hub-manual-save');
+  if (statusEl && text) {
+    statusEl.textContent = text;
+    statusEl.classList.add('ok');
+  }
+  if (saveBtn && isHighlight) {
+    const prev = saveBtn.textContent;
+    saveBtn.classList.add('just-saved');
+    saveBtn.textContent = '✓ Zapisano!';
+    setTimeout(() => {
+      saveBtn.classList.remove('just-saved');
+      saveBtn.textContent = prev.includes('Zapisano') ? '💾 Zapisz grę' : prev;
+    }, 1500);
+  }
+}
+
+window.saveHubSession = function(gameId, summary, stateObj, options = {}) {
   const gid = normalizeGameId(gameId);
-  if (!gid || !stateObj) return;
+  if (!gid || !stateObj) return false;
+
+  const serialized = JSON.stringify(stateObj);
+  // Jeśli auto-zapis próbuje zapisać dokładnie ten sam stan co 4 sekundy temu — pomiń
+  if (!options.force && serialized === lastSerializedSnapshot) {
+    return false;
+  }
+  lastSerializedSnapshot = serialized;
 
   const entry = {
     gameId: gid,
     summary: String(summary || 'Zapisana rozgrywka').slice(0, 80),
-    state: stateObj,
+    state: JSON.parse(serialized),
     updatedAt: Date.now()
   };
 
   savedSessionsMap[gid] = entry;
   try {
     localStorage.setItem(LOCAL_SAVE_PREFIX + gid, JSON.stringify(entry));
-  } catch (_) {}
+  } catch (e) {
+    console.warn('Brak miejsca w localStorage:', e);
+  }
+
+  const timeStr = new Date(entry.updatedAt).toLocaleTimeString('pl-PL', {
+    hour: '2-digit', minute: '2-digit', second: '2-digit'
+  });
+  updateSaveIndicatorUi(`Auto-zapis: ${timeStr}`, Boolean(options.manual));
 
   dirtyCloudSaves.add(gid);
-  scheduleCloudSavesFlush(45000); // Oszczędny debounce: max 1 zapis do Supabase co 45s lub przy zamknięciu gry
+  if (options.flushNow) {
+    flushDirtySavesToSupabase();
+  } else {
+    scheduleCloudSavesFlush(35000);
+  }
+  return true;
 };
 
 window.loadHubSession = function(gameId) {
@@ -564,6 +644,7 @@ window.clearHubSession = async function(gameId) {
   if (!gid) return;
   delete savedSessionsMap[gid];
   dirtyCloudSaves.delete(gid);
+  lastSerializedSnapshot = '';
   localStorage.removeItem(LOCAL_SAVE_PREFIX + gid);
 
   if (isLoggedIn && currentUserId && window.dbClient) {
@@ -577,7 +658,7 @@ window.clearHubSession = async function(gameId) {
   }
 };
 
-function scheduleCloudSavesFlush(delayMs = 45000) {
+function scheduleCloudSavesFlush(delayMs = 35000) {
   if (cloudFlushTimer) clearTimeout(cloudFlushTimer);
   cloudFlushTimer = setTimeout(() => {
     flushDirtySavesToSupabase();
@@ -608,11 +689,12 @@ async function flushDirtySavesToSupabase() {
   if (!rows.length) return;
 
   try {
-    await window.dbClient
+    const { error } = await window.dbClient
       .from('game_saves')
       .upsert(rows, { onConflict: 'user_id,game_id' });
+    if (error) console.warn('Błąd zapisu game_saves w Supabase:', error.message);
   } catch (err) {
-    console.warn('Nie udało się zsynchronizować zapisu gry z chmurą:', err);
+    console.warn('Wyjątek synchronizacji zapisu:', err);
   }
 }
 
@@ -644,59 +726,235 @@ async function syncCloudSavesFromSupabase(userId) {
         } catch (_) {}
       }
     }
-    renderActiveDashboardView();
+    renderGamesGrid();
   } catch (_) {}
 }
 
 async function maybeRunPeriodicSupabaseCleanup() {
   if (!isLoggedIn || !window.dbClient) return;
   const last = Number(localStorage.getItem(CLEANUP_TS_KEY) || 0);
-  if (Date.now() - last < 12 * 3600 * 1000) return; // maksymalnie raz na 12h na przeglądarkę
+  if (Date.now() - last < 12 * 3600 * 1000) return;
   localStorage.setItem(CLEANUP_TS_KEY, String(Date.now()));
   try {
     await window.dbClient.rpc('cleanup_stale_hub_sessions');
   } catch (_) {}
 }
 
-// Automatyczne przechwycenie i przywrócenie sesji dla gier solo/bot w iframe (np. Pasjans, Remik, Kierki, Tysiąc)
-function captureIframeGameStateBeforeClose() {
-  if (!gameIframe || !currentActiveGameId) return;
+// =========================================================
+// AGENT WEWNĄTRZ IFRAME: ODCZYT I ZAPIS ZMIENNYCH `let` (G, state, bank, timerSec)
+// =========================================================
+function installIframeStateBridge() {
+  if (!gameIframe || !currentActiveGameId || !SAVEABLE_GAMES.has(currentActiveGameId)) return;
   try {
     const win = gameIframe.contentWindow;
-    if (!win || gameIframe.src === 'about:blank') return;
+    const doc = gameIframe.contentDocument;
+    if (!win || !doc || gameIframe.src === 'about:blank') return;
 
-    // 1. Pasjans (zmienne G, mode, klondikeDraw, klondikeScoring, spiderSuits, timerSec)
-    if (currentActiveGameId === 'solitaire' && win.G) {
-      if (win.G.won) {
+    // Wstrzykujemy do globalnego zasięgu gry mostek, który ma dostęp do jej top-level `let`!
+    win.eval(`
+      window.__hubBridge = {
+        read: function(gid) {
+          if (gid === 'solitaire') {
+            if (typeof G === 'undefined' || !G) return null;
+            return {
+              finished: !!G.won,
+              active: !G.won && (G.moves > 0 || (typeof timerSec !== 'undefined' && timerSec > 2)),
+              summary: ({ klondike: 'Klondike', spider: 'Pająk', freecell: 'FreeCell', tripeaks: 'TriPeaks' }[mode] || 'Pasjans') + ' • ' + G.moves + ' ruchów',
+              payload: { mode, klondikeDraw, klondikeScoring, spiderSuits, timerSec: typeof timerSec !== 'undefined' ? timerSec : 0, G }
+            };
+          }
+          if (gid === 'rummy' || gid === 'tysiac' || gid === 'hearts') {
+            if (typeof G === 'undefined' || !G) return null;
+            if (typeof matchMode !== 'undefined' && matchMode !== 'bot') return null;
+            var ended = G.phase === 'match_end';
+            var myPts = (G.players && G.players[0]) ? G.players[0].score : 0;
+            return {
+              finished: ended,
+              active: !ended,
+              summary: 'Rozdanie #' + (G.roundNo || 1) + ' • Wynik: ' + myPts + ' pkt',
+              payload: { matchMode: 'bot', G: G }
+            };
+          }
+          if (gid === 'blackjack') {
+            if (typeof bank === 'undefined') return null;
+            return {
+              finished: false,
+              active: games > 0 || bank !== 1000,
+              summary: 'Bank: ' + bank + ' • Wygrane: ' + wins + '/' + games,
+              payload: { bank, bet, wins, games, dealer, hands, activeHand, phase, insuranceBet }
+            };
+          }
+          if (gid === 'hanza') {
+            if (typeof state === 'undefined' || !state) return null;
+            return {
+              finished: !!state.finished,
+              active: !state.finished && state.turn >= 1,
+              summary: 'Tura ' + state.turn + ' • Skarbiec: ' + state.gold + ' ℳ (' + gameMode + ')',
+              payload: { gameMode, state }
+            };
+          }
+          return null;
+        },
+        restore: function(gid, data) {
+          if (!data) return false;
+          if (gid === 'solitaire' && data.G) {
+            mode = data.mode || 'klondike';
+            if (data.klondikeDraw) klondikeDraw = data.klondikeDraw;
+            if (data.klondikeScoring) klondikeScoring = data.klondikeScoring;
+            if (data.spiderSuits) spiderSuits = data.spiderSuits;
+            if (typeof timerSec !== 'undefined') timerSec = data.timerSec || 0;
+            G = JSON.parse(JSON.stringify(data.G));
+            if (typeof historyStack !== 'undefined') historyStack = [];
+            if (typeof selection !== 'undefined') selection = null;
+            ['klondike', 'spider', 'freecell', 'tripeaks'].forEach(function(m) {
+              var el = document.getElementById('m-' + m);
+              if (el) el.classList.toggle('active', m === mode);
+            });
+            if (typeof renderVariantControls === 'function') renderVariantControls();
+            if (typeof updateBestLabel === 'function') updateBestLabel();
+            if (typeof setMsg === 'function') setMsg('💾 Wznowiono zapisaną sesję Pasjansa! (Kliknij „Nowe rozdanie”, aby zacząć od zera).');
+            if (typeof render === 'function') render();
+            return true;
+          }
+          if ((gid === 'rummy' || gid === 'tysiac' || gid === 'hearts') && data.G) {
+            matchMode = 'bot';
+            isHost = true;
+            mySeat = 0;
+            G = JSON.parse(JSON.stringify(data.G));
+            if (typeof closeSummaryModal === 'function') closeSummaryModal();
+            if (typeof switchView === 'function') switchView('view-game');
+            if (typeof render === 'function') render();
+            if (typeof scheduleHostActions === 'function') scheduleHostActions();
+            if (typeof scheduleHostBot === 'function') scheduleHostBot();
+            return true;
+          }
+          if (gid === 'blackjack' && typeof data.bank === 'number') {
+            bank = data.bank;
+            bet = data.bet || 50;
+            wins = data.wins || 0;
+            games = data.games || 0;
+            dealer = data.dealer || [];
+            hands = data.hands || [];
+            activeHand = data.activeHand || 0;
+            phase = data.phase || 'bet';
+            insuranceBet = data.insuranceBet || 0;
+            if (typeof setMsg === 'function') setMsg('💾 Wznowiono zapisany bank Blackjacka (' + bank + ').');
+            if (typeof render === 'function') render();
+            return true;
+          }
+          if (gid === 'hanza' && data.state) {
+            gameMode = data.gameMode || data.state.mode || 'free';
+            state = JSON.parse(JSON.stringify(data.state));
+            if (typeof updateModeButtons === 'function') updateModeButtons();
+            if (typeof render === 'function') render();
+            return true;
+          }
+          return false;
+        }
+      };
+    `);
+
+    // Przechwytujemy kliknięcie "← Menu stołów" (leaveToMenu) w Remiku/Tysiącu/Kierkach,
+    // żeby najpierw zapisało stan meczu zanim funkcja wyzeruje G = null!
+    if (['rummy', 'tysiac', 'hearts'].includes(currentActiveGameId) && typeof win.leaveToMenu === 'function' && !win.__hubWrappedLeave) {
+      const origLeave = win.leaveToMenu;
+      win.leaveToMenu = function(...args) {
+        captureIframeGameState({ force: true, flushNow: true });
+        const res = origLeave.apply(this, args);
+        setTimeout(() => injectCardGameResumeBanner(), 60);
+        return res;
+      };
+      win.__hubWrappedLeave = true;
+    }
+
+    // W Pasjansie, gdy gracz świadomie klika przycisk "↻ Nowe rozdanie (N)" w górnym pasku, czyścimy stary zapis i od razu zapisujemy po pierwszym ruchu
+    if (currentActiveGameId === 'solitaire' && typeof win.startNewGame === 'function' && !win.__hubWrappedNew) {
+      const origNew = win.startNewGame;
+      win.startNewGame = function(...args) {
         window.clearHubSession('solitaire');
-      } else if (win.G.moves > 0) {
-        const modeNames = { klondike: 'Klondike', spider: 'Pająk', freecell: 'FreeCell', tripeaks: 'TriPeaks' };
-        const label = `${modeNames[win.mode] || 'Pasjans'} • ${win.G.moves} ruchów`;
-        window.saveHubSession('solitaire', label, {
-          mode: win.mode,
-          klondikeDraw: win.klondikeDraw,
-          klondikeScoring: win.klondikeScoring,
-          spiderSuits: win.spiderSuits,
-          timerSec: win.timerSec || 0,
-          G: win.G
-        });
-      }
-      return;
+        updateSaveIndicatorUi('Nowe rozdanie');
+        return origNew.apply(this, args);
+      };
+      win.__hubWrappedNew = true;
     }
 
-    // 2. Gry karciane z botem (Remibrydż, Tysiąc, Kierki) — zapisujemy TYLKO mecze z botami, nie pokoje online
-    if (['rummy', 'tysiac', 'hearts'].includes(currentActiveGameId) && win.G && win.matchMode === 'bot') {
-      if (win.G.phase === 'match_end') {
-        window.clearHubSession(currentActiveGameId);
-      } else {
-        const myScore = win.G.players?.[0]?.score ?? 0;
-        const summary = `Rozdanie #${win.G.roundNo || 1} • Wynik: ${myScore} pkt`;
-        window.saveHubSession(currentActiveGameId, summary, {
-          matchMode: 'bot',
-          G: win.G
-        });
-      }
+    // Po każdym kliknięciu wewnątrz gry wykonaj lekki auto-zapis po 350 ms (dokładnie jak w grach typu Evolve)
+    doc.addEventListener('click', () => {
+      setTimeout(() => captureIframeGameState({ force: false, flushNow: false }), 350);
+    });
+  } catch (err) {
+    console.warn('Nie udało się zainstalować mostka zapisu w iframe:', err);
+  }
+}
+
+function captureIframeGameState(options = {}) {
+  if (!gameIframe || !currentActiveGameId || !SAVEABLE_GAMES.has(currentActiveGameId)) return false;
+  try {
+    const win = gameIframe.contentWindow;
+    if (!win || !win.__hubBridge) return false;
+
+    const info = win.__hubBridge.read(currentActiveGameId);
+    if (!info) return false;
+
+    if (info.finished) {
+      window.clearHubSession(currentActiveGameId);
+      updateSaveIndicatorUi('Partia ukończona');
+      return false;
     }
+
+    if (info.active || options.manual) {
+      return window.saveHubSession(currentActiveGameId, info.summary, info.payload, options);
+    }
+  } catch (_) {}
+  return false;
+}
+
+function injectCardGameResumeBanner() {
+  if (!gameIframe || !['rummy', 'tysiac', 'hearts'].includes(currentActiveGameId)) return;
+  const saved = window.loadHubSession(currentActiveGameId);
+  if (!saved || !saved.state || !saved.state.G) return;
+
+  try {
+    const win = gameIframe.contentWindow;
+    const doc = gameIframe.contentDocument;
+    if (!win || !doc) return;
+
+    const oldBox = doc.getElementById('hub-resume-box');
+    oldBox?.remove();
+
+    const firstPanel = doc.querySelector('#view-menu .panel');
+    if (!firstPanel) return;
+
+    const box = doc.createElement('div');
+    box.id = 'hub-resume-box';
+    box.style.cssText = 'margin-bottom:14px;padding:12px;border-radius:12px;background:rgba(251,191,36,0.13);border:1px solid rgba(251,191,36,0.55);';
+    box.innerHTML = `
+      <div style="font-size:0.8rem;color:#fde68a;margin-bottom:8px;font-weight:700;">
+        💾 Masz niedokończony mecz z botami: ${escapeHtmlHub(saved.summary)}
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" id="hub-btn-do-resume" class="btn gold full" style="flex:1;">▶ Wznów zapisany mecz</button>
+        <button type="button" id="hub-btn-del-resume" class="btn warn" title="Usuń ten zapis">🗑️</button>
+      </div>
+    `;
+
+    const primaryBtn = firstPanel.querySelector('button.full');
+    if (primaryBtn) {
+      primaryBtn.insertAdjacentElement('beforebegin', box);
+    } else {
+      firstPanel.appendChild(box);
+    }
+
+    box.querySelector('#hub-btn-do-resume').addEventListener('click', () => {
+      win.__hubBridge?.restore(currentActiveGameId, saved.state);
+      showHubToast(`Wznowiono zapisany mecz (${escapeHtmlHub(saved.summary)}).`, 3200);
+    });
+
+    box.querySelector('#hub-btn-del-resume').addEventListener('click', () => {
+      window.clearHubSession(currentActiveGameId);
+      box.remove();
+      updateSaveIndicatorUi('Usunięto zapis');
+    });
   } catch (_) {}
 }
 
@@ -707,59 +965,56 @@ function tryRestoreIframeGameStateOnLoad() {
 
   try {
     const win = gameIframe.contentWindow;
-    if (!win) return;
+    if (!win || !win.__hubBridge) return;
 
-    // Auto-wznowienie Pasjansa
-    if (currentActiveGameId === 'solitaire' && saved.state.G && typeof win.render === 'function') {
-      win.mode = saved.state.mode || 'klondike';
-      if (saved.state.klondikeDraw) win.klondikeDraw = saved.state.klondikeDraw;
-      if (saved.state.klondikeScoring) win.klondikeScoring = saved.state.klondikeScoring;
-      if (saved.state.spiderSuits) win.spiderSuits = saved.state.spiderSuits;
-      win.timerSec = saved.state.timerSec || 0;
-      win.G = JSON.parse(JSON.stringify(saved.state.G));
-
-      ['klondike', 'spider', 'freecell', 'tripeaks'].forEach(m => {
-        win.document.getElementById(`m-${m}`)?.classList.toggle('active', m === win.mode);
-      });
-      if (typeof win.renderVariantControls === 'function') win.renderVariantControls();
-      if (typeof win.setMsg === 'function') {
-        win.setMsg('💾 Wznowiono Twoją ostatnią sesję Pasjansa! (Kliknij „Nowe rozdanie”, aby zacząć od nowa).');
+    // Gry jednoekranowe (Pasjans, Blackjack, Hanza) wznawiamy od razu po wejściu!
+    if (['solitaire', 'blackjack', 'hanza'].includes(currentActiveGameId)) {
+      const ok = win.__hubBridge.restore(currentActiveGameId, saved.state);
+      if (ok) {
+        const timeStr = new Date(saved.updatedAt || Date.now()).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+        updateSaveIndicatorUi(`Wczytano zapis (${timeStr})`);
       }
-      win.render();
       return;
     }
 
-    // Wstrzyknięcie wygodnego przycisku "▶ Wznów zapisany mecz z botami" do Menu w Remiku, Tysiącu i Kierkach
-    if (['rummy', 'tysiac', 'hearts'].includes(currentActiveGameId) && saved.state.G) {
-      const doc = win.document;
-      const firstPanel = doc?.querySelector('#view-menu .panel');
-      if (firstPanel && !doc.getElementById('hub-resume-bot-btn')) {
-        const resumeBtn = doc.createElement('button');
-        resumeBtn.id = 'hub-resume-bot-btn';
-        resumeBtn.type = 'button';
-        resumeBtn.className = 'btn gold full';
-        resumeBtn.style.marginBottom = '10px';
-        resumeBtn.innerHTML = `💾 Wznów zapisany mecz (${escapeHtmlHub(saved.summary)})`;
-        resumeBtn.addEventListener('click', () => {
-          win.matchMode = 'bot';
-          win.isHost = true;
-          win.mySeat = 0;
-          win.G = JSON.parse(JSON.stringify(saved.state.G));
-          if (typeof win.switchView === 'function') win.switchView('view-game');
-          if (typeof win.render === 'function') win.render();
-          if (typeof win.scheduleHostActions === 'function') win.scheduleHostActions();
-          if (typeof win.scheduleHostBot === 'function') win.scheduleHostBot();
-        });
-        const primaryBtn = firstPanel.querySelector('button.full');
-        if (primaryBtn) {
-          primaryBtn.insertAdjacentElement('beforebegin', resumeBtn);
-        } else {
-          firstPanel.appendChild(resumeBtn);
-        }
-      }
+    // W grach karcianych ze stołami Online i Botami pokazujemy wyraźny złoty boks "▶ Wznów zapisany mecz" w Menu
+    // (żeby nie zablokować graczowi możliwości kliknięcia "Stół Online", jeśli akurat wszedł grać ze znajomymi!)
+    if (['rummy', 'tysiac', 'hearts'].includes(currentActiveGameId)) {
+      injectCardGameResumeBanner();
+      updateSaveIndicatorUi(`Dostępny zapis: ${saved.summary}`);
     }
   } catch (_) {}
 }
+
+function startContinuousAutoSaveLoop() {
+  stopContinuousAutoSaveLoop();
+  if (!SAVEABLE_GAMES.has(currentActiveGameId)) return;
+  // Cykliczny auto-zapis co 4 sekundy (jak w Evolve)
+  autoSaveIntervalId = setInterval(() => {
+    captureIframeGameState({ force: false, flushNow: false });
+  }, 4000);
+}
+
+function stopContinuousAutoSaveLoop() {
+  if (autoSaveIntervalId) {
+    clearInterval(autoSaveIntervalId);
+    autoSaveIntervalId = null;
+  }
+}
+
+window.manualSaveCurrentGame = async function() {
+  if (!currentActiveGameId || !SAVEABLE_GAMES.has(currentActiveGameId)) return;
+  const saved = captureIframeGameState({ force: true, manual: true, flushNow: true });
+  if (saved) {
+    const entry = savedSessionsMap[currentActiveGameId];
+    showHubToast(
+      `💾 Stan gry <strong>${escapeHtmlHub(currentActiveGameTitle)}</strong> zapisany (${escapeHtmlHub(entry?.summary || '')})${isLoggedIn ? ' i wysłany na Twoje konto!' : ' w przeglądarce!'}`,
+      3500
+    );
+  } else {
+    showHubToast('Rozpocznij rozdanie lub wykonaj pierwszy ruch przy stole z botami, aby zapisać stan gry.', 3500);
+  }
+};
 
 // =========================================================
 // 1. INICJALIZACJA PORTALU
@@ -777,13 +1032,14 @@ async function initHub() {
   if (gameIframe) {
     gameIframe.addEventListener('load', () => {
       syncIframeTheme();
+      installIframeStateBridge();
       tryRestoreIframeGameStateOnLoad();
+      startContinuousAutoSaveLoop();
     });
   }
 
   window.addEventListener('beforeunload', () => {
-    captureIframeGameStateBeforeClose();
-    flushDirtySavesToSupabase();
+    captureIframeGameState({ force: true, flushNow: true });
   });
 
   await Promise.all([loadGames(), loadNews()]);
@@ -936,7 +1192,7 @@ async function persistPrefs() {
 }
 
 // =========================================================
-// PROFIL I WŁASNY NICK GRACZA (BEZ UJAWNIANIA E-MAILA)
+// PROFIL I WŁASNY NICK GRACZA
 // =========================================================
 function getDefaultNickFromSession(session) {
   const meta = session?.user?.user_metadata || {};
@@ -1056,7 +1312,6 @@ function setTheme(themeName) {
     cliBar.classList.remove('hidden');
   }
 
-  // Natychmiast zsynchronizuj skórkę w otwartej grze (iframe)
   syncIframeTheme();
 }
 
@@ -1091,7 +1346,13 @@ function executeCliCommand(rawCmd) {
   const arg = parts.slice(1).join(' ').toLowerCase();
 
   if (cmd === 'help') {
-    cliPrint('Komendy:\n  ls                                            - lista gier i projektów\n  play <nazwa/id>                               - uruchom grę\n  view <bento|deck>                             - przełącz widok kafelków / ikon\n  lobby                                         - otwórz/zamknij lobby graczy online\n  theme <default|dark|light|terminal>           - zmień skórkę (także wewnątrz gier)\n  filter <all|favorites|strategy|cards|arcade>  - filtruj gry\n  winter / santa                                - tryb zimowy ⛄\n  close                                         - zamknij grę (z zapisem sesji)\n  clear                                         - wyczyść konsolę');
+    cliPrint('Komendy:\n  ls                                            - lista gier i projektów\n  play <nazwa/id>                               - uruchom grę\n  save                                          - ręcznie zapisz otwartą grę\n  view <bento|deck>                             - przełącz widok kafelków / ikon\n  lobby                                         - otwórz/zamknij lobby graczy online\n  theme <default|dark|light|terminal>           - zmień skórkę\n  filter <all|favorites|strategy|cards|arcade>  - filtruj gry\n  winter / santa                                - tryb zimowy ⛄\n  close                                         - zamknij grę\n  clear                                         - wyczyść konsolę');
+    return;
+  }
+
+  if (cmd === 'save') {
+    window.manualSaveCurrentGame();
+    cliPrint('Wywołano zapis bieżącej gry.');
     return;
   }
 
@@ -1214,7 +1475,7 @@ function initCli() {
 }
 
 // =========================================================
-// 2. RENDEROWANIE GIER (BENTO GRID + NOWY WIDOK IKON LAUNCHPAD)
+// 2. RENDEROWANIE GIER (BENTO GRID + WIDOK IKON)
 // =========================================================
 function getGameIcon(game) {
   if (game.icon) return game.icon;
@@ -1451,11 +1712,9 @@ function renderDeckLauncherView() {
     return true;
   });
 
-  // Półka "Wznów sesję / Ostatnio grane"
   const resumeCandidates = [];
   const addedNorm = new Set();
 
-  // Najpierw gry z aktywnym zapisem stanu
   for (const g of ordered) {
     const nid = normalizeGameId(g.id, g.url);
     if (savedSessionsMap[nid] && !addedNorm.has(nid)) {
@@ -1463,7 +1722,6 @@ function renderDeckLauncherView() {
       addedNorm.add(nid);
     }
   }
-  // Potem ostatnio uruchamiane gry (do 4 pozycji łącznie)
   for (const rid of recentGameIds) {
     if (resumeCandidates.length >= 4) break;
     const g = ordered.find(x => normalizeGameId(x.id, x.url) === rid);
@@ -1577,7 +1835,6 @@ function renderActiveDashboardView() {
   const isGameOpen = !gameRunner.classList.contains('hidden');
   const deckEl = document.getElementById('deck-dashboard');
 
-  // Prasówka zawsze renderuje się w klasycznym kontenerze Bento
   if (isGameOpen) {
     dashboard.classList.add('hidden');
     deckEl?.classList.add('hidden');
@@ -1698,11 +1955,12 @@ function renderLeclercFeed() {
   }
 }
 
-// 4. Uruchamianie gier (zewnętrzne w nowej karcie, lokalne w ramce z synchronizacją skórki i sesji)
+// 4. Uruchamianie i zamykanie gier
 function launchGame(title, url, mode = 'sidebar', newTab = false, explicitGameId = '') {
-  // Jeśli w tle była otwarta inna gra lokalna, najpierw przechwyć jej stan
-  captureIframeGameStateBeforeClose();
+  captureIframeGameState({ force: true, flushNow: false });
+  stopContinuousAutoSaveLoop();
 
+  // Zawsze preferujemy nazwę folderu z URL-a (np. ./games/tysiac/index.html -> 'tysiac')
   const resolvedId = normalizeGameId(explicitGameId, url);
   if (resolvedId) recordRecentGame(resolvedId);
 
@@ -1724,10 +1982,11 @@ function launchGame(title, url, mode = 'sidebar', newTab = false, explicitGameId
   currentActiveRoomCode = '';
   currentRoomPhase = 'lobby';
   currentRoomIsFull = false;
+  lastSerializedSnapshot = '';
   currentActivityStatus = `W grze: ${title}`;
 
-  gameIframe.src = url;
   ensureRunnerRoomBar();
+  gameIframe.src = url;
   syncMyPresenceTrack();
 
   if (pendingJoinRoomCode) {
@@ -1784,8 +2043,8 @@ function triggerAutoJoinInIframe(roomCode) {
 }
 
 function closeGame() {
-  captureIframeGameStateBeforeClose();
-  flushDirtySavesToSupabase();
+  captureIframeGameState({ force: true, flushNow: true });
+  stopContinuousAutoSaveLoop();
 
   gameIframe.src = 'about:blank';
   gameRunner.classList.add('hidden');
@@ -1798,6 +2057,7 @@ function closeGame() {
   currentRoomPhase = 'lobby';
   currentRoomIsFull = false;
   pendingJoinRoomCode = '';
+  lastSerializedSnapshot = '';
   currentActivityStatus = 'W hubie';
 
   renderGamesGrid();
@@ -1987,7 +2247,7 @@ updateClock();
 initHub();
 
 // =========================================================
-// 9. GLOBALNY ZAPIS WYNIKÓW GIER DO SUPABASE (TYLKO ZALOGOWANI)
+// 9. GLOBALNY ZAPIS WYNIKÓW GIER DO SUPABASE
 // =========================================================
 window.saveGameScore = async function(gameId, mode, result, score, meta = {}) {
   try {
@@ -2020,7 +2280,7 @@ window.saveGameScore = async function(gameId, mode, result, score, meta = {}) {
 };
 
 // =========================================================
-// 10. LOBBY ONLINE, KODY POKOJÓW I ZAPROSZENIA (REALTIME)
+// 10. PASEK RUNNERA (PRZYCISK ZAPISU + KOD POKOJU) & LOBBY ONLINE
 // =========================================================
 let lobbyChannel = null;
 let lobbyOnlineMap = {};
@@ -2069,6 +2329,39 @@ function ensureRunnerRoomBar() {
   const runnerControls = document.querySelector('.runner-controls');
   if (!runnerControls) return;
 
+  // 1. Widoczny przycisk FIZYCZNEGO ZAPISU + status auto-zapisu (dla gier wspierających zapis stanu)
+  let saveWrap = document.getElementById('runner-save-controls');
+  if (!saveWrap) {
+    saveWrap = document.createElement('div');
+    saveWrap.id = 'runner-save-controls';
+    saveWrap.className = 'hub-save-wrap';
+    saveWrap.innerHTML = `
+      <span id="hub-autosave-status" class="hub-autosave-status">Auto-zapis aktywny</span>
+      <button type="button" class="btn-hub-save" id="btn-hub-manual-save" onclick="manualSaveCurrentGame()" title="Zapisz stan gry teraz (w przeglądarce i na koncie Supabase)">
+        💾 Zapisz grę
+      </button>
+    `;
+    runnerControls.insertBefore(saveWrap, runnerControls.firstChild);
+  }
+
+  const isSaveable = SAVEABLE_GAMES.has(currentActiveGameId);
+  saveWrap.style.display = isSaveable ? 'inline-flex' : 'none';
+  if (isSaveable) {
+    const existing = savedSessionsMap[currentActiveGameId];
+    const stEl = document.getElementById('hub-autosave-status');
+    if (stEl) {
+      if (existing?.updatedAt) {
+        const t = new Date(existing.updatedAt).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+        stEl.textContent = `Ostatni zapis: ${t}`;
+        stEl.classList.add('ok');
+      } else {
+        stEl.textContent = 'Auto-zapis aktywny';
+        stEl.classList.remove('ok');
+      }
+    }
+  }
+
+  // 2. Pole kodu pokoju do lobby multiplayer (ukrywamy w grach czysto jednoosobowych jak Pasjans/Blackjack/Hanza, żeby nie zaśmiecało paska)
   let roomWrap = document.getElementById('runner-room-share');
   if (!roomWrap) {
     roomWrap = document.createElement('div');
@@ -2079,12 +2372,12 @@ function ensureRunnerRoomBar() {
         type="text"
         id="hub-room-code-input"
         maxlength="16"
-        placeholder="Tu wpisz kod gry, by przekazać zaproszenie z lobby..."
-        style="width:310px;max-width:65vw;padding:6px 10px;border-radius:8px;border:1px solid rgba(52,211,153,0.45);background:rgba(0,0,0,0.45);color:#f8fafc;font-size:0.8rem;text-transform:uppercase;outline:none;"
+        placeholder="Kod pokoju online..."
+        style="width:190px;max-width:45vw;padding:6px 10px;border-radius:8px;border:1px solid rgba(52,211,153,0.45);background:rgba(0,0,0,0.45);color:#f8fafc;font-size:0.8rem;text-transform:uppercase;outline:none;"
       />
       <button type="button" class="btn-invite-send" id="btn-share-room-code">Pokaż w lobby</button>
     `;
-    runnerControls.insertBefore(roomWrap, runnerControls.firstChild);
+    runnerControls.insertBefore(roomWrap, saveWrap.nextSibling);
 
     const inputEl = roomWrap.querySelector('#hub-room-code-input');
     const shareBtn = roomWrap.querySelector('#btn-share-room-code');
@@ -2102,6 +2395,9 @@ function ensureRunnerRoomBar() {
       if (e.key === 'Enter') publish();
     });
   }
+
+  const soloOnlyGames = new Set(['solitaire', 'blackjack', 'hanza', 'snake', 'memory', 'space_impact', 'breaker', 'maze', 'leaderboard', 'feedback']);
+  roomWrap.style.display = soloOnlyGames.has(currentActiveGameId) ? 'none' : 'inline-flex';
 
   const inputEl = document.getElementById('hub-room-code-input');
   if (inputEl) {
@@ -2398,7 +2694,7 @@ function showIncomingInviteToast(invite) {
 }
 
 // =========================================================
-// EASTER EGG: BAŁWANEK I TRYB ZIMOWY (KLIKNIĘCIE + CLI)
+// EASTER EGG: BAŁWANEK I TRYB ZIMOWY
 // =========================================================
 let festiveWinterActive = false;
 let snowCanvasEl = null;
