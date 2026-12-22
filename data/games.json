@@ -268,5 +268,17 @@
     "mode": "sidebar",
     "url": "./games/hearts/index.html",
     "featured": false
+  },
+   {
+    "id": "rummy",
+    "title": "Remibrydż",
+    "description": "Remik-Remibrydż, gra w którą grałem z dziadkami w lato.",
+    "category": "cards",
+    "tag": "Karcianka",
+    "tagColor": "gold",
+    "span": "span-1x1",
+    "mode": "sidebar",
+    "url": "./games/rummy/index.html",
+    "featured": false
   }
 ]
