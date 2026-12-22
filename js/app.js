@@ -41,7 +41,7 @@ const LOCAL_RECENT_KEY = 'andrew_hub_recent_games';
 const LOCAL_SAVE_PREFIX = 'andrew_hub_save_';
 const CLEANUP_TS_KEY = 'andrew_hub_last_cleanup_ts';
 
-const SAVEABLE_GAMES = new Set(['solitaire', 'rummy', 'tysiac', 'hearts', 'blackjack', 'hanza']);
+const SAVEABLE_GAMES = new Set(['solitaire', 'rummy', 'tysiac', 'hearts', 'blackjack', 'hanza', 'checkers', 'maze', 'snake', 'breaker', 'space_impact']);
 
 // =========================================================
 // STYL DODATKOWY (PRZYCISK ZAPISU, WIDOK IKON, TAG-GOLD)
@@ -793,6 +793,71 @@ function installIframeStateBridge() {
               payload: { gameMode, state }
             };
           }
+          if (gid === 'checkers') {
+            if (typeof mode === 'undefined' || mode !== 'bot' || typeof board === 'undefined' || !board || !board.length) return null;
+            return {
+              finished: status === 'finished',
+              active: status === 'playing' && movesHistory.length > 0,
+              summary: (variant === 'polish' ? '10×10' : '8×8') + ' • Ruchów: ' + movesHistory.length + ' • ' + myScore + ':' + oppScore,
+              payload: {
+                variant, mandatoryCapture, majorityCapture, flipBoard, mySide, botLevel,
+                board, turn, forcedPiece, movesHistory, status, winner, winReason, myScore, oppScore, lastMoveHighlight
+              }
+            };
+          }
+          if (gid === 'maze') {
+            if (typeof grid === 'undefined' || !grid || !grid.length) return null;
+            var visionEl = document.getElementById('vision-select');
+            return {
+              finished: !running && (timeLeft <= 0 || scoreSaved),
+              active: running || (score > 0 && !scoreSaved),
+              summary: 'Sektor ' + sector + ' • ' + score + ' pkt • ' + timeLeft + 's',
+              payload: {
+                grid, explored, player, exitPos, cores, terminalPos, gatePos, gateOpen,
+                drones, sector, score, empCharges, timeLeft,
+                visionVal: visionEl ? visionEl.value : 'radar'
+              }
+            };
+          }
+          if (gid === 'snake') {
+            if (typeof snake === 'undefined' || !snake || !snake.length) return null;
+            var spdEl = document.getElementById('speed-select');
+            var wallEl = document.getElementById('walls-select');
+            return {
+              finished: !isRunning && scoreSubmitted,
+              active: isRunning,
+              summary: 'Wynik: ' + score + ' • Długość: ' + snake.length,
+              payload: {
+                snake, dir, nextDir, food, score,
+                speedVal: spdEl ? spdEl.value : '95',
+                wallsVal: wallEl ? wallEl.value : 'solid'
+              }
+            };
+          }
+          if (gid === 'breaker') {
+            if (typeof balls === 'undefined' || !balls || typeof bricks === 'undefined' || !bricks) return null;
+            var diffEl = document.getElementById('diff-select');
+            return {
+              finished: !running && lives <= 0,
+              active: running && (score > 0 || wave > 1 || lives < 3 || bricks.length > 0),
+              summary: 'Fala ' + wave + ' • ' + score + ' pkt • Piłki: ' + lives,
+              payload: {
+                score, wave, lives, streak, paddle, balls, bricks, powerups, bumper,
+                diffVal: diffEl ? diffEl.value : 'standard'
+              }
+            };
+          }
+          if (gid === 'space_impact') {
+            if (typeof ship === 'undefined' || !ship) return null;
+            return {
+              finished: !running && lives <= 0,
+              active: running && (score > 0 || round > 1 || roundKills > 0 || lives < 3),
+              summary: 'Runda ' + round + ' • ' + score + ' pkt • Życia: ' + lives,
+              payload: {
+                score, round, roundKills, lives, bossActive, ship, bullets, enemyBullets, enemies, powerups, fireCooldown, spawnTimer
+              }
+            };
+          }
           return null;
         },
         restore: function(gid, data) {
@@ -849,14 +914,181 @@ function installIframeStateBridge() {
             if (typeof render === 'function') render();
             return true;
           }
+          if (gid === 'checkers' && data.board) {
+            if (typeof botTimer !== 'undefined') clearTimeout(botTimer);
+            mode = 'bot';
+            variant = data.variant || 'polish';
+            mandatoryCapture = data.mandatoryCapture !== undefined ? data.mandatoryCapture : true;
+            majorityCapture = data.majorityCapture !== undefined ? data.majorityCapture : true;
+            flipBoard = !!data.flipBoard;
+            mySide = data.mySide || 'W';
+            botLevel = data.botLevel || 2;
+            board = JSON.parse(JSON.stringify(data.board));
+            turn = data.turn || 'W';
+            forcedPiece = data.forcedPiece ? JSON.parse(JSON.stringify(data.forcedPiece)) : null;
+            selected = forcedPiece ? { r: forcedPiece.r, c: forcedPiece.c } : null;
+            movesHistory = Array.isArray(data.movesHistory) ? data.movesHistory.slice() : [];
+            status = data.status || 'playing';
+            winner = data.winner || null;
+            winReason = data.winReason || null;
+            myScore = data.myScore || 0;
+            oppScore = data.oppScore || 0;
+            lastMoveHighlight = data.lastMoveHighlight ? JSON.parse(JSON.stringify(data.lastMoveHighlight)) : null;
+            isAnimatingMove = false;
+            scoreCounted = false;
+            scoreSaved = false;
+            if (typeof applyBoardTheme === 'function') applyBoardTheme();
+            if (typeof switchView === 'function') switchView('view-game');
+            if (typeof refreshLegalMoves === 'function') refreshLegalMoves();
+            if (typeof updateHud === 'function') updateHud();
+            if (typeof renderBoard === 'function') renderBoard();
+            if (status === 'playing' && turn !== mySide && typeof runBotMove === 'function') {
+              botTimer = setTimeout(runBotMove, 450);
+            }
+            return true;
+          }
+          if (gid === 'maze' && data.grid) {
+            if (typeof tickTimer !== 'undefined' && tickTimer) clearInterval(tickTimer);
+            if (typeof animId !== 'undefined' && animId) cancelAnimationFrame(animId);
+            grid = JSON.parse(JSON.stringify(data.grid));
+            explored = JSON.parse(JSON.stringify(data.explored));
+            player = JSON.parse(JSON.stringify(data.player));
+            exitPos = JSON.parse(JSON.stringify(data.exitPos));
+            cores = JSON.parse(JSON.stringify(data.cores));
+            terminalPos = data.terminalPos ? JSON.parse(JSON.stringify(data.terminalPos)) : null;
+            gatePos = data.gatePos ? JSON.parse(JSON.stringify(data.gatePos)) : null;
+            gateOpen = !!data.gateOpen;
+            drones = JSON.parse(JSON.stringify(data.drones || []));
+            sector = data.sector || 1;
+            score = data.score || 0;
+            empCharges = data.empCharges !== undefined ? data.empCharges : 2;
+            timeLeft = data.timeLeft || 60;
+            scoreSaved = false;
+            running = true;
+            empWave = 0;
+            var visionEl = document.getElementById('vision-select');
+            if (visionEl && data.visionVal) visionEl.value = data.visionVal;
+            var ov = document.getElementById('overlay');
+            if (ov) ov.classList.add('hidden');
+            if (typeof updateHud === 'function') updateHud();
+            var stepCounter = 0;
+            tickTimer = setInterval(function() {
+              if (!running) return;
+              stepCounter++;
+              if (stepCounter % 2 === 0) {
+                timeLeft--;
+                if (timeLeft <= 0) {
+                  timeLeft = 0;
+                  if (typeof updateHud === 'function') updateHud();
+                  if (typeof finishGame === 'function') finishGame('Koniec czasu!', 'Zebrano ' + score + ' pkt w ' + sector + ' sektorach.');
+                  return;
+                }
+              }
+              if (typeof moveDrones === 'function') moveDrones();
+              if (typeof updateHud === 'function') updateHud();
+            }, 500);
+            if (typeof renderLoop === 'function') renderLoop();
+            return true;
+          }
+          if (gid === 'snake' && Array.isArray(data.snake) && data.snake.length) {
+            if (typeof gameLoop !== 'undefined' && gameLoop) clearInterval(gameLoop);
+            snake = JSON.parse(JSON.stringify(data.snake));
+            dir = JSON.parse(JSON.stringify(data.dir || { x: 1, y: 0 }));
+            nextDir = JSON.parse(JSON.stringify(data.nextDir || dir));
+            food = JSON.parse(JSON.stringify(data.food || { x: 14, y: 10, bonus: false }));
+            score = data.score || 0;
+            isRunning = true;
+            isPaused = true;
+            scoreSubmitted = false;
+            var spdEl = document.getElementById('speed-select');
+            var wallEl = document.getElementById('walls-select');
+            if (spdEl && data.speedVal) spdEl.value = data.speedVal;
+            if (wallEl && data.wallsVal) wallEl.value = data.wallsVal;
+            var scEl = document.getElementById('score-val');
+            var lenEl = document.getElementById('length-val');
+            var pBtn = document.getElementById('btn-pause');
+            if (scEl) scEl.textContent = String(score);
+            if (lenEl) lenEl.textContent = String(snake.length);
+            if (pBtn) pBtn.textContent = '▶ Wznów';
+            var ovT = document.getElementById('overlay-title');
+            var ovD = document.getElementById('overlay-desc');
+            var ov = document.getElementById('overlay');
+            if (ovT) ovT.textContent = '💾 Zapis wczytany (Pauza)';
+            if (ovD) ovD.textContent = 'Naciśnij Spację lub „▶ Wznów”, aby kontynuować od ' + score + ' pkt.';
+            if (ov) ov.classList.remove('hidden');
+            var tickMs = Number(data.speedVal) || 95;
+            gameLoop = setInterval(step, tickMs);
+            if (typeof draw === 'function') draw();
+            return true;
+          }
+          if (gid === 'breaker' && Array.isArray(data.bricks)) {
+            if (typeof animId !== 'undefined' && animId) cancelAnimationFrame(animId);
+            score = data.score || 0;
+            wave = data.wave || 1;
+            lives = data.lives !== undefined ? data.lives : 3;
+            streak = data.streak || 0;
+            paddle = JSON.parse(JSON.stringify(data.paddle));
+            balls = JSON.parse(JSON.stringify(data.balls || []));
+            bricks = JSON.parse(JSON.stringify(data.bricks));
+            powerups = JSON.parse(JSON.stringify(data.powerups || []));
+            bumper = data.bumper ? JSON.parse(JSON.stringify(data.bumper)) : null;
+            particles = [];
+            scoreSaved = false;
+            running = true;
+            paused = true;
+            var diffEl = document.getElementById('diff-select');
+            if (diffEl && data.diffVal) diffEl.value = data.diffVal;
+            var pBtn = document.getElementById('btn-pause');
+            if (pBtn) pBtn.textContent = '▶ Wznów';
+            if (typeof canvas !== 'undefined' && canvas) canvas.classList.add('unlocked-cursor');
+            var ovT = document.getElementById('overlay-title');
+            var ovD = document.getElementById('overlay-desc');
+            var ov = document.getElementById('overlay');
+            if (ovT) ovT.textContent = '💾 Zapis wczytany (Pauza)';
+            if (ovD) ovD.textContent = 'Fala ' + wave + ' • ' + score + ' pkt. Naciśnij P lub „▶ Wznów”, aby grać dalej.';
+            if (ov) ov.classList.remove('hidden');
+            if (typeof updateHud === 'function') updateHud();
+            if (typeof draw === 'function') draw();
+            return true;
+          }
+          if (gid === 'space_impact' && data.ship) {
+            if (typeof animId !== 'undefined' && animId) cancelAnimationFrame(animId);
+            score = data.score || 0;
+            round = data.round || 1;
+            roundKills = data.roundKills || 0;
+            lives = data.lives !== undefined ? data.lives : 3;
+            bossActive = !!data.bossActive;
+            ship = JSON.parse(JSON.stringify(data.ship));
+            bullets = JSON.parse(JSON.stringify(data.bullets || []));
+            enemyBullets = JSON.parse(JSON.stringify(data.enemyBullets || []));
+            enemies = JSON.parse(JSON.stringify(data.enemies || []));
+            powerups = JSON.parse(JSON.stringify(data.powerups || []));
+            fireCooldown = data.fireCooldown || 0;
+            spawnTimer = data.spawnTimer !== undefined ? data.spawnTimer : 25;
+            particles = [];
+            scoreSaved = false;
+            running = true;
+            paused = true;
+            var pBtn = document.getElementById('btn-pause');
+            if (pBtn) pBtn.textContent = '▶ Wznów';
+            var ovT = document.getElementById('overlay-title');
+            var ovD = document.getElementById('overlay-desc');
+            var ov = document.getElementById('overlay');
+            if (ovT) ovT.textContent = '💾 Zapis wczytany (Pauza)';
+            if (ovD) ovD.textContent = 'Runda ' + round + ' • ' + score + ' pkt. Naciśnij P lub „▶ Wznów”, aby wrócić do misji.';
+            if (ov) ov.classList.remove('hidden');
+            if (typeof updateHud === 'function') updateHud();
+            if (typeof draw === 'function') draw();
+            return true;
+          }
           return false;
         }
       };
     `);
 
-    // Przechwytujemy kliknięcie "← Menu stołów" (leaveToMenu) w Remiku/Tysiącu/Kierkach,
-    // żeby najpierw zapisało stan meczu zanim funkcja wyzeruje G = null!
-    if (['rummy', 'tysiac', 'hearts'].includes(currentActiveGameId) && typeof win.leaveToMenu === 'function' && !win.__hubWrappedLeave) {
+    // Przechwytujemy powrót do menu (leaveToMenu) w Remiku/Tysiącu/Kierkach/Warcabach,
+    // żeby najpierw zapisało stan meczu zanim funkcja wyzeruje stan!
+    if (['rummy', 'tysiac', 'hearts', 'checkers'].includes(currentActiveGameId) && typeof win.leaveToMenu === 'function' && !win.__hubWrappedLeave) {
       const origLeave = win.leaveToMenu;
       win.leaveToMenu = function(...args) {
         captureIframeGameState({ force: true, flushNow: true });
@@ -867,15 +1099,26 @@ function installIframeStateBridge() {
       win.__hubWrappedLeave = true;
     }
 
-    // W Pasjansie, gdy gracz świadomie klika przycisk "↻ Nowe rozdanie (N)" w górnym pasku, czyścimy stary zapis i od razu zapisujemy po pierwszym ruchu
-    if (currentActiveGameId === 'solitaire' && typeof win.startNewGame === 'function' && !win.__hubWrappedNew) {
+    // Przy świadomym starcie nowej gry w grach jednoekranowych czyścimy poprzedni zapis
+    if (['solitaire', 'snake'].includes(currentActiveGameId) && typeof win.startNewGame === 'function' && !win.__hubWrappedNew) {
       const origNew = win.startNewGame;
+      const gidSnap = currentActiveGameId;
       win.startNewGame = function(...args) {
-        window.clearHubSession('solitaire');
-        updateSaveIndicatorUi('Nowe rozdanie');
+        window.clearHubSession(gidSnap);
+        updateSaveIndicatorUi('Nowa gra');
         return origNew.apply(this, args);
       };
       win.__hubWrappedNew = true;
+    }
+    if (['maze', 'breaker', 'space_impact'].includes(currentActiveGameId) && typeof win.startGame === 'function' && !win.__hubWrappedStart) {
+      const origStart = win.startGame;
+      const gidSnap = currentActiveGameId;
+      win.startGame = function(...args) {
+        window.clearHubSession(gidSnap);
+        updateSaveIndicatorUi('Nowa gra');
+        return origStart.apply(this, args);
+      };
+      win.__hubWrappedStart = true;
     }
 
     // Po każdym kliknięciu wewnątrz gry wykonaj lekki auto-zapis po 350 ms (dokładnie jak w grach typu Evolve)
@@ -910,9 +1153,9 @@ function captureIframeGameState(options = {}) {
 }
 
 function injectCardGameResumeBanner() {
-  if (!gameIframe || !['rummy', 'tysiac', 'hearts'].includes(currentActiveGameId)) return;
+  if (!gameIframe || !['rummy', 'tysiac', 'hearts', 'checkers'].includes(currentActiveGameId)) return;
   const saved = window.loadHubSession(currentActiveGameId);
-  if (!saved || !saved.state || !saved.state.G) return;
+  if (!saved || !saved.state || (!saved.state.G && !saved.state.board)) return;
 
   try {
     const win = gameIframe.contentWindow;
@@ -922,7 +1165,7 @@ function injectCardGameResumeBanner() {
     const oldBox = doc.getElementById('hub-resume-box');
     oldBox?.remove();
 
-    const firstPanel = doc.querySelector('#view-menu .panel');
+    const firstPanel = doc.querySelector('#view-menu .grid-2 .panel') || doc.querySelector('#view-menu .panel');
     if (!firstPanel) return;
 
     const box = doc.createElement('div');
@@ -930,15 +1173,15 @@ function injectCardGameResumeBanner() {
     box.style.cssText = 'margin-bottom:14px;padding:12px;border-radius:12px;background:rgba(251,191,36,0.13);border:1px solid rgba(251,191,36,0.55);';
     box.innerHTML = `
       <div style="font-size:0.8rem;color:#fde68a;margin-bottom:8px;font-weight:700;">
-        💾 Masz niedokończony mecz z botami: ${escapeHtmlHub(saved.summary)}
+        💾 Masz niedokończony mecz z botem: ${escapeHtmlHub(saved.summary)}
       </div>
       <div style="display:flex;gap:8px;">
-        <button type="button" id="hub-btn-do-resume" class="btn gold full" style="flex:1;">▶ Wznów zapisany mecz</button>
-        <button type="button" id="hub-btn-del-resume" class="btn warn" title="Usuń ten zapis">🗑️</button>
+        <button type="button" id="hub-btn-do-resume" class="btn gold full" style="flex:1;background:rgba(251,191,36,0.2);border-color:rgba(251,191,36,0.55);color:#fbbf24;font-weight:700;">▶ Wznów zapisany mecz</button>
+        <button type="button" id="hub-btn-del-resume" class="btn warn" style="background:rgba(251,113,133,0.16);border-color:rgba(251,113,133,0.45);color:#fecdd3;" title="Usuń ten zapis">🗑️</button>
       </div>
     `;
 
-    const primaryBtn = firstPanel.querySelector('button.full');
+    const primaryBtn = firstPanel.querySelector('button.full, button.btn-primary');
     if (primaryBtn) {
       primaryBtn.insertAdjacentElement('beforebegin', box);
     } else {
@@ -967,8 +1210,8 @@ function tryRestoreIframeGameStateOnLoad() {
     const win = gameIframe.contentWindow;
     if (!win || !win.__hubBridge) return;
 
-    // Gry jednoekranowe (Pasjans, Blackjack, Hanza) wznawiamy od razu po wejściu!
-    if (['solitaire', 'blackjack', 'hanza'].includes(currentActiveGameId)) {
+    // Gry jednoekranowe (Pasjans, Blackjack, Hanza, Maze, Snake, Breaker, Space Impact) wznawiamy od razu po wejściu!
+    if (['solitaire', 'blackjack', 'hanza', 'maze', 'snake', 'breaker', 'space_impact'].includes(currentActiveGameId)) {
       const ok = win.__hubBridge.restore(currentActiveGameId, saved.state);
       if (ok) {
         const timeStr = new Date(saved.updatedAt || Date.now()).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
@@ -977,9 +1220,8 @@ function tryRestoreIframeGameStateOnLoad() {
       return;
     }
 
-    // W grach karcianych ze stołami Online i Botami pokazujemy wyraźny złoty boks "▶ Wznów zapisany mecz" w Menu
-    // (żeby nie zablokować graczowi możliwości kliknięcia "Stół Online", jeśli akurat wszedł grać ze znajomymi!)
-    if (['rummy', 'tysiac', 'hearts'].includes(currentActiveGameId)) {
+    // W grach z Menu (Boty + Online: Remik, Tysiąc, Kierki, Warcaby) pokazujemy wyraźny złoty boks "▶ Wznów zapisany mecz"
+    if (['rummy', 'tysiac', 'hearts', 'checkers'].includes(currentActiveGameId)) {
       injectCardGameResumeBanner();
       updateSaveIndicatorUi(`Dostępny zapis: ${saved.summary}`);
     }
