@@ -245,11 +245,22 @@
     "url": "./games/solitaire/index.html",
     "featured": false
   },
-  
    {
     "id": "Tysiac",
     "title": "Tysiąc",
     "description": "Powszechnie znana i lubiana gra w tysiąca.",
+    "category": "cards",
+    "tag": "Karcianka",
+    "tagColor": "gold",
+    "span": "span-1x1",
+    "mode": "sidebar",
+    "url": "./games/tysiac/index.html",
+    "featured": false
+  },
+   {
+    "id": "Hearts",
+    "title": "Kierki",
+    "description": "Kierki, czy też Hearts klasyczna gra z czasów grania offline na Windows XP, czy Windows 7.",
     "category": "cards",
     "tag": "Karcianka",
     "tagColor": "gold",
