@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Port Hanzeatycki // Andrew Hub</title>
+  <style>
+    :root {
+      --bg: #070b12;
+      --panel: rgba(13, 20, 34, 0.92);
+      --border: rgba(255, 255, 255, 0.11);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --gold: #fbbf24;
+      --ok: #34d399;
+      --warn: #fb7185;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 18px;
+      background: radial-gradient(circle at top, #101b31, var(--bg) 65%);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      margin-bottom: 14px;
+    }
+    h1 { margin: 0; font-size: 1.65rem; }
+    .sub { color: var(--muted); font-size: 0.88rem; }
+    .hud {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    }
+    .pill {
+      background: var(--panel); border: 1px solid var(--border);
+      padding: 7px 13px; border-radius: 10px; font-size: 0.9rem; font-weight: 600;
+    }
+    .pill.gold { color: var(--gold); border-color: rgba(251,191,36,0.35); }
+    .pill.ok { color: var(--ok); border-color: rgba(52,211,153,0.35); }
+    .grid {
+      display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px;
+    }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px; box-shadow: 0 14px 34px rgba(0,0,0,0.45);
+    }
+    .panel h2 { margin: 0 0 10px; font-size: 1.05rem; color: #e2e8f0; }
+    svg.map {
+      width: 100%; height: 270px; border-radius: 12px;
+      background: linear-gradient(180deg, #0b192c, #08111f);
+      border: 1px solid rgba(56,189,248,0.18);
+    }
+    .route-line { stroke: rgba(148,163,184,0.28); stroke-width: 2; stroke-dasharray: 5 5; }
+    .port-node { cursor: pointer; }
+    .port-circle { fill: #1e293b; stroke: #38bdf8; stroke-width: 2.5; transition: transform 0.15s; }
+    .port-node.active .port-circle { fill: var(--gold); stroke: #fffbeb; }
+    .port-label { fill: #e2e8f0; font-size: 12px; font-weight: 600; pointer-events: none; }
+    .port-meta { fill: #94a3b8; font-size: 10px; pointer-events: none; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid rgba(255,255,255,0.07); text-align: left; }
+    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .btn {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.16);
+      color: var(--text); padding: 6px 10px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.84rem;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(56,189,248,0.15); }
+    .btn:disabled { opacity: 0.38; cursor: not-allowed; }
+    .btn.buy { border-color: rgba(52,211,153,0.45); color: var(--ok); }
+    .btn.sell { border-color: rgba(251,191,36,0.45); color: var(--gold); }
+    .btn.sail { padding: 9px 14px; background: rgba(56,189,248,0.18); border-color: var(--accent); color: #bae6fd; }
+    .fleet-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-top: 10px; }
+    .log {
+      max-height: 170px; overflow-y: auto; font-size: 0.84rem; color: #cbd5e1;
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .log-item { padding: 6px 9px; border-radius: 8px; background: rgba(255,255,255,0.03); border-left: 3px solid var(--accent); }
+    .log-item.good { border-left-color: var(--ok); }
+    .log-item.bad { border-left-color: var(--warn); }
+    .end-banner {
+      margin-top: 12px; padding: 14px; border-radius: 12px;
+      background: rgba(251,191,36,0.12); border: 1px solid rgba(251,191,36,0.45);
+      display: none; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .end-banner.show { display: flex; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>⚓ Port Hanzeatycki</h1>
+      <div class="sub">Kupuj tanio w portach produkcji, sprzedawaj w centrach popytu i pilnuj kadłuba kogi.</div>
+    </div>
+    <div class="hud">
+      <div class="pill gold" id="hud-gold">1 200 ℳ</div>
+      <div class="pill ok" id="hud-turn">Tura 1 / 24</div>
+      <div class="pill" id="hud-cargo">Ładownia: 0 / 40</div>
+      <div class="pill" id="hud-hull">Kadłub: 100%</div>
+      <button class="btn" onclick="resetGame()">Nowy rejs</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>Mapa szlaków (kliknij port, aby wyznaczyć kurs)</h2>
+      <svg class="map" id="map" viewBox="0 0 640 270"></svg>
+      <div class="fleet-row">
+        <div>
+          <strong id="port-title">Lubeka</strong>
+          <span class="sub" id="port-desc"></span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" id="btn-repair" onclick="repairShip()">Napraw kadłub (80 ℳ)</button>
+          <button class="btn" id="btn-ship" onclick="buyCog()">Kup Kogę (+25 ład., 900 ℳ)</button>
+          <button class="btn sail" id="btn-sail" onclick="sailToSelected()">Wypłyń</button>
+        </div>
+      </div>
+
+      <div class="end-banner" id="end-banner">
+        <div>
+          <strong id="end-title">Koniec rejsu!</strong>
+          <div class="sub" id="end-summary"></div>
+        </div>
+        <button class="btn sail" onclick="resetGame()">Zagraj jeszcze raz</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Giełda portowa i Twoja ładownia</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Towar</th>
+            <th>Cena</th>
+            <th>Masz</th>
+            <th>Handel</th>
+          </tr>
+        </thead>
+        <tbody id="market-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:14px;">
+    <h2>Dziennik kapitana</h2>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+
+<script>
+  const MAX_TURNS = 24;
+  const GOODS = [
+    { id: 'grain', name: 'Zboże', base: 34 },
+    { id: 'timber', name: 'Drewno', base: 46 },
+    { id: 'salt', name: 'Sól', base: 62 },
+    { id: 'beer', name: 'Piwo', base: 74 },
+    { id: 'cloth', name: 'Sukno', base: 115 },
+    { id: 'furs', name: 'Futra', base: 155 }
+  ];
+
+  const PORTS = [
+    { id: 'lubeck', name: 'Lubeka', x: 145, y: 210, mult: { grain: 0.85, beer: 0.75, furs: 1.25, cloth: 1.15 }, desc: 'Stolica Hanzy — tanie piwo i zboże.' },
+    { id: 'gdansk', name: 'Gdańsk', x: 330, y: 220, mult: { grain: 0.65, timber: 0.72, furs: 1.2, cloth: 1.25 }, desc: 'Spichlerz Bałtyku — wybitne ceny na zboże i drewno.' },
+    { id: 'riga', name: 'Ryga', x: 485, y: 155, mult: { timber: 0.68, furs: 0.75, salt: 1.25, beer: 1.2 }, desc: 'Brama wschodu — drewno i futra.' },
+    { id: 'visby', name: 'Visby', x: 395, y: 110, mult: { salt: 0.82, grain: 1.18, cloth: 1.22, furs: 1.15 }, desc: 'Wyspiarski punkt przesiadkowy.' },
+    { id: 'bergen', name: 'Bergen', x: 175, y: 65, mult: { salt: 0.78, timber: 1.22, grain: 1.32, beer: 1.25 }, desc: 'Północny fiord — wysoki popyt na zboże.' },
+    { id: 'brugge', name: 'Brugia', x: 65, y: 155, mult: { cloth: 0.72, beer: 1.18, furs: 1.35, timber: 1.22 }, desc: 'Targ sukna i luksusu.' }
+  ];
+
+  const ROUTES = [
+    ['lubeck', 'brugge', 2], ['lubeck', 'gdansk', 2], ['lubeck', 'visby', 2], ['lubeck', 'bergen', 3],
+    ['gdansk', 'visby', 2], ['gdansk', 'riga', 2], ['riga', 'visby', 2], ['bergen', 'visby', 3], ['bergen', 'brugge', 3]
+  ];
+
+  let state = null;
+  let scoreSaved = false;
+
+  function rand(min, max) { return Math.random() * (max - min) + min; }
+
+  function makeMarket() {
+    const m = {};
+    for (const p of PORTS) {
+      m[p.id] = {};
+      for (const g of GOODS) {
+        const mult = p.mult[g.id] || 1;
+        m[p.id][g.id] = Math.max(12, Math.round(g.base * mult * rand(0.84, 1.18)));
+      }
+    }
+    return m;
+  }
+
+  function resetGame() {
+    scoreSaved = false;
+    state = {
+      gold: 1200,
+      turn: 1,
+      currentPort: 'lubeck',
+      targetPort: 'gdansk',
+      ships: 1,
+      cargoCap: 40,
+      hull: 100,
+      cargo: Object.fromEntries(GOODS.map(g => [g.id, 0])),
+      prices: makeMarket(),
+      logs: [{ text: 'Podniosłeś kotwicę w Lubece. Masz 1 200 ℳ i jedną kogę.', type: 'good' }],
+      finished: false
+    };
+    render();
+  }
+
+  function cargoUsed() {
+    return Object.values(state.cargo).reduce((a, b) => a + b, 0);
+  }
+
+  function getRouteTurns(a, b) {
+    if (a === b) return 0;
+    const found = ROUTES.find(([x, y]) => (x === a && y === b) || (x === b && y === a));
+    if (found) return found[2];
+    const pa = PORTS.find(p => p.id === a);
+    const pb = PORTS.find(p => p.id === b);
+    return Math.max(2, Math.min(4, Math.round(Math.hypot(pa.x - pb.x, pa.y - pb.y) / 140)));
+  }
+
+  function buyGood(gid, qty) {
+    if (state.finished) return;
+    const price = state.prices[state.currentPort][gid];
+    const freeSpace = state.cargoCap - cargoUsed();
+    const maxAffordable = Math.floor(state.gold / price);
+    const n = Math.min(qty, freeSpace, maxAffordable);
+    if (n <= 0) return;
+    state.gold -= n * price;
+    state.cargo[gid] += n;
+    state.prices[state.currentPort][gid] = Math.round(price * (1 + 0.04 * n));
+    addLog(`Kupiono ${n}× ${GOODS.find(g => g.id === gid).name} za ${n * price} ℳ.`, 'good');
+    render();
+  }
+
+  function sellGood(gid, qty) {
+    if (state.finished) return;
+    const have = state.cargo[gid];
+    const n = Math.min(qty, have);
+    if (n <= 0) return;
+    const price = state.prices[state.currentPort][gid];
+    state.cargo[gid] -= n;
+    state.gold += n * price;
+    state.prices[state.currentPort][gid] = Math.max(10, Math.round(price * (1 - 0.04 * n)));
+    addLog(`Sprzedano ${n}× ${GOODS.find(g => g.id === gid).name} za ${n * price} ℳ.`, 'good');
+    render();
+  }
+
+  function repairShip() {
+    if (state.finished || state.hull >= 100 || state.gold < 80) return;
+    state.gold -= 80;
+    state.hull = Math.min(100, state.hull + 35);
+    addLog('Cieśle naprawili kadłub (+35% wytrzymałości).', 'good');
+    render();
+  }
+
+  function buyCog() {
+    if (state.finished || state.gold < 900 || state.ships >= 3) return;
+    state.gold -= 900;
+    state.ships += 1;
+    state.cargoCap += 25;
+    addLog('Zakupiono nową kogę! Ładownia powiększona o 25 miejsc.', 'good');
+    render();
+  }
+
+  function driftPrices() {
+    for (const p of PORTS) {
+      for (const g of GOODS) {
+        const target = g.base * (p.mult[g.id] || 1);
+        const cur = state.prices[p.id][g.id];
+        const next = cur + (target - cur) * 0.25 + rand(-10, 10);
+        state.prices[p.id][g.id] = Math.max(12, Math.round(next));
+      }
+    }
+  }
+
+  function sailToSelected() {
+    if (state.finished || state.targetPort === state.currentPort) return;
+    const costTurns = getRouteTurns(state.currentPort, state.targetPort);
+    state.currentPort = state.targetPort;
+    state.turn += costTurns;
+    driftPrices();
+
+    // Wydarzenia morskie
+    const roll = Math.random();
+    if (roll < 0.18) {
+      const dmg = Math.round(rand(10, 24));
+      state.hull = Math.max(0, state.hull - dmg);
+      addLog(`Sztorm na trasie! Kadłub spadł o ${dmg}%.`, 'bad');
+    } else if (roll < 0.28) {
+      const loss = Math.min(140, Math.round(state.gold * 0.12));
+      state.gold = Math.max(0, state.gold - loss);
+      addLog(`Korsarze wymusili haracz ${loss} ℳ.`, 'bad');
+    } else if (roll > 0.86) {
+      const bonus = Math.round(rand(60, 150));
+      state.gold += bonus;
+      addLog(`Pomyślny wiatr i list przewozowy — zysk ${bonus} ℳ.`, 'good');
+    } else {
+      const dest = PORTS.find(p => p.id === state.currentPort).name;
+      addLog(`Dotarto do portu: ${dest} (rejs trwał ${costTurns} tur).`);
+    }
+
+    if (state.hull <= 0 || state.turn > MAX_TURNS) {
+      finishGame();
+    }
+    render();
+  }
+
+  function finishGame() {
+    state.finished = true;
+    const cargoValue = GOODS.reduce((sum, g) => sum + state.cargo[g.id] * state.prices[state.currentPort][g.id], 0);
+    const totalWorth = state.gold + cargoValue;
+    const reason = state.hull <= 0 ? 'Koga zatonęła!' : 'Koniec limitu tur.';
+    document.getElementById('end-title').textContent = `${reason} Majątek: ${totalWorth} ℳ`;
+    document.getElementById('end-summary').textContent = `Gotówka: ${state.gold} ℳ • Towary w ładowni: ${cargoValue} ℳ • Flota: ${state.ships} kogi.`;
+    document.getElementById('end-banner').classList.add('show');
+
+    if (!scoreSaved && window.parent && typeof window.parent.saveGameScore === 'function') {
+      scoreSaved = true;
+      window.parent.saveGameScore('hanza', 'solo', totalWorth >= 2200 ? 'win' : 'finish', totalWorth, {
+        ships: state.ships, hull: state.hull, port: state.currentPort
+      });
+    }
+  }
+
+  function addLog(text, type = '') {
+    state.logs.unshift({ text, type });
+    state.logs = state.logs.slice(0, 30);
+  }
+
+  function renderMap() {
+    const svg = document.getElementById('map');
+    const byId = Object.fromEntries(PORTS.map(p => [p.id, p]));
+    let html = '';
+    for (const [a, b, t] of ROUTES) {
+      const pa = byId[a], pb = byId[b];
+      html += `<line class="route-line" x1="${pa.x}" y1="${pa.y}" x2="${pb.x}" y2="${pb.y}" />`;
+      html += `<text class="port-meta" x="${(pa.x + pb.x) / 2}" y="${(pa.y + pb.y) / 2 - 4}" text-anchor="middle">${t}t</text>`;
+    }
+    for (const p of PORTS) {
+      const active = p.id === state.currentPort;
+      const target = p.id === state.targetPort;
+      html += `
+        <g class="port-node ${active ? 'active' : ''}" onclick="selectTarget('${p.id}')">
+          <circle class="port-circle" cx="${p.x}" cy="${p.y}" r="${active ? 11 : 9}" />
+          ${target && !active ? `<circle cx="${p.x}" cy="${p.y}" r="15" fill="none" stroke="#38bdf8" stroke-dasharray="3 2" stroke-width="2" />` : ''}
+          <text class="port-label" x="${p.x}" y="${p.y - 16}" text-anchor="middle">${p.name}${active ? ' ★' : ''}</text>
+        </g>`;
+    }
+    svg.innerHTML = html;
+  }
+
+  function selectTarget(id) {
+    if (state.finished) return;
+    state.targetPort = id;
+    render();
+  }
+
+  function render() {
+    const curPort = PORTS.find(p => p.id === state.currentPort);
+    const tgtPort = PORTS.find(p => p.id === state.targetPort);
+    const turns = getRouteTurns(state.currentPort, state.targetPort);
+
+    document.getElementById('hud-gold').textContent = `${state.gold.toLocaleString('pl-PL')} ℳ`;
+    document.getElementById('hud-turn').textContent = `Tura ${Math.min(state.turn, MAX_TURNS)} / ${MAX_TURNS}`;
+    document.getElementById('hud-cargo').textContent = `Ładownia: ${cargoUsed()} / ${state.cargoCap}`;
+    document.getElementById('hud-hull').textContent = `Kadłub: ${state.hull}%`;
+
+    document.getElementById('port-title').textContent = curPort.name;
+    document.getElementById('port-desc').textContent = ` — ${curPort.desc}`;
+
+    const sailBtn = document.getElementById('btn-sail');
+    sailBtn.disabled = state.finished || state.currentPort === state.targetPort;
+    sailBtn.textContent = state.currentPort === state.targetPort ? 'Tu cumujesz' : `Wypłyń do: ${tgtPort.name} (${turns}t)`;
+
+    document.getElementById('btn-repair').disabled = state.finished || state.hull >= 100 || state.gold < 80;
+    const shipBtn = document.getElementById('btn-ship');
+    shipBtn.disabled = state.finished || state.ships >= 3 || state.gold < 900;
+    shipBtn.textContent = state.ships >= 3 ? 'Flota max (3 kogi)' : `Kup Kogę (+25 ład., 900 ℳ)`;
+
+    const tbody = document.getElementById('market-body');
+    tbody.innerHTML = GOODS.map(g => {
+      const price = state.prices[state.currentPort][g.id];
+      const have = state.cargo[g.id];
+      const canBuy = !state.finished && state.gold >= price && cargoUsed() < state.cargoCap;
+      const canSell = !state.finished && have > 0;
+      return `
+        <tr>
+          <td><strong>${g.name}</strong></td>
+          <td>${price} ℳ</td>
+          <td>${have}</td>
+          <td style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button class="btn buy" ${canBuy ? '' : 'disabled'} onclick="buyGood('${g.id}', 1)">+1</button>
+            <button class="btn buy" ${canBuy ? '' : 'disabled'} onclick="buyGood('${g.id}', 5)">+5</button>
+            <button class="btn sell" ${canSell ? '' : 'disabled'} onclick="sellGood('${g.id}', 1)">-1</button>
+            <button class="btn sell" ${canSell ? '' : 'disabled'} onclick="sellGood('${g.id}', 99)">Sprzedaj all</button>
+          </td>
+        </tr>`;
+    }).join('');
+
+    document.getElementById('log').innerHTML = state.logs
+      .map(l => `<div class="log-item ${l.type}">${l.text}</div>`)
+      .join('');
+
+    renderMap();
+  }
+
+  resetGame();
+</script>
+</body>
+</html>
