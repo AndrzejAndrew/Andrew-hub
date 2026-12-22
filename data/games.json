@@ -196,5 +196,17 @@
     "mode": "sidebar",
     "url": "./games/maze/index.html",
     "featured": false
+  },
+  {
+    "id": "checkers",
+    "title": "Warcaby",
+    "description": "Kalsyk nad klasykami, możliwość dostosowania zasad (bicie/damka).",
+    "category": "arcade",
+    "tag": "Taktyka",
+    "tagColor": "mint",
+    "span": "span-1x1",
+    "mode": "sidebar",
+    "url": "./games/checkers/index.html",
+    "featured": false
   }
 ]
