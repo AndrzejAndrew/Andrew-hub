@@ -220,5 +220,17 @@
     "mode": "sidebar",
     "url": "./games/hanza/index.html",
     "featured": false
+  },
+  {
+    "id": "blackjack",
+    "title": "Blackjack",
+    "description": "Kupiecki szlak po Bałtyku i Morzu Północnym w klimacie Patrician III.",
+    "category": "cards",
+    "tag": "Karcianka",
+    "tagColor": "gold",
+    "span": "span-1x1",
+    "mode": "sidebar",
+    "url": "./games/hanza/index.html",
+    "featured": false
   }
 ]
