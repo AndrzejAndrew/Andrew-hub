@@ -208,5 +208,17 @@
     "mode": "sidebar",
     "url": "./games/checkers/index.html",
     "featured": false
+  },
+  {
+    "id": "hanza",
+    "title": "Port Hanzeatycki",
+    "description": "Kupiecki szlak po Bałtyku i Morzu Północnym w klimacie Patrician III.",
+    "category": "strategy",
+    "tag": "Ekonomia",
+    "tagColor": "gold",
+    "span": "span-1x1",
+    "mode": "sidebar",
+    "url": "./games/hanza/index.html",
+    "featured": false
   }
 ]
