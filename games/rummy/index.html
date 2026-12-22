@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Remibrydż (Remik) // Andrew Hub</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #070d12;
+      --felt: radial-gradient(circle at 50% 35%, #144936, #082218 76%);
+      --panel: rgba(11, 20, 28, 0.94);
+      --border: rgba(255, 255, 255, 0.13);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #fbbf24;
+      --ok: #34d399;
+      --warn: #fb7185;
+      --accent: #38bdf8;
+      --purple: #c084fc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 14px; background: var(--bg); color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif; user-select: none;
+    }
+    .wrap { max-width: 1220px; margin: 0 auto; }
+
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 11px 16px;
+      margin-bottom: 12px;
+    }
+    h1 { margin: 0; font-size: 1.28rem; }
+    .sub { color: var(--muted); font-size: 0.81rem; }
+
+    .view-section { display: none; }
+    .view-section.active-view { display: block; }
+
+    .grid-2 {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(305px, 1fr)); gap: 16px;
+    }
+    .panel {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px; box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+    }
+    .input-group { margin-bottom: 12px; }
+    .input-group label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; }
+    .input-control {
+      width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(0,0,0,0.45); color: var(--text); font-size: 0.92rem; outline: none;
+    }
+    .code-display {
+      font-size: 2.2rem; font-weight: 800; letter-spacing: 5px; color: var(--ok);
+      text-align: center; margin: 10px 0;
+    }
+    .seat-list {
+      display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 14px 0 18px;
+    }
+    .seat-pill {
+      padding: 9px 14px; border-radius: 11px; background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border); font-size: 0.86rem; font-weight: 600;
+    }
+
+    .btn {
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.16);
+      color: var(--text); padding: 7px 12px; border-radius: 9px; cursor: pointer;
+      font-weight: 600; font-size: 0.81rem; transition: all 0.12s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(56,189,248,0.16); }
+    .btn:disabled { opacity: 0.36; cursor: not-allowed; }
+    .btn.sm { padding: 5px 9px; font-size: 0.75rem; }
+    .btn.full { width: 100%; padding: 11px; font-size: 0.94rem; }
+    .btn.gold { background: rgba(251,191,36,0.18); border-color: rgba(251,191,36,0.5); color: var(--gold); }
+    .btn.ok { background: rgba(52,211,153,0.18); border-color: rgba(52,211,153,0.5); color: var(--ok); }
+    .btn.warn { background: rgba(251,113,133,0.16); border-color: rgba(251,113,133,0.45); color: #fecdd3; }
+    .btn.purple { background: rgba(192,132,252,0.18); border-color: rgba(192,132,252,0.5); color: #e9d5ff; }
+
+    /* TABLICA WYNIKÓW */
+    .scoreboard {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 9px; margin-bottom: 10px;
+    }
+    .p-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 9px 13px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .p-card.turn { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(251,191,36,0.28); }
+    .p-name { font-weight: 700; font-size: 0.86rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .p-meta { font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
+    .p-pts { font-size: 1.15rem; font-weight: 800; color: var(--gold); text-align: right; }
+    .badge {
+      display: inline-block; font-size: 0.67rem; padding: 1px 6px; border-radius: 99px;
+      background: rgba(255,255,255,0.1); color: #e2e8f0; font-weight: 700;
+    }
+    .badge.opened { background: rgba(52,211,153,0.2); color: var(--ok); border: 1px solid rgba(52,211,153,0.45); }
+
+    /* SAMOUCZEK */
+    .tutorial-bar {
+      display: none; margin-bottom: 10px; padding: 11px 15px; border-radius: 13px;
+      background: linear-gradient(90deg, rgba(251,191,36,0.18), rgba(56,189,248,0.12));
+      border: 1px solid rgba(251,191,36,0.55); align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .tutorial-bar.show { display: flex; }
+    .tut-hi {
+      outline: 2px solid var(--gold) !important;
+      box-shadow: 0 0 0 4px rgba(251,191,36,0.24) !important;
+      border-radius: 13px;
+    }
+
+    /* STÓŁ REMIBRYDŻA */
+    .table {
+      background: var(--felt); border: 2px solid rgba(255,255,255,0.14);
+      border-radius: 22px; padding: 18px; min-height: 540px;
+      box-shadow: inset 0 0 85px rgba(0,0,0,0.58), 0 18px 40px rgba(0,0,0,0.5);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    }
+
+    .top-deck-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+    }
+    .piles-box {
+      display: flex; align-items: center; gap: 14px;
+      background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.13);
+      padding: 10px 14px; border-radius: 14px;
+    }
+    .pile-slot {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .pile-label { font-size: 0.71rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+
+    .opps-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .opp-pill {
+      background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px; padding: 8px 12px; font-size: 0.82rem; min-width: 145px;
+    }
+    .opp-pill.active { border-color: var(--gold); box-shadow: 0 0 12px rgba(251,191,36,0.3); }
+
+    /* STREFA WYŁOŻONYCH UKŁADÓW NA STOLE */
+    .melds-board {
+      min-height: 195px; border-radius: 16px; background: rgba(0,0,0,0.22);
+      border: 1px dashed rgba(255,255,255,0.16); padding: 12px;
+      display: flex; flex-wrap: wrap; gap: 12px; align-content: flex-start;
+    }
+    .meld-group {
+      background: rgba(0,0,0,0.32); border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 12px; padding: 8px 10px;
+      display: flex; flex-direction: column; gap: 6px; transition: all 0.12s;
+    }
+    .meld-group.can-attach {
+      border-color: var(--ok); box-shadow: 0 0 0 2px rgba(52,211,153,0.35); cursor: pointer;
+    }
+    .meld-group.can-swap-joker {
+      border-color: var(--purple); box-shadow: 0 0 0 2px rgba(192,132,252,0.4); cursor: pointer;
+    }
+    .meld-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 0.71rem; color: var(--muted);
+    }
+    .meld-cards { display: flex; gap: 4px; flex-wrap: wrap; }
+
+    /* RĘKA GRACZA I PANEL AKCJI */
+    .player-zone {
+      background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.13);
+      border-radius: 16px; padding: 12px 14px;
+    }
+    .action-toolbar {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 10px;
+    }
+    .hand-cards {
+      display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; min-height: 100px;
+    }
+
+    /* KARTA */
+    .card {
+      width: 62px; height: 92px; border-radius: 9px; background: #f8fafc; color: #0f172a;
+      display: flex; flex-direction: column; justify-content: space-between; padding: 5px 6px;
+      font-weight: 800; font-size: 0.88rem; box-shadow: 0 5px 14px rgba(0,0,0,0.45);
+      border: 1px solid #cbd5e1; position: relative; cursor: pointer;
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+    .card.sm-card {
+      width: 48px; height: 72px; font-size: 0.76rem; padding: 4px 5px; cursor: default;
+    }
+    .card.red { color: #dc2626; }
+    .card.joker {
+      background: linear-gradient(145deg, #fefce8, #fae8ff);
+      border-color: #c084fc; color: #6b21a8;
+    }
+    .card.back {
+      background: repeating-linear-gradient(45deg, #1d4ed8, #1d4ed8 6px, #1e3a8a 6px, #1e3a8a 12px);
+      border-color: #93c5fd; color: transparent;
+    }
+    .card.draw-glow {
+      outline: 2px solid var(--ok);
+      box-shadow: 0 0 16px rgba(52,211,153,0.5);
+    }
+    .card.selected {
+      transform: translateY(-10px);
+      outline: 3px solid var(--gold);
+      box-shadow: 0 12px 24px rgba(251,191,36,0.45);
+    }
+    .card .c-mid { text-align: center; font-size: 1.38rem; line-height: 1; }
+    .card.sm-card .c-mid { font-size: 1.05rem; }
+
+    .status-bar {
+      margin-top: 10px; padding: 10px 14px; border-radius: 12px;
+      background: var(--panel); border: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      font-size: 0.84rem;
+    }
+
+    .backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(2,6,14,0.84);
+      z-index: 60; align-items: center; justify-content: center; padding: 16px;
+    }
+    .backdrop.show { display: flex; }
+    .modal {
+      background: #0d1624; border: 1px solid var(--border); border-radius: 16px;
+      max-width: 680px; width: 100%; padding: 20px; max-height: 88vh; overflow-y: auto;
+    }
+    .modal h4 { margin: 14px 0 6px; color: var(--accent); }
+    .modal ul { margin: 4px 0; padding-left: 18px; line-height: 1.58; color: #cbd5e1; font-size: 0.86rem; }
+    .rules-tbl { width: 100%; border-collapse: collapse; font-size: 0.83rem; margin: 8px 0; }
+    .rules-tbl th, .rules-tbl td { border: 1px solid rgba(255,255,255,0.12); padding: 6px 8px; text-align: left; }
+    .rules-tbl th { background: rgba(255,255,255,0.06); color: var(--gold); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <!-- PASEK GÓRNY -->
+  <div class="topbar">
+    <div>
+      <h1>🃏 Remibrydż (Remik)</h1>
+      <div class="sub" id="auth-status">Łączenie z bazą...</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn gold" onclick="startTutorial()">📘 Samouczek</button>
+      <button class="btn" onclick="toggleRules(true)">❓ Zasady i układy</button>
+      <button class="btn" id="btn-leave" style="display:none;" onclick="leaveToMenu()">← Menu stołów</button>
+    </div>
+  </div>
+
+  <!-- SAMOUCZEK -->
+  <div class="tutorial-bar" id="tut-bar">
+    <div>
+      <strong id="tut-title">Samouczek</strong>
+      <div class="sub" id="tut-text" style="color:#e2e8f0;margin-top:2px;"></div>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button class="btn sm" onclick="stepTut(-1)">←</button>
+      <button class="btn sm ok" id="tut-next" onclick="stepTut(1)">Dalej →</button>
+      <button class="btn sm" onclick="closeTut()">Zamknij</button>
+    </div>
+  </div>
+
+  <!-- WIDOK 1: MENU -->
+  <div id="view-menu" class="view-section active-view">
+    <div class="grid-2">
+      <div class="panel">
+        <h2 style="margin-top:0;color:var(--ok);">🤖 Gra lokalna z Botami</h2>
+        <p class="sub" style="margin-top:0;line-height:1.5;">
+          2 talie + 4 Jokery (108 kart). Układaj sekwensy i komplety, dokładaj do stołu, podmieniaj Jokery i pozbądź się wszystkich kart!
+        </p>
+        <div class="input-group">
+          <label for="bot-seats">Liczba graczy przy stole</label>
+          <select id="bot-seats" class="input-control">
+            <option value="2">2 Graczy (Szybki pojedynek)</option>
+            <option value="3" selected>3 Graczy (Klasyczny Remibrydż)</option>
+            <option value="4">4 Graczy (Pełny stół)</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label for="bot-open-req">Próg pierwszego wyłożenia</label>
+          <select id="bot-open-req" class="input-control">
+            <option value="30" selected>Klasyczny Remibrydż — min. 30 pkt przy otwarciu</option>
+            <option value="0">Remik swobodny — brak progu punktowego (0 pkt)</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label for="bot-rounds">Długość meczu</label>
+          <select id="bot-rounds" class="input-control">
+            <option value="1">1 rozdanie (Szybka partia)</option>
+            <option value="3" selected>3 rozdania (Mecz Remibrydżowy)</option>
+            <option value="5">5 rozdań (Pełny rober)</option>
+          </select>
+        </div>
+        <button class="btn ok full" onclick="startLocalBotMatch()">Zagraj z botami</button>
+      </div>
+
+      <div class="panel">
+        <h2 style="margin-top:0;color:var(--accent);">🌐 Stół Online (Supabase Realtime)</h2>
+        <div class="input-group">
+          <label for="online-nick">Twój nick przy stole</label>
+          <input type="text" id="online-nick" class="input-control" placeholder="Twój nick">
+        </div>
+        <div class="input-group">
+          <label for="online-seats">Rozmiar stołu (jako Host)</label>
+          <select id="online-seats" class="input-control">
+            <option value="2">2 Graczy</option>
+            <option value="3" selected>3 Graczy</option>
+            <option value="4">4 Graczy</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label for="online-open-req">Zasady otwarcia i długość meczu</label>
+          <select id="online-open-req" class="input-control">
+            <option value="30|3" selected>Próg 30 pkt • 3 rozdania</option>
+            <option value="0|3">Swobodny (0 pkt) • 3 rozdania</option>
+            <option value="30|1">Próg 30 pkt • 1 szybkie rozdanie</option>
+          </select>
+        </div>
+        <button class="btn ok full" style="margin-bottom:12px;" onclick="createOnlineRoom()">Utwórz pokój Online</button>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="join-code" class="input-control" maxlength="5" placeholder="KOD POKOJU" style="text-transform:uppercase;text-align:center;font-weight:800;letter-spacing:2px;">
+          <button class="btn" onclick="joinOnlineRoom()">Dołącz</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WIDOK 2: POCZEKALNIA ONLINE -->
+  <div id="view-lobby" class="view-section">
+    <div class="panel" style="text-align:center;">
+      <h2 style="margin-top:0;">Poczekalnia stołu Remibrydża</h2>
+      <p class="sub">Podaj znajomym 5-literowy kod pokoju (wolne miejsca możesz też obsadzić botami):</p>
+      <div class="code-display" id="lobby-code">-----</div>
+      <div class="seat-list" id="lobby-seats"></div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn" id="btn-add-bot" onclick="lobbyAddBot()">🤖 Dodaj Bota</button>
+        <button class="btn ok" id="btn-start-online" onclick="hostStartOnlineMatch()">▶ Rozpocznij mecz</button>
+        <button class="btn warn" onclick="leaveToMenu()">Opuść pokój</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WIDOK 3: STÓŁ GRY -->
+  <div id="view-game" class="view-section">
+    <div class="scoreboard" id="zone-scores"></div>
+
+    <div class="table">
+      <!-- GÓRA STOŁU: TALIA, STOS ODRZUTÓW I PRZECIWNICY -->
+      <div class="top-deck-row">
+        <div class="piles-box" id="zone-piles">
+          <div class="pile-slot">
+            <span class="pile-label">Talia (<span id="lbl-stock-cnt">0</span>)</span>
+            <div id="slot-stock"></div>
+          </div>
+          <div class="pile-slot">
+            <span class="pile-label">Odrzucone (<span id="lbl-discard-cnt">0</span>)</span>
+            <div id="slot-discard"></div>
+          </div>
+          <div style="max-width:210px;font-size:0.78rem;color:var(--muted);line-height:1.45;" id="turn-step-hint">
+            Krok 1: Dobierz kartę z talii lub ze stosu odrzutów.
+          </div>
+        </div>
+
+        <div class="opps-row" id="opps-row"></div>
+      </div>
+
+      <!-- ŚRODEK: WYŁOŻONE UKŁADY NA STOLE -->
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:0.8rem;color:var(--muted);">
+          <span>📐 <strong>Układy wyłożone na stole</strong> (po swoim otwarciu zaznacz 1 kartę i kliknij układ na stole, aby ją dołożyć lub podmienić Jokera)</span>
+          <span id="lbl-round-meta">Rozdanie 1 / 3 • Próg otwarcia: 30 pkt</span>
+        </div>
+        <div class="melds-board" id="zone-melds"></div>
+      </div>
+
+      <!-- DÓŁ: TWOJA RĘKA I NARZĘDZIA -->
+      <div class="player-zone" id="zone-hand">
+        <div class="action-toolbar" id="zone-actions">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <span>🧑 <strong id="my-seat-label">Twoja ręka</strong></span>
+            <button class="btn sm" onclick="sortMyHand('suit')" title="Ułatwia szukanie sekwensów w kolorze">Sortuj: Kolory (S)</button>
+            <button class="btn sm" onclick="sortMyHand('rank')" title="Ułatwia szukanie trójek i czwórek">Sortuj: Figury (F)</button>
+            <span class="sub" id="sel-info"></span>
+          </div>
+
+          <div style="display:flex;gap:7px;flex-wrap:wrap;">
+            <button class="btn ok" id="btn-meld" onclick="playerMeldSelected()" disabled>➕ Wyłóż układ (M)</button>
+            <button class="btn" id="btn-undo-turn" onclick="playerResetTurn()" style="display:none;">↩ Cofnij wyłożenie z tej tury</button>
+            <button class="btn warn" id="btn-discard" onclick="playerDiscardSelected()" disabled>⤵ Odrzuć zaznaczoną i zakończ turę (D)</button>
+          </div>
+        </div>
+
+        <div class="hand-cards" id="player-cards"></div>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <span id="status-msg">Rozpoczynamy partię Remibrydża!</span>
+      <span class="sub">Skróty: <code>T</code> dobierz z talii • <code>O</code> weź odrzut • <code>M</code> wyłóż układ • <code>D</code> odrzuć • <code>S/F</code> sortuj</span>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PODSUMOWANIA ROZDANIA / MECZU -->
+<div class="backdrop" id="summary-modal">
+  <div class="modal">
+    <h3 style="margin-top:0;color:var(--gold);" id="sum-title">Koniec rozdania!</h3>
+    <div id="sum-body" style="font-size:0.88rem;line-height:1.65;color:#e2e8f0;margin-bottom:14px;"></div>
+    <div style="text-align:right;" id="sum-actions"></div>
+  </div>
+</div>
+
+<!-- MODAL ZASAD I PORADNIKA -->
+<div class="backdrop" id="rules-modal" onclick="if(event.target===this)toggleRules(false)">
+  <div class="modal">
+    <h3 style="margin-top:0;color:var(--gold);">🃏 Remibrydż (Remik) — Zasady, układy i punktacja</h3>
+    <p class="sub" style="color:#cbd5e1;font-size:0.86rem;line-height:1.5;">
+      Gra rozgrywana jest <strong>2 pełnymi taliami wraz z 4 Jokerami (108 kart)</strong>. Celem każdego rozdania jest pozbycie się wszystkich kart z ręki poprzez wykładanie układów, dokładanie do stołu i odrzucenie ostatniej karty na stos.
+    </p>
+
+    <h4>1. Dozwolone układy na stole (min. 3 karty)</h4>
+    <ul>
+      <li><strong>Sekwens (Kredens):</strong> co najmniej 3 kolejne karty w <strong>tym samym kolorze</strong>, np. <code>5♥️ 6♥️ 7♥️ 8♥️</code>. As może zaczynać mały sekwens (<code>A-2-3</code>) lub kończyć duży (<code>Q-K-A</code>). Układ <code>K-A-2</code> nie jest dozwolony.</li>
+      <li><strong>Komplet (Trójka lub Czwórka):</strong> 3 lub 4 karty tej samej wartości, ale <strong>każda w innym kolorze</strong>, np. <code>K♠️ K♥️ K♦️</code> (dwa identyczne Króle Pik z dwóch talii nie mogą tworzyć jednego kompletu!).</li>
+      <li><strong>Joker (🃏):</strong> zastępuje dowolną kartę brakującą w układzie (w jednym układzie liczba Jokerów nie może przekraczać liczby kart naturalnych).</li>
+    </ul>
+
+    <h4>2. Przebieg Twojej tury i Próg 30 punktów</h4>
+    <ul>
+      <li><strong>Krok 1 — Dobranie:</strong> na początku tury dobierasz <strong>1 kartę</strong> z zakrytej talii albo wierzchnią kartę ze stosu odrzutów (gracz rozpoczynający całe rozdanie ma od razu 14 kart i pomija pierwsze dobieranie).</li>
+      <li><strong>Krok 2 — Wykładanie i dokładanie (opcjonalne):</strong>
+        <ul>
+          <li><strong>Pierwsze wyłożenie (Otwarcie):</strong> w klasycznym Remibrydżu Twoje pierwsze wyłożenie musi mieć w sumie <strong>co najmniej 30 pkt</strong> (możesz wyłożyć w tej samej turze np. dwa układy po 16 pkt = 32 pkt; jeśli zabraknie Ci do 30 pkt, kliknij <em>Cofnij wyłożenie z tej tury</em>).</li>
+          <li><strong>Dokładanie i podmiana Jokera:</strong> gdy masz już zaliczone otwarcie, możesz zaznaczyć 1 kartę na ręce i kliknąć dowolny pasujący układ na stole (swój lub przeciwnika), aby ją dołożyć. Jeśli w układzie leży Joker, a Ty masz na ręce dokładnie zastępowaną przez niego kartę — kliknięcie układu <strong>wymieni Twoją kartę na Jokera</strong>!</li>
+        </ul>
+      </li>
+      <li><strong>Krok 3 — Odrzucenie:</strong> kończysz turę, zaznaczając 1 kartę i klikając <strong>Odrzuć</strong> (pamiętaj, by zostawić sobie przynajmniej 1 kartę na końcowe odrzucenie!).</li>
+    </ul>
+
+    <h4>3. Wartości kart i rozliczenie rozdania</h4>
+    <table class="rules-tbl">
+      <thead><tr><th>Karta</th><th>Wartość przy otwarciu (30 pkt)</th><th>Kara na ręce na koniec rozdania</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Blotki 2–10</strong></td><td>Wartość nominalna (2–10 pkt)</td><td>-2 do -10 pkt</td></tr>
+        <tr><td><strong>Walet, Dama, Król (J, Q, K)</strong></td><td>10 pkt</td><td>-10 pkt</td></tr>
+        <tr><td><strong>As (A)</strong></td><td>11 pkt (w <code>A-2-3</code>: 1 pkt lub 11 pkt wg tradycji — tu 11 pkt w komplecie/Q-K-A, 1 pkt w A-2-3)</td><td>-11 pkt</td></tr>
+        <tr><td><strong>Joker (🃏)</strong></td><td>Tyle, ile zastępowana karta</td><td><strong>-25 pkt</strong></td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li>Zwycięzca rozdania otrzymuje <strong>sumę punktów karnych z rąk wszystkich pokonanych graczy</strong> (a pokonani mają te punkty odejmowane). Jeśli zwycięzca zrobił <strong>Remik z ręki</strong> (wyłożył całość w jednej turze bez wcześniejszego otwarcia), punkty liczone są <strong>podwójnie (×2)</strong>!</li>
+    </ul>
+
+    <div style="text-align:right;margin-top:12px;">
+      <button class="btn ok" onclick="toggleRules(false)">Rozumiem, tasujemy!</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SUPABASE_URL = 'https://wtgibsqcxwkylhsfidgy.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_Xa3OHOsKSa0_ZTJiHRY45A_fpUfBgpp';
+  const dbClient = (window.parent && window.parent.dbClient) || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  const SUITS = ['♠', '♥', '♦', '♣'];
+  const RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+
+  const TUT_STEPS = [
+    { target: 'zone-piles', title: 'Krok 1/5 — Dobierz kartę na start tury', text: 'Każdą turę zaczynasz od kliknięcia Zakrytej Talii (T) albo Odkrytego Stosu Odrzutów (O). Rozpoczynający 1. turę rozdania ma już 14 kart.' },
+    { target: 'zone-hand', title: 'Krok 2/5 — Układaj sekwensy i komplety', text: 'Użyj przycisków Sortuj: Kolory (pod sekwensy np. 7♥-8♥-9♥) lub Figury (pod trójki/czwórki w różnych kolorach). Klikaj karty, aby zaznaczyć układ.' },
+    { target: 'zone-actions', title: 'Krok 3/5 — Otwarcie (30 pkt) i odrzucenie', text: 'Zaznacz min. 3 pasujące karty i kliknij Wyłóż układ (M). W trybie klasycznym Twoje pierwsze otwarcie musi dać łącznie min. 30 pkt. Turę kończysz przyciskiem Odrzuć (D).' },
+    { target: 'zone-melds', title: 'Krok 4/5 — Dokładanie do stołu i podmiana Jokera', text: 'Gdy masz już otwarcie, zaznacz 1 kartę na ręce — pasujące układy na stole podświetlą się na zielono (dokładanie) lub fioletowo (podmiana Jokera i zabranie go na rękę!).' },
+    { target: 'zone-scores', title: 'Krok 5/5 — Zamknięcie i Remik z ręki (×2)', text: 'Gdy wyłożysz wszystko i odrzucisz ostatnią kartę, zgarniasz sumę punktów z rąk rywali (Joker u rywala na ręce to aż 25 pkt!). Wyłożenie wszystkiego za jednym zamachem liczy się podwójnie.' }
+  ];
+
+  let currentUser = null;
+  let myNick = 'Gracz';
+
+  let matchMode = 'bot'; // 'bot' | 'online'
+  let roomRow = null;
+  let roomChannel = null;
+  let isHost = true;
+  let mySeat = 0;
+
+  let G = null;
+  let selectedIds = [];
+  let sortPref = 'suit'; // 'suit' | 'rank'
+  let turnBackupState = null; // pozwala cofnąć częściowe wyłożenie przed odrzuceniem karty
+  let botTimer = null;
+  let tutIdx = -1;
+  let scoreRecordedForMatch = false;
+
+  function esc(s) {
+    return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function isRed(s) { return s === '♥' || s === '♦'; }
+
+  function deadwoodValue(c) {
+    if (c.joker) return 25;
+    if (c.v === 1) return 11;
+    if (c.v >= 10) return 10;
+    return c.v;
+  }
+
+  function rankFacePoints(v, asLowAce = false) {
+    if (v === 1) return asLowAce ? 1 : 11;
+    if (v >= 10) return 10;
+    return v;
+  }
+
+  function switchView(id) {
+    document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active-view'));
+    document.getElementById(id).classList.add('active-view');
+    document.getElementById('btn-leave').style.display = id === 'view-menu' ? 'none' : 'inline-block';
+  }
+
+  async function initAuth() {
+    const { data: { session } } = await dbClient.auth.getSession();
+    if (session && session.user) {
+      currentUser = session.user;
+      const pNick = window.parent?.currentPlayerNick;
+      const fallback = (currentUser.email || 'Gracz').split('@')[0];
+      myNick = (pNick && pNick !== 'Gracz') ? String(pNick).trim().slice(0, 22) : (fallback.charAt(0).toUpperCase() + fallback.slice(1));
+      document.getElementById('online-nick').value = myNick;
+      document.getElementById('auth-status').textContent = `Zalogowano jako: ${myNick} • Boty oraz Stoły Online (2–4 graczy)`;
+    } else {
+      document.getElementById('online-nick').value = 'Gracz';
+      document.getElementById('auth-status').textContent = 'Tryb lokalny • Zaloguj się w Hubie, aby grać Online';
+    }
+  }
+
+  function buildDeck108() {
+    const d = [];
+    let id = 1;
+    for (let copy = 0; copy < 2; copy++) {
+      for (const s of SUITS) {
+        for (let v = 1; v <= 13; v++) {
+          d.push({ id: id++, v, r: RANKS[v - 1], s, joker: false });
+        }
+      }
+    }
+    for (let j = 0; j < 4; j++) {
+      d.push({ id: id++, v: 0, r: 'JOK', s: '🃏', joker: true });
+    }
+    for (let i = d.length - 1; i > 0; i--) {
+      const k = Math.floor(Math.random() * (i + 1));
+      [d[i], d[k]] = [d[k], d[i]];
+    }
+    return d;
+  }
+
+  function sortCardsList(cards, mode = 'suit') {
+    const sOrd = { '♠': 0, '♥': 1, '♦': 2, '♣': 3, '🃏': 4 };
+    return cards.sort((a, b) => {
+      if (a.joker && b.joker) return a.id - b.id;
+      if (a.joker) return 1;
+      if (b.joker) return -1;
+      const va = a.v === 1 ? 14 : a.v;
+      const vb = b.v === 1 ? 14 : b.v;
+      if (mode === 'rank') return (va - vb) || (sOrd[a.s] - sOrd[b.s]);
+      return (sOrd[a.s] - sOrd[b.s]) || (va - vb);
+    });
+  }
+
+  function sortMyHand(mode) {
+    sortPref = mode;
+    if (!G || !G.hands[mySeat]) return;
+    sortCardsList(G.hands[mySeat], mode);
+    render();
+  }
+
+  // --- WALIDATOR UKŁADÓW REMIBRYDŻA (SEKWENSY I KOMPLETY Z JOKERAMI) ---
+  function analyzeMeld(cards) {
+    if (!Array.isArray(cards) || cards.length < 3) return null;
+    const jokers = cards.filter(c => c.joker);
+    const naturals = cards.filter(c => !c.joker);
+    if (naturals.length === 0) return null;
+    // Klasyczna zasada: w układzie nie może być więcej Jokerów niż kart naturalnych
+    if (jokers.length > naturals.length) return null;
+
+    // 1. Sprawdzenie KOMPLETU (3 lub 4 karty tej samej wartości w RÓŻNYCH kolorach)
+    if (cards.length <= 4) {
+      const rank0 = naturals[0].v;
+      if (naturals.every(c => c.v === rank0)) {
+        const suitsUsed = new Set(naturals.map(c => c.s));
+        if (suitsUsed.size === naturals.length) {
+          const ptsPerCard = rankFacePoints(rank0, false);
+          const ordered = [...naturals, ...jokers];
+          return {
+            type: 'set',
+            rank: rank0,
+            points: ptsPerCard * cards.length,
+            ordered,
+            slots: ordered.map(c => ({ card: c, repV: rank0, repS: c.joker ? null : c.s }))
+          };
+        }
+      }
+    }
+
+    // 2. Sprawdzenie SEKWENSU (ten sam kolor, kolejne wartości; As = 1 albo As = 14)
+    const suit0 = naturals[0].s;
+    if (!naturals.every(c => c.s === suit0)) return null;
+
+    const len = cards.length;
+    if (len > 13) return null;
+
+    // Próbujemy obu interpretacji Asa (wysoki = 14 najpierw, bo daje więcej punktów na otwarcie 30 pkt, potem niski = 1)
+    for (const aceHigh of [true, false]) {
+      const vals = naturals.map(c => (c.v === 1 && aceHigh) ? 14 : c.v);
+      const uniq = new Set(vals);
+      if (uniq.size !== vals.length) continue; // duplikat tej samej karty w sekwensie niedozwolony
+
+      const minV = Math.min(...vals);
+      const maxV = Math.max(...vals);
+      if (maxV - minV + 1 > len) continue;
+
+      // Wyznacz zakres startowy [startV .. startV + len - 1] mieszczący się w [1..14] (lub [1..13] gdy aceHigh=false)
+      const upperBound = aceHigh ? 14 : 13;
+      const lowerBound = aceHigh ? 2 : 1;
+      // Szukamy najwyższego poprawnego okna obejmującego [minV..maxV]
+      let startV = Math.min(minV, upperBound - len + 1);
+      if (startV < lowerBound) startV = lowerBound;
+      if (startV > minV || startV + len - 1 < maxV || startV + len - 1 > upperBound) continue;
+
+      const byVal = new Map();
+      naturals.forEach(c => {
+        const v = (c.v === 1 && aceHigh) ? 14 : c.v;
+        byVal.set(v, c);
+      });
+
+      const jPool = [...jokers];
+      const ordered = [];
+      const slots = [];
+      let pts = 0;
+
+      for (let v = startV; v < startV + len; v++) {
+        const realV = v === 14 ? 1 : v;
+        const asLow = (v === 1);
+        pts += rankFacePoints(realV, asLow);
+        if (byVal.has(v)) {
+          const c = byVal.get(v);
+          ordered.push(c);
+          slots.push({ card: c, repV: realV, repS: suit0 });
+        } else {
+          const jk = jPool.shift();
+          ordered.push(jk);
+          slots.push({ card: jk, repV: realV, repS: suit0 });
+        }
+      }
+
+      return {
+        type: 'run',
+        suit: suit0,
+        points: pts,
+        ordered,
+        slots
+      };
+    }
+
+    return null;
+  }
+
+  // Sprawdza, czy pojedyncza karta może zostać:
+  // a) podmieniona za Jokera w istniejącym układzie ('swap')
+  // b) dołożona do istniejącego układu ('attach')
+  function checkSingleCardOnTableMeld(card, meldObj) {
+    // Podmiana Jokera: tylko karta naturalna dokładnie odpowiadająca miejscu Jokera w sekwensie lub brakującemu kolorowi w komplecie
+    if (!card.joker && meldObj.cards.some(c => c.joker)) {
+      const info = analyzeMeld(meldObj.cards);
+      if (info) {
+        if (info.type === 'run') {
+          const matchSlot = info.slots.find(sl => sl.card.joker && sl.repV === card.v && sl.repS === card.s);
+          if (matchSlot) return { mode: 'swap', jokerId: matchSlot.card.id };
+        } else if (info.type === 'set' && meldObj.cards.length === 4) {
+          // W 4-kartowym komplecie Joker jednoznacznie zastępuje czwarty brakujący kolor!
+          const usedSuits = new Set(meldObj.cards.filter(c => !c.joker).map(c => c.s));
+          if (card.v === info.rank && !usedSuits.has(card.s)) {
+            const jk = meldObj.cards.find(c => c.joker);
+            if (jk) return { mode: 'swap', jokerId: jk.id };
+          }
+        }
+      }
+    }
+
+    // Dokładanie do układu
+    const combined = [...meldObj.cards, card];
+    const res = analyzeMeld(combined);
+    if (res) return { mode: 'attach', newOrdered: res.ordered, newType: res.type };
+    return null;
+  }
+
+  // --- START Z BOTAMI ---
+  function startLocalBotMatch() {
+    if (botTimer) clearTimeout(botTimer);
+    matchMode = 'bot';
+    isHost = true;
+    mySeat = 0;
+    scoreRecordedForMatch = false;
+
+    const n = parseInt(document.getElementById('bot-seats').value, 10) || 3;
+    const openReq = parseInt(document.getElementById('bot-open-req').value, 10);
+    const maxRounds = parseInt(document.getElementById('bot-rounds').value, 10) || 3;
+
+    const botNames = ['Marta (Bot)', 'Tomasz (Bot)', 'Irena (Bot)'];
+    const seats = [{ seat: 0, userId: currentUser?.id || 'local', name: myNick || 'Ty', isBot: false, score: 0 }];
+    for (let i = 1; i < n; i++) {
+      seats.push({ seat: i, userId: `bot-${i}`, name: botNames[i - 1], isBot: true, score: 0 });
+    }
+
+    G = createFreshMatchState(seats, isNaN(openReq) ? 30 : openReq, maxRounds);
+    dealRoundInPlace(G);
+    closeSummaryModal();
+    switchView('view-game');
+    render();
+    scheduleHostBot();
+  }
+
+  // --- STOŁY ONLINE (card_rooms, game_type = 'rummy') ---
+  async function createOnlineRoom() {
+    if (!currentUser) return alert('Zaloguj się w Andrew-hub, aby założyć stół Online.');
+    const maxP = parseInt(document.getElementById('online-seats').value, 10) || 3;
+    const [reqStr, rndStr] = document.getElementById('online-open-req').value.split('|');
+    myNick = (document.getElementById('online-nick').value || myNick).trim().slice(0, 22) || 'Gracz';
+    const code = Math.random().toString(36).substring(2, 7).toUpperCase();
+
+    const initialPlayers = [{ seat: 0, userId: currentUser.id, name: myNick, isBot: false, score: 0 }];
+
+    const { data, error } = await dbClient
+      .from('card_rooms')
+      .insert([{
+        game_type: 'rummy',
+        room_code: code,
+        host_id: currentUser.id,
+        status: 'waiting',
+        max_players: maxP,
+        players: initialPlayers,
+        state: { openReq: Number(reqStr), maxRounds: Number(rndStr) }
+      }])
+      .select()
+      .single();
+
+    if (error) return alert('Błąd tworzenia pokoju: ' + error.message);
+
+    matchMode = 'online';
+    isHost = true;
+    mySeat = 0;
+    roomRow = data;
+    subscribeRoom(data.id);
+    renderLobby();
+    switchView('view-lobby');
+  }
+
+  async function joinOnlineRoom() {
+    if (!currentUser) return alert('Zaloguj się w Andrew-hub, aby dołączyć do pokoju.');
+    const code = document.getElementById('join-code').value.trim().toUpperCase();
+    if (!code) return alert('Wpisz 5-znakowy kod pokoju.');
+    myNick = (document.getElementById('online-nick').value || myNick).trim().slice(0, 22) || 'Gracz';
+
+    const { data: room, error } = await dbClient
+      .from('card_rooms')
+      .select('*')
+      .eq('room_code', code)
+      .eq('game_type', 'rummy')
+      .single();
+
+    if (error || !room) return alert('Nie znaleziono pokoju Remibrydża o tym kodzie.');
+
+    let pls = Array.isArray(room.players) ? [...room.players] : [];
+    const existing = pls.find(p => p.userId === currentUser.id);
+
+    if (existing) {
+      mySeat = existing.seat;
+    } else {
+      if (room.status !== 'waiting') return alert('Mecz przy tym stole już się rozpoczął.');
+      if (pls.length >= room.max_players) return alert('Ten stół jest już pełny.');
+      mySeat = pls.length;
+      pls.push({ seat: mySeat, userId: currentUser.id, name: myNick, isBot: false, score: 0 });
+      const { data: updated, error: uErr } = await dbClient
+        .from('card_rooms')
+        .update({ players: pls, updated_at: new Date().toISOString() })
+        .eq('id', room.id)
+        .select()
+        .single();
+      if (uErr) return alert('Błąd dołączania: ' + uErr.message);
+      roomRow = updated;
+    }
+
+    matchMode = 'online';
+    roomRow = roomRow || room;
+    isHost = (roomRow.host_id === currentUser.id);
+    subscribeRoom(room.id);
+
+    if (roomRow.status !== 'waiting' && roomRow.state && roomRow.state.players) {
+      G = roomRow.state;
+      switchView('view-game');
+      render();
+    } else {
+      renderLobby();
+      switchView('view-lobby');
+    }
+  }
+
+  function subscribeRoom(id) {
+    if (roomChannel) dbClient.removeChannel(roomChannel);
+    roomChannel = dbClient.channel('rummy-room-' + id)
+      .on('postgres_changes', {
+        event: 'UPDATE', schema: 'public', table: 'card_rooms', filter: `id=eq.${id}`
+      }, payload => {
+        roomRow = payload.new;
+        isHost = (currentUser && roomRow.host_id === currentUser.id);
+        const me = (roomRow.players || []).find(p => p.userId === currentUser?.id);
+        if (me) mySeat = me.seat;
+
+        if (roomRow.status === 'waiting') {
+          renderLobby();
+          switchView('view-lobby');
+        } else if (roomRow.state && roomRow.state.players) {
+          G = roomRow.state;
+          selectedIds = [];
+          turnBackupState = null;
+          switchView('view-game');
+          render();
+          checkSummaryAndRecord();
+          scheduleHostBot();
+        }
+      })
+      .subscribe();
+  }
+
+  async function lobbyAddBot() {
+    if (!isHost || !roomRow) return;
+    const pls = [...(roomRow.players || [])];
+    if (pls.length >= roomRow.max_players) return;
+    const botNames = ['Marta (Bot)', 'Tomasz (Bot)', 'Irena (Bot)'];
+    const seatNo = pls.length;
+    pls.push({
+      seat: seatNo,
+      userId: `bot-${seatNo}-${Date.now()}`,
+      name: botNames[(seatNo - 1) % botNames.length],
+      isBot: true,
+      score: 0
+    });
+    const { data } = await dbClient
+      .from('card_rooms')
+      .update({ players: pls, updated_at: new Date().toISOString() })
+      .eq('id', roomRow.id)
+      .select()
+      .single();
+    if (data) { roomRow = data; renderLobby(); }
+  }
+
+  async function hostStartOnlineMatch() {
+    if (!isHost || !roomRow) return;
+    const pls = [...(roomRow.players || [])];
+    if (pls.length < roomRow.max_players) return alert(`Stół wymaga ${roomRow.max_players} graczy. Dodaj Bota lub poczekaj na znajomych.`);
+    scoreRecordedForMatch = false;
+    const openReq = roomRow.state?.openReq ?? 30;
+    const maxRounds = roomRow.state?.maxRounds ?? 3;
+    const st = createFreshMatchState(pls, openReq, maxRounds);
+    dealRoundInPlace(st);
+
+    await dbClient.from('card_rooms').update({
+      status: 'playing',
+      state: st,
+      updated_at: new Date().toISOString()
+    }).eq('id', roomRow.id);
+  }
+
+  function renderLobby() {
+    if (!roomRow) return;
+    document.getElementById('lobby-code').textContent = roomRow.room_code;
+    const pls = roomRow.players || [];
+    const maxP = roomRow.max_players || 3;
+    let html = '';
+    for (let i = 0; i < maxP; i++) {
+      const p = pls[i];
+      html += p
+        ? `<div class="seat-pill" style="border-color:var(--ok);">${p.isBot ? '🤖' : '🧑'} Miejsce #${i + 1}: ${esc(p.name)}</div>`
+        : `<div class="seat-pill" style="color:var(--muted);">⏳ Miejsce #${i + 1}: Wolne...</div>`;
+    }
+    document.getElementById('lobby-seats').innerHTML = html;
+    document.getElementById('btn-add-bot').style.display = (isHost && pls.length < maxP) ? 'inline-block' : 'none';
+    document.getElementById('btn-start-online').style.display = isHost ? 'inline-block' : 'none';
+    document.getElementById('btn-start-online').disabled = pls.length < maxP;
+  }
+
+  async function pushState() {
+    if (matchMode === 'online' && roomRow) {
+      await dbClient.from('card_rooms').update({
+        state: G,
+        status: G.phase === 'match_end' ? 'finished' : 'playing',
+        updated_at: new Date().toISOString()
+      }).eq('id', roomRow.id);
+    } else {
+      render();
+      checkSummaryAndRecord();
+      scheduleHostBot();
+    }
+  }
+
+  function leaveToMenu() {
+    if (botTimer) { clearTimeout(botTimer); botTimer = null; }
+    if (roomChannel) { dbClient.removeChannel(roomChannel); roomChannel = null; }
+    roomRow = null;
+    G = null;
+    selectedIds = [];
+    turnBackupState = null;
+    closeSummaryModal();
+    switchView('view-menu');
+  }
+
+  // --- STAN I ROZGRYWKA REMIBRYDŻA ---
+  function createFreshMatchState(seats, openReq, maxRounds) {
+    return {
+      numPlayers: seats.length,
+      openReq,
+      maxRounds,
+      roundNo: 1,
+      starterSeat: 0,
+      players: seats.map((p, idx) => ({
+        seat: idx,
+        userId: p.userId,
+        name: p.name,
+        isBot: !!p.isBot,
+        score: p.score || 0
+      })),
+      statusText: 'Tasowanie 108 kart...'
+    };
+  }
+
+  function dealRoundInPlace(st) {
+    selectedIds = [];
+    turnBackupState = null;
+    const deck = buildDeck108();
+    const hands = {};
+    const opened = {};
+    for (let i = 0; i < st.numPlayers; i++) {
+      hands[i] = [];
+      opened[i] = false;
+    }
+
+    for (let c = 0; c < 13; c++) {
+      for (let i = 0; i < st.numPlayers; i++) hands[i].push(deck.pop());
+    }
+    // Rozpoczynający dostaje 14. kartę i od razu przechodzi do fazy wykładania/odrzucania
+    hands[st.starterSeat].push(deck.pop());
+    const firstDiscard = deck.pop();
+
+    for (let i = 0; i < st.numPlayers; i++) sortCardsList(hands[i], 'suit');
+
+    st.stock = deck;
+    st.discard = [firstDiscard];
+    st.hands = hands;
+    st.opened = opened;          // czy gracz ma już zaliczone pierwsze otwarcie
+    st.turnMeldPts = 0;          // punkty wyłożone w bieżącej turze przed otwarciem
+    st.hadOpenedBeforeTurn = false;
+    st.tableMelds = [];          // [{ id, owner, type, cards }]
+    st.nextMeldId = 1;
+    st.turnSeat = st.starterSeat;
+    st.subPhase = 'play';        // 'draw' | 'play'
+    st.phase = 'playing';        // 'playing' | 'round_end' | 'match_end'
+    st.summaryHtml = '';
+    st.winnerSeat = null;
+    st.statusText = `Rozdanie #${st.roundNo}. ${st.players[st.starterSeat].name} zaczyna z 14 kartami (wykłada lub odrzuca).`;
+  }
+
+  function replenishStockIfEmpty(st) {
+    if (st.stock.length > 0 || st.discard.length <= 1) return;
+    const top = st.discard.pop();
+    st.stock = st.discard;
+    for (let i = st.stock.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [st.stock[i], st.stock[j]] = [st.stock[j], st.stock[i]];
+    }
+    st.discard = [top];
+  }
+
+  function snapshotForTurnUndo() {
+    if (turnBackupState) return;
+    turnBackupState = JSON.stringify({
+      hand: G.hands[mySeat],
+      opened: G.opened[mySeat],
+      turnMeldPts: G.turnMeldPts,
+      tableMelds: G.tableMelds,
+      nextMeldId: G.nextMeldId
+    });
+  }
+
+  function playerResetTurn() {
+    if (!turnBackupState || !G || G.turnSeat !== mySeat || G.subPhase !== 'play') return;
+    const snap = JSON.parse(turnBackupState);
+    G.hands[mySeat] = snap.hand;
+    G.opened[mySeat] = snap.opened;
+    G.turnMeldPts = snap.turnMeldPts;
+    G.tableMelds = snap.tableMelds;
+    G.nextMeldId = snap.nextMeldId;
+    turnBackupState = null;
+    selectedIds = [];
+    G.statusText = 'Cofnięto układy wyłożone w tej turze.';
+    render();
+  }
+
+  // AKCJA 1: DOBIERANIE Z TALII LUB ODRZUTÓW
+  async function playerDraw(source) {
+    if (!G || G.phase !== 'playing' || G.turnSeat !== mySeat || G.subPhase !== 'draw') return;
+    selectedIds = [];
+    turnBackupState = null;
+
+    let drawn = null;
+    if (source === 'discard') {
+      if (!G.discard.length) return;
+      drawn = G.discard.pop();
+    } else {
+      replenishStockIfEmpty(G);
+      if (!G.stock.length) return;
+      drawn = G.stock.pop();
+    }
+
+    G.hands[mySeat].push(drawn);
+    sortCardsList(G.hands[mySeat], sortPref);
+    G.subPhase = 'play';
+    G.turnMeldPts = 0;
+    G.hadOpenedBeforeTurn = !!G.opened[mySeat];
+    G.statusText = `${G.players[mySeat].name} dobrał kartę (${source === 'discard' ? `${drawn.r}${drawn.s} z odrzutów` : 'z talii'}). Wyłóż układy lub odrzuć 1 kartę.`;
+    await pushState();
+  }
+
+  // AKCJA 2: WYKŁADANIE NOWEGO UKŁADU Z RĘKI
+  function playerMeldSelected() {
+    if (!G || G.phase !== 'playing' || G.turnSeat !== mySeat || G.subPhase !== 'play') return;
+    const hand = G.hands[mySeat];
+    // W Remibrydżu musi zostać choć 1 karta na końcowe odrzucenie!
+    if (hand.length - selectedIds.length < 1) {
+      alert('Musi Ci zostać na ręce przynajmniej 1 karta, którą odrzucisz na koniec tury!');
+      return;
+    }
+
+    const picked = hand.filter(c => selectedIds.includes(c.id));
+    const res = analyzeMeld(picked);
+    if (!res) {
+      alert('Zaznaczone karty nie tworzą poprawnego sekwensu ani kompletu.');
+      return;
+    }
+
+    snapshotForTurnUndo();
+    G.hands[mySeat] = hand.filter(c => !selectedIds.includes(c.id));
+    G.tableMelds.push({
+      id: G.nextMeldId++,
+      owner: mySeat,
+      type: res.type,
+      cards: res.ordered
+    });
+    selectedIds = [];
+
+    if (!G.opened[mySeat]) {
+      G.turnMeldPts += res.points;
+      if (G.turnMeldPts >= G.openReq) {
+        G.opened[mySeat] = true;
+        G.statusText = `✓ Otwarcie zaliczone (${G.turnMeldPts} pkt)! Możesz wykładać dalej, dokładać do stołu lub odrzucić kartę.`;
+      } else {
+        G.statusText = `Wyłożono układ za ${res.points} pkt (razem w tej turze: ${G.turnMeldPts} / ${G.openReq} pkt wymaganych do otwarcia). Dołóż kolejny układ lub cofnij.`;
+      }
+    } else {
+      G.statusText = `Wyłożono nowy układ (${res.points} pkt).`;
+    }
+    render();
+  }
+
+  // AKCJA 3: DOKŁADANIE 1 KARTY DO STOŁU LUB PODMIANA JOKERA
+  function playerClickTableMeld(meldId) {
+    if (!G || G.phase !== 'playing' || G.turnSeat !== mySeat || G.subPhase !== 'play') return;
+    if (!G.opened[mySeat]) {
+      alert(`Najpierw musisz zaliczyć własne otwarcie (${G.openReq} pkt), zanim zaczniesz dokładać do leżących układów!`);
+      return;
+    }
+    if (selectedIds.length !== 1) return;
+
+    const hand = G.hands[mySeat];
+    const card = hand.find(c => c.id === selectedIds[0]);
+    const meldObj = G.tableMelds.find(m => m.id === meldId);
+    if (!card || !meldObj) return;
+
+    const check = checkSingleCardOnTableMeld(card, meldObj);
+    if (!check) return;
+
+    if (check.mode === 'swap') {
+      // Podmiana karty za Jokera -> liczba kart na ręce się nie zmienia!
+      snapshotForTurnUndo();
+      const jkIdx = meldObj.cards.findIndex(c => c.id === check.jokerId);
+      const [jokerCard] = meldObj.cards.splice(jkIdx, 1, card);
+      const info = analyzeMeld(meldObj.cards);
+      if (info) meldObj.cards = info.ordered;
+
+      G.hands[mySeat] = hand.filter(c => c.id !== card.id);
+      G.hands[mySeat].push(jokerCard);
+      sortCardsList(G.hands[mySeat], sortPref);
+      selectedIds = [jokerCard.id];
+      G.statusText = `🃏 Podmieniono ${card.r}${card.s} za Jokera ze stołu! Joker trafił na Twoją rękę.`;
+      render();
+      return;
+    }
+
+    if (check.mode === 'attach') {
+      if (hand.length <= 1) {
+        alert('Ostatnią kartę z ręki musisz odrzucić na stos odrzutów, aby zamknąć rozdanie!');
+        return;
+      }
+      snapshotForTurnUndo();
+      meldObj.cards = check.newOrdered;
+      meldObj.type = check.newType;
+      G.hands[mySeat] = hand.filter(c => c.id !== card.id);
+      selectedIds = [];
+      G.statusText = `Dołożono ${card.joker ? 'Jokera' : card.r + card.s} do układu na stole.`;
+      render();
+    }
+  }
+
+  // AKCJA 4: ODRZUCENIE KARTY KOŃCZĄCE TURĘ (Z WERYFIKACJĄ PROGU 30 PKT)
+  async function playerDiscardSelected() {
+    if (!G || G.phase !== 'playing' || G.turnSeat !== mySeat || G.subPhase !== 'play') return;
+    if (selectedIds.length !== 1) return;
+
+    // Jeśli gracz wyłożył w tej turze coś poniżej progu 30 pkt i nadal nie osiągnął otwarcia, musi dokończyć otwarcie albo cofnąć
+    if (!G.opened[mySeat] && G.turnMeldPts > 0 && G.turnMeldPts < G.openReq) {
+      alert(`Twoje pierwsze wyłożenie ma dopiero ${G.turnMeldPts} pkt (wymagane ${G.openReq} pkt). Wyłóż jeszcze jeden układ albo kliknij „Cofnij wyłożenie z tej tury”.`);
+      return;
+    }
+
+    const hand = G.hands[mySeat];
+    const idx = hand.findIndex(c => c.id === selectedIds[0]);
+    if (idx === -1) return;
+
+    const [discarded] = hand.splice(idx, 1);
+    G.discard.push(discarded);
+    selectedIds = [];
+    turnBackupState = null;
+
+    if (hand.length === 0) {
+      finishRoundWithWinner(mySeat, !G.hadOpenedBeforeTurn);
+    } else {
+      advanceTurnFrom(mySeat, `${G.players[mySeat].name} odrzucił ${discarded.joker ? 'Jokera 🃏' : discarded.r + discarded.s}.`);
+    }
+    await pushState();
+  }
+
+  function advanceTurnFrom(seat, prefixMsg) {
+    G.turnSeat = (seat + 1) % G.numPlayers;
+    G.subPhase = 'draw';
+    G.turnMeldPts = 0;
+    G.hadOpenedBeforeTurn = !!G.opened[G.turnSeat];
+    G.statusText = `${prefixMsg} Kolej gracza: ${G.players[G.turnSeat].name}.`;
+  }
+
+  function finishRoundWithWinner(winSeat, isHandRummy) {
+    const mult = isHandRummy ? 2 : 1;
+    let winnerGain = 0;
+    const lines = [];
+
+    if (isHandRummy) {
+      lines.push(`🔥 <strong>REMIK Z RĘKI (×2)! ${esc(G.players[winSeat].name)}</strong> wyłożył całą rękę w jednej turze!`);
+    } else {
+      lines.push(`🎉 <strong>${esc(G.players[winSeat].name)}</strong> zamyka rozdanie!`);
+    }
+
+    for (const p of G.players) {
+      if (p.seat === winSeat) continue;
+      const leftCards = G.hands[p.seat] || [];
+      const rawPen = leftCards.reduce((s, c) => s + deadwoodValue(c), 0);
+      const finalPen = rawPen * mult;
+      p.score -= finalPen;
+      winnerGain += finalPen;
+      const preview = leftCards.map(c => c.joker ? '🃏' : `${c.r}${c.s}`).join(' ');
+      lines.push(`• <strong>${esc(p.name)}</strong> został z ${leftCards.length} kartami (${preview || '—'}) → <strong>-${finalPen} pkt</strong>`);
+    }
+
+    G.players[winSeat].score += winnerGain;
+    lines.unshift(`🏆 <strong>${esc(G.players[winSeat].name)}</strong> otrzymuje <strong>+${winnerGain} pkt</strong> (łącznie: ${G.players[winSeat].score} pkt).`);
+
+    if (G.roundNo >= G.maxRounds) {
+      const sorted = [...G.players].sort((a, b) => b.score - a.score);
+      G.phase = 'match_end';
+      G.winnerSeat = sorted[0].seat;
+      G.summaryHtml = `<div style="font-size:1.05rem;color:var(--gold);margin-bottom:8px;">🏁 Koniec meczu (${G.maxRounds} rozdań)! Zwycięża ${esc(sorted[0].name)} z wynikiem ${sorted[0].score} pkt!</div>` + lines.join('<br>');
+      G.statusText = `Mecz zakończony! Wygrywa ${sorted[0].name}.`;
+    } else {
+      G.phase = 'round_end';
+      G.summaryHtml = lines.join('<br>');
+      G.statusText = `Koniec rozdania #${G.roundNo}.`;
+    }
+  }
+
+  async function actionNextRound() {
+    if (!G || (matchMode === 'online' && !isHost)) return;
+    closeSummaryModal();
+    if (G.phase === 'match_end') {
+      for (const p of G.players) p.score = 0;
+      G.roundNo = 1;
+      G.starterSeat = 0;
+      scoreRecordedForMatch = false;
+    } else {
+      G.roundNo++;
+      G.starterSeat = (G.starterSeat + 1) % G.numPlayers;
+    }
+    dealRoundInPlace(G);
+    await pushState();
+  }
+
+  function checkSummaryAndRecord() {
+    if (!G) return;
+    if (G.phase === 'round_end' || G.phase === 'match_end') {
+      openSummaryModal();
+    }
+    if (G.phase === 'match_end' && !scoreRecordedForMatch) {
+      scoreRecordedForMatch = true;
+      if (window.parent && typeof window.parent.saveGameScore === 'function') {
+        const me = G.players[mySeat];
+        if (!me) return;
+        const hasHumanOpp = G.players.some((p, idx) => idx !== mySeat && !p.isBot);
+        const modeTag = hasHumanOpp ? 'online' : 'bot';
+        const res = G.winnerSeat === mySeat ? 'win' : 'loss';
+        // Konwersja salda (+/-) na dodatni wynik rankingowy
+        const hubPts = Math.max(10, 200 + me.score);
+        window.parent.saveGameScore('rummy', modeTag, res, hubPts, {
+          rawBalance: me.score,
+          rounds: G.maxRounds
+        });
+      }
+    }
+  }
+
+  function openSummaryModal() {
+    document.getElementById('sum-title').textContent = G.phase === 'match_end'
+      ? '🏆 Podsumowanie Meczu Remibrydża'
+      : `📋 Podsumowanie Rozdania #${G.roundNo} z ${G.maxRounds}`;
+    document.getElementById('sum-body').innerHTML = G.summaryHtml;
+    const canAdv = (matchMode === 'bot' || isHost);
+    document.getElementById('sum-actions').innerHTML = canAdv
+      ? `<button class="btn ok" onclick="actionNextRound()">${G.phase === 'match_end' ? '🔄 Zagraj nowy mecz' : 'Następne rozdanie →'}</button>`
+      : `<span class="sub">Oczekiwanie na Hosta, aby rozpocząć kolejne rozdanie...</span>`;
+    document.getElementById('summary-modal').classList.add('show');
+  }
+
+  function closeSummaryModal() {
+    document.getElementById('summary-modal').classList.remove('show');
+  }
+
+  // --- INTELIGENCJA BOTA W REMIBRYDŻU ---
+  function scheduleHostBot() {
+    if (botTimer) { clearTimeout(botTimer); botTimer = null; }
+    if (!G || G.phase !== 'playing') return;
+    if (matchMode === 'online' && !isHost) return;
+
+    const actor = G.players[G.turnSeat];
+    if (actor && actor.isBot) {
+      botTimer = setTimeout(() => runBotTurn(G.turnSeat), 650);
+    }
+  }
+
+  // Automatyczne wyszukiwanie układów na ręce bota (sekwensy + komplety + wykorzystanie Jokerów)
+  function extractBotMelds(handInput) {
+    let pool = [...handInput];
+    const found = [];
+
+    // 1. Naturalne sekwensy w kolorach
+    for (const s of SUITS) {
+      const inSuit = pool.filter(c => !c.joker && c.s === s).sort((a, b) => a.v - b.v);
+      // Usuń duplikaty tej samej figury z drugiej talii do osobnego przebiegu
+      const uniq = [];
+      const seenV = new Set();
+      for (const c of inSuit) {
+        if (!seenV.has(c.v)) { seenV.add(c.v); uniq.push(c); }
+      }
+      let run = [];
+      for (let i = 0; i < uniq.length; i++) {
+        if (!run.length || uniq[i].v === run[run.length - 1].v + 1) {
+          run.push(uniq[i]);
+        } else {
+          if (run.length >= 3 && pool.length - run.length >= 1) {
+            const info = analyzeMeld(run);
+            if (info) {
+              found.push(info);
+              const used = new Set(run.map(x => x.id));
+              pool = pool.filter(x => !used.has(x.id));
+            }
+          }
+          run = [uniq[i]];
+        }
+      }
+      // Sprawdź ewentualne podpięcie Asa jako 14 do Q-K
+      if (run.length >= 2 && run[run.length - 1].v === 13) {
+        const ace = pool.find(c => !c.joker && c.s === s && c.v === 1 && !run.some(r => r.id === c.id));
+        if (ace) run.push(ace);
+      }
+      if (run.length >= 3 && pool.length - run.length >= 1) {
+        const info = analyzeMeld(run);
+        if (info) {
+          found.push(info);
+          const used = new Set(run.map(x => x.id));
+          pool = pool.filter(x => !used.has(x.id));
+        }
+      }
+    }
+
+    // 2. Naturalne komplety (3 lub 4 w różnych kolorach)
+    for (let v = 13; v >= 1; v--) {
+      const sameV = pool.filter(c => !c.joker && c.v === v);
+      const bySuit = new Map();
+      for (const c of sameV) if (!bySuit.has(c.s)) bySuit.set(c.s, c);
+      const group = Array.from(bySuit.values());
+      if (group.length >= 3 && pool.length - group.length >= 1) {
+        const take = pool.length - group.length >= 1 ? group : group.slice(0, 3);
+        const info = analyzeMeld(take);
+        if (info) {
+          found.push(info);
+          const used = new Set(take.map(x => x.id));
+          pool = pool.filter(x => !used.has(x.id));
+        }
+      }
+    }
+
+    // 3. Pary z Jokerem (komplet lub 2-kartowy zalążek sekwensu + Joker)
+    let jokers = pool.filter(c => c.joker);
+    while (jokers.length > 0 && pool.length >= 4) {
+      const jk = jokers.pop();
+      let paired = null;
+
+      // Szukaj najwyższej pary w różnych kolorach
+      for (let v = 1; v <= 13; v++) {
+        const rankCheck = v === 1 ? 1 : 14 - v;
+        const cand = pool.filter(c => !c.joker && c.v === rankCheck);
+        const suitsMap = new Map();
+        cand.forEach(c => { if (!suitsMap.has(c.s)) suitsMap.set(c.s, c); });
+        if (suitsMap.size >= 2) {
+          const two = Array.from(suitsMap.values()).slice(0, 2);
+          const info = analyzeMeld([two[0], two[1], jk]);
+          if (info) { paired = { cards: [two[0], two[1], jk], info }; break; }
+        }
+      }
+
+      if (paired) {
+        found.push(paired.info);
+        const used = new Set(paired.cards.map(x => x.id));
+        pool = pool.filter(x => !used.has(x.id));
+      } else {
+        break;
+      }
+    }
+
+    return { melds: found, remaining: pool };
+  }
+
+  async function runBotTurn(seat) {
+    if (!G || G.phase !== 'playing' || G.turnSeat !== seat) return;
+
+    // KROK 1 BOTA: Dobierz
+    if (G.subPhase === 'draw') {
+      G.hadOpenedBeforeTurn = !!G.opened[seat];
+      const topDiscard = G.discard[G.discard.length - 1];
+      let takeDiscard = false;
+      if (topDiscard) {
+        if (topDiscard.joker) {
+          takeDiscard = true;
+        } else {
+          const before = extractBotMelds(G.hands[seat]).melds.length;
+          const after = extractBotMelds([...G.hands[seat], topDiscard]).melds.length;
+          if (after > before) takeDiscard = true;
+        }
+      }
+
+      if (takeDiscard && G.discard.length) {
+        G.hands[seat].push(G.discard.pop());
+      } else {
+        replenishStockIfEmpty(G);
+        if (G.stock.length) G.hands[seat].push(G.stock.pop());
+        else if (G.discard.length) G.hands[seat].push(G.discard.pop());
+      }
+      G.subPhase = 'play';
+    }
+
+    // KROK 2 BOTA: Wykładanie układów (z poszanowaniem progu otwarcia 30 pkt)
+    const plan = extractBotMelds(G.hands[seat]);
+    const totalPts = plan.melds.reduce((s, m) => s + m.points, 0);
+
+    if (plan.melds.length > 0 && (G.opened[seat] || totalPts >= G.openReq)) {
+      G.hands[seat] = plan.remaining;
+      G.opened[seat] = true;
+      for (const m of plan.melds) {
+        G.tableMelds.push({
+          id: G.nextMeldId++,
+          owner: seat,
+          type: m.type,
+          cards: m.ordered
+        });
+      }
+    }
+
+    // KROK 2b BOTA: Jeśli bot ma otwarcie, próbuje dokładać pojedyncze karty do stołu (zostawiając min. 1 na odrzut)
+    if (G.opened[seat]) {
+      let changed = true;
+      while (changed && G.hands[seat].length > 1) {
+        changed = false;
+        for (let i = 0; i < G.hands[seat].length; i++) {
+          const c = G.hands[seat][i];
+          for (const tm of G.tableMelds) {
+            const chk = checkSingleCardOnTableMeld(c, tm);
+            if (chk && chk.mode === 'attach') {
+              tm.cards = chk.newOrdered;
+              tm.type = chk.newType;
+              G.hands[seat].splice(i, 1);
+              changed = true;
+              break;
+            }
+          }
+          if (changed) break;
+        }
+      }
+    }
+
+    // KROK 3 BOTA: Odrzuć najmniej przydatną (najcięższą bez pary, nigdy Jokera jeśli ma wybór)
+    const hand = G.hands[seat];
+    const scored = hand.map(c => {
+      if (c.joker) return { c, dropScore: -500 };
+      const mates = hand.filter(x => !x.joker && x.id !== c.id && (x.v === c.v || (x.s === c.s && Math.abs(x.v - c.v) <= 2))).length;
+      return { c, dropScore: deadwoodValue(c) * 3 - mates * 18 };
+    }).sort((a, b) => b.dropScore - a.dropScore);
+
+    const dropCard = scored[0].c;
+    G.hands[seat] = hand.filter(c => c.id !== dropCard.id);
+    G.discard.push(dropCard);
+
+    if (G.hands[seat].length === 0) {
+      finishRoundWithWinner(seat, !G.hadOpenedBeforeTurn);
+    } else {
+      advanceTurnFrom(seat, `${G.players[seat].name} odrzucił ${dropCard.joker ? 'Jokera 🃏' : dropCard.r + dropCard.s}.`);
+    }
+    await pushState();
+  }
+
+  // --- INTERFEJS I RENDEROWANIE ---
+  function toggleSelectCard(cardId) {
+    const idx = selectedIds.indexOf(cardId);
+    if (idx !== -1) selectedIds.splice(idx, 1);
+    else selectedIds.push(cardId);
+    render();
+  }
+
+  function renderCardHtml(c, cls = '', attrs = '') {
+    if (c.joker) {
+      return `
+        <div class="card joker ${cls}" ${attrs}>
+          <div style="display:flex;justify-content:space-between;line-height:1;"><span>JOK</span><span>🃏</span></div>
+          <div class="c-mid">🃏</div>
+          <div style="text-align:right;line-height:1;">25p</div>
+        </div>`;
+    }
+    const red = isRed(c.s) ? 'red' : '';
+    return `
+      <div class="card ${red} ${cls}" ${attrs}>
+        <div style="display:flex;justify-content:space-between;line-height:1;"><span>${c.r}</span><span>${c.s}</span></div>
+        <div class="c-mid">${c.s}</div>
+        <div style="text-align:right;line-height:1;">${c.r}${c.s}</div>
+      </div>`;
+  }
+
+  function render() {
+    if (!G) return;
+    document.getElementById('status-msg').textContent = G.statusText || '';
+    document.getElementById('lbl-round-meta').textContent =
+      `Rozdanie ${G.roundNo} / ${G.maxRounds} • Próg otwarcia: ${G.openReq} pkt`;
+
+    // Tablica wyników
+    document.getElementById('zone-scores').innerHTML = G.players.map(p => {
+      const isTurn = G.phase === 'playing' && G.turnSeat === p.seat;
+      const isOpened = G.opened[p.seat];
+      const cnt = (G.hands[p.seat] || []).length;
+      const meTag = p.seat === mySeat ? ' (Ty)' : '';
+      return `
+        <div class="p-card ${isTurn ? 'turn' : ''}">
+          <div>
+            <div class="p-name">
+              <span>${p.isBot ? '🤖' : '🧑'} ${esc(p.name)}${meTag}</span>
+              ${isOpened ? `<span class="badge opened">Otwarty ✓</span>` : `<span class="badge">Przed otwarciem</span>`}
+            </div>
+            <div class="p-meta">Kart na ręce: <strong>${cnt}</strong></div>
+          </div>
+          <div class="p-pts" style="color:${p.score < 0 ? 'var(--warn)' : 'var(--gold)'};">${p.score > 0 ? '+' : ''}${p.score}</div>
+        </div>`;
+    }).join('');
+
+    // Talia i Stos Odrzutów
+    const myDrawTurn = G.phase === 'playing' && G.turnSeat === mySeat && G.subPhase === 'draw';
+    document.getElementById('lbl-stock-cnt').textContent = G.stock.length;
+    document.getElementById('lbl-discard-cnt').textContent = G.discard.length;
+
+    document.getElementById('slot-stock').innerHTML = (G.stock.length > 0 || G.discard.length > 1)
+      ? `<div class="card back ${myDrawTurn ? 'draw-glow' : ''}" onclick="playerDraw('stock')" title="Dobierz z zakrytej talii (T)"></div>`
+      : `<div class="card" style="opacity:0.25;cursor:default;">Pusto</div>`;
+
+    const topDisc = G.discard[G.discard.length - 1];
+    document.getElementById('slot-discard').innerHTML = topDisc
+      ? renderCardHtml(topDisc, myDrawTurn ? 'draw-glow' : '', `onclick="playerDraw('discard')" title="Weź wierzchnią kartę z odrzutów (O)"`)
+      : `<div class="card" style="opacity:0.25;cursor:default;">—</div>`;
+
+    const hintEl = document.getElementById('turn-step-hint');
+    if (G.turnSeat !== mySeat) {
+      hintEl.innerHTML = `⏳ Trwa tura gracza: <strong style="color:var(--gold);">${esc(G.players[G.turnSeat].name)}</strong>`;
+    } else if (G.subPhase === 'draw') {
+      hintEl.innerHTML = `👉 <strong style="color:var(--ok);">Krok 1:</strong> Dobierz 1 kartę z Talii (T) albo Odrzutów (O).`;
+    } else {
+      hintEl.innerHTML = `👉 <strong style="color:var(--gold);">Krok 2:</strong> Wyłóż układy / dokładaj do stołu, a na koniec <strong>odrzuć 1 kartę (D)</strong>.`;
+    }
+
+    // Przeciwnicy
+    const opps = G.players.filter(p => p.seat !== mySeat);
+    document.getElementById('opps-row').innerHTML = opps.map(o => {
+      const cnt = (G.hands[o.seat] || []).length;
+      const act = G.phase === 'playing' && G.turnSeat === o.seat;
+      return `
+        <div class="opp-pill ${act ? 'active' : ''}">
+          <div style="font-weight:700;">${o.isBot ? '🤖' : '🧑'} ${esc(o.name)}</div>
+          <div class="sub">Kart: <strong>${cnt}</strong> • ${G.opened[o.seat] ? 'Otwarty ✓' : 'Bez otwarcia'}</div>
+        </div>`;
+    }).join('');
+
+    // Wyłożone układy na stole
+    const meldsBox = document.getElementById('zone-melds');
+    const myPlayTurn = G.phase === 'playing' && G.turnSeat === mySeat && G.subPhase === 'play';
+    const singleSelCard = (myPlayTurn && G.opened[mySeat] && selectedIds.length === 1)
+      ? (G.hands[mySeat] || []).find(c => c.id === selectedIds[0])
+      : null;
+
+    if (!G.tableMelds.length) {
+      meldsBox.innerHTML = `<div class="sub" style="margin:auto;">Stół jest jeszcze pusty — wyłóż pierwszy sekwens lub komplet!</div>`;
+    } else {
+      meldsBox.innerHTML = G.tableMelds.map(m => {
+        const chk = singleSelCard ? checkSingleCardOnTableMeld(singleSelCard, m) : null;
+        const cls = chk ? (chk.mode === 'swap' ? 'can-swap-joker' : 'can-attach') : '';
+        const actionTag = chk
+          ? (chk.mode === 'swap'
+              ? `<span style="color:var(--purple);font-weight:700;">🃏 Kliknij: podmień Jokera!</span>`
+              : `<span style="color:var(--ok);font-weight:700;">➕ Kliknij: dołóż kartę</span>`)
+          : `<span>${m.type === 'run' ? 'Sekwens' : 'Komplet'}</span>`;
+
+        return `
+          <div class="meld-group ${cls}" onclick="playerClickTableMeld(${m.id})">
+            <div class="meld-head">
+              <span>${esc(G.players[m.owner].name)}</span>
+              ${actionTag}
+            </div>
+            <div class="meld-cards">
+              ${m.cards.map(c => renderCardHtml(c, 'sm-card')).join('')}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // Ręka gracza i przyciski akcji
+    const hand = G.hands[mySeat] || [];
+    selectedIds = selectedIds.filter(id => hand.some(c => c.id === id));
+    document.getElementById('my-seat-label').textContent = `Twoja ręka (${hand.length})`;
+
+    const pickedCards = hand.filter(c => selectedIds.includes(c.id));
+    const meldPreview = pickedCards.length >= 3 ? analyzeMeld(pickedCards) : null;
+
+    const selInfo = document.getElementById('sel-info');
+    if (!pickedCards.length) {
+      selInfo.textContent = '';
+    } else if (meldPreview) {
+      selInfo.innerHTML = `<span style="color:var(--ok);font-weight:700;">✓ Poprawny ${meldPreview.type === 'run' ? 'sekwens' : 'komplet'} (${meldPreview.points} pkt)</span>`;
+    } else {
+      selInfo.textContent = `Zaznaczono: ${pickedCards.length}`;
+    }
+
+    document.getElementById('btn-meld').disabled = !(myPlayTurn && meldPreview && hand.length - pickedCards.length >= 1);
+    document.getElementById('btn-discard').disabled = !(myPlayTurn && selectedIds.length === 1);
+    document.getElementById('btn-undo-turn').style.display = (myPlayTurn && turnBackupState) ? 'inline-block' : 'none';
+
+    document.getElementById('player-cards').innerHTML = hand.map(c => {
+      const sel = selectedIds.includes(c.id) ? 'selected' : '';
+      return renderCardHtml(c, sel, `onclick="toggleSelectCard(${c.id})"`);
+    }).join('');
+
+    applyTutHighlight();
+  }
+
+  // --- SAMOUCZEK I PORADNIK ---
+  function toggleRules(show) { document.getElementById('rules-modal').classList.toggle('show', !!show); }
+  function startTutorial() { tutIdx = 0; renderTut(); }
+  function stepTut(d) {
+    tutIdx += d;
+    if (tutIdx >= TUT_STEPS.length) { closeTut(); return; }
+    if (tutIdx < 0) tutIdx = 0;
+    renderTut();
+  }
+  function closeTut() {
+    tutIdx = -1;
+    document.getElementById('tut-bar').classList.remove('show');
+    document.querySelectorAll('.tut-hi').forEach(e => e.classList.remove('tut-hi'));
+    localStorage.setItem('rummy_tut_seen', '1');
+  }
+  function renderTut() {
+    const s = TUT_STEPS[tutIdx];
+    if (!s) return;
+    document.getElementById('tut-bar').classList.add('show');
+    document.getElementById('tut-title').textContent = s.title;
+    document.getElementById('tut-text').textContent = s.text;
+    document.getElementById('tut-next').textContent = tutIdx === TUT_STEPS.length - 1 ? 'Zakończ ✓' : 'Dalej →';
+    applyTutHighlight();
+  }
+  function applyTutHighlight() {
+    document.querySelectorAll('.tut-hi').forEach(e => e.classList.remove('tut-hi'));
+    if (tutIdx < 0 || !TUT_STEPS[tutIdx]) return;
+    const el = document.getElementById(TUT_STEPS[tutIdx].target);
+    if (el) el.classList.add('tut-hi');
+  }
+
+  // SKRÓTY KLAWISZOWE
+  document.addEventListener('keydown', e => {
+    if (!G || ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target?.tagName)) return;
+    const k = e.key.toLowerCase();
+    if (k === 's') sortMyHand('suit');
+    else if (k === 'f') sortMyHand('rank');
+    else if (k === 't') playerDraw('stock');
+    else if (k === 'o') playerDraw('discard');
+    else if (k === 'm') playerMeldSelected();
+    else if (k === 'd') playerDiscardSelected();
+  });
+
+  initAuth();
+  if (!localStorage.getItem('rummy_tut_seen')) startTutorial();
+</script>
+</body>
+</html>
