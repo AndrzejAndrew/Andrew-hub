@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rankingi & Profil</title>
+  <title>Rankingi & Profil // Andrew Hub</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
+    * { box-sizing: border-box; }
     body {
       background-color: #05060a;
       color: #f8fafc;
@@ -15,276 +16,200 @@
       display: flex;
       justify-content: center;
     }
-    .lb-wrapper {
-      max-width: 1040px;
-      width: 100%;
-    }
+    .lb-wrapper { max-width: 1120px; width: 100%; }
     .lb-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 18px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; margin-bottom: 18px;
     }
-    .lb-header h1 {
-      margin: 0;
-      font-size: 1.8rem;
-    }
-    .main-tabs {
-      display: flex;
-      gap: 8px;
-    }
+    .lb-header h1 { margin: 0; font-size: 1.75rem; }
+    .main-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
     .tab-btn {
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #cbd5e1;
-      padding: 9px 16px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.9rem;
-      transition: all 0.18s;
+      color: #cbd5e1; padding: 9px 15px; border-radius: 10px;
+      cursor: pointer; font-weight: 600; font-size: 0.88rem; transition: all 0.18s;
     }
-    .tab-btn:hover {
-      border-color: #38bdf8;
-      color: #f8fafc;
-    }
+    .tab-btn:hover { border-color: #38bdf8; color: #f8fafc; }
     .tab-btn.active {
       background: rgba(52, 211, 153, 0.18);
-      border-color: #34d399;
-      color: #34d399;
+      border-color: #34d399; color: #34d399;
     }
     .panel {
-      background: rgba(10, 12, 18, 0.88);
+      background: rgba(10, 12, 18, 0.9);
       border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 18px;
+      border-radius: 16px; padding: 20px; margin-bottom: 18px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
     }
-    .filters-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      margin-bottom: 16px;
+    .cat-row {
+      display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;
+      padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.07);
     }
-    .pill-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
+    .cat-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .cat-label {
+      font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.05em;
+      color: #64748b; min-width: 125px; font-weight: 700;
     }
     .pill-btn {
-      padding: 6px 12px;
-      border-radius: 999px;
+      padding: 6px 12px; border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(0, 0, 0, 0.35);
-      color: #94a3b8;
-      font-size: 0.82rem;
-      cursor: pointer;
-      transition: all 0.15s;
+      background: rgba(0, 0, 0, 0.35); color: #94a3b8;
+      font-size: 0.81rem; cursor: pointer; transition: all 0.15s;
     }
-    .pill-btn:hover {
-      border-color: #38bdf8;
-      color: #f8fafc;
-    }
+    .pill-btn:hover { border-color: #38bdf8; color: #f8fafc; }
     .pill-btn.active {
-      background: rgba(56, 189, 248, 0.18);
-      border-color: #38bdf8;
-      color: #7dd3fc;
-      font-weight: 600;
+      background: rgba(56, 189, 248, 0.2);
+      border-color: #38bdf8; color: #bae6fd; font-weight: 600;
     }
+    .filters-bar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      justify-content: space-between; margin-bottom: 14px;
+    }
+    .filters-left { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     select.filter-control, input.filter-control {
-      padding: 7px 11px;
-      border-radius: 9px;
+      padding: 7px 11px; border-radius: 9px;
       border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(0, 0, 0, 0.45);
-      color: #f8fafc;
-      font-size: 0.84rem;
-      outline: none;
+      background: rgba(0, 0, 0, 0.45); color: #f8fafc;
+      font-size: 0.83rem; outline: none;
     }
-    .table-wrap {
-      overflow-x: auto;
+    .metric-hint {
+      font-size: 0.8rem; color: #94a3b8;
+      background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.22);
+      padding: 5px 11px; border-radius: 8px;
     }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
     th, td {
-      padding: 11px 10px;
-      text-align: left;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      white-space: nowrap;
+      padding: 11px 10px; text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06); white-space: nowrap;
     }
-    th {
-      color: #8b95a5;
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-    tbody tr:hover {
-      background: rgba(255, 255, 255, 0.03);
-    }
-    .nick-link {
-      color: #7dd3fc;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-    }
-    .nick-link:hover {
-      text-decoration: underline;
-    }
+    th { color: #8b95a5; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.4px; }
+    tbody tr:hover { background: rgba(255, 255, 255, 0.03); }
+    .nick-link { color: #7dd3fc; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .nick-link:hover { text-decoration: underline; }
     .rank-1 { color: #fbbf24; font-weight: 700; }
     .rank-2 { color: #cbd5e1; font-weight: 700; }
     .rank-3 { color: #fb923c; font-weight: 700; }
+    .primary-col { color: #fbbf24; font-weight: 800; background: rgba(251,191,36,0.05); }
+
     .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px; margin-bottom: 18px;
     }
     .kpi-card {
       background: rgba(255, 255, 255, 0.03);
       border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 12px;
-      padding: 14px;
+      border-radius: 12px; padding: 14px;
     }
-    .kpi-label {
-      font-size: 0.76rem;
-      color: #8b95a5;
-      text-transform: uppercase;
-      margin-bottom: 6px;
-    }
-    .kpi-val {
-      font-size: 1.4rem;
-      font-weight: 700;
-      color: #f8fafc;
-    }
-    .kpi-sub {
-      font-size: 0.78rem;
-      color: #94a3b8;
-      margin-top: 3px;
-    }
-    .badge {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-size: 0.75rem;
-      font-weight: 600;
-    }
+    .kpi-label { font-size: 0.74rem; color: #8b95a5; text-transform: uppercase; margin-bottom: 6px; }
+    .kpi-val { font-size: 1.38rem; font-weight: 700; color: #f8fafc; }
+    .kpi-sub { font-size: 0.77rem; color: #94a3b8; margin-top: 3px; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.74rem; font-weight: 600; }
     .badge-win { background: rgba(52, 211, 153, 0.16); color: #34d399; }
     .badge-loss { background: rgba(244, 63, 94, 0.16); color: #fda4af; }
     .badge-draw { background: rgba(251, 191, 36, 0.16); color: #fbbf24; }
     .badge-mode { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; }
-    .locked-box {
-      text-align: center;
-      padding: 50px 20px;
-      color: #94a3b8;
-    }
+    .locked-box { text-align: center; padding: 50px 20px; color: #94a3b8; }
     .err-note {
-      margin-bottom: 12px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: rgba(244, 63, 94, 0.14);
-      border: 1px solid rgba(244, 63, 94, 0.35);
-      color: #fda4af;
-      font-size: 0.85rem;
+      margin-bottom: 12px; padding: 10px 14px; border-radius: 10px;
+      background: rgba(244, 63, 94, 0.14); border: 1px solid rgba(244, 63, 94, 0.35);
+      color: #fda4af; font-size: 0.85rem;
     }
-    .hidden {
-      display: none !important;
-    }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
 
 <div class="lb-wrapper">
   <div class="lb-header">
-    <h1>🏆 Rankingi & Statystyki</h1>
+    <div>
+      <h1>🏆 Rankingi & Statystyki</h1>
+      <div style="font-size:0.83rem;color:#94a3b8;margin-top:2px;">Każda gra oceniana jest według własnej dyscypliny (rekord punktowy lub bilans zwycięstw)</div>
+    </div>
     <div class="main-tabs" id="main-tabs">
-      <button class="tab-btn active" id="tab-rankings" onclick="switchMainTab('rankings')">📊 Tablice Wyników</button>
+      <button class="tab-btn active" id="tab-rankings" onclick="switchMainTab('rankings')">📊 Rankingi per Gra</button>
+      <button class="tab-btn" id="tab-medals" onclick="switchMainTab('medals')">🏅 Klasyfikacja Medalowa</button>
       <button class="tab-btn" id="tab-profile" onclick="openMyProfile()">👤 Mój Profil</button>
     </div>
   </div>
 
-  <!-- BLOKADA DLA GOŚCI -->
   <div id="view-locked" class="panel locked-box hidden">
     <h2 style="margin-top:0; color:#f8fafc;">🔒 Strefa tylko dla zalogowanych</h2>
     <p>Zaloguj się na swoje konto w Andrew-hub, aby przeglądać tablice wyników zespołu i swoje indywidualne statystyki.</p>
   </div>
 
-  <!-- WIDOK 1: TABLICE WYNIKÓW -->
+  <!-- WIDOK 1: RANKING PER GRA -->
   <div id="view-rankings">
     <div class="panel">
       <div id="lb-error-banner" class="err-note hidden"></div>
 
+      <div class="cat-row" id="game-filter-pills"></div>
+
       <div class="filters-bar">
-        <div class="pill-group" id="game-filter-pills">
-          <button class="pill-btn active" data-game="all" onclick="setGameFilter('all')">Wszystkie gry</button>
-          <button class="pill-btn" data-game="quiz" onclick="setGameFilter('quiz')">Wielki Quiz</button>
-          <button class="pill-btn" data-game="papersoccer" onclick="setGameFilter('papersoccer')">Papierowa Piłka</button>
-          <button class="pill-btn" data-game="hangman" onclick="setGameFilter('hangman')">Wisielec</button>
-          <button class="pill-btn" data-game="statki" onclick="setGameFilter('statki')">Statki</button>
-          <button class="pill-btn" data-game="tictactoe" onclick="setGameFilter('tictactoe')">Kółko i Krzyżyk</button>
-          <button class="pill-btn" data-game="snake" onclick="setGameFilter('snake')">Wąż</button>
-          <button class="pill-btn" data-game="memory" onclick="setGameFilter('memory')">Pamięć</button>
-          <button class="pill-btn" data-game="space_impact" onclick="setGameFilter('space_impact')">Space Impact</button>
-          <button class="pill-btn" data-game="kalambury" onclick="setGameFilter('kalambury')">Kalambury</button>
-          <button class="pill-btn" data-game="breaker" onclick="setGameFilter('breaker')">Pulse Breaker</button>
-          <button class="pill-btn" data-game="maze" onclick="setGameFilter('maze')">Sector Maze</button>
+        <div class="filters-left">
+          <select id="period-filter" class="filter-control" onchange="onPeriodChange()">
+            <option value="global">🌍 Wszech czasów</option>
+            <option value="month">📅 Wybrany miesiąc</option>
+            <option value="day">📆 Wybrany dzień</option>
+          </select>
+          <input type="date" id="date-picker" class="filter-control hidden" onchange="renderRankings()">
+          <input type="month" id="month-picker" class="filter-control hidden" onchange="renderRankings()">
+
+          <select id="mode-filter" class="filter-control" onchange="renderRankings()">
+            <option value="all">Tryb: Wszystkie</option>
+            <option value="online">🌐 Tylko Online (PvP)</option>
+            <option value="bot_solo">🤖 Bot / Solo / Wyzwania</option>
+          </select>
+
+          <button class="pill-btn" onclick="loadAllResults()">🔄 Odśwież</button>
+        </div>
+        <div class="metric-hint" id="metric-hint">Kryterium: Rekord życiowy</div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead id="rankings-thead"></thead>
+          <tbody id="rankings-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- WIDOK 2: KLASYFIKACJA MEDALOWA (ZAMIAST SUMOWANIA PUNKTÓW RÓŻNYCH GIER) -->
+  <div id="view-medals" class="hidden">
+    <div class="panel">
+      <div style="margin-bottom:14px;">
+        <h2 style="margin:0 0 4px;font-size:1.15rem;color:#fbbf24;">🏅 Klasyfikacja Medalowa Andrew-Hub</h2>
+        <div style="font-size:0.83rem;color:#94a3b8;">
+          Zamiast mieszać punkty z Quizu z punktami z Węża, liczymy miejsca na podium (TOP 3) w każdej grze z osobna. Złoty medal w Pasjansie lub Wężu jest wart tyle samo co złoto w Quizie czy Tysiącu!
         </div>
       </div>
-
-      <div class="filters-bar">
-        <select id="period-filter" class="filter-control" onchange="onPeriodChange()">
-          <option value="global">🌍 Globalna (wszech czasów)</option>
-          <option value="month">📅 Miesiąc</option>
-          <option value="day">📆 Dzień</option>
-        </select>
-
-        <input type="date" id="date-picker" class="filter-control hidden" onchange="renderRankings()">
-        <input type="month" id="month-picker" class="filter-control hidden" onchange="renderRankings()">
-
-        <select id="mode-filter" class="filter-control" onchange="renderRankings()">
-          <option value="all">Tryb: Wszystkie</option>
-          <option value="online">🌐 Tylko Online (PvP)</option>
-          <option value="bot_solo">🤖 Bot / Solo</option>
-        </select>
-
-        <button class="pill-btn" onclick="loadAllResults()">🔄 Odśwież</button>
-      </div>
-
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
               <th>#</th>
               <th>Gracz</th>
-              <th>Gry</th>
-              <th>W / P / R</th>
-              <th>% Wygranych</th>
-              <th>Suma pkt</th>
-              <th>Średnia</th>
-              <th>Najlepiej</th>
-              <th>Najgorzej</th>
+              <th>🥇 Złote (TOP 1)</th>
+              <th>🥈 Srebrne (TOP 2)</th>
+              <th>🥉 Brązowe (TOP 3)</th>
+              <th>Suma medali</th>
+              <th>Ograne tytuły</th>
+              <th>Mistrz w grach</th>
             </tr>
           </thead>
-          <tbody id="rankings-tbody">
-            <tr><td colspan="9" style="text-align:center; color:#8b95a5; padding:20px;">Brak jeszcze zapisanych wyników — rozegraj partię, aby pojawić się w rankingu.</td></tr>
-          </tbody>
+          <tbody id="medals-tbody"></tbody>
         </table>
       </div>
     </div>
   </div>
 
-  <!-- WIDOK 2: PROFIL INDYWIDUALNY GRACZA -->
+  <!-- WIDOK 3: PROFIL GRACZA -->
   <div id="view-profile" class="hidden">
     <div class="panel">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
         <div>
           <h2 style="margin:0; color:#34d399;" id="profile-title">Profil gracza</h2>
-          <span style="font-size:0.84rem; color:#8b95a5;" id="profile-subtitle">Statystyki ze wszystkich trybów</span>
+          <span style="font-size:0.84rem; color:#8b95a5;">Indywidualne rekordy i bilans w każdej grze (bez mieszania skal punktowych)</span>
         </div>
         <div style="display:flex; gap:8px;">
           <select id="profile-mode-filter" class="filter-control" onchange="renderProfile(selectedProfileUserId, selectedProfileNick)">
@@ -298,27 +223,25 @@
 
       <div class="kpi-grid" id="profile-kpis"></div>
 
-      <h3 style="margin:18px 0 10px; font-size:1rem; color:#e2e8f0;">Statystyki per gra</h3>
+      <h3 style="margin:18px 0 10px; font-size:1rem; color:#e2e8f0;">Wyniki i pozycja w poszczególnych grach</h3>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
               <th>Gra</th>
-              <th>Rozegrane</th>
-              <th>Wygrane</th>
-              <th>Przegrane</th>
+              <th>Miejsce w Hubie</th>
+              <th>Partie</th>
+              <th>W / P / R</th>
               <th>% Wygranych</th>
-              <th>Suma pkt</th>
-              <th>Średnia</th>
-              <th>Najlepiej</th>
-              <th>Najgorzej</th>
+              <th>Rekord (Best)</th>
+              <th>Średni wynik</th>
             </tr>
           </thead>
           <tbody id="profile-games-tbody"></tbody>
         </table>
       </div>
 
-      <h3 style="margin:22px 0 10px; font-size:1rem; color:#e2e8f0;">Ostatnie 15 partii</h3>
+      <h3 style="margin:22px 0 10px; font-size:1rem; color:#e2e8f0;">Ostatnie 20 partii</h3>
       <div class="table-wrap">
         <table>
           <thead>
@@ -326,8 +249,8 @@
               <th>Data</th>
               <th>Gra</th>
               <th>Tryb</th>
-              <th>Wynik</th>
-              <th>Punkty</th>
+              <th>Rezultat</th>
+              <th>Wynik partii</th>
             </tr>
           </thead>
           <tbody id="profile-history-tbody"></tbody>
@@ -344,39 +267,83 @@
     ? window.parent.dbClient
     : window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  const GAME_LABELS = {
-    quiz: 'Wielki Quiz',
-    papersoccer: 'Papierowa Piłka',
-    hangman: 'Wisielec',
-    statki: 'Statki',
-    tictactoe: 'Kółko i Krzyżyk',
-    snake: 'Wąż (Snake)',
-    memory: 'Sekwencja Pamięci',
-    space_impact: 'Space Impact',
-    kalambury: 'Kalambury Realtime',
-    breaker: 'Pulse Breaker',
-    maze: 'Sector Maze'
-  };
+  // Definicja wszystkich gier Huba wraz z sensownym sposobem rankowania:
+  // rankBy: 'best' (liczy się rekord życiowy), 'wins' (liczy się liczba zwycięstw i % wygranych), 'avg' (średnia / rekord przy min. grach)
+  const GAMES_CATALOG = [
+    // Towarzyskie & PvP
+    { id: 'papersoccer', label: '⚽ Papierowa Piłka', cat: 'PvP & Towarzyskie', rankBy: 'wins', unit: 'pkt' },
+    { id: 'checkers',    label: '⚫ Warcaby',          cat: 'PvP & Towarzyskie', rankBy: 'wins', unit: 'pkt' },
+    { id: 'statki',      label: '🚢 Statki',           cat: 'PvP & Towarzyskie', rankBy: 'wins', unit: 'pkt' },
+    { id: 'tictactoe',   label: '❌ Kółko i Krzyżyk',  cat: 'PvP & Towarzyskie', rankBy: 'wins', unit: 'pkt' },
+    { id: 'quiz',        label: '🧠 Wielki Quiz',      cat: 'PvP & Towarzyskie', rankBy: 'best', unit: 'pkt' },
+    { id: 'kalambury',   label: '🎨 Kalambury',        cat: 'PvP & Towarzyskie', rankBy: 'best', unit: 'pkt' },
+    { id: 'hangman',     label: '🔤 Wisielec',         cat: 'PvP & Towarzyskie', rankBy: 'wins', unit: 'pkt' },
+
+    // Karciane & Strategia
+    { id: 'hanza',       label: '⚓ Port Hanzeatycki', cat: 'Karciane & Strategia', rankBy: 'best', unit: 'ℳ' },
+    { id: 'tysiac',      label: '👑 Tysiąc',           cat: 'Karciane & Strategia', rankBy: 'wins', unit: 'pkt' },
+    { id: 'hearts',      label: '♥️ Kierki',           cat: 'Karciane & Strategia', rankBy: 'wins', unit: 'pkt' },
+    { id: 'rummy',       label: '🃏 Remibrydż',        cat: 'Karciane & Strategia', rankBy: 'wins', unit: 'pkt' },
+    { id: 'blackjack',   label: '🎰 Blackjack',        cat: 'Karciane & Strategia', rankBy: 'best', unit: 'żetonów' },
+    { id: 'solitaire',   label: '♠️ Pasjans',          cat: 'Karciane & Strategia', rankBy: 'best', unit: 'pkt' },
+
+    // Arcade & Zręcznościowe
+    { id: 'snake',        label: '🐍 Wąż',             cat: 'Arcade & Logiczne', rankBy: 'best', unit: 'pkt' },
+    { id: 'space_impact', label: '🚀 Space Impact',    cat: 'Arcade & Logiczne', rankBy: 'best', unit: 'pkt' },
+    { id: 'breaker',      label: '🧱 Pulse Breaker',   cat: 'Arcade & Logiczne', rankBy: 'best', unit: 'pkt' },
+    { id: 'maze',         label: '🌀 Sector Maze',     cat: 'Arcade & Logiczne', rankBy: 'best', unit: 'pkt' },
+    { id: 'memory',       label: '🧩 Pamięć',          cat: 'Arcade & Logiczne', rankBy: 'best', unit: 'pkt' }
+  ];
+
+  const GAME_MAP = Object.fromEntries(GAMES_CATALOG.map(g => [g.id, g]));
 
   let currentUser = null;
   let currentNick = 'Gracz';
   let allResults = [];
-  let activeGameFilter = 'all';
+  let activeGameId = 'papersoccer';
   let selectedProfileUserId = null;
   let selectedProfileNick = '';
 
+  function esc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function isOnlineMode(m) {
+    const s = String(m || '').toLowerCase();
+    return s === 'online' || s.includes('online') || s.includes('pvp') || s.includes('multi');
+  }
+
+  function matchesMode(rowMode, filterVal) {
+    if (filterVal === 'all') return true;
+    if (filterVal === 'online') return isOnlineMode(rowMode);
+    if (filterVal === 'bot_solo') return !isOnlineMode(rowMode);
+    return true;
+  }
+
+  function buildCategoryPills() {
+    const cats = ['PvP & Towarzyskie', 'Karciane & Strategia', 'Arcade & Logiczne'];
+    const box = document.getElementById('game-filter-pills');
+    box.innerHTML = cats.map(cat => {
+      const btns = GAMES_CATALOG.filter(g => g.cat === cat).map(g => `
+        <button class="pill-btn ${g.id === activeGameId ? 'active' : ''}" data-game="${g.id}" onclick="setGameFilter('${g.id}')">
+          ${esc(g.label)}
+        </button>
+      `).join('');
+      return `<div class="cat-group"><span class="cat-label">${esc(cat)}</span>${btns}</div>`;
+    }).join('');
+  }
+
   function showBanner(msg) {
     const el = document.getElementById('lb-error-banner');
-    if (!msg) {
-      el.classList.add('hidden');
-      el.textContent = '';
-      return;
-    }
+    if (!msg) { el.classList.add('hidden'); el.textContent = ''; return; }
     el.textContent = msg;
     el.classList.remove('hidden');
   }
 
   async function init() {
+    buildCategoryPills();
     const today = new Date();
     document.getElementById('date-picker').value = today.toISOString().slice(0, 10);
     document.getElementById('month-picker').value = today.toISOString().slice(0, 7);
@@ -386,6 +353,7 @@
       if (!session || !session.user) {
         document.getElementById('main-tabs').classList.add('hidden');
         document.getElementById('view-rankings').classList.add('hidden');
+        document.getElementById('view-medals').classList.add('hidden');
         document.getElementById('view-profile').classList.add('hidden');
         document.getElementById('view-locked').classList.remove('hidden');
         return;
@@ -400,12 +368,14 @@
       selectedProfileUserId = currentUser.id;
       selectedProfileNick = currentNick;
 
-      document.getElementById('main-tabs').classList.remove('hidden');
-      document.getElementById('view-locked').classList.add('hidden');
-      switchMainTab('rankings');
       await loadAllResults();
+
+      // Domyślnie ustaw pierwszą grę, która ma już jakiekolwiek wyniki w bazie
+      if (allResults.length > 0 && !allResults.some(r => r.game_id === activeGameId)) {
+        const firstWithData = GAMES_CATALOG.find(g => allResults.some(r => r.game_id === g.id));
+        if (firstWithData) setGameFilter(firstWithData.id);
+      }
     } catch (err) {
-      switchMainTab('rankings');
       showBanner('Błąd inicjalizacji: ' + (err.message || err));
     }
   }
@@ -417,55 +387,42 @@
         .from('game_results')
         .select('*')
         .order('created_at', { ascending: false })
-        .limit(2000);
+        .limit(5000);
 
       if (error) {
-        showBanner('Nie udało się odczytać tabeli game_results z Supabase: ' + error.message);
+        showBanner('Nie udało się odczytać game_results: ' + error.message);
         allResults = [];
-        renderRankings();
-        return;
+      } else {
+        allResults = data || [];
       }
-      allResults = data || [];
       renderRankings();
+      renderMedals();
       if (!document.getElementById('view-profile').classList.contains('hidden')) {
         renderProfile(selectedProfileUserId, selectedProfileNick);
       }
     } catch (err) {
       showBanner('Błąd połączenia z bazą: ' + (err.message || err));
-      allResults = [];
-      renderRankings();
     }
   }
 
   function switchMainTab(tab) {
     document.getElementById('tab-rankings').classList.toggle('active', tab === 'rankings');
+    document.getElementById('tab-medals').classList.toggle('active', tab === 'medals');
     document.getElementById('tab-profile').classList.toggle('active', tab === 'profile');
+
     document.getElementById('view-rankings').classList.toggle('hidden', tab !== 'rankings');
+    document.getElementById('view-medals').classList.toggle('hidden', tab !== 'medals');
     document.getElementById('view-profile').classList.toggle('hidden', tab !== 'profile');
 
     if (tab === 'rankings') renderRankings();
-    if (tab === 'profile' && selectedProfileUserId) {
-      renderProfile(selectedProfileUserId, selectedProfileNick);
-    }
+    if (tab === 'medals') renderMedals();
+    if (tab === 'profile' && selectedProfileUserId) renderProfile(selectedProfileUserId, selectedProfileNick);
   }
 
-  function openMyProfile() {
-    if (!currentUser) return;
-    selectedProfileUserId = currentUser.id;
-    selectedProfileNick = currentNick;
-    switchMainTab('profile');
-  }
-
-  function openPlayerProfile(userId, nick) {
-    selectedProfileUserId = userId;
-    selectedProfileNick = nick;
-    switchMainTab('profile');
-  }
-
-  function setGameFilter(gameId) {
-    activeGameFilter = gameId;
-    document.querySelectorAll('#game-filter-pills .pill-btn').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.game === gameId);
+  function setGameFilter(gid) {
+    activeGameId = gid;
+    document.querySelectorAll('#game-filter-pills .pill-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.game === gid);
     });
     renderRankings();
   }
@@ -477,119 +434,185 @@
     renderRankings();
   }
 
-  function matchesMode(rowMode, filterVal) {
-    if (filterVal === 'all') return true;
-    if (filterVal === 'online') return rowMode === 'online';
-    if (filterVal === 'bot_solo') return rowMode === 'bot' || rowMode === 'solo';
-    return true;
-  }
-
   function aggregateStats(rows) {
     if (!rows.length) {
-      return { games: 0, wins: 0, losses: 0, draws: 0, winRate: 0, totalScore: 0, avgScore: 0, best: 0, worst: 0 };
+      return { games: 0, wins: 0, losses: 0, draws: 0, winRate: 0, avgScore: 0, best: 0 };
     }
-    let wins = 0, losses = 0, draws = 0, totalScore = 0;
-    let best = -Infinity, worst = Infinity;
-
+    let wins = 0, losses = 0, draws = 0, sum = 0, best = -Infinity;
     for (const r of rows) {
       if (r.result === 'win') wins++;
       else if (r.result === 'loss') losses++;
       else draws++;
-
       const sc = Number(r.score) || 0;
-      totalScore += sc;
+      sum += sc;
       if (sc > best) best = sc;
-      if (sc < worst) worst = sc;
     }
-
     const games = rows.length;
     return {
-      games,
-      wins,
-      losses,
-      draws,
+      games, wins, losses, draws,
       winRate: Math.round((wins / games) * 100),
-      totalScore,
-      avgScore: Math.round(totalScore / games),
-      best,
-      worst
+      avgScore: Math.round(sum / games),
+      best: best === -Infinity ? 0 : best
     };
   }
 
+  function sortPlayersForGame(playersList, rankBy) {
+    return playersList.sort((a, b) => {
+      if (rankBy === 'wins') {
+        return (b.wins - a.wins) || (b.winRate - a.winRate) || (b.best - a.best);
+      }
+      return (b.best - a.best) || (b.avgScore - a.avgScore) || (b.wins - a.wins);
+    });
+  }
+
+  function buildGameLeaderboard(gameId, rowsPool) {
+    const gMeta = GAME_MAP[gameId] || { rankBy: 'best' };
+    const byPlayer = new Map();
+    for (const r of rowsPool) {
+      if (r.game_id !== gameId) continue;
+      if (!byPlayer.has(r.user_id)) {
+        byPlayer.set(r.user_id, { userId: r.user_id, nick: r.nick || 'Gracz', rows: [] });
+      }
+      byPlayer.get(r.user_id).rows.push(r);
+    }
+    const list = Array.from(byPlayer.values()).map(p => ({
+      userId: p.userId,
+      nick: p.nick,
+      ...aggregateStats(p.rows)
+    }));
+    return sortPlayersForGame(list, gMeta.rankBy);
+  }
+
   function renderRankings() {
+    const gMeta = GAME_MAP[activeGameId] || { label: activeGameId, rankBy: 'best', unit: 'pkt' };
     const period = document.getElementById('period-filter').value;
     const dateVal = document.getElementById('date-picker').value;
     const monthVal = document.getElementById('month-picker').value;
     const modeVal = document.getElementById('mode-filter').value;
 
-    const filtered = allResults.filter(r => {
-      if (activeGameFilter !== 'all' && r.game_id !== activeGameFilter) return false;
-      if (!matchesMode(r.mode, modeVal)) return false;
+    document.getElementById('metric-hint').textContent = gMeta.rankBy === 'wins'
+      ? `Kryterium (${gMeta.label}): Zwycięstwa → % Wygranych → Rekord`
+      : `Kryterium (${gMeta.label}): Rekord życiowy (${gMeta.unit}) → Średni wynik`;
 
+    const filtered = allResults.filter(r => {
+      if (r.game_id !== activeGameId) return false;
+      if (!matchesMode(r.mode, modeVal)) return false;
       const rowDate = (r.created_at || '').slice(0, 10);
       if (period === 'day' && dateVal && rowDate !== dateVal) return false;
       if (period === 'month' && monthVal && !rowDate.startsWith(monthVal)) return false;
       return true;
     });
 
-    const byPlayer = new Map();
-    for (const r of filtered) {
-      if (!byPlayer.has(r.user_id)) {
-        byPlayer.set(r.user_id, { userId: r.user_id, nick: r.nick, rows: [] });
-      }
-      byPlayer.get(r.user_id).rows.push(r);
+    const lb = buildGameLeaderboard(activeGameId, filtered);
+
+    const thead = document.getElementById('rankings-thead');
+    if (gMeta.rankBy === 'wins') {
+      thead.innerHTML = `
+        <tr>
+          <th>#</th><th>Gracz</th><th>Zwycięstwa ★</th><th>% Wygranych</th>
+          <th>Bilans (W / P / R)</th><th>Partie</th><th>Najlepszy wynik</th><th>Średnia</th>
+        </tr>`;
+    } else {
+      thead.innerHTML = `
+        <tr>
+          <th>#</th><th>Gracz</th><th>Rekord (${esc(gMeta.unit)}) ★</th><th>Średni wynik</th>
+          <th>Partie</th><th>Ukończone / Wygrane</th>
+        </tr>`;
     }
 
-    const leaderboard = Array.from(byPlayer.values()).map(p => ({
-      userId: p.userId,
-      nick: p.nick,
-      ...aggregateStats(p.rows)
-    }));
-
-    leaderboard.sort((a, b) => b.totalScore - a.totalScore || b.wins - a.wins || b.avgScore - a.avgScore);
-
     const tbody = document.getElementById('rankings-tbody');
-    if (!leaderboard.length) {
-      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:#8b95a5; padding:22px;">Brak zapisanych wyników dla wybranych filtrów. Zagraj partię w dowolnej grze, aby dodać wpis!</td></tr>';
+    if (!lb.length) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#8b95a5;padding:24px;">Brak zapisanych wyników w grze <strong>${esc(gMeta.label)}</strong> dla wybranych filtrów.</td></tr>`;
       return;
     }
 
-    tbody.innerHTML = leaderboard.map((p, idx) => {
+    tbody.innerHTML = lb.map((p, idx) => {
       const rankCls = idx === 0 ? 'rank-1' : (idx === 1 ? 'rank-2' : (idx === 2 ? 'rank-3' : ''));
       const medal = idx === 0 ? '🥇 ' : (idx === 1 ? '🥈 ' : (idx === 2 ? '🥉 ' : ''));
-      const safeNick = String(p.nick || '').replace(/'/g, "\\'");
+
+      if (gMeta.rankBy === 'wins') {
+        return `
+          <tr>
+            <td class="${rankCls}">${medal}${idx + 1}</td>
+            <td><a class="nick-link" data-uid="${esc(p.userId)}" data-nick="${esc(p.nick)}" onclick="openFromLink(this)">${esc(p.nick)}</a></td>
+            <td class="primary-col">${p.wins}</td>
+            <td><strong>${p.winRate}%</strong></td>
+            <td><span style="color:#34d399;">${p.wins}</span> / <span style="color:#fda4af;">${p.losses}</span> / ${p.draws}</td>
+            <td>${p.games}</td>
+            <td>${p.best.toLocaleString('pl-PL')} ${esc(gMeta.unit)}</td>
+            <td>${p.avgScore.toLocaleString('pl-PL')}</td>
+          </tr>`;
+      }
+
       return `
         <tr>
           <td class="${rankCls}">${medal}${idx + 1}</td>
-          <td><a class="nick-link" onclick="openPlayerProfile('${p.userId}', '${safeNick}')">${p.nick}</a></td>
+          <td><a class="nick-link" data-uid="${esc(p.userId)}" data-nick="${esc(p.nick)}" onclick="openFromLink(this)">${esc(p.nick)}</a></td>
+          <td class="primary-col">${p.best.toLocaleString('pl-PL')} ${esc(gMeta.unit)}</td>
+          <td>${p.avgScore.toLocaleString('pl-PL')} ${esc(gMeta.unit)}</td>
           <td>${p.games}</td>
-          <td><span style="color:#34d399;">${p.wins}</span> / <span style="color:#fda4af;">${p.losses}</span> / ${p.draws}</td>
-          <td><strong>${p.winRate}%</strong></td>
-          <td style="color:#7dd3fc; font-weight:700;">${p.totalScore}</td>
-          <td>${p.avgScore}</td>
-          <td style="color:#34d399;">${p.best}</td>
-          <td style="color:#94a3b8;">${p.worst}</td>
-        </tr>
-      `;
+          <td><span style="color:#34d399;">${p.wins}</span> (${p.winRate}%)</td>
+        </tr>`;
     }).join('');
   }
 
-  function calcStreaks(rowsDesc) {
-    let current = 0;
-    for (const r of rowsDesc) {
-      if (r.result === 'win') current++;
-      else break;
-    }
-    let best = 0, run = 0;
-    for (let i = rowsDesc.length - 1; i >= 0; i--) {
-      if (rowsDesc[i].result === 'win') {
-        run++;
-        if (run > best) best = run;
-      } else {
-        run = 0;
+  function renderMedals() {
+    const tally = new Map(); // userId -> { nick, gold, silver, bronze, gamesPlayed: Set, titles: [] }
+    for (const r of allResults) {
+      if (!tally.has(r.user_id)) {
+        tally.set(r.user_id, { userId: r.user_id, nick: r.nick || 'Gracz', gold: 0, silver: 0, bronze: 0, playedSet: new Set(), titles: [] });
       }
+      tally.get(r.user_id).playedSet.add(r.game_id);
     }
-    return { current, best };
+
+    for (const g of GAMES_CATALOG) {
+      const lb = buildGameLeaderboard(g.id, allResults);
+      if (lb[0] && tally.has(lb[0].userId)) {
+        tally.get(lb[0].userId).gold++;
+        tally.get(lb[0].userId).titles.push(g.label);
+      }
+      if (lb[1] && tally.has(lb[1].userId)) tally.get(lb[1].userId).silver++;
+      if (lb[2] && tally.has(lb[2].userId)) tally.get(lb[2].userId).bronze++;
+    }
+
+    const list = Array.from(tally.values()).sort((a, b) =>
+      (b.gold - a.gold) || (b.silver - a.silver) || (b.bronze - a.bronze) || (b.playedSet.size - a.playedSet.size)
+    );
+
+    const tbody = document.getElementById('medals-tbody');
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#8b95a5;padding:22px;">Brak wyników w bazie.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.map((p, idx) => {
+      const totalM = p.gold + p.silver + p.bronze;
+      const rankCls = idx === 0 ? 'rank-1' : (idx === 1 ? 'rank-2' : (idx === 2 ? 'rank-3' : ''));
+      return `
+        <tr>
+          <td class="${rankCls}">${idx + 1}</td>
+          <td><a class="nick-link" data-uid="${esc(p.userId)}" data-nick="${esc(p.nick)}" onclick="openFromLink(this)">${esc(p.nick)}</a></td>
+          <td style="color:#fbbf24;font-weight:800;">${p.gold}</td>
+          <td style="color:#cbd5e1;font-weight:700;">${p.silver}</td>
+          <td style="color:#fb923c;font-weight:700;">${p.bronze}</td>
+          <td><strong>${totalM}</strong></td>
+          <td>${p.playedSet.size} / ${GAMES_CATALOG.length}</td>
+          <td style="font-size:0.79rem;color:#94a3b8;max-width:290px;overflow:hidden;text-overflow:ellipsis;">${p.titles.length ? esc(p.titles.join(', ')) : '—'}</td>
+        </tr>`;
+    }).join('');
+  }
+
+  function openFromLink(el) {
+    selectedProfileUserId = el.dataset.uid;
+    selectedProfileNick = el.dataset.nick;
+    switchMainTab('profile');
+  }
+
+  function openMyProfile() {
+    if (!currentUser) return;
+    selectedProfileUserId = currentUser.id;
+    selectedProfileNick = currentNick;
+    switchMainTab('profile');
   }
 
   function renderProfile(userId, nick) {
@@ -601,69 +624,75 @@
 
     const playerRows = allResults.filter(r => r.user_id === userId && matchesMode(r.mode, modeVal));
     const overall = aggregateStats(playerRows);
-    const streaks = calcStreaks(playerRows);
+
+    // Policz miejsca na podium tego gracza
+    let golds = 0, podiums = 0;
+    const distinctGames = new Set(playerRows.map(r => r.game_id));
+    for (const g of GAMES_CATALOG) {
+      const lb = buildGameLeaderboard(g.id, allResults.filter(r => matchesMode(r.mode, modeVal)));
+      const pos = lb.findIndex(x => x.userId === userId);
+      if (pos === 0) golds++;
+      if (pos >= 0 && pos <= 2) podiums++;
+    }
 
     document.getElementById('profile-kpis').innerHTML = `
       <div class="kpi-card">
-        <div class="kpi-label">Rozegrane gry</div>
+        <div class="kpi-label">Rozegrane partie</div>
         <div class="kpi-val">${overall.games}</div>
-        <div class="kpi-sub">W: ${overall.wins} • P: ${overall.losses} • R: ${overall.draws}</div>
+        <div class="kpi-sub">W: ${overall.wins} • P: ${overall.losses} • R/Ukończ.: ${overall.draws}</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">% Zwycięstw</div>
+        <div class="kpi-label">Skuteczność zwycięstw</div>
         <div class="kpi-val" style="color:#34d399;">${overall.winRate}%</div>
-        <div class="kpi-sub">🔥 Seria: ${streaks.current} (rekord: ${streaks.best})</div>
+        <div class="kpi-sub">Ograne gry: ${distinctGames.size} / ${GAMES_CATALOG.length}</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Punkty (Suma / Śr.)</div>
-        <div class="kpi-val" style="color:#7dd3fc;">${overall.totalScore}</div>
-        <div class="kpi-sub">Średnia: ${overall.avgScore} pkt / grę</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Rekord / Najgorzej</div>
-        <div class="kpi-val">${overall.best} <span style="font-size:0.95rem; color:#94a3b8;">/ ${overall.worst}</span></div>
-        <div class="kpi-sub">Najlepszy i najniższy wynik</div>
+        <div class="kpi-label">Mistrzostwa (TOP 1)</div>
+        <div class="kpi-val" style="color:#fbbf24;">🥇 ${golds}</div>
+        <div class="kpi-sub">Miejsca na podium (TOP 3): ${podiums}</div>
       </div>
     `;
 
-    const gameIds = ['quiz', 'papersoccer', 'hangman', 'statki', 'tictactoe', 'snake', 'memory', 'space_impact', 'kalambury', 'breaker','maze'];
-    document.getElementById('profile-games-tbody').innerHTML = gameIds.map(gid => {
-      const st = aggregateStats(playerRows.filter(r => r.game_id === gid));
+    // Tabela per gra (pokazuje wszystkie gry z katalogu + ewentualne nieznane ID z bazy)
+    const poolByMode = allResults.filter(r => matchesMode(r.mode, modeVal));
+    document.getElementById('profile-games-tbody').innerHTML = GAMES_CATALOG.map(g => {
+      const myRows = playerRows.filter(r => r.game_id === g.id);
+      const st = aggregateStats(myRows);
+      const lb = buildGameLeaderboard(g.id, poolByMode);
+      const rankIdx = lb.findIndex(x => x.userId === userId);
+      const rankTxt = rankIdx === -1 ? '—' : `#${rankIdx + 1} z ${lb.length}`;
+
       return `
         <tr>
-          <td><strong>${GAME_LABELS[gid] || gid}</strong></td>
+          <td><strong>${esc(g.label)}</strong></td>
+          <td style="color:${rankIdx === 0 ? '#fbbf24' : '#7dd3fc'};font-weight:700;">${rankTxt}</td>
           <td>${st.games}</td>
-          <td style="color:#34d399;">${st.wins}</td>
-          <td style="color:#fda4af;">${st.losses}</td>
+          <td>${st.games ? `<span style="color:#34d399;">${st.wins}</span> / <span style="color:#fda4af;">${st.losses}</span> / ${st.draws}` : '—'}</td>
           <td>${st.games ? st.winRate + '%' : '—'}</td>
-          <td style="color:#7dd3fc; font-weight:600;">${st.totalScore}</td>
-          <td>${st.games ? st.avgScore : '—'}</td>
-          <td style="color:#34d399;">${st.games ? st.best : '—'}</td>
-          <td style="color:#94a3b8;">${st.games ? st.worst : '—'}</td>
-        </tr>
-      `;
+          <td style="color:#34d399;font-weight:700;">${st.games ? `${st.best.toLocaleString('pl-PL')} ${esc(g.unit)}` : '—'}</td>
+          <td>${st.games ? `${st.avgScore.toLocaleString('pl-PL')} ${esc(g.unit)}` : '—'}</td>
+        </tr>`;
     }).join('');
 
-    const recent = playerRows.slice(0, 15);
+    const recent = playerRows.slice(0, 20);
     const histBody = document.getElementById('profile-history-tbody');
     if (!recent.length) {
       histBody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#8b95a5;">Brak rozegranych partii.</td></tr>';
     } else {
       histBody.innerHTML = recent.map(r => {
+        const gMeta = GAME_MAP[r.game_id] || { label: r.game_id, unit: 'pkt' };
         const dt = new Date(r.created_at).toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short' });
         const resBadge = r.result === 'win'
           ? '<span class="badge badge-win">Wygrana</span>'
-          : (r.result === 'loss' ? '<span class="badge badge-loss">Przegrana</span>' : '<span class="badge badge-draw">Remis</span>');
-        const modeLabel = r.mode === 'online' ? 'Online' : (r.mode === 'bot' ? 'Bot' : 'Solo');
+          : (r.result === 'loss' ? '<span class="badge badge-loss">Przegrana</span>' : '<span class="badge badge-draw">Ukończono / Remis</span>');
         return `
           <tr>
-            <td style="color:#94a3b8;">${dt}</td>
-            <td>${GAME_LABELS[r.game_id] || r.game_id}</td>
-            <td><span class="badge badge-mode">${modeLabel}</span></td>
+            <td style="color:#94a3b8;">${esc(dt)}</td>
+            <td>${esc(gMeta.label)}</td>
+            <td><span class="badge badge-mode">${esc(r.mode || 'solo')}</span></td>
             <td>${resBadge}</td>
-            <td style="font-weight:700;">${r.score} pkt</td>
-          </tr>
-        `;
+            <td style="font-weight:700;">${Number(r.score || 0).toLocaleString('pl-PL')} ${esc(gMeta.unit)}</td>
+          </tr>`;
       }).join('');
     }
   }
