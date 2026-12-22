@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tysiąc // Andrew Hub</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #070d12;
@@ -16,54 +17,59 @@
       --ok: #34d399;
       --warn: #fb7185;
       --accent: #38bdf8;
-      --purple: #c084fc;
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0;
-      padding: 14px;
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      user-select: none;
+      margin: 0; padding: 14px; background: var(--bg); color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif; user-select: none;
     }
     .wrap { max-width: 1160px; margin: 0 auto; }
 
     .topbar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
       background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 11px 16px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
-    h1 { margin: 0; font-size: 1.25rem; }
-    .sub { color: var(--muted); font-size: 0.8rem; }
+    h1 { margin: 0; font-size: 1.28rem; }
+    .sub { color: var(--muted); font-size: 0.81rem; }
 
-    .mode-bar {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 9px 14px;
-      margin-bottom: 10px;
+    .view-section { display: none; }
+    .view-section.active-view { display: block; }
+
+    .grid-2 {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px;
     }
-    .seg {
-      display: inline-flex; gap: 4px; background: rgba(0,0,0,0.35);
-      padding: 4px; border-radius: 10px; border: 1px solid var(--border);
+    .panel {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px; box-shadow: 0 12px 32px rgba(0,0,0,0.5);
     }
-    .seg-btn {
-      background: transparent; border: none; color: var(--muted);
-      padding: 6px 12px; border-radius: 7px; cursor: pointer; font-weight: 600; font-size: 0.8rem;
+    .input-group { margin-bottom: 12px; }
+    .input-group label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; }
+    .input-control {
+      width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(0,0,0,0.45); color: var(--text); font-size: 0.92rem; outline: none;
     }
-    .seg-btn:hover { color: var(--text); }
-    .seg-btn.active {
-      background: rgba(56,189,248,0.22); color: #bae6fd;
-      box-shadow: inset 0 0 0 1px rgba(56,189,248,0.48);
+    .code-display {
+      font-size: 2.2rem; font-weight: 800; letter-spacing: 5px; color: var(--ok);
+      text-align: center; margin: 10px 0;
+    }
+    .seat-list {
+      display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 14px 0 18px;
+    }
+    .seat-pill {
+      padding: 9px 14px; border-radius: 11px; background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border); font-size: 0.86rem; font-weight: 600;
     }
 
     .btn {
       background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.16);
-      color: var(--text); padding: 7px 12px; border-radius: 9px; cursor: pointer;
-      font-weight: 600; font-size: 0.81rem; transition: all 0.12s;
+      color: var(--text); padding: 8px 13px; border-radius: 9px; cursor: pointer;
+      font-weight: 600; font-size: 0.82rem; transition: all 0.12s;
     }
     .btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(56,189,248,0.16); }
     .btn:disabled { opacity: 0.36; cursor: not-allowed; }
     .btn.sm { padding: 5px 9px; font-size: 0.76rem; }
+    .btn.full { width: 100%; padding: 11px; font-size: 0.94rem; }
     .btn.gold { background: rgba(251,191,36,0.18); border-color: rgba(251,191,36,0.5); color: var(--gold); }
     .btn.ok { background: rgba(52,211,153,0.18); border-color: rgba(52,211,153,0.5); color: var(--ok); }
     .btn.warn { background: rgba(251,113,133,0.16); border-color: rgba(251,113,133,0.45); color: #fecdd3; }
@@ -79,7 +85,7 @@
     }
     .p-card.turn { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(251,191,36,0.28); }
     .p-card.declarer { border-color: var(--accent); }
-    .p-name { font-weight: 700; font-size: 0.88rem; display: flex; align-items: center; gap: 6px; }
+    .p-name { font-weight: 700; font-size: 0.87rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .p-meta { font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
     .p-pts { font-size: 1.15rem; font-weight: 800; color: var(--gold); text-align: right; }
     .badge {
@@ -105,11 +111,10 @@
     /* STÓŁ KARCIANY */
     .table {
       background: var(--felt); border: 2px solid rgba(255,255,255,0.14);
-      border-radius: 22px; padding: 18px; min-height: 500px;
+      border-radius: 22px; padding: 18px; min-height: 490px;
       box-shadow: inset 0 0 85px rgba(0,0,0,0.58), 0 18px 40px rgba(0,0,0,0.5);
       display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
     }
-
     .table-top {
       display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;
     }
@@ -117,34 +122,28 @@
       background: rgba(0,0,0,0.38); border: 1px solid rgba(255,255,255,0.14);
       padding: 8px 13px; border-radius: 12px; font-size: 0.83rem;
     }
-    .bots-row {
-      display: flex; justify-content: center; gap: 18px; flex-wrap: wrap;
-    }
-    .bot-seat {
+    .opps-row { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+    .opp-seat {
       background: rgba(0,0,0,0.26); border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 14px; padding: 9px 13px; min-width: 175px; text-align: center;
+      border-radius: 14px; padding: 9px 13px; min-width: 170px; text-align: center;
     }
-    .bot-seat.active { border-color: var(--gold); box-shadow: 0 0 14px rgba(251,191,36,0.3); }
-    .mini-backs { display: flex; justify-content: center; gap: 3px; margin-top: 6px; min-height: 28px; }
+    .opp-seat.active { border-color: var(--gold); box-shadow: 0 0 14px rgba(251,191,36,0.3); }
+    .mini-backs { display: flex; justify-content: center; gap: 3px; margin-top: 6px; min-height: 27px; }
     .mini-card {
-      width: 18px; height: 27px; border-radius: 4px;
+      width: 17px; height: 26px; border-radius: 4px;
       background: repeating-linear-gradient(45deg, #1d4ed8, #1d4ed8 3px, #1e3a8a 3px, #1e3a8a 6px);
       border: 1px solid #93c5fd;
     }
 
-    /* ŚRODEK STOŁU: LEWA / LICYTACJA / MUSIK */
     .center-arena {
       min-height: 185px; border-radius: 16px; background: rgba(0,0,0,0.22);
       border: 1px dashed rgba(255,255,255,0.15); padding: 14px;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
     }
-    .trick-slots {
-      display: flex; gap: 16px; align-items: center; justify-content: center; flex-wrap: wrap;
-    }
+    .trick-slots { display: flex; gap: 16px; align-items: center; justify-content: center; flex-wrap: wrap; }
     .trick-item { text-align: center; }
     .trick-who { font-size: 0.74rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
 
-    /* RĘKA GRACZA */
     .player-zone {
       background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.12);
       border-radius: 16px; padding: 12px 14px;
@@ -153,11 +152,8 @@
       display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
       flex-wrap: wrap; gap: 8px; font-size: 0.84rem;
     }
-    .hand-cards {
-      display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; min-height: 106px;
-    }
+    .hand-cards { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; min-height: 106px; }
 
-    /* KARTY */
     .card {
       width: 72px; height: 104px; border-radius: 10px; background: #f8fafc; color: #0f172a;
       display: flex; flex-direction: column; justify-content: space-between; padding: 6px 7px;
@@ -165,22 +161,17 @@
       border: 1px solid #cbd5e1; position: relative; transition: transform 0.12s, box-shadow 0.12s;
     }
     .card.red { color: #dc2626; }
-    .card.back {
-      background: repeating-linear-gradient(45deg, #1d4ed8, #1d4ed8 6px, #1e3a8a 6px, #1e3a8a 12px);
-      border-color: #93c5fd; color: transparent;
-    }
     .card.playable {
-      cursor: pointer;
-      outline: 2px solid rgba(52,211,153,0.8);
+      cursor: pointer; outline: 2px solid rgba(52,211,153,0.85);
       box-shadow: 0 6px 16px rgba(52,211,153,0.25);
     }
     .card.playable:hover { transform: translateY(-7px); box-shadow: 0 12px 24px rgba(52,211,153,0.4); }
     .card.meld-ready::after {
       content: '👑'; position: absolute; top: -9px; right: -6px;
-      font-size: 0.9rem; background: #0f172a; border: 1px solid var(--gold);
+      font-size: 0.88rem; background: #0f172a; border: 1px solid var(--gold);
       border-radius: 99px; padding: 1px 4px;
     }
-    .card.disabled-card { opacity: 0.52; cursor: not-allowed; }
+    .card.disabled-card { opacity: 0.5; cursor: not-allowed; }
     .card .c-mid { text-align: center; font-size: 1.55rem; line-height: 1; }
     .card .c-pts { font-size: 0.68rem; color: #64748b; font-weight: 700; }
 
@@ -188,10 +179,9 @@
       margin-top: 10px; padding: 10px 14px; border-radius: 12px;
       background: var(--panel); border: 1px solid var(--border);
       display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
     }
 
-    /* MODAL ZASAD I PODSUMOWANIA ROZDANIA */
     .backdrop {
       display: none; position: fixed; inset: 0; background: rgba(2,6,14,0.82);
       z-index: 60; align-items: center; justify-content: center; padding: 16px;
@@ -210,31 +200,18 @@
 </head>
 <body>
 <div class="wrap">
-  <!-- NAGŁÓWEK -->
+  <!-- PASEK GÓRNY -->
   <div class="topbar">
     <div>
       <h1>👑 Tysiąc (1000)</h1>
-      <div class="sub">24 karty (9–A) • Licytacja i Musik • Meldunki 100/80/60/40 • Beczka na 900 pkt</div>
+      <div class="sub" id="auth-status">Łączenie z bazą...</div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button class="btn gold" onclick="startTutorial()">📘 Samouczek</button>
       <button class="btn" onclick="toggleRules(true)">❓ Zasady i tabela pkt</button>
-      <button class="btn" onclick="startMatch(numPlayers)">↻ Nowy mecz</button>
+      <button class="btn" id="btn-leave" style="display:none;" onclick="leaveToMenu()">← Menu stołów</button>
     </div>
   </div>
-
-  <!-- WYBÓR LICZBY GRACZY -->
-  <div class="mode-bar" id="zone-modes">
-    <div class="seg">
-      <button class="seg-btn" id="p-2" onclick="startMatch(2)">👥 2 Graczy (2 musiki po 2)</button>
-      <button class="seg-btn active" id="p-3" onclick="startMatch(3)">👤👤👤 3 Graczy (Klasyczny)</button>
-      <button class="seg-btn" id="p-4" onclick="startMatch(4)">四人 4 Graczy (z Dziadkiem)</button>
-    </div>
-    <div class="sub" id="round-info">Rozdanie #1 • Cel: 1 000 pkt</div>
-  </div>
-
-  <!-- TABLICA WYNIKÓW -->
-  <div class="scoreboard" id="zone-scores"></div>
 
   <!-- SAMOUCZEK -->
   <div class="tutorial-bar" id="tut-bar">
@@ -249,38 +226,97 @@
     </div>
   </div>
 
-  <!-- STÓŁ GRY -->
-  <div class="table">
-    <div class="table-top">
-      <div class="info-pill" id="zone-contract">
-        <div>Kontrakt: <strong id="lbl-contract" style="color:var(--gold);">Licytacja...</strong></div>
-        <div class="sub" id="lbl-trump">Atut (meldunek): brak</div>
+  <!-- WIDOK 1: MENU (BOTY VS ONLINE MULTIPLAYER) -->
+  <div id="view-menu" class="view-section active-view">
+    <div class="grid-2">
+      <div class="panel">
+        <h2 style="margin-top:0;color:var(--ok);">🤖 Gra lokalna z Botami</h2>
+        <p class="sub" style="margin-top:0;line-height:1.5;">
+          Szybki mecz treningowy do 1 000 punktów. Wybierz liczbę graczy przy stole:
+        </p>
+        <div class="input-group">
+          <label for="bot-seats">Skład stołu</label>
+          <select id="bot-seats" class="input-control">
+            <option value="2">2 Graczy (po 10 kart + dwa musiki po 2)</option>
+            <option value="3" selected>3 Graczy — Klasyczny Tysiąc (3 karty w musiku)</option>
+            <option value="4">4 Graczy — z Dziadkiem na rozdaniu</option>
+          </select>
+        </div>
+        <button class="btn ok full" onclick="startLocalBotMatch()">Rozpocznij grę z botami</button>
       </div>
 
-      <div class="bots-row" id="bots-row"></div>
-
-      <div class="info-pill" id="zone-musik-info" style="text-align:right;">
-        <div>Musik: <strong id="lbl-musik">3 zakryte karty</strong></div>
-        <div class="sub" id="lbl-trick-pts">Twoje lewy + meldunki: 0 pkt</div>
+      <div class="panel">
+        <h2 style="margin-top:0;color:var(--accent);">🌐 Stół Online (Supabase Realtime)</h2>
+        <div class="input-group">
+          <label for="online-nick">Twój nick przy stole</label>
+          <input type="text" id="online-nick" class="input-control" placeholder="Twój nick">
+        </div>
+        <div class="input-group">
+          <label for="online-seats">Rozmiar pokoju (jako Host)</label>
+          <select id="online-seats" class="input-control">
+            <option value="2">Stół 2-osobowy</option>
+            <option value="3" selected>Stół 3-osobowy (Klasyczny)</option>
+            <option value="4">Stół 4-osobowy (z Dziadkiem)</option>
+          </select>
+        </div>
+        <button class="btn ok full" style="margin-bottom:12px;" onclick="createOnlineRoom()">Utwórz pokój Online</button>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="join-code" class="input-control" maxlength="5" placeholder="KOD POKOJU" style="text-transform:uppercase;text-align:center;font-weight:800;letter-spacing:2px;">
+          <button class="btn" onclick="joinOnlineRoom()">Dołącz</button>
+        </div>
       </div>
-    </div>
-
-    <!-- ARENA ŚRODKOWA (LICYTACJA / MUSIK / LEWA) -->
-    <div class="center-arena" id="zone-arena"></div>
-
-    <!-- RĘKA GRACZA -->
-    <div class="player-zone" id="zone-hand">
-      <div class="hand-head">
-        <span>🧑 <strong>Twoja ręka</strong> <span class="sub" id="hand-hint">(zielona obwódka = dozwolony ruch, 👑 = para K+Q do meldunku)</span></span>
-        <span class="sub" id="meld-hint"></span>
-      </div>
-      <div class="hand-cards" id="player-cards"></div>
     </div>
   </div>
 
-  <div class="status-bar">
-    <span id="status-msg">Rozpoczynamy partię Tysiąca!</span>
-    <span class="sub">Skróty: <code>1–9</code> zagraj kartę • <code>+</code> podbij o 10 • <code>P</code> pasuj</span>
+  <!-- WIDOK 2: POCZEKALNIA ONLINE -->
+  <div id="view-lobby" class="view-section">
+    <div class="panel" style="text-align:center;">
+      <h2 style="margin-top:0;">Poczekalnia stołu Tysiąca</h2>
+      <p class="sub">Przekaż znajomym 5-literowy kod pokoju (wolne miejsca możesz też uzupełnić botami):</p>
+      <div class="code-display" id="lobby-code">-----</div>
+      <div class="seat-list" id="lobby-seats"></div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn" id="btn-add-bot" onclick="lobbyAddBot()">🤖 Dodaj Bota na wolne krzesło</button>
+        <button class="btn ok" id="btn-start-online" onclick="hostStartOnlineMatch()">▶ Rozpocznij mecz</button>
+        <button class="btn warn" onclick="leaveToMenu()">Opuść pokój</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WIDOK 3: STÓŁ GRY -->
+  <div id="view-game" class="view-section">
+    <div class="scoreboard" id="zone-scores"></div>
+
+    <div class="table">
+      <div class="table-top">
+        <div class="info-pill" id="zone-contract">
+          <div>Kontrakt: <strong id="lbl-contract" style="color:var(--gold);">Licytacja...</strong></div>
+          <div class="sub" id="lbl-trump">Atut (meldunek): brak</div>
+        </div>
+
+        <div class="opps-row" id="opps-row"></div>
+
+        <div class="info-pill" id="zone-musik-info" style="text-align:right;">
+          <div>Musik: <strong id="lbl-musik">3 zakryte karty</strong></div>
+          <div class="sub" id="lbl-trick-pts">Twoje lewy + meldunki: 0 pkt</div>
+        </div>
+      </div>
+
+      <div class="center-arena" id="zone-arena"></div>
+
+      <div class="player-zone" id="zone-hand">
+        <div class="hand-head">
+          <span>🧑 <strong id="my-seat-label">Twoja ręka</strong> <span class="sub">(zielona ramka = legalny ruch, 👑 = para K+Q do meldunku)</span></span>
+          <span class="sub" id="meld-hint"></span>
+        </div>
+        <div class="hand-cards" id="player-cards"></div>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <span id="status-msg">Rozpoczynamy partię Tysiąca!</span>
+      <span class="sub">Skróty: <code>1–9</code> zagraj kartę • <code>+</code> podbij o 10 • <code>P</code> pasuj</span>
+    </div>
   </div>
 </div>
 
@@ -289,7 +325,7 @@
   <div class="modal">
     <h3 style="margin-top:0;color:var(--gold);">👑 Tysiąc — Pełne zasady i poradnik</h3>
     <p class="sub" style="color:#cbd5e1;font-size:0.86rem;line-height:1.5;">
-      <strong>Tysiąc</strong> to najpopularniejsza polska gra licytacyjno-lewowa dla 2, 3 lub 4 osób. Wygrywa gracz, który pierwszy osiągnie co najmniej <strong>1 000 punktów</strong>.
+      Wygrywa gracz, który pierwszy osiągnie co najmniej <strong>1 000 punktów</strong>. Możesz grać z botami albo ze znajomymi online przy stole 2-, 3- lub 4-osobowym.
     </p>
 
     <h4>1. Talia (24 karty) i starszeństwo</h4>
@@ -297,73 +333,100 @@
       <thead><tr><th>Karta</th><th>As (A)</th><th>Dziesiątka (10)</th><th>Król (K)</th><th>Dama (Q)</th><th>Walet (J)</th><th>Dziewiątka (9)</th></tr></thead>
       <tbody><tr><td><strong>Wartość</strong></td><td><strong>11 pkt</strong></td><td><strong>10 pkt</strong></td><td><strong>4 pkt</strong></td><td><strong>3 pkt</strong></td><td><strong>2 pkt</strong></td><td><strong>0 pkt</strong></td></tr></tbody>
     </table>
-    <div class="sub">Uwaga: <strong>Dziesiątka (10) jest starsza od Króla, Damy i Waleta!</strong> Kolejność bicia: <code>A &gt; 10 &gt; K &gt; Q &gt; J &gt; 9</code>. Suma punktów ze wszystkich kart w talii wynosi <strong>120 pkt</strong>.</div>
+    <div class="sub">Kolejność bicia: <code>A &gt; 10 &gt; K &gt; Q &gt; J &gt; 9</code> (Dziesiątka bije Króla!). Suma kart w talii to <strong>120 pkt</strong>.</div>
 
     <h4>2. Meldunki (kolory atutowe)</h4>
     <table class="rules-tbl">
-      <thead><tr><th>Kolor pary (K + Q)</th><th>♥️ Kier</th><th>♦️ Karo</th><th>♣️ Trefl</th><th>♠️ Pik</th></tr></thead>
-      <tbody><tr><td><strong>Wartość meldunku</strong></td><td><strong>100 pkt</strong></td><td><strong>80 pkt</strong></td><td><strong>60 pkt</strong></td><td><strong>40 pkt</strong></td></tr></tbody>
+      <thead><tr><th>Para K + Q</th><th>♥️ Kier</th><th>♦️ Karo</th><th>♣️ Trefl</th><th>♠️ Pik</th></tr></thead>
+      <tbody><tr><td><strong>Punkty</strong></td><td><strong>100 pkt</strong></td><td><strong>80 pkt</strong></td><td><strong>60 pkt</strong></td><td><strong>40 pkt</strong></td></tr></tbody>
     </table>
     <ul>
-      <li>Aby zameldować, musisz <strong>wygrać lewę</strong>, a następnie <strong>wyjść do kolejnej lewy Królem lub Damą</strong>, mając drugą kartę z tej pary na ręce (gra zgłasza meldunek automatycznie przy wyjściu K lub Q — poznasz je po ikonie 👑).</li>
-      <li>Zameldowany kolor staje się <strong>atutem (kozerą)</strong> aż do momentu, gdy ktoś zamelduje inny kolor.</li>
+      <li>Meldunek zgłasza się przy <strong>wyjściu Królem lub Damą do nowej lewy</strong>, gdy drugą kartę z pary masz na ręce (ikona 👑). Kolor meldunku staje się <strong>atutem</strong>. Aby meldunek zaliczył się na koniec rozdania, musisz wziąć w rozdaniu choć 1 lewę.</li>
     </ul>
 
-    <h4>3. Licytacja, Musik i blokada „na 120”</h4>
+    <h4>3. Licytacja, Musik, Bomba i Beczka (900 pkt)</h4>
     <ul>
-      <li>Gracz na lewo od rozdającego otwiera obowiązkowym kontraktem <strong>100</strong>. Kolejni gracze podbijają co 10 pkt lub pasują.</li>
-      <li><strong>Blokada powyżej 120:</strong> nie wolno licytować <strong>130 ani więcej</strong>, jeśli w trakcie licytacji nie posiadasz na ręce choć jednego meldunku (K+Q)!</li>
-      <li>Zwycięzca licytacji odkrywa <strong>Musik</strong>, zabiera karty na rękę i oddaje rywalom nadmiarowe karty (w 3/4 os. po 1 karcie każdemu z dwóch rywali; w 2 os. wybiera jeden z dwóch 2-kartowych musików i odrzuca 2 karty). Po obejrzeniu musiku może podnieść swój kontrakt lub rzucić <strong>Bombę</strong> (raz w meczu — rywale dostają po +60 pkt, a rozdanie przepada bez straty dla rozgrywającego).</li>
-    </ul>
-
-    <h4>4. Obowiązek bicia i Beczka na 900 pkt</h4>
-    <ul>
-      <li>W Tysiącu obowiązuje: <strong>dokładanie do koloru</strong> oraz <strong>przebijanie starszą kartą</strong>. Jeśli nie masz koloru wyjścia, a jest aktywny atut (meldunek) — musisz przebić atutem!</li>
-      <li><strong>Rozliczenie:</strong> jeśli rozgrywający ugra co najmniej tyle, ile wylicytował, dopisuje sobie dokładnie wartość kontraktu; jeśli mniej — odejmuje wartość kontraktu. Broniący dopisują swoje ugrane punkty (zaokrąglone do pełnych 10: od 5 w górę).</li>
-      <li><strong>Próg 900 pkt („Beczka”):</strong> gracz mający 900–990 pkt nie otrzymuje już punktów z obrony — aby przekroczyć 1000, musi sam wygrać licytację i ugrać swój kontrakt!</li>
+      <li>Gracz za rozdającym otwiera obowiązkowym <strong>100</strong>. Bez meldunku (K+Q) na ręce nie wolno licytować powyżej <strong>120</strong>.</li>
+      <li>Zwycięzca licytacji zabiera <strong>Musik</strong>, oddaje nadmiarowe karty i może podnieść kontrakt lub raz w meczu rzucić <strong>Bombę</strong> (rywale spoza beczki dostają po +60 pkt).</li>
+      <li><strong>Obowiązek dokładania i przebijania:</strong> musisz dokładać do koloru i przebijać starszą kartą, a przy braku koloru — przebijać aktywnym atutem.</li>
+      <li><strong>Beczka (900 pkt):</strong> od 900 pkt punkty z obrony już nie rosną — ostatni krok do 1000 trzeba ugrać jako rozgrywający!</li>
     </ul>
 
     <div style="text-align:right;margin-top:12px;">
-      <button class="btn ok" onclick="toggleRules(false)">Rozumiem, gramy!</button>
+      <button class="btn ok" onclick="toggleRules(false)">Rozumiem!</button>
     </div>
   </div>
 </div>
 
 <script>
+  const SUPABASE_URL = 'https://wtgibsqcxwkylhsfidgy.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_Xa3OHOsKSa0_ZTJiHRY45A_fpUfBgpp';
+  const dbClient = (window.parent && window.parent.dbClient) || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
   const SUITS = ['♥', '♦', '♣', '♠'];
   const MELD_VALUES = { '♥': 100, '♦': 80, '♣': 60, '♠': 40 };
   const SUIT_NAMES = { '♥': 'Kier (100)', '♦': 'Karo (80)', '♣': 'Trefl (60)', '♠': 'Pik (40)' };
-  // Od najsłabszej do najstarszej
   const RANKS = ['9', 'J', 'Q', 'K', '10', 'A'];
   const CARD_PTS = { '9': 0, 'J': 2, 'Q': 3, 'K': 4, '10': 10, 'A': 11 };
 
   const TUT_STEPS = [
-    { target: 'zone-scores', title: 'Krok 1/6 — Wyścig do 1000 i Beczka (900)', text: 'Każdy gracz zbiera punkty do 1000. Od 900 pkt jesteś „na beczce” — punkty z obrony już nie rosną, musisz sam wygrać licytację!' },
-    { target: 'zone-modes', title: 'Krok 2/6 — 2, 3 lub 4 graczy', text: 'W 3 osoby gracie klasycznie z 3-kartowym musikiem. W 4 osoby rozdający pauzuje jako Dziadek. W 2 osoby na stole leżą dwa musiki po 2 karty.' },
-    { target: 'zone-arena', title: 'Krok 3/6 — Licytacja i blokada 120', text: 'Licytacja startuje od 100 co 10 pkt. Powyżej 120 możesz licytować tylko wtedy, gdy masz już na ręce parę Król + Dama w jednym kolorze!' },
-    { target: 'zone-musik-info', title: 'Krok 4/6 — Musik i Bomba', text: 'Zwycięzca licytacji bierze karty z musiku, oddaje nadmiarowe karty i może podnieść kontrakt albo (raz na mecz) rzucić Bombę.' },
-    { target: 'zone-hand', title: 'Krok 5/6 — Meldunki (100/80/60/40) i obowiązek bicia', text: 'Zielona ramka oznacza legalny ruch (w Tysiącu trzeba dokładać do koloru i przebijać!). Wyjście Królem lub Damą z ikoną 👑 automatycznie melduje atut.' },
-    { target: 'zone-contract', title: 'Krok 6/6 — Podgląd kontraktu i atutu', text: 'Tutaj zawsze widzisz aktualny kontrakt do ugrania oraz obowiązujący kolor atutowy (meldunek).' }
+    { target: 'zone-scores', title: 'Krok 1/5 — Wyścig do 1000 i Beczka na 900', text: 'Zbierasz punkty do 1000. Od 900 pkt jesteś „na beczce” — punkty z obrony przestają rosnąć i musisz sam wygrać licytację!' },
+    { target: 'zone-arena', title: 'Krok 2/5 — Licytacja i blokada powyżej 120', text: 'Licytacja idzie co 10 pkt od obowiązkowego 100. Powyżej 120 możesz wejść tylko mając na ręce parę K+Q (meldunek).' },
+    { target: 'zone-musik-info', title: 'Krok 3/5 — Musik i Bomba', text: 'Rozgrywający bierze musik, oddaje nadmiarowe karty rywalom i może podnieść stawkę albo raz w meczu rzucić Bombę.' },
+    { target: 'zone-hand', title: 'Krok 4/5 — Meldunki (👑) i obowiązek przebijania', text: 'Zielona obwódka wskazuje karty zgodne z obowiązkiem dokładania i przebijania. Wyjście K lub Q z ikoną 👑 melduje atut (100/80/60/40).' },
+    { target: 'zone-contract', title: 'Krok 5/5 — Boty oraz Multiplayer Online', text: 'W Menu możesz grać solo z botami albo otworzyć pokój Online na kod dla 2–4 znajomych (i dopełnić wolne miejsca botami).' }
   ];
 
-  let numPlayers = 3;
-  let players = [];
-  let dealerIdx = 0;
-  let roundNo = 1;
-  let M = null; // stan bieżącego rozdania
-  let tutIdx = -1;
-  let botTimer = null;
+  let currentUser = null;
+  let myNick = 'Gracz';
 
+  // Tryb pracy: 'bot' | 'online'
+  let matchMode = 'bot';
+  let roomRow = null;
+  let roomChannel = null;
+  let isHost = true;
+  let mySeat = 0;
+
+  // Wspólna struktura stanu (w online serializowana do card_rooms.state)
+  let G = null;
+  let botTimer = null;
+  let trickResolveTimer = null;
+  let tutIdx = -1;
+  let scoreRecordedForMatch = false;
+
+  function esc(s) {
+    return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
   function isRed(s) { return s === '♥' || s === '♦'; }
   function rankPower(r) { return RANKS.indexOf(r); }
+  function roundToTen(pts) { return Math.round(pts / 10) * 10; }
+
+  function switchView(id) {
+    document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active-view'));
+    document.getElementById(id).classList.add('active-view');
+    document.getElementById('btn-leave').style.display = id === 'view-menu' ? 'none' : 'inline-block';
+  }
+
+  async function initAuth() {
+    const { data: { session } } = await dbClient.auth.getSession();
+    if (session && session.user) {
+      currentUser = session.user;
+      const pNick = window.parent?.currentPlayerNick;
+      const fallback = (currentUser.email || 'Gracz').split('@')[0];
+      myNick = (pNick && pNick !== 'Gracz') ? String(pNick).trim().slice(0, 22) : (fallback.charAt(0).toUpperCase() + fallback.slice(1));
+      document.getElementById('online-nick').value = myNick;
+      document.getElementById('auth-status').textContent = `Zalogowano jako: ${myNick} • Dostępne Boty oraz Stoły Online`;
+    } else {
+      document.getElementById('online-nick').value = 'Kupiec';
+      document.getElementById('auth-status').textContent = 'Tryb lokalny • Zaloguj się w Hubie, aby zakładać pokoje Online';
+    }
+  }
 
   function buildDeck24() {
     const d = [];
     let id = 1;
     for (const s of SUITS) {
-      for (const r of RANKS) {
-        d.push({ id: id++, s, r, pts: CARD_PTS[r], pow: rankPower(r) });
-      }
+      for (const r of RANKS) d.push({ id: id++, s, r, pts: CARD_PTS[r], pow: rankPower(r) });
     }
     for (let i = d.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -377,59 +440,266 @@
     return cards.sort((a, b) => (sOrder[a.s] - sOrder[b.s]) || (b.pow - a.pow));
   }
 
-  function hasAnyMarriage(hand) {
-    for (const s of SUITS) {
-      if (hand.some(c => c.s === s && c.r === 'K') && hand.some(c => c.s === s && c.r === 'Q')) return true;
-    }
-    return false;
-  }
-
   function hasSuitMarriage(hand, suit) {
     return hand.some(c => c.s === suit && c.r === 'K') && hand.some(c => c.s === suit && c.r === 'Q');
   }
 
-  function roundToTen(pts) {
-    return Math.round(pts / 10) * 10;
+  function hasAnyMarriage(hand) {
+    return SUITS.some(s => hasSuitMarriage(hand, s));
   }
 
-  // START MECZU
-  function startMatch(n) {
-    if (botTimer) clearTimeout(botTimer);
-    numPlayers = n;
-    [2, 3, 4].forEach(k => document.getElementById(`p-${k}`).classList.toggle('active', k === n));
+  // --- START GRY Z BOTAMI ---
+  function startLocalBotMatch() {
+    clearTimers();
+    matchMode = 'bot';
+    isHost = true;
+    mySeat = 0;
+    scoreRecordedForMatch = false;
 
+    const n = parseInt(document.getElementById('bot-seats').value, 10) || 3;
     const botNames = ['Janek (Bot)', 'Zosia (Bot)', 'Marek (Bot)'];
-    players = [{ id: 0, name: 'Ty', isHuman: true, score: 0, bombUsed: false }];
+    const seats = [{ seat: 0, name: myNick || 'Ty', isBot: false, userId: currentUser?.id || 'local', score: 0, bombUsed: false }];
     for (let i = 1; i < n; i++) {
-      players.push({ id: i, name: botNames[i - 1], isHuman: false, score: 0, bombUsed: false });
+      seats.push({ seat: i, name: botNames[i - 1], isBot: true, userId: `bot-${i}`, score: 0, bombUsed: false });
     }
 
-    dealerIdx = n - 1;
-    roundNo = 1;
-    startRound();
+    G = createFreshMatchState(seats, n - 1, 1);
+    dealNewRoundInPlace(G);
+    switchView('view-game');
+    render();
+    scheduleHostActions();
   }
 
-  function activeSeatsForRound() {
-    // W 4 graczy rozdający jest "dziadkiem" i nie bierze udziału w licytacji/lewach
-    if (numPlayers === 4) {
-      const res = [];
-      for (let i = 1; i <= 3; i++) res.push((dealerIdx + i) % 4);
-      return res;
+  // --- POKOJE ONLINE SUPABASE ---
+  async function createOnlineRoom() {
+    if (!currentUser) return alert('Zaloguj się w Andrew-hub, aby grać online.');
+    const maxP = parseInt(document.getElementById('online-seats').value, 10) || 3;
+    myNick = (document.getElementById('online-nick').value || myNick).trim().slice(0, 22) || 'Gracz';
+    const code = Math.random().toString(36).substring(2, 7).toUpperCase();
+
+    const initialPlayers = [{
+      seat: 0, userId: currentUser.id, name: myNick, isBot: false, score: 0, bombUsed: false
+    }];
+
+    const { data, error } = await dbClient
+      .from('card_rooms')
+      .insert([{
+        game_type: 'tysiac',
+        room_code: code,
+        host_id: currentUser.id,
+        status: 'waiting',
+        max_players: maxP,
+        players: initialPlayers,
+        state: {}
+      }])
+      .select()
+      .single();
+
+    if (error) return alert('Nie udało się utworzyć pokoju (upewnij się, że tabela card_rooms istnieje): ' + error.message);
+
+    matchMode = 'online';
+    isHost = true;
+    mySeat = 0;
+    roomRow = data;
+    subscribeRoom(data.id);
+    renderLobby();
+    switchView('view-lobby');
+  }
+
+  async function joinOnlineRoom() {
+    if (!currentUser) return alert('Zaloguj się w Andrew-hub, aby dołączyć do stołu online.');
+    const code = document.getElementById('join-code').value.trim().toUpperCase();
+    if (!code) return alert('Wpisz 5-znakowy kod pokoju.');
+    myNick = (document.getElementById('online-nick').value || myNick).trim().slice(0, 22) || 'Gracz';
+
+    const { data: room, error } = await dbClient
+      .from('card_rooms')
+      .select('*')
+      .eq('room_code', code)
+      .eq('game_type', 'tysiac')
+      .single();
+
+    if (error || !room) return alert('Nie znaleziono stołu Tysiąca o tym kodzie.');
+
+    let pls = Array.isArray(room.players) ? [...room.players] : [];
+    const existing = pls.find(p => p.userId === currentUser.id);
+
+    if (existing) {
+      mySeat = existing.seat;
+    } else {
+      if (room.status !== 'waiting') return alert('Mecz przy tym stole już trwa.');
+      if (pls.length >= room.max_players) return alert('Ten stół jest już pełny.');
+      mySeat = pls.length;
+      pls.push({ seat: mySeat, userId: currentUser.id, name: myNick, isBot: false, score: 0, bombUsed: false });
+      const { data: updated, error: uErr } = await dbClient
+        .from('card_rooms')
+        .update({ players: pls, updated_at: new Date().toISOString() })
+        .eq('id', room.id)
+        .select()
+        .single();
+      if (uErr) return alert('Błąd dołączania: ' + uErr.message);
+      roomRow = updated;
     }
-    const res = [];
-    for (let i = 1; i <= numPlayers; i++) res.push((dealerIdx + i) % numPlayers);
-    return res;
+
+    matchMode = 'online';
+    roomRow = roomRow || room;
+    isHost = (roomRow.host_id === currentUser.id);
+    subscribeRoom(room.id);
+
+    if (roomRow.status === 'playing' && roomRow.state && roomRow.state.players) {
+      G = roomRow.state;
+      switchView('view-game');
+      render();
+    } else {
+      renderLobby();
+      switchView('view-lobby');
+    }
   }
 
-  function startRound() {
-    if (botTimer) clearTimeout(botTimer);
+  function subscribeRoom(id) {
+    if (roomChannel) dbClient.removeChannel(roomChannel);
+    roomChannel = dbClient.channel('tysiac-room-' + id)
+      .on('postgres_changes', {
+        event: 'UPDATE', schema: 'public', table: 'card_rooms', filter: `id=eq.${id}`
+      }, payload => {
+        roomRow = payload.new;
+        isHost = (currentUser && roomRow.host_id === currentUser.id);
+        const me = (roomRow.players || []).find(p => p.userId === currentUser?.id);
+        if (me) mySeat = me.seat;
+
+        if (roomRow.status === 'waiting') {
+          renderLobby();
+          switchView('view-lobby');
+        } else if (roomRow.state && roomRow.state.players) {
+          G = roomRow.state;
+          switchView('view-game');
+          render();
+          checkAndRecordMatchEnd();
+          scheduleHostActions();
+        }
+      })
+      .subscribe();
+  }
+
+  async function lobbyAddBot() {
+    if (!isHost || !roomRow) return;
+    const pls = [...(roomRow.players || [])];
+    if (pls.length >= roomRow.max_players) return;
+    const botNames = ['Janek (Bot)', 'Zosia (Bot)', 'Marek (Bot)'];
+    const seatNo = pls.length;
+    pls.push({
+      seat: seatNo,
+      userId: `bot-${seatNo}-${Date.now()}`,
+      name: botNames[(seatNo - 1) % botNames.length],
+      isBot: true,
+      score: 0,
+      bombUsed: false
+    });
+    const { data } = await dbClient
+      .from('card_rooms')
+      .update({ players: pls, updated_at: new Date().toISOString() })
+      .eq('id', roomRow.id)
+      .select()
+      .single();
+    if (data) { roomRow = data; renderLobby(); }
+  }
+
+  async function hostStartOnlineMatch() {
+    if (!isHost || !roomRow) return;
+    const pls = [...(roomRow.players || [])];
+    if (pls.length < roomRow.max_players) {
+      return alert(`Stół wymaga ${roomRow.max_players} graczy. Poczekaj na znajomych albo kliknij „Dodaj Bota”.`);
+    }
+    scoreRecordedForMatch = false;
+    const state = createFreshMatchState(pls, pls.length - 1, 1);
+    dealNewRoundInPlace(state);
+
+    await dbClient.from('card_rooms').update({
+      status: 'playing',
+      state,
+      updated_at: new Date().toISOString()
+    }).eq('id', roomRow.id);
+  }
+
+  function renderLobby() {
+    if (!roomRow) return;
+    document.getElementById('lobby-code').textContent = roomRow.room_code;
+    const pls = roomRow.players || [];
+    const maxP = roomRow.max_players || 3;
+
+    let seatsHtml = '';
+    for (let i = 0; i < maxP; i++) {
+      const p = pls[i];
+      seatsHtml += p
+        ? `<div class="seat-pill" style="border-color:var(--ok);color:#e2e8f0;">${p.isBot ? '🤖' : '🧑'} Krzesło #${i + 1}: ${esc(p.name)}</div>`
+        : `<div class="seat-pill" style="color:var(--muted);">⏳ Krzesło #${i + 1}: Wolne...</div>`;
+    }
+    document.getElementById('lobby-seats').innerHTML = seatsHtml;
+    document.getElementById('btn-add-bot').style.display = (isHost && pls.length < maxP) ? 'inline-block' : 'none';
+    document.getElementById('btn-start-online').style.display = isHost ? 'inline-block' : 'none';
+    document.getElementById('btn-start-online').disabled = pls.length < maxP;
+  }
+
+  async function pushState() {
+    if (matchMode === 'online' && roomRow) {
+      await dbClient.from('card_rooms').update({
+        state: G,
+        status: G.phase === 'match_end' ? 'finished' : 'playing',
+        updated_at: new Date().toISOString()
+      }).eq('id', roomRow.id);
+    } else {
+      render();
+      checkAndRecordMatchEnd();
+      scheduleHostActions();
+    }
+  }
+
+  function leaveToMenu() {
+    clearTimers();
+    if (roomChannel) { dbClient.removeChannel(roomChannel); roomChannel = null; }
+    roomRow = null;
+    G = null;
+    switchView('view-menu');
+  }
+
+  function clearTimers() {
+    if (botTimer) { clearTimeout(botTimer); botTimer = null; }
+    if (trickResolveTimer) { clearTimeout(trickResolveTimer); trickResolveTimer = null; }
+  }
+
+  // --- LOGIKA STANU TYSIĄCA ---
+  function createFreshMatchState(seats, dealerIdx, roundNo) {
+    return {
+      numPlayers: seats.length,
+      players: seats.map((p, idx) => ({
+        seat: idx,
+        userId: p.userId,
+        name: p.name,
+        isBot: !!p.isBot,
+        score: p.score || 0,
+        bombUsed: !!p.bombUsed
+      })),
+      dealerIdx,
+      roundNo,
+      statusText: 'Nowy mecz rozpoczęty!'
+    };
+  }
+
+  function dealNewRoundInPlace(st) {
+    const n = st.numPlayers;
     const deck = buildDeck24();
-    const active = activeSeatsForRound();
-    const hands = Object.fromEntries(players.map(p => [p.id, []]));
-    let musik = [];
-    let musik2 = [];
+    const active = [];
+    if (n === 4) {
+      for (let i = 1; i <= 3; i++) active.push((st.dealerIdx + i) % 4);
+    } else {
+      for (let i = 1; i <= n; i++) active.push((st.dealerIdx + i) % n);
+    }
 
-    if (numPlayers === 2) {
+    const hands = {};
+    for (let i = 0; i < n; i++) hands[i] = [];
+    let musik = [], musik2 = [];
+
+    if (n === 2) {
       for (let i = 0; i < 10; i++) {
         hands[active[0]].push(deck.pop());
         hands[active[1]].push(deck.pop());
@@ -442,460 +712,414 @@
       }
       musik = [deck.pop(), deck.pop(), deck.pop()];
     }
-
     for (const pid of active) sortHand(hands[pid]);
 
-    const mandatoryBidder = active[0]; // siedzący na lewo od rozdającego ma obowiązkowe 100
-
-    M = {
-      active,
-      dziadek: numPlayers === 4 ? dealerIdx : null,
-      dziadekBonus: 0,
-      hands,
-      musik,
-      musik2,
-      musikRevealed: false,
-      chosenMusik: null,
-      giveTargets: [],   // lista id graczy, którym trzeba oddać po 1 karcie (w 3/4 os.) lub 'trash' x2 (w 2 os.)
-      phase: 'bidding',  // 'bidding' | 'pick_musik2' | 'discard' | 'raise_or_play' | 'trick' | 'round_end' | 'match_end'
-      currentBid: 100,
-      highBidder: mandatoryBidder,
-      passed: Object.fromEntries(active.map(id => [id, false])),
-      turnSeat: active[1 % active.length], // pierwszy po obowiązkowym 100 decyduje czy podbija na 110
-      declarer: null,
-      contract: 100,
-      trump: null,
-      meldedSuits: [],
-      trick: [],         // [{ pid, card }]
-      leadSuit: null,
-      roundPts: Object.fromEntries(players.map(p => [p.id, 0])),
-      meldPts: Object.fromEntries(players.map(p => [p.id, 0])),
-      tricksWon: Object.fromEntries(players.map(p => [p.id, 0])),
-      summaryHtml: ''
-    };
-
-    // Jeśli w 2 osoby obowiązkowe 100 ma gracz 0, kolej przechodzi na drugiego; jeśli wszyscy poza jednym spasują -> koniec licytacji
-    setStatus(`Rozdanie #${roundNo}. ${players[mandatoryBidder].name} otwiera obowiązkowym 100.`);
-    render();
-    scheduleBotIfNeeded();
+    const mandatory = active[0];
+    st.active = active;
+    st.dziadek = n === 4 ? st.dealerIdx : null;
+    st.dziadekBonus = 0;
+    st.hands = hands;
+    st.musik = musik;
+    st.musik2 = musik2;
+    st.musikRevealed = false;
+    st.chosenMusik = false;
+    st.giveTargets = [];
+    st.phase = 'bidding';
+    st.currentBid = 100;
+    st.highBidder = mandatory;
+    st.passed = Object.fromEntries(active.map(id => [id, false]));
+    st.turnSeat = active[1 % active.length];
+    st.declarer = null;
+    st.contract = 100;
+    st.trump = null;
+    st.meldedSuits = [];
+    st.trick = [];
+    st.leadSuit = null;
+    st.roundPts = Object.fromEntries(st.players.map(p => [p.seat, 0]));
+    st.meldPts = Object.fromEntries(st.players.map(p => [p.seat, 0]));
+    st.tricksWon = Object.fromEntries(st.players.map(p => [p.seat, 0]));
+    st.summaryHtml = '';
+    st.winnerSeat = null;
+    st.statusText = `Rozdanie #${st.roundNo}. ${st.players[mandatory].name} otwiera obowiązkowym 100.`;
   }
 
-  // SZACOWANIE SIŁY RĘKI PRZEZ BOTA DO LICYTACJI
-  function evaluateBotMaxBid(pid) {
-    const h = M.hands[pid];
-    let est = 0;
+  function maxAllowedBidFor(seat) {
+    return hasAnyMarriage(G.hands[seat]) ? 300 : 120;
+  }
+
+  async function actionBid(seat, amount) {
+    if (!G || G.phase !== 'bidding' || G.turnSeat !== seat) return;
+    if (amount === 'pass') {
+      G.passed[seat] = true;
+      G.statusText = `${G.players[seat].name}: Pas.`;
+    } else {
+      const nextVal = G.currentBid + 10;
+      if (amount < nextVal || amount > maxAllowedBidFor(seat)) return;
+      G.currentBid = amount;
+      G.highBidder = seat;
+      G.statusText = `${G.players[seat].name} licytuje ${amount}!`;
+    }
+
+    const stillIn = G.active.filter(id => !G.passed[id]);
+    if (stillIn.length <= 1) {
+      finalizeBidding(G.highBidder);
+      await pushState();
+      return;
+    }
+
+    const idx = G.active.indexOf(seat);
+    for (let step = 1; step <= G.active.length; step++) {
+      const cand = G.active[(idx + step) % G.active.length];
+      if (!G.passed[cand] && cand !== G.highBidder) {
+        G.turnSeat = cand;
+        await pushState();
+        return;
+      }
+    }
+    finalizeBidding(G.highBidder);
+    await pushState();
+  }
+
+  function finalizeBidding(winnerSeat) {
+    G.declarer = winnerSeat;
+    G.contract = G.currentBid;
+    G.turnSeat = winnerSeat;
+
+    if (G.numPlayers === 2) {
+      G.phase = 'pick_musik2';
+      G.statusText = `${G.players[winnerSeat].name} wygrywa licytację (${G.contract}) i wybiera jeden z dwóch musików.`;
+      return;
+    }
+
+    G.musikRevealed = true;
+    if (G.dziadek !== null) {
+      let dzPts = G.musik.filter(c => c.r === 'A').length * 11;
+      for (const s of SUITS) if (hasSuitMarriage(G.musik, s)) dzPts += MELD_VALUES[s];
+      dzPts = roundToTen(dzPts);
+      if (dzPts > 0 && G.players[G.dziadek].score < 900) {
+        G.players[G.dziadek].score = Math.min(900, G.players[G.dziadek].score + dzPts);
+        G.dziadekBonus = dzPts;
+      }
+    }
+
+    G.hands[winnerSeat].push(...G.musik);
+    sortHand(G.hands[winnerSeat]);
+    G.giveTargets = G.active.filter(id => id !== winnerSeat);
+    G.phase = 'discard';
+    G.statusText = `${G.players[winnerSeat].name} bierze odkryty musik (${G.musik.map(c => c.r + c.s).join(', ')}) i oddaje po 1 karcie rywalom.`;
+  }
+
+  async function actionChooseMusik2(seat, pileNo) {
+    if (!G || G.phase !== 'pick_musik2' || G.declarer !== seat) return;
+    const chosen = pileNo === 1 ? G.musik : G.musik2;
+    G.chosenMusik = true;
+    G.hands[seat].push(...chosen);
+    sortHand(G.hands[seat]);
+    G.giveTargets = ['trash', 'trash'];
+    G.phase = 'discard';
+    G.statusText = `${G.players[seat].name} wybrał musik #${pileNo} i odrzuca 2 karty.`;
+    await pushState();
+  }
+
+  async function actionGiveCard(seat, cardId) {
+    if (!G || G.phase !== 'discard' || G.declarer !== seat || !G.giveTargets.length) return;
+    const hand = G.hands[seat];
+    const idx = hand.findIndex(c => c.id === cardId);
+    if (idx === -1) return;
+
+    const [card] = hand.splice(idx, 1);
+    const target = G.giveTargets.shift();
+    if (target !== 'trash') {
+      G.hands[target].push(card);
+      sortHand(G.hands[target]);
+    }
+
+    if (G.giveTargets.length === 0) {
+      G.phase = 'raise_or_play';
+      G.statusText = `${G.players[seat].name} zatwierdza wysokość kontraktu (${G.contract}).`;
+    }
+    await pushState();
+  }
+
+  async function actionConfirmContract(seat, action, newVal) {
+    if (!G || G.phase !== 'raise_or_play' || G.declarer !== seat) return;
+
+    if (action === 'bomb') {
+      if (G.players[seat].bombUsed) return;
+      G.players[seat].bombUsed = true;
+      for (const d of G.active.filter(id => id !== seat)) {
+        if (G.players[d].score < 900) G.players[d].score = Math.min(900, G.players[d].score + 60);
+      }
+      G.phase = 'round_end';
+      G.summaryHtml = `💣 <strong>${esc(G.players[seat].name)} rzuca Bombę!</strong> Rozdanie anulowane, obrońcy spoza beczki otrzymują po +60 pkt.`;
+      G.statusText = 'Rzucono Bombę!';
+      await pushState();
+      return;
+    }
+
+    if (action === 'raise' && newVal > G.contract) {
+      if (newVal > 120 && !hasAnyMarriage(G.hands[seat])) return;
+      G.contract = newVal;
+    }
+
+    G.phase = 'trick';
+    G.turnSeat = seat;
+    G.statusText = `Gramy kontrakt ${G.contract} (${G.players[seat].name}). Pierwsze wyjście!`;
+    await pushState();
+  }
+
+  function currentTrickWinner() {
+    let best = G.trick[0];
+    for (let i = 1; i < G.trick.length; i++) {
+      const cur = G.trick[i];
+      if (cur.card.s === best.card.s && cur.card.pow > best.card.pow) best = cur;
+      else if (G.trump && cur.card.s === G.trump && best.card.s !== G.trump) best = cur;
+    }
+    return best;
+  }
+
+  function getLegalCards(seat) {
+    const hand = G.hands[seat] || [];
+    if (!G.trick.length) return hand;
+
+    const leadSuit = G.leadSuit;
+    const win = currentTrickWinner();
+    const sameSuit = hand.filter(c => c.s === leadSuit);
+
+    if (sameSuit.length > 0) {
+      if (win.card.s === leadSuit) {
+        const higher = sameSuit.filter(c => c.pow > win.card.pow);
+        if (higher.length > 0) return higher;
+      }
+      return sameSuit;
+    }
+
+    if (G.trump) {
+      const trumps = hand.filter(c => c.s === G.trump);
+      if (trumps.length > 0) {
+        if (win.card.s === G.trump) {
+          const higherT = trumps.filter(c => c.pow > win.card.pow);
+          if (higherT.length > 0) return higherT;
+        }
+        return trumps;
+      }
+    }
+    return hand;
+  }
+
+  async function actionPlayCard(seat, cardId) {
+    if (!G || G.phase !== 'trick' || G.turnSeat !== seat) return;
+    if (G.trick.length >= G.active.length) return;
+
+    const legal = getLegalCards(seat);
+    if (!legal.some(c => c.id === cardId)) return;
+
+    const hand = G.hands[seat];
+    const idx = hand.findIndex(c => c.id === cardId);
+    const [card] = hand.splice(idx, 1);
+
+    let meldMsg = '';
+    if (G.trick.length === 0 && (card.r === 'K' || card.r === 'Q')) {
+      const mate = card.r === 'K' ? 'Q' : 'K';
+      if (hand.some(c => c.s === card.s && c.r === mate) && !G.meldedSuits.includes(card.s)) {
+        const val = MELD_VALUES[card.s];
+        G.trump = card.s;
+        G.meldedSuits.push(card.s);
+        G.meldPts[seat] += val;
+        meldMsg = ` 👑 MELDUNEK ${card.s} (+${val} pkt)!`;
+      }
+    }
+
+    if (G.trick.length === 0) G.leadSuit = card.s;
+    G.trick.push({ seat, card });
+    G.statusText = `${G.players[seat].name} zagrywa ${card.r}${card.s}.${meldMsg}`;
+
+    if (G.trick.length < G.active.length) {
+      const pos = G.active.indexOf(seat);
+      G.turnSeat = G.active[(pos + 1) % G.active.length];
+    }
+    await pushState();
+  }
+
+  async function hostResolveFullTrick() {
+    if (!G || G.phase !== 'trick' || G.trick.length < G.active.length) return;
+    const win = currentTrickWinner();
+    const pts = G.trick.reduce((s, t) => s + t.card.pts, 0);
+    G.roundPts[win.seat] += pts;
+    G.tricksWon[win.seat] += 1;
+    G.trick = [];
+    G.leadSuit = null;
+    G.turnSeat = win.seat;
+
+    if (G.hands[win.seat].length === 0) {
+      scoreFinishedRoundInPlace();
+    } else {
+      G.statusText = `${G.players[win.seat].name} bierze lewę (+${pts} pkt) i wychodzi.`;
+    }
+    await pushState();
+  }
+
+  function scoreFinishedRoundInPlace() {
+    const dec = G.declarer;
+    const lines = [];
+
+    for (const pid of G.active) {
+      const validMeld = G.tricksWon[pid] > 0 ? G.meldPts[pid] : 0;
+      const raw = G.roundPts[pid] + validMeld;
+      const pName = esc(G.players[pid].name);
+
+      if (pid === dec) {
+        if (raw >= G.contract) {
+          G.players[pid].score += G.contract;
+          lines.push(`✓ <strong>${pName}</strong> ugrał kontrakt <strong>${G.contract}</strong> (zebrał ${raw} pkt) → <strong>+${G.contract} pkt</strong>.`);
+        } else {
+          G.players[pid].score -= G.contract;
+          lines.push(`✗ <strong>${pName}</strong> wpadł na kontrakcie <strong>${G.contract}</strong> (zebrał ${raw} pkt) → <strong>-${G.contract} pkt</strong>.`);
+        }
+      } else {
+        const rounded = roundToTen(raw);
+        if (G.players[pid].score >= 900) {
+          lines.push(`🛢️ <strong>${pName}</strong> stoi na beczce (${G.players[pid].score} pkt) → +0 pkt z obrony.`);
+        } else {
+          const before = G.players[pid].score;
+          G.players[pid].score = Math.min(900, G.players[pid].score + rounded);
+          lines.push(`• <strong>${pName}</strong>: ${raw} pkt → dopisano <strong>+${G.players[pid].score - before} pkt</strong>.`);
+        }
+      }
+    }
+
+    if (G.dziadek !== null && G.dziadekBonus > 0) {
+      lines.push(`🪑 Dziadek (${esc(G.players[G.dziadek].name)}) otrzymał z musiku +${G.dziadekBonus} pkt.`);
+    }
+
+    const winner = G.players.find(p => p.score >= 1000);
+    if (winner) {
+      G.phase = 'match_end';
+      G.winnerSeat = winner.seat;
+      G.summaryHtml = `<div style="font-size:1.06rem;color:var(--gold);margin-bottom:6px;">🏆 Koniec meczu! Wygrywa ${esc(winner.name)} (${winner.score} pkt)!</div>` + lines.join('<br>');
+      G.statusText = `Mecz zakończony! Zwycięzca: ${winner.name}.`;
+    } else {
+      G.phase = 'round_end';
+      G.summaryHtml = lines.join('<br>');
+      G.statusText = 'Rozdanie podliczone.';
+    }
+  }
+
+  async function actionNextRound() {
+    if (!G || (matchMode === 'online' && !isHost)) return;
+    if (G.phase === 'match_end') {
+      for (const p of G.players) { p.score = 0; p.bombUsed = false; }
+      G.roundNo = 1;
+      G.dealerIdx = G.numPlayers - 1;
+      scoreRecordedForMatch = false;
+    } else {
+      G.dealerIdx = (G.dealerIdx + 1) % G.numPlayers;
+      G.roundNo++;
+    }
+    dealNewRoundInPlace(G);
+    await pushState();
+  }
+
+  function checkAndRecordMatchEnd() {
+    if (!G || G.phase !== 'match_end' || scoreRecordedForMatch) return;
+    scoreRecordedForMatch = true;
+    if (window.parent && typeof window.parent.saveGameScore === 'function') {
+      const me = G.players[mySeat];
+      if (!me) return;
+      const hasHumanOpp = G.players.some((p, idx) => idx !== mySeat && !p.isBot);
+      const modeTag = hasHumanOpp ? 'online' : 'bot';
+      const res = G.winnerSeat === mySeat ? 'win' : 'loss';
+      window.parent.saveGameScore('tysiac', modeTag, res, Math.max(0, me.score), {
+        players: G.numPlayers,
+        rounds: G.roundNo
+      });
+    }
+  }
+
+  // --- AUTOMATYKA HOSTA (ROZSTRZYGANIE LEWY I RUCHY BOTÓW) ---
+  function scheduleHostActions() {
+    clearTimers();
+    if (!G || (matchMode === 'online' && !isHost)) return;
+    if (['round_end', 'match_end'].includes(G.phase)) return;
+
+    if (G.phase === 'trick' && G.trick.length >= G.active.length) {
+      trickResolveTimer = setTimeout(() => hostResolveFullTrick(), 900);
+      return;
+    }
+
+    const actorIdx = ['discard', 'pick_musik2', 'raise_or_play'].includes(G.phase) ? G.declarer : G.turnSeat;
+    const actor = G.players[actorIdx];
+    if (actor && actor.isBot) {
+      botTimer = setTimeout(() => executeBotStep(actorIdx), 550);
+    }
+  }
+
+  function evaluateBotMaxBid(seat) {
+    const h = G.hands[seat];
+    let est = 18;
     for (const c of h) {
       if (c.r === 'A') est += 11;
       else if (c.r === '10') est += 8;
       else if (c.r === 'K') est += 3;
     }
-    est += 18; // wartość oczekiwana z musiku
     let bestMeld = 0;
-    for (const s of SUITS) {
-      if (hasSuitMarriage(h, s)) bestMeld = Math.max(bestMeld, MELD_VALUES[s]);
-    }
+    for (const s of SUITS) if (hasSuitMarriage(h, s)) bestMeld = Math.max(bestMeld, MELD_VALUES[s]);
     est += bestMeld;
     let maxBid = Math.floor(est / 10) * 10;
     if (!hasAnyMarriage(h)) maxBid = Math.min(120, maxBid);
     return Math.min(240, Math.max(100, maxBid));
   }
 
-  function maxAllowedBidFor(pid) {
-    return hasAnyMarriage(M.hands[pid]) ? 300 : 120;
-  }
-
-  function makeBid(pid, amount) {
-    if (M.phase !== 'bidding' || M.turnSeat !== pid) return;
-    if (amount === 'pass') {
-      M.passed[pid] = true;
-      setStatus(`${players[pid].name}: Pas.`);
-    } else {
-      const nextVal = M.currentBid + 10;
-      if (amount < nextVal || amount > maxAllowedBidFor(pid)) return;
-      M.currentBid = amount;
-      M.highBidder = pid;
-      setStatus(`${players[pid].name} licytuje ${amount}!`);
-    }
-
-    const stillIn = M.active.filter(id => !M.passed[id]);
-    if (stillIn.length <= 1) {
-      finishBidding(M.highBidder);
-      return;
-    }
-
-    // Następny aktywny niepasujący gracz
-    let idx = M.active.indexOf(pid);
-    for (let step = 1; step <= M.active.length; step++) {
-      const cand = M.active[(idx + step) % M.active.length];
-      if (!M.passed[cand] && cand !== M.highBidder) {
-        M.turnSeat = cand;
-        render();
-        scheduleBotIfNeeded();
-        return;
-      }
-    }
-    finishBidding(M.highBidder);
-  }
-
-  function finishBidding(winnerId) {
-    M.declarer = winnerId;
-    M.contract = M.currentBid;
-    M.turnSeat = winnerId;
-
-    if (numPlayers === 2) {
-      M.phase = 'pick_musik2';
-      setStatus(`${players[winnerId].name} wygrywa licytację (${M.contract}) i wybiera jeden z dwóch musików.`);
-      render();
-      scheduleBotIfNeeded();
-      return;
-    }
-
-    // 3 lub 4 graczy: musik jest odkrywany dla wszystkich
-    M.musikRevealed = true;
-    if (M.dziadek !== null) {
-      // Tradycyjna premia dziadka: punkty za Asy w musiku + ewentualny pełny meldunek w samym musiku
-      let dzPts = M.musik.filter(c => c.r === 'A').length * 11;
-      for (const s of SUITS) {
-        if (hasSuitMarriage(M.musik, s)) dzPts += MELD_VALUES[s];
-      }
-      dzPts = roundToTen(dzPts);
-      if (dzPts > 0 && players[M.dziadek].score < 900) {
-        players[M.dziadek].score = Math.min(900, players[M.dziadek].score + dzPts);
-        M.dziadekBonus = dzPts;
-      }
-    }
-
-    M.hands[winnerId].push(...M.musik);
-    sortHand(M.hands[winnerId]);
-    M.giveTargets = M.active.filter(id => id !== winnerId);
-    M.phase = 'discard';
-    setStatus(`${players[winnerId].name} zabiera odkryty musik (${M.musik.map(c => c.r + c.s).join(', ')}) i oddaje po 1 karcie rywalom.`);
-    render();
-    scheduleBotIfNeeded();
-  }
-
-  function chooseMusikPile(pileNo) {
-    if (M.phase !== 'pick_musik2') return;
-    const chosen = pileNo === 1 ? M.musik : M.musik2;
-    M.chosenMusik = chosen;
-    M.hands[M.declarer].push(...chosen);
-    sortHand(M.hands[M.declarer]);
-    M.giveTargets = ['trash', 'trash'];
-    M.phase = 'discard';
-    setStatus(`${players[M.declarer].name} zabiera musik #${pileNo} i odrzuca 2 niepotrzebne karty.`);
-    render();
-    scheduleBotIfNeeded();
-  }
-
-  function giveCardFromHand(cardId) {
-    if (M.phase !== 'discard' || !M.giveTargets.length) return;
-    const hand = M.hands[M.declarer];
-    const idx = hand.findIndex(c => c.id === cardId);
-    if (idx === -1) return;
-
-    const [card] = hand.splice(idx, 1);
-    const target = M.giveTargets.shift();
-    if (target !== 'trash') {
-      M.hands[target].push(card);
-      sortHand(M.hands[target]);
-    }
-
-    if (M.giveTargets.length === 0) {
-      M.phase = 'raise_or_play';
-      setStatus(`${players[M.declarer].name} decyduje o ostatecznej wysokości kontraktu (obecnie ${M.contract}).`);
-    }
-    render();
-    scheduleBotIfNeeded();
-  }
-
-  function confirmContractOrBomb(action, newVal) {
-    if (M.phase !== 'raise_or_play') return;
-    const dec = M.declarer;
-
-    if (action === 'bomb') {
-      if (players[dec].bombUsed) return;
-      players[dec].bombUsed = true;
-      const defenders = M.active.filter(id => id !== dec);
-      for (const d of defenders) {
-        if (players[d].score < 900) {
-          players[d].score = Math.min(900, players[d].score + 60);
-        }
-      }
-      M.phase = 'round_end';
-      M.summaryHtml = `💣 <strong>${players[dec].name} rzuca Bombę!</strong> Rozdanie anulowane bez punktów ujemnych, obrońcy spoza beczki otrzymują po +60 pkt.`;
-      setStatus('Rzucono Bombę! Koniec rozdania.');
-      render();
-      return;
-    }
-
-    if (action === 'raise' && newVal > M.contract) {
-      if (newVal > 120 && !hasAnyMarriage(M.hands[dec])) return;
-      M.contract = newVal;
-    }
-
-    M.phase = 'trick';
-    M.turnSeat = dec;
-    setStatus(`Gramy kontrakt ${M.contract} (${players[dec].name}). Pierwsze wyjście!`);
-    render();
-    scheduleBotIfNeeded();
-  }
-
-  // WYZNACZANIE DOZWOLONYCH KART ZGODNIE Z OBOWIĄZKIEM DOKŁADANIA I PRZEBIJANIA W TYSIĄCU
-  function getLegalCards(pid) {
-    const hand = M.hands[pid];
-    if (!M.trick.length) return hand; // wychodzący może zagrać dowolną kartę
-
-    const leadSuit = M.leadSuit;
-    const currentWin = currentTrickWinner();
-    const sameSuit = hand.filter(c => c.s === leadSuit);
-
-    if (sameSuit.length > 0) {
-      // Jeśli aktualnie wygrywa karta w kolorze wyjścia (a nie przebita już atutem), trzeba przebić wyższą w tym kolorze
-      if (currentWin.card.s === leadSuit) {
-        const higher = sameSuit.filter(c => c.pow > currentWin.card.pow);
-        if (higher.length > 0) return higher;
-      }
-      return sameSuit;
-    }
-
-    // Brak koloru wyjścia — sprawdzamy obowiązek bicia atutem (jeśli atut istnieje)
-    if (M.trump) {
-      const trumps = hand.filter(c => c.s === M.trump);
-      if (trumps.length > 0) {
-        if (currentWin.card.s === M.trump) {
-          const higherTrumps = trumps.filter(c => c.pow > currentWin.card.pow);
-          if (higherTrumps.length > 0) return higherTrumps;
-          // W Tysiącu przy braku koloru trzeba dołożyć atut nawet mniejszy, jeśli się go ma
-          return trumps;
-        }
-        return trumps;
-      }
-    }
-
-    return hand;
-  }
-
-  function currentTrickWinner() {
-    let best = M.trick[0];
-    for (let i = 1; i < M.trick.length; i++) {
-      const cur = M.trick[i];
-      if (cur.card.s === best.card.s && cur.card.pow > best.card.pow) {
-        best = cur;
-      } else if (M.trump && cur.card.s === M.trump && best.card.s !== M.trump) {
-        best = cur;
-      }
-    }
-    return best;
-  }
-
-  function playCard(pid, cardId) {
-    if (M.phase !== 'trick' || M.turnSeat !== pid) return;
-    if (M.trick.length >= M.active.length) return;
-
-    const legal = getLegalCards(pid);
-    if (!legal.some(c => c.id === cardId)) return;
-
-    const hand = M.hands[pid];
-    const idx = hand.findIndex(c => c.id === cardId);
-    const [card] = hand.splice(idx, 1);
-
-    // Sprawdzenie meldunku: wychodzący do lewy zagrywa K lub Q, mając drugą figurę z tej pary w ręce
-    let meldMsg = '';
-    if (M.trick.length === 0 && (card.r === 'K' || card.r === 'Q')) {
-      const mateRank = card.r === 'K' ? 'Q' : 'K';
-      if (hand.some(c => c.s === card.s && c.r === mateRank) && !M.meldedSuits.includes(card.s)) {
-        const val = MELD_VALUES[card.s];
-        M.trump = card.s;
-        M.meldedSuits.push(card.s);
-        M.meldPts[pid] += val;
-        meldMsg = ` 👑 MELDUNEK ${card.s} (+${val} pkt, nowy atut)!`;
-      }
-    }
-
-    if (M.trick.length === 0) M.leadSuit = card.s;
-    M.trick.push({ pid, card });
-    setStatus(`${players[pid].name} zagrywa ${card.r}${card.s}.${meldMsg}`);
-
-    if (M.trick.length < M.active.length) {
-      const curPos = M.active.indexOf(pid);
-      M.turnSeat = M.active[(curPos + 1) % M.active.length];
-      render();
-      scheduleBotIfNeeded();
-    } else {
-      // Rozstrzygnięcie lewy z krótką pauzą, by gracz widział karty na stole
-      render();
-      botTimer = setTimeout(resolveTrick, 850);
-    }
-  }
-
-  function resolveTrick() {
-    const win = currentTrickWinner();
-    const pts = M.trick.reduce((s, t) => s + t.card.pts, 0);
-    M.roundPts[win.pid] += pts;
-    M.tricksWon[win.pid] += 1;
-
-    M.trick = [];
-    M.leadSuit = null;
-    M.turnSeat = win.pid;
-
-    const cardsLeft = M.hands[win.pid].length;
-    if (cardsLeft === 0) {
-      scoreFinishedRound();
-      return;
-    }
-
-    setStatus(`${players[win.pid].name} bierze lewę (+${pts} pkt) i wychodzi.`);
-    render();
-    scheduleBotIfNeeded();
-  }
-
-  // ROZLICZENIE ROZDANIA (KONTRAKT, MELDUNKI BEZ LEWY = 0, ZAOKRĄGLENIE I BECZKA 900)
-  function scoreFinishedRound() {
-    const dec = M.declarer;
-    const lines = [];
-
-    for (const pid of M.active) {
-      // W Tysiącu meldunek liczy się tylko wtedy, gdy gracz wziął w rozdaniu chociaż jedną lewę
-      const validMeld = M.tricksWon[pid] > 0 ? M.meldPts[pid] : 0;
-      const rawTotal = M.roundPts[pid] + validMeld;
-
-      if (pid === dec) {
-        if (rawTotal >= M.contract) {
-          players[pid].score += M.contract;
-          lines.push(`✓ <strong>${players[pid].name}</strong> ugrał kontrakt <strong>${M.contract}</strong> (zebrał ${rawTotal} pkt) → <strong>+${M.contract} pkt</strong>.`);
-        } else {
-          players[pid].score -= M.contract;
-          lines.push(`✗ <strong>${players[pid].name}</strong> wpadł na kontrakcie <strong>${M.contract}</strong> (zebrał tylko ${rawTotal} pkt) → <strong>-${M.contract} pkt</strong>.`);
-        }
+  async function executeBotStep(seat) {
+    if (!G) return;
+    if (G.phase === 'bidding') {
+      const nextVal = G.currentBid + 10;
+      if (nextVal <= evaluateBotMaxBid(seat) && nextVal <= maxAllowedBidFor(seat)) {
+        await actionBid(seat, nextVal);
       } else {
-        const rounded = roundToTen(rawTotal);
-        if (players[pid].score >= 900) {
-          lines.push(`🛢️ <strong>${players[pid].name}</strong> jest na beczce (${players[pid].score} pkt) — +0 pkt z obrony (zebrał ${rawTotal}).`);
-        } else {
-          const before = players[pid].score;
-          players[pid].score = Math.min(900, players[pid].score + rounded);
-          const gained = players[pid].score - before;
-          lines.push(`• <strong>${players[pid].name}</strong>: ${rawTotal} pkt → dopisano <strong>+${gained} pkt</strong>.`);
-        }
-      }
-    }
-
-    if (M.dziadek !== null && M.dziadekBonus > 0) {
-      lines.push(`🪑 Dziadek (${players[M.dziadek].name}) otrzymał z musiku +${M.dziadekBonus} pkt.`);
-    }
-
-    // Sprawdzenie zwycięzcy meczu (>= 1000 pkt; wygrać może rozgrywający przekraczający 1000)
-    const winner = players.find(p => p.score >= 1000);
-    if (winner) {
-      M.phase = 'match_end';
-      M.summaryHtml = `<div style="font-size:1.05rem;color:var(--gold);margin-bottom:6px;">🏆 Koniec meczu! Wygrywa ${winner.name} (${winner.score} pkt)!</div>` + lines.join('<br>');
-      setStatus(`Mecz zakończony! Zwycięzca: ${winner.name}.`);
-      syncHubScore(winner.id === 0);
-    } else {
-      M.phase = 'round_end';
-      M.summaryHtml = lines.join('<br>');
-      setStatus('Rozdanie podliczone. Kliknij „Następne rozdanie”.');
-    }
-    render();
-  }
-
-  function nextRound() {
-    dealerIdx = (dealerIdx + 1) % numPlayers;
-    roundNo++;
-    startRound();
-  }
-
-  function syncHubScore(humanWon) {
-    if (window.parent && typeof window.parent.saveGameScore === 'function') {
-      const myScore = players[0].score;
-      window.parent.saveGameScore('tysiac', `${numPlayers}p`, humanWon ? 'win' : 'finish', Math.max(0, myScore), {
-        rounds: roundNo,
-        players: numPlayers
-      });
-    }
-  }
-
-  // SZTUCZNA INTELIGENCJA BOTÓW
-  function scheduleBotIfNeeded() {
-    if (botTimer) clearTimeout(botTimer);
-    if (!M || ['round_end', 'match_end'].includes(M.phase)) return;
-    if (M.trick.length >= M.active.length) return;
-
-    const actor = M.turnSeat;
-    if (actor === null || players[actor].isHuman) return;
-
-    botTimer = setTimeout(() => runBotTurn(actor), 520);
-  }
-
-  function runBotTurn(pid) {
-    if (M.phase === 'bidding') {
-      const maxBid = evaluateBotMaxBid(pid);
-      const nextVal = M.currentBid + 10;
-      if (nextVal <= maxBid && nextVal <= maxAllowedBidFor(pid)) {
-        makeBid(pid, nextVal);
-      } else {
-        makeBid(pid, 'pass');
+        await actionBid(seat, 'pass');
       }
       return;
     }
-
-    if (M.phase === 'pick_musik2') {
-      chooseMusikPile(Math.random() < 0.5 ? 1 : 2);
+    if (G.phase === 'pick_musik2') {
+      await actionChooseMusik2(seat, Math.random() < 0.5 ? 1 : 2);
       return;
     }
-
-    if (M.phase === 'discard') {
-      // Bot oddaje najsłabsze karty, które nie rozbijają meldunku i nie są Asem
-      const hand = M.hands[pid];
+    if (G.phase === 'discard') {
+      const hand = G.hands[seat];
       const scored = hand.map(c => {
-        let keepVal = c.pts * 2 + c.pow;
-        if ((c.r === 'K' || c.r === 'Q') && hasSuitMarriage(hand, c.s)) keepVal += 60;
-        return { card: c, keepVal };
-      }).sort((a, b) => a.keepVal - b.keepVal);
-      giveCardFromHand(scored[0].card.id);
+        let keep = c.pts * 2 + c.pow;
+        if ((c.r === 'K' || c.r === 'Q') && hasSuitMarriage(hand, c.s)) keep += 60;
+        return { c, keep };
+      }).sort((a, b) => a.keep - b.keep);
+      await actionGiveCard(seat, scored[0].c.id);
       return;
     }
-
-    if (M.phase === 'raise_or_play') {
-      const est = evaluateBotMaxBid(pid) - 12;
-      if (est < M.contract - 30 && !players[pid].bombUsed && M.contract >= 130) {
-        confirmContractOrBomb('bomb');
-      } else if (est >= M.contract + 10 && (M.contract + 10 <= 120 || hasAnyMarriage(M.hands[pid]))) {
-        confirmContractOrBomb('raise', Math.min(maxAllowedBidFor(pid), M.contract + 10));
+    if (G.phase === 'raise_or_play') {
+      const est = evaluateBotMaxBid(seat) - 12;
+      if (est < G.contract - 30 && !G.players[seat].bombUsed && G.contract >= 130) {
+        await actionConfirmContract(seat, 'bomb');
+      } else if (est >= G.contract + 10 && (G.contract + 10 <= 120 || hasAnyMarriage(G.hands[seat]))) {
+        await actionConfirmContract(seat, 'raise', Math.min(maxAllowedBidFor(seat), G.contract + 10));
       } else {
-        confirmContractOrBomb('play');
+        await actionConfirmContract(seat, 'play');
       }
       return;
     }
-
-    if (M.phase === 'trick') {
-      const legal = getLegalCards(pid);
-      if (M.trick.length === 0) {
-        // Jeśli bot ma niezgłoszony meldunek i choć jednego Asa lub bezpieczne wyjście, melduje najwyższy kolor
-        const meldCard = legal.find(c =>
-          (c.r === 'K' || c.r === 'Q') &&
-          hasSuitMarriage(M.hands[pid], c.s) &&
-          !M.meldedSuits.includes(c.s)
-        );
-        if (meldCard) { playCard(pid, meldCard.id); return; }
-        // W przeciwnym razie wychodzi z Asa albo najniższej blotki
+    if (G.phase === 'trick') {
+      const legal = getLegalCards(seat);
+      if (!G.trick.length) {
+        const meldCard = legal.find(c => (c.r === 'K' || c.r === 'Q') && hasSuitMarriage(G.hands[seat], c.s) && !G.meldedSuits.includes(c.s));
+        if (meldCard) { await actionPlayCard(seat, meldCard.id); return; }
         const ace = legal.find(c => c.r === 'A');
-        if (ace) { playCard(pid, ace.id); return; }
-        const lowest = [...legal].sort((a, b) => a.pow - b.pow)[0];
-        playCard(pid, lowest.id);
-      } else {
-        // Dokładając: zrzuć najmniejszą z legalnych (jeśli legalne wymuszają bicie, zagra najniższą bijącą)
-        const sorted = [...legal].sort((a, b) => a.pow - b.pow);
-        playCard(pid, sorted[0].id);
+        if (ace) { await actionPlayCard(seat, ace.id); return; }
       }
+      const sorted = [...legal].sort((a, b) => a.pow - b.pow);
+      await actionPlayCard(seat, sorted[0].id);
     }
   }
 
-  // RENDEROWANIE INTERFEJSU
-  function setStatus(txt) {
-    document.getElementById('status-msg').innerHTML = txt;
-  }
-
+  // --- RENDEROWANIE STOŁU (Z PERSPEKTYWY mySeat) ---
   function renderCardEl(c, extraCls = '', onclickAttr = '') {
     const red = isRed(c.s) ? 'red' : '';
     return `
@@ -905,222 +1129,214 @@
         </div>
         <div class="c-mid">${c.s}</div>
         <div style="display:flex;justify-content:space-between;align-items:flex-end;line-height:1;">
-          <span class="c-pts">${c.pts}p</span>
-          <span>${c.r}</span>
+          <span class="c-pts">${c.pts}p</span><span>${c.r}</span>
         </div>
       </div>`;
   }
 
   function render() {
-    if (!M) return;
-    document.getElementById('round-info').textContent =
-      `Rozdanie #${roundNo} • Rozdaje: ${players[dealerIdx].name}${M.dziadek !== null ? ' (Dziadek)' : ''}`;
+    if (!G) return;
+    document.getElementById('status-msg').textContent = G.statusText || '';
 
-    // Tablica wyników
-    document.getElementById('zone-scores').innerHTML = players.map(p => {
-      const isTurn = M.turnSeat === p.id && !['round_end', 'match_end'].includes(M.phase);
-      const isDec = M.declarer === p.id;
-      const isDziadek = M.dziadek === p.id;
+    const activeActor = ['discard', 'pick_musik2', 'raise_or_play'].includes(G.phase) ? G.declarer : G.turnSeat;
+
+    document.getElementById('zone-scores').innerHTML = G.players.map(p => {
+      const isTurn = activeActor === p.seat && !['round_end', 'match_end'].includes(G.phase);
+      const isDec = G.declarer === p.seat;
+      const isDz = G.dziadek === p.seat;
       const barrel = p.score >= 900 && p.score < 1000;
-      const curRound = (M.roundPts[p.id] || 0) + (M.meldPts[p.id] || 0);
+      const curPts = (G.roundPts[p.seat] || 0) + (G.meldPts[p.seat] || 0);
+      const meTag = p.seat === mySeat ? ' (Ty)' : '';
       return `
         <div class="p-card ${isTurn ? 'turn' : ''} ${isDec ? 'declarer' : ''}">
           <div>
             <div class="p-name">
-              <span>${p.isHuman ? '🧑' : '🤖'} ${p.name}</span>
-              ${isDec ? `<span class="badge kontrakt">${M.contract}</span>` : ''}
+              <span>${p.isBot ? '🤖' : '🧑'} ${esc(p.name)}${meTag}</span>
+              ${isDec ? `<span class="badge kontrakt">${G.contract}</span>` : ''}
               ${barrel ? `<span class="badge barrel">Beczka 900+</span>` : ''}
-              ${isDziadek ? `<span class="badge">Dziadek</span>` : ''}
+              ${isDz ? `<span class="badge">Dziadek</span>` : ''}
             </div>
-            <div class="p-meta">W rozdaniu: ${curRound} pkt ${p.bombUsed ? '• 💣 użyta' : ''}</div>
+            <div class="p-meta">W rozdaniu: ${curPts} pkt ${p.bombUsed ? '• 💣 użyta' : ''}</div>
           </div>
           <div class="p-pts">${p.score}</div>
         </div>`;
     }).join('');
 
-    // Informacja o kontrakcie i atucie
-    document.getElementById('lbl-contract').textContent = M.declarer !== null
-      ? `${M.contract} (${players[M.declarer].name})`
-      : `${M.currentBid} (${players[M.highBidder].name})`;
-    document.getElementById('lbl-trump').textContent = M.trump
-      ? `Atut: ${M.trump} ${SUIT_NAMES[M.trump]}`
+    document.getElementById('lbl-contract').textContent = G.declarer !== null
+      ? `${G.contract} (${G.players[G.declarer].name})`
+      : `${G.currentBid} (${G.players[G.highBidder].name})`;
+    document.getElementById('lbl-trump').textContent = G.trump
+      ? `Atut: ${G.trump} ${SUIT_NAMES[G.trump]}`
       : 'Atut (meldunek): brak';
 
-    if (numPlayers === 2) {
-      document.getElementById('lbl-musik').textContent = M.chosenMusik ? 'Musik pobrany' : '2 pakiety po 2 karty';
+    if (G.numPlayers === 2) {
+      document.getElementById('lbl-musik').textContent = G.chosenMusik ? 'Musik pobrany' : '2 musiki po 2 karty';
     } else {
-      document.getElementById('lbl-musik').textContent = M.musikRevealed
-        ? M.musik.map(c => `${c.r}${c.s}`).join(' ')
+      document.getElementById('lbl-musik').textContent = G.musikRevealed
+        ? G.musik.map(c => `${c.r}${c.s}`).join(' ')
         : '3 zakryte karty';
     }
     document.getElementById('lbl-trick-pts').textContent =
-      `Twoje lewy + meldunki: ${M.roundPts[0] + M.meldPts[0]} pkt (lewy: ${M.tricksWon[0]})`;
+      `Twoje lewy + meldunki: ${(G.roundPts[mySeat] || 0) + (G.meldPts[mySeat] || 0)} pkt (lewy: ${G.tricksWon[mySeat] || 0})`;
 
-    // Miejsca botów
-    const bots = players.filter(p => !p.isHuman);
-    document.getElementById('bots-row').innerHTML = bots.map(b => {
-      const cnt = M.hands[b.id] ? M.hands[b.id].length : 0;
-      const active = M.turnSeat === b.id && !['round_end', 'match_end'].includes(M.phase);
-      const backs = M.dziadek === b.id
-        ? `<span class="sub">Pauzuje jako Dziadek</span>`
+    // Przeciwnicy (wszyscy poza mySeat — bez podglądu ich kart!)
+    const opps = G.players.filter(p => p.seat !== mySeat);
+    document.getElementById('opps-row').innerHTML = opps.map(o => {
+      const cnt = (G.hands[o.seat] || []).length;
+      const act = activeActor === o.seat && !['round_end', 'match_end'].includes(G.phase);
+      const backs = G.dziadek === o.seat
+        ? `<span class="sub">Dziadek</span>`
         : Array.from({ length: cnt }, () => `<div class="mini-card"></div>`).join('');
       return `
-        <div class="bot-seat ${active ? 'active' : ''}">
-          <div style="font-weight:700;font-size:0.84rem;">🤖 ${b.name}</div>
-          <div class="sub">${M.passed[b.id] && M.phase === 'bidding' ? 'Pas' : `Kart: ${cnt}`}</div>
+        <div class="opp-seat ${act ? 'active' : ''}">
+          <div style="font-weight:700;font-size:0.84rem;">${o.isBot ? '🤖' : '🧑'} ${esc(o.name)}</div>
+          <div class="sub">${G.passed[o.seat] && G.phase === 'bidding' ? 'Pas' : `Kart: ${cnt}`}</div>
           <div class="mini-backs">${backs}</div>
         </div>`;
     }).join('');
 
     renderArena();
-    renderPlayerHand();
+    renderMyHand();
     applyTutHighlight();
   }
 
   function renderArena() {
     const arena = document.getElementById('zone-arena');
 
-    if (M.phase === 'bidding') {
-      const humanTurn = M.turnSeat === 0;
-      const nextVal = M.currentBid + 10;
-      const maxHuman = maxAllowedBidFor(0);
-      const canBid = humanTurn && nextVal <= maxHuman;
-      const blockNote = (!hasAnyMarriage(M.hands[0]) && nextVal > 120)
-        ? `<div class="sub" style="color:var(--warn);">Blokada powyżej 120 pkt — nie masz na ręce pary K+Q (meldunku).</div>`
+    if (G.phase === 'bidding') {
+      const myTurn = G.turnSeat === mySeat;
+      const nextVal = G.currentBid + 10;
+      const maxM = maxAllowedBidFor(mySeat);
+      const canBid = myTurn && nextVal <= maxM;
+      const blockNote = (myTurn && !hasAnyMarriage(G.hands[mySeat]) && nextVal > 120)
+        ? `<div class="sub" style="color:var(--warn);">Blokada powyżej 120 — brak pary K+Q (meldunku) na Twojej ręce.</div>`
         : '';
 
       arena.innerHTML = `
-        <div style="font-size:1rem;font-weight:700;">🔨 Licytacja — najwyższa stawka: <span style="color:var(--gold);">${M.currentBid}</span> (${players[M.highBidder].name})</div>
+        <div style="font-size:1rem;font-weight:700;">🔨 Licytacja — stawka: <span style="color:var(--gold);">${G.currentBid}</span> (${esc(G.players[G.highBidder].name)})</div>
         ${blockNote}
-        ${humanTurn ? `
+        ${myTurn ? `
           <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
-            <button class="btn ok" ${canBid ? '' : 'disabled'} onclick="makeBid(0, ${nextVal})">Licytuj ${nextVal} (+)</button>
-            ${nextVal + 10 <= maxHuman ? `<button class="btn" onclick="makeBid(0, ${nextVal + 10})">Licytuj ${nextVal + 10}</button>` : ''}
-            <button class="btn warn" onclick="makeBid(0, 'pass')">Pasuj (P)</button>
+            <button class="btn ok" ${canBid ? '' : 'disabled'} onclick="actionBid(${mySeat}, ${nextVal})">Licytuj ${nextVal} (+)</button>
+            ${nextVal + 10 <= maxM ? `<button class="btn" onclick="actionBid(${mySeat}, ${nextVal + 10})">Licytuj ${nextVal + 10}</button>` : ''}
+            <button class="btn warn" onclick="actionBid(${mySeat}, 'pass')">Pasuj (P)</button>
           </div>
-        ` : `<div class="sub">Czekaj na decyzję gracza: <strong>${players[M.turnSeat].name}</strong>...</div>`}
+        ` : `<div class="sub">Teraz licytuje: <strong>${esc(G.players[G.turnSeat].name)}</strong>...</div>`}
       `;
       return;
     }
 
-    if (M.phase === 'pick_musik2') {
-      if (M.declarer === 0) {
-        arena.innerHTML = `
-          <div style="font-weight:700;">Wybierz jeden z dwóch zakrytych musików (po 2 karty):</div>
-          <div style="display:flex;gap:14px;margin-top:6px;">
-            <button class="btn gold" onclick="chooseMusikPile(1)">📦 Musik #1 (2 karty)</button>
-            <button class="btn gold" onclick="chooseMusikPile(2)">📦 Musik #2 (2 karty)</button>
-          </div>
-        `;
-      } else {
-        arena.innerHTML = `<div class="sub">${players[M.declarer].name} wybiera musik...</div>`;
-      }
+    if (G.phase === 'pick_musik2') {
+      arena.innerHTML = G.declarer === mySeat
+        ? `<div style="font-weight:700;">Wybierz jeden z dwóch zakrytych musików (po 2 karty):</div>
+           <div style="display:flex;gap:12px;margin-top:6px;">
+             <button class="btn gold" onclick="actionChooseMusik2(${mySeat}, 1)">📦 Musik #1</button>
+             <button class="btn gold" onclick="actionChooseMusik2(${mySeat}, 2)">📦 Musik #2</button>
+           </div>`
+        : `<div class="sub"><strong>${esc(G.players[G.declarer].name)}</strong> wybiera jeden z dwóch musików...</div>`;
       return;
     }
 
-    if (M.phase === 'discard') {
-      const targetId = M.giveTargets[0];
-      const targetLabel = targetId === 'trash'
-        ? `odrzucenia na bok (pozostało: ${M.giveTargets.length})`
-        : `oddania graczowi: <strong>${players[targetId].name}</strong>`;
-
-      const musikPreview = M.musikRevealed
-        ? `<div style="display:flex;gap:8px;align-items:center;"><span class="sub">Odkryty musik:</span>${M.musik.map(c => renderCardEl(c)).join('')}</div>`
+    if (G.phase === 'discard') {
+      const tgt = G.giveTargets[0];
+      const tgtTxt = tgt === 'trash'
+        ? `odrzucenia na bok (pozostało: ${G.giveTargets.length})`
+        : `oddania graczowi: <strong>${esc(G.players[tgt].name)}</strong>`;
+      const rev = G.musikRevealed
+        ? `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;"><span class="sub">Odkryty musik:</span>${G.musik.map(c => renderCardEl(c)).join('')}</div>`
         : '';
 
       arena.innerHTML = `
-        ${musikPreview}
+        ${rev}
         <div style="margin-top:6px;font-size:0.92rem;">
-          ${M.declarer === 0
-            ? `Kliknij kartę ze swojej ręki poniżej do ${targetLabel}.`
-            : `${players[M.declarer].name} rozdaje karty po musiku...`}
+          ${G.declarer === mySeat
+            ? `Kliknij kartę ze swojej ręki do ${tgtTxt}.`
+            : `<strong>${esc(G.players[G.declarer].name)}</strong> wydaje karty po musiku...`}
         </div>
       `;
       return;
     }
 
-    if (M.phase === 'raise_or_play') {
-      if (M.declarer !== 0) {
-        arena.innerHTML = `<div class="sub">${players[M.declarer].name} ustala kontrakt...</div>`;
+    if (G.phase === 'raise_or_play') {
+      if (G.declarer !== mySeat) {
+        arena.innerHTML = `<div class="sub"><strong>${esc(G.players[G.declarer].name)}</strong> zatwierdza wysokość kontraktu...</div>`;
         return;
       }
-      const maxH = maxAllowedBidFor(0);
-      const opts = [];
-      for (let v = M.contract + 10; v <= Math.min(maxH, M.contract + 60); v += 10) {
-        opts.push(`<button class="btn gold" onclick="confirmContractOrBomb('raise', ${v})">Podnieś na ${v}</button>`);
+      const maxM = maxAllowedBidFor(mySeat);
+      const btns = [];
+      for (let v = G.contract + 10; v <= Math.min(maxM, G.contract + 60); v += 10) {
+        btns.push(`<button class="btn gold" onclick="actionConfirmContract(${mySeat}, 'raise', ${v})">Podnieś na ${v}</button>`);
       }
       arena.innerHTML = `
-        <div style="font-weight:700;">Twój kontrakt: <span style="color:var(--gold);">${M.contract}</span>. Chcesz grać, podnieść stawkę czy rzucić Bombę?</div>
+        <div style="font-weight:700;">Twój kontrakt: <span style="color:var(--gold);">${G.contract}</span></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px;">
-          <button class="btn ok" onclick="confirmContractOrBomb('play')">▶ Graj ${M.contract}</button>
-          ${opts.join('')}
-          <button class="btn warn" ${players[0].bombUsed ? 'disabled' : ''} onclick="confirmContractOrBomb('bomb')">
-            ${players[0].bombUsed ? '💣 Bomba już użyta' : '💣 Rzuć Bombę (rywale +60)'}
+          <button class="btn ok" onclick="actionConfirmContract(${mySeat}, 'play')">▶ Graj ${G.contract}</button>
+          ${btns.join('')}
+          <button class="btn warn" ${G.players[mySeat].bombUsed ? 'disabled' : ''} onclick="actionConfirmContract(${mySeat}, 'bomb')">
+            ${G.players[mySeat].bombUsed ? '💣 Bomba użyta' : '💣 Rzuć Bombę (rywale +60)'}
           </button>
         </div>
       `;
       return;
     }
 
-    if (M.phase === 'trick') {
-      if (!M.trick.length) {
-        arena.innerHTML = `<div class="sub">Stół pusty — wychodzi <strong>${players[M.turnSeat].name}</strong>.</div>`;
+    if (G.phase === 'trick') {
+      if (!G.trick.length) {
+        arena.innerHTML = `<div class="sub">Stół pusty — wychodzi <strong>${esc(G.players[G.turnSeat].name)}</strong>.</div>`;
         return;
       }
-      const cardsHtml = M.trick.map(t => `
+      arena.innerHTML = `<div class="trick-slots">${G.trick.map(t => `
         <div class="trick-item">
-          <div class="trick-who">${players[t.pid].name}</div>
+          <div class="trick-who">${esc(G.players[t.seat].name)}</div>
           ${renderCardEl(t.card)}
-        </div>
-      `).join('');
-      arena.innerHTML = `<div class="trick-slots">${cardsHtml}</div>`;
+        </div>`).join('')}</div>`;
       return;
     }
 
-    if (M.phase === 'round_end' || M.phase === 'match_end') {
+    if (G.phase === 'round_end' || G.phase === 'match_end') {
+      const canAdvance = (matchMode === 'bot' || isHost);
       arena.innerHTML = `
-        <div style="max-width:600px;line-height:1.6;font-size:0.87rem;text-align:left;">${M.summaryHtml}</div>
+        <div style="max-width:600px;line-height:1.6;font-size:0.87rem;text-align:left;">${G.summaryHtml}</div>
         <div style="margin-top:8px;">
-          ${M.phase === 'match_end'
-            ? `<button class="btn ok" onclick="startMatch(numPlayers)">🏆 Nowy mecz</button>`
-            : `<button class="btn ok" onclick="nextRound()">Następne rozdanie →</button>`}
+          ${canAdvance
+            ? `<button class="btn ok" onclick="actionNextRound()">${G.phase === 'match_end' ? '🏆 Rewanż (Nowy mecz)' : 'Następne rozdanie →'}</button>`
+            : `<span class="sub">Oczekiwanie na Hosta, aby rozpocząć kolejne rozdanie...</span>`}
         </div>
       `;
     }
   }
 
-  function renderPlayerHand() {
+  function renderMyHand() {
     const box = document.getElementById('player-cards');
-    const hand = M.hands[0] || [];
+    const hand = G.hands[mySeat] || [];
+    document.getElementById('my-seat-label').textContent = `Twoja ręka (${G.players[mySeat].name})`;
 
-    if (M.dziadek === 0) {
-      document.getElementById('meld-hint').textContent = 'W tym rozdaniu jesteś Dziadkiem (pauzujesz i zbierasz premię z musiku).';
-      box.innerHTML = `<div class="sub" style="align-self:center;">Odpoczywasz w tym rozdaniu jako Dziadek.</div>`;
+    if (G.dziadek === mySeat) {
+      document.getElementById('meld-hint').textContent = 'W tym rozdaniu pauzujesz jako Dziadek.';
+      box.innerHTML = `<div class="sub" style="align-self:center;">Odpoczywasz jako Dziadek i zbierasz premię z musiku.</div>`;
       return;
     }
 
     const melds = SUITS.filter(s => hasSuitMarriage(hand, s)).map(s => `${s}${MELD_VALUES[s]}`);
-    document.getElementById('meld-hint').textContent = melds.length
-      ? `Meldunki na ręce: ${melds.join(', ')}`
-      : 'Brak pary K+Q na ręce';
+    document.getElementById('meld-hint').textContent = melds.length ? `Meldunki na ręce: ${melds.join(', ')}` : 'Brak pary K+Q na ręce';
 
-    const canDiscard = M.phase === 'discard' && M.declarer === 0;
-    const canPlay = M.phase === 'trick' && M.turnSeat === 0 && M.trick.length < M.active.length;
-    const legalIds = canPlay ? new Set(getLegalCards(0).map(c => c.id)) : new Set();
+    const canDiscard = G.phase === 'discard' && G.declarer === mySeat;
+    const canPlay = G.phase === 'trick' && G.turnSeat === mySeat && G.trick.length < G.active.length;
+    const legalIds = canPlay ? new Set(getLegalCards(mySeat).map(c => c.id)) : new Set();
 
     box.innerHTML = hand.map(c => {
       let cls = '';
       let attr = '';
-      const isMeldPiece = (c.r === 'K' || c.r === 'Q') && hasSuitMarriage(hand, c.s) && !M.meldedSuits.includes(c.s);
-      if (isMeldPiece && (!M.trick.length || M.phase !== 'trick')) cls += ' meld-ready';
-
+      if ((c.r === 'K' || c.r === 'Q') && hasSuitMarriage(hand, c.s) && !G.meldedSuits.includes(c.s)) {
+        if (!G.trick.length || G.phase !== 'trick') cls += ' meld-ready';
+      }
       if (canDiscard) {
         cls += ' playable';
-        attr = `onclick="giveCardFromHand(${c.id})"`;
+        attr = `onclick="actionGiveCard(${mySeat}, ${c.id})"`;
       } else if (canPlay) {
         if (legalIds.has(c.id)) {
           cls += ' playable';
-          attr = `onclick="playCard(0, ${c.id})"`;
+          attr = `onclick="actionPlayCard(${mySeat}, ${c.id})"`;
         } else {
           cls += ' disabled-card';
         }
@@ -1129,11 +1345,8 @@
     }).join('');
   }
 
-  // SAMOUCZEK I MODAL ZASAD
-  function toggleRules(show) {
-    document.getElementById('rules-modal').classList.toggle('show', !!show);
-  }
-
+  // --- SAMOUCZEK I ZASADY ---
+  function toggleRules(show) { document.getElementById('rules-modal').classList.toggle('show', !!show); }
   function startTutorial() { tutIdx = 0; renderTut(); }
   function stepTut(d) {
     tutIdx += d;
@@ -1145,7 +1358,7 @@
     tutIdx = -1;
     document.getElementById('tut-bar').classList.remove('show');
     document.querySelectorAll('.tut-hi').forEach(e => e.classList.remove('tut-hi'));
-    localStorage.setItem('tys_tut_seen', '1');
+    localStorage.setItem('tys_tut_v2_seen', '1');
   }
   function renderTut() {
     const s = TUT_STEPS[tutIdx];
@@ -1163,22 +1376,20 @@
     if (el) el.classList.add('tut-hi');
   }
 
-  // SKRÓTY KLAWISZOWE
   document.addEventListener('keydown', e => {
-    if (!M) return;
+    if (!G || ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target?.tagName)) return;
     const k = e.key.toLowerCase();
-    if (M.phase === 'bidding' && M.turnSeat === 0) {
-      if (k === 'p') makeBid(0, 'pass');
-      else if (k === '+' || k === '=') makeBid(0, M.currentBid + 10);
-    } else if (M.phase === 'trick' && M.turnSeat === 0 && k >= '1' && k <= '9') {
-      const idx = Number(k) - 1;
-      const hand = M.hands[0] || [];
-      if (hand[idx]) playCard(0, hand[idx].id);
+    if (G.phase === 'bidding' && G.turnSeat === mySeat) {
+      if (k === 'p') actionBid(mySeat, 'pass');
+      else if (k === '+' || k === '=') actionBid(mySeat, G.currentBid + 10);
+    } else if (G.phase === 'trick' && G.turnSeat === mySeat && k >= '1' && k <= '9') {
+      const card = (G.hands[mySeat] || [])[Number(k) - 1];
+      if (card) actionPlayCard(mySeat, card.id);
     }
   });
 
-  startMatch(3);
-  if (!localStorage.getItem('tys_tut_seen')) startTutorial();
+  initAuth();
+  if (!localStorage.getItem('tys_tut_v2_seen')) startTutorial();
 </script>
 </body>
 </html>
