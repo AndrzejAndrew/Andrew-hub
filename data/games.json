@@ -224,13 +224,38 @@
   {
     "id": "blackjack",
     "title": "Blackjack",
-    "description": "Kupiecki szlak po Bałtyku i Morzu Północnym w klimacie Patrician III.",
+    "description": "Klasyczna gra z kasyna.",
     "category": "cards",
     "tag": "Karcianka",
     "tagColor": "gold",
     "span": "span-1x1",
     "mode": "sidebar",
-    "url": "./games/hanza/index.html",
+    "url": "./games/blackjack/index.html",
+    "featured": false
+  },
+   {
+    "id": "solitaire",
+    "title": "Pasjans",
+    "description": "Pasjans: klasyczny, pająk, tripeaks, freecell...",
+    "category": "cards",
+    "tag": "Karcianka",
+    "tagColor": "gold",
+    "span": "span-1x1",
+    "mode": "sidebar",
+    "url": "./games/solitaire/index.html",
+    "featured": false
+  },
+  
+   {
+    "id": "Tysiac",
+    "title": "Tysiąc",
+    "description": "Powszechnie znana i lubiana gra w tysiąca.",
+    "category": "cards",
+    "tag": "Karcianka",
+    "tagColor": "gold",
+    "span": "span-1x1",
+    "mode": "sidebar",
+    "url": "./games/tysiac/index.html",
     "featured": false
   }
 ]
