@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pasjans // Andrew Hub</title>
+  <style>
+    :root {
+      --bg: #070d12;
+      --felt: radial-gradient(circle at 50% 22%, #134a36, #082319 76%);
+      --panel: rgba(11, 20, 28, 0.94);
+      --border: rgba(255, 255, 255, 0.13);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #fbbf24;
+      --ok: #34d399;
+      --warn: #fb7185;
+      --accent: #38bdf8;
+      --card-w: 76px;
+      --card-h: 108px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      user-select: none;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 11px 15px;
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0; font-size: 1.25rem; }
+    .sub { color: var(--muted); font-size: 0.8rem; }
+
+    .mode-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 9px 13px;
+      margin-bottom: 10px;
+    }
+    .seg {
+      display: inline-flex; flex-wrap: wrap; gap: 4px; background: rgba(0,0,0,0.35);
+      padding: 4px; border-radius: 10px; border: 1px solid var(--border);
+    }
+    .seg-btn {
+      background: transparent; border: none; color: var(--muted);
+      padding: 6px 11px; border-radius: 7px; cursor: pointer; font-weight: 600; font-size: 0.8rem;
+    }
+    .seg-btn:hover { color: var(--text); }
+    .seg-btn.active {
+      background: rgba(56,189,248,0.22); color: #bae6fd;
+      box-shadow: inset 0 0 0 1px rgba(56,189,248,0.48);
+    }
+    .variant-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    .btn {
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.16);
+      color: var(--text); padding: 7px 11px; border-radius: 9px; cursor: pointer;
+      font-weight: 600; font-size: 0.8rem; transition: all 0.12s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(56,189,248,0.15); }
+    .btn:disabled { opacity: 0.36; cursor: not-allowed; }
+    .btn.sm { padding: 5px 9px; font-size: 0.76rem; }
+    .btn.active-opt { background: rgba(52,211,153,0.2); border-color: rgba(52,211,153,0.55); color: var(--ok); }
+    .btn.gold { background: rgba(251,191,36,0.18); border-color: rgba(251,191,36,0.5); color: var(--gold); }
+    .btn.ok { background: rgba(52,211,153,0.18); border-color: rgba(52,211,153,0.5); color: var(--ok); }
+
+    .hud {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin-bottom: 10px;
+    }
+    @media (max-width: 680px) {
+      .hud { grid-template-columns: repeat(2, 1fr); }
+      :root { --card-w: 54px; --card-h: 78px; }
+    }
+    @media (min-width: 681px) and (max-width: 960px) {
+      :root { --card-w: 64px; --card-h: 92px; }
+    }
+    .stat { background: var(--panel); border: 1px solid var(--border); border-radius: 11px; padding: 8px 12px; }
+    .stat span { display: block; font-size: 0.7rem; color: var(--muted); text-transform: uppercase; }
+    .stat strong { font-size: 1.02rem; color: var(--gold); }
+
+    .tutorial-bar {
+      display: none; margin-bottom: 10px; padding: 11px 15px; border-radius: 13px;
+      background: linear-gradient(90deg, rgba(251,191,36,0.18), rgba(56,189,248,0.12));
+      border: 1px solid rgba(251,191,36,0.5); align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .tutorial-bar.show { display: flex; }
+    .tut-hi {
+      outline: 2px solid var(--gold) !important;
+      box-shadow: 0 0 0 4px rgba(251,191,36,0.22) !important;
+      border-radius: 12px;
+    }
+
+    .table {
+      background: var(--felt); border: 2px solid rgba(255,255,255,0.14);
+      border-radius: 20px; padding: 18px; min-height: 560px;
+      box-shadow: inset 0 0 80px rgba(0,0,0,0.55), 0 18px 40px rgba(0,0,0,0.5);
+      position: relative; overflow-x: auto;
+    }
+
+    .top-slots {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 12px; margin-bottom: 22px; flex-wrap: wrap;
+    }
+    .slot-group { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+    .slot {
+      width: var(--card-w); height: var(--card-h); border-radius: 10px;
+      border: 2px dashed rgba(255,255,255,0.22); background: rgba(0,0,0,0.18);
+      display: flex; align-items: center; justify-content: center;
+      color: rgba(255,255,255,0.28); font-size: 1.35rem; font-weight: 700;
+      position: relative; cursor: pointer; flex-shrink: 0;
+    }
+    .slot:hover { border-color: rgba(56,189,248,0.55); }
+    .slot.hint-target { border-color: var(--ok); box-shadow: 0 0 14px rgba(52,211,153,0.6); }
+
+    .tableau {
+      display: flex; justify-content: space-between; gap: 8px; min-height: 370px;
+    }
+    .col {
+      position: relative; width: var(--card-w); min-height: 360px; flex-shrink: 0;
+    }
+    .col-base {
+      width: var(--card-w); height: var(--card-h); border-radius: 10px;
+      border: 2px dashed rgba(255,255,255,0.14); background: rgba(0,0,0,0.12);
+      display: flex; align-items: center; justify-content: center;
+      color: rgba(255,255,255,0.18); font-weight: 700; font-size: 0.9rem;
+    }
+
+    /* KARTA */
+    .card {
+      width: var(--card-w); height: var(--card-h); border-radius: 9px;
+      background: #f8fafc; color: #0f172a;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 5px 6px; font-weight: 800; font-size: 0.92rem;
+      box-shadow: 0 5px 13px rgba(0,0,0,0.45);
+      border: 1px solid #cbd5e1; position: absolute; left: 0; top: 0;
+      cursor: pointer; transition: transform 0.08s, box-shadow 0.08s;
+    }
+    .card.red { color: #dc2626; }
+    .card.back {
+      background: repeating-linear-gradient(45deg, #1d4ed8, #1d4ed8 6px, #1e3a8a 6px, #1e3a8a 12px);
+      border-color: #93c5fd; color: transparent; cursor: default;
+    }
+    .card.selected {
+      outline: 3px solid var(--gold);
+      transform: translateY(-4px);
+      box-shadow: 0 10px 22px rgba(251,191,36,0.45);
+      z-index: 40 !important;
+    }
+    .card.hint-src {
+      outline: 3px solid var(--ok);
+      box-shadow: 0 0 18px rgba(52,211,153,0.75);
+    }
+    .card.dimmed {
+      filter: brightness(0.78);
+      cursor: not-allowed;
+    }
+    .card .c-top { display: flex; justify-content: space-between; line-height: 1; font-size: 0.86rem; }
+    .card .c-mid { text-align: center; font-size: 1.55rem; line-height: 1; }
+    .card .c-bot { text-align: right; line-height: 1; font-size: 0.82rem; }
+
+    /* TRIPEAKS ARENA */
+    .tripeaks-board {
+      position: relative; width: 780px; height: 310px; margin: 6px auto 18px;
+    }
+    .tripeaks-bottom {
+      display: flex; justify-content: center; align-items: center; gap: 22px; flex-wrap: wrap;
+      padding-top: 8px;
+    }
+    .waste-fan {
+      position: relative; width: calc(var(--card-w) + 48px); height: var(--card-h);
+    }
+
+    .status-strip {
+      margin-top: 14px; padding: 10px 14px; border-radius: 11px;
+      background: rgba(0,0,0,0.36); border: 1px solid rgba(255,255,255,0.12);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      font-size: 0.85rem;
+    }
+
+    /* CANVAS KASKADY WYGRANEJ (WINDOWS XP BOUNCE) */
+    #win-canvas {
+      display: none; position: fixed; inset: 0; width: 100vw; height: 100vh;
+      z-index: 80; cursor: pointer;
+    }
+    #win-overlay {
+      display: none; position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+      z-index: 85; background: rgba(11, 20, 28, 0.94); border: 1px solid var(--gold);
+      padding: 14px 22px; border-radius: 16px; text-align: center;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.8);
+    }
+
+    .backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(2,6,14,0.82);
+      z-index: 70; align-items: center; justify-content: center; padding: 16px;
+    }
+    .backdrop.show { display: flex; }
+    .modal {
+      background: #0d1624; border: 1px solid var(--border); border-radius: 16px;
+      max-width: 660px; width: 100%; padding: 20px; max-height: 88vh; overflow-y: auto;
+    }
+    .modal h4 { margin: 14px 0 6px; color: var(--accent); }
+    .modal ul { margin: 4px 0; padding-left: 18px; line-height: 1.55; color: #cbd5e1; font-size: 0.86rem; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <!-- PASEK TYTUŁOWY -->
+  <div class="topbar">
+    <div>
+      <h1>♠️ Pasjans Kolekcja</h1>
+      <div class="sub">Klondike (Win XP/7) • Pająk (1/2/4 kolory) • FreeCell • TriPeaks</div>
+    </div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;" id="top-actions">
+      <button class="btn" id="btn-undo" onclick="undoMove()" disabled>↩ Cofnij (Z)</button>
+      <button class="btn" id="btn-hint" onclick="showHint()">💡 Podpowiedź (H)</button>
+      <button class="btn ok" id="btn-auto" onclick="autoComplete()" style="display:none;">⚡ Auto-dokończ</button>
+      <button class="btn gold" onclick="startTutorial()">📘 Samouczek</button>
+      <button class="btn" onclick="toggleRules(true)">❓ Zasady</button>
+      <button class="btn" onclick="startNewGame()">↻ Nowe rozdanie (N)</button>
+    </div>
+  </div>
+
+  <!-- WYBÓR GRY I WARIANTU -->
+  <div class="mode-bar" id="mode-bar">
+    <div class="seg">
+      <button class="seg-btn active" id="m-klondike" onclick="selectMode('klondike')">🃏 Zwyczajny (Klondike)</button>
+      <button class="seg-btn" id="m-spider" onclick="selectMode('spider')">🕷️ Pająk</button>
+      <button class="seg-btn" id="m-freecell" onclick="selectMode('freecell')">🏰 FreeCell</button>
+      <button class="seg-btn" id="m-tripeaks" onclick="selectMode('tripeaks')">⛰️ TriPeaks</button>
+    </div>
+    <div class="variant-row" id="variant-controls"></div>
+  </div>
+
+  <!-- STATYSTYKI -->
+  <div class="hud">
+    <div class="stat"><span id="lbl-score">Punkty</span><strong id="hud-score">0</strong></div>
+    <div class="stat"><span>Ruchy</span><strong id="hud-moves">0</strong></div>
+    <div class="stat"><span>Czas</span><strong id="hud-time">00:00</strong></div>
+    <div class="stat"><span>Postęp / Seria</span><strong id="hud-progress">0 / 52</strong></div>
+  </div>
+
+  <!-- BANER SAMOUCZKA -->
+  <div class="tutorial-bar" id="tut-bar">
+    <div>
+      <strong id="tut-title">Samouczek</strong>
+      <div class="sub" id="tut-text" style="color:#e2e8f0;margin-top:2px;"></div>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button class="btn sm" onclick="stepTut(-1)">←</button>
+      <button class="btn sm ok" id="tut-next-btn" onclick="stepTut(1)">Dalej →</button>
+      <button class="btn sm" onclick="closeTut()">Zamknij</button>
+    </div>
+  </div>
+
+  <!-- STÓŁ GRY -->
+  <div class="table" id="table-root"></div>
+
+  <div class="status-strip">
+    <span id="msg">Kliknij kartę (lub przeciągnij ją), aby wykonać ruch. Podwójne kliknięcie odsyła kartę na stos bazowy.</span>
+    <span class="sub" id="best-label">Rekord trybu: —</span>
+  </div>
+</div>
+
+<!-- KASKADA KART PO WYGRANEJ -->
+<canvas id="win-canvas" onclick="stopCascade()"></canvas>
+<div id="win-overlay">
+  <div style="font-size:1.15rem;font-weight:800;color:var(--gold);margin-bottom:4px;" id="win-title">🏆 Pasjans ułożony!</div>
+  <div class="sub" id="win-stats" style="color:#e2e8f0;margin-bottom:10px;"></div>
+  <div style="display:flex;gap:8px;justify-content:center;">
+    <button class="btn ok" onclick="stopCascade();startNewGame();">Nowe rozdanie</button>
+    <button class="btn" onclick="stopCascade()">Zamknij animację</button>
+  </div>
+</div>
+
+<!-- MODAL ZASAD -->
+<div class="backdrop" id="rules-modal" onclick="if(event.target===this)toggleRules(false)">
+  <div class="modal">
+    <h3 style="margin-top:0;color:var(--gold);">♠️ Pasjans — Zasady odmian i skróty</h3>
+
+    <h4>1. Zwyczajny — Klondike (styl Windows XP / Windows 7)</h4>
+    <ul>
+      <li><strong>Cel:</strong> ułóż 4 stosy bazowe od Asa do Króla w każdym kolorze.</li>
+      <li><strong>Kolumny:</strong> układaj malejąco na przemian kolorami (czerwony na czarny). Na pustą kolumnę wolno położyć tylko <strong>Króla</strong>.</li>
+      <li><strong>Warianty:</strong> <em>Dobierz 1</em> lub <em>Dobierz 3</em> karty ze stosu rezerwowego. W punktacji <em>Vegas</em> zaczynasz z <code>-52$</code> i dostajesz <code>+5$</code> za każdą kartę na bazie (1 przejście przy Dobierz 1, 3 przejścia przy Dobierz 3).</li>
+    </ul>
+
+    <h4>2. Pająk (1, 2 lub 4 kolory)</h4>
+    <ul>
+      <li><strong>Cel:</strong> ułóż 8 pełnych sekwensów od <strong>Króla do Asa w jednym kolorze</strong> — kompletny sekwens automatycznie schodzi ze stołu.</li>
+      <li><strong>Ruchy:</strong> pojedynczą kartę położysz na dowolną kartę o 1 wyższą (niezależnie od koloru), ale przenosić naraz całą grupę kart można tylko wtedy, gdy są w <strong>tym samym kolorze</strong>.</li>
+      <li><strong>Rozdawanie pakietu:</strong> kliknij talię w prawym górnym rogu, aby rozdać po 1 nowej karcie na każdą z 10 kolumn (wymaga, by żadna kolumna nie była pusta).</li>
+    </ul>
+
+    <h4>3. FreeCell</h4>
+    <ul>
+      <li><strong>Wszystkie 52 karty są odkryte.</strong> Do pomocy masz 4 wolne komórki (lewy górny róg — każda mieści 1 kartę) oraz 4 stosy bazowe (prawy górny róg).</li>
+      <li><strong>Super-ruch:</strong> maksymalna liczba kart przenoszonych naraz w sekwensie rośnie wraz z liczbą pustych wolnych komórek i pustych kolumn.</li>
+    </ul>
+
+    <h4>4. TriPeaks (Trzy Szczyty)</h4>
+    <ul>
+      <li><strong>Cel:</strong> oczyść wszystkie 3 piramidy (28 kart), dokładając na kartę bazową na dole odkryte karty o wartości <strong>o 1 wyższej lub o 1 niższej</strong> (z zawijaniem <code>Król ↔ As</code>, kolor nie ma znaczenia).</li>
+      <li><strong>Seria (Combo):</strong> każda kolejna zdjęta karta bez dobierania z talii zwiększa premię punktową!</li>
+    </ul>
+
+    <h4>Skróty i wskazówki</h4>
+    <ul>
+      <li><strong>Kliknięcie / Przeciąganie:</strong> oba sposoby działają równolegle. <strong>Podwójne kliknięcie</strong> automatycznie wysyła kartę na bazę (lub wolną komórkę we FreeCell).</li>
+      <li><strong>Klawisze:</strong> <code>Z</code> — Cofnij ruch, <code>H</code> — Podpowiedź, <code>N</code> — Nowe rozdanie, <code>Spacja</code> — Dobierz z talii.</li>
+    </ul>
+    <div style="text-align:right;margin-top:12px;">
+      <button class="btn ok" onclick="toggleRules(false)">Rozumiem</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SUITS = ['♠', '♥', '♦', '♣'];
+  const RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+
+  function isRed(s) { return s === '♥' || s === '♦'; }
+  function rankLabel(v) { return RANKS[v - 1]; }
+
+  const TUT_STEPS = [
+    { target: 'mode-bar', title: 'Krok 1/5 — Wybór pasjansa i wariantu', text: 'Przełączaj między Klondike (Dobierz 1/3, Standard/Vegas), Pająkiem (1/2/4 kolory), FreeCell oraz szybkim TriPeaks.' },
+    { target: 'zone-top', title: 'Krok 2/5 — Talia, wolne komórki i stosy bazowe', text: 'Górny pasek stołu zawiera talię dobierania, stosy bazowe (od Asa do Króla) lub pakiety Pająka i wolne komórki FreeCell.' },
+    { target: 'zone-main', title: 'Krok 3/5 — Kolumny robocze / Piramida', text: 'Kliknij kartę i miejsce docelowe albo przeciągnij myszką. Podwójne kliknięcie błyskawicznie odsyła kartę na stos bazowy!' },
+    { target: 'top-actions', title: 'Krok 4/5 — Cofanie, Podpowiedź i Auto-dokończenie', text: 'Utknąłeś? Wciśnij H (Podpowiedź) lub Z (Cofnij). Gdy w Klondike/FreeCell odkryjesz komplet kart, pojawi się przycisk Auto-dokończ.' },
+    { target: 'table-root', title: 'Krok 5/5 — Kaskada zwycięstwa!', text: 'Po ułożeniu pasjansa odpali się klasyczna animacja skaczących kart rodem z Windowsa, a wynik zapisze się w Hubie.' }
+  ];
+
+  // KONFIGURACJA TRYBÓW
+  let mode = 'klondike';
+  let klondikeDraw = 1;       // 1 | 3
+  let klondikeScoring = 'std'; // 'std' | 'vegas'
+  let spiderSuits = 1;        // 1 | 2 | 4
+
+  let G = null;               // aktualny stan gry
+  let historyStack = [];      // stos cofania
+  let selection = null;       // { zone, col, idx }
+  let hintFlash = null;       // { srcKey, dstKey }
+  let dragData = null;
+
+  let timerSec = 0;
+  let timerHandle = null;
+  let tutIdx = -1;
+  let cascadeAnimId = null;
+
+  function makeDeck(suitList, decksCount = 1) {
+    const deck = [];
+    let uid = 1;
+    for (let d = 0; d < decksCount; d++) {
+      for (const s of suitList) {
+        for (let v = 1; v <= 13; v++) {
+          deck.push({ id: uid++, v, r: rankLabel(v), s, up: false });
+        }
+      }
+    }
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    return deck;
+  }
+
+  function cloneState(st) {
+    return JSON.parse(JSON.stringify(st));
+  }
+
+  function pushUndo() {
+    historyStack.push(cloneState(G));
+    if (historyStack.length > 80) historyStack.shift();
+    document.getElementById('btn-undo').disabled = false;
+  }
+
+  function undoMove() {
+    if (!historyStack.length || G.won) return;
+    G = historyStack.pop();
+    selection = null;
+    hintFlash = null;
+    document.getElementById('btn-undo').disabled = historyStack.length === 0;
+    setMsg('Cofnięto ostatni ruch.');
+    render();
+  }
+
+  function subModeKey() {
+    if (mode === 'klondike') return `klondike_d${klondikeDraw}_${klondikeScoring}`;
+    if (mode === 'spider') return `spider_${spiderSuits}s`;
+    return mode;
+  }
+
+  function selectMode(newMode) {
+    mode = newMode;
+    ['klondike', 'spider', 'freecell', 'tripeaks'].forEach(m => {
+      document.getElementById(`m-${m}`).classList.toggle('active', m === mode);
+    });
+    renderVariantControls();
+    startNewGame();
+  }
+
+  function renderVariantControls() {
+    const box = document.getElementById('variant-controls');
+    if (mode === 'klondike') {
+      box.innerHTML = `
+        <span class="sub">Rozdawanie:</span>
+        <button class="btn sm ${klondikeDraw === 1 ? 'active-opt' : ''}" onclick="klondikeDraw=1;renderVariantControls();startNewGame();">Dobierz 1</button>
+        <button class="btn sm ${klondikeDraw === 3 ? 'active-opt' : ''}" onclick="klondikeDraw=3;renderVariantControls();startNewGame();">Dobierz 3</button>
+        <span class="sub" style="margin-left:6px;">Punktacja:</span>
+        <button class="btn sm ${klondikeScoring === 'std' ? 'active-opt' : ''}" onclick="klondikeScoring='std';renderVariantControls();startNewGame();">Standard (XP/7)</button>
+        <button class="btn sm ${klondikeScoring === 'vegas' ? 'active-opt' : ''}" onclick="klondikeScoring='vegas';renderVariantControls();startNewGame();">Vegas ($)</button>
+      `;
+    } else if (mode === 'spider') {
+      box.innerHTML = `
+        <span class="sub">Trudność Pająka:</span>
+        <button class="btn sm ${spiderSuits === 1 ? 'active-opt' : ''}" onclick="spiderSuits=1;renderVariantControls();startNewGame();">1 Kolor (Łatwy)</button>
+        <button class="btn sm ${spiderSuits === 2 ? 'active-opt' : ''}" onclick="spiderSuits=2;renderVariantControls();startNewGame();">2 Kolory (Średni)</button>
+        <button class="btn sm ${spiderSuits === 4 ? 'active-opt' : ''}" onclick="spiderSuits=4;renderVariantControls();startNewGame();">4 Kolory (Ekspert)</button>
+      `;
+    } else if (mode === 'freecell') {
+      box.innerHTML = `<span class="sub">Klasyczny FreeCell • 4 wolne komórki • wszystkie karty odkryte</span>`;
+    } else {
+      box.innerHTML = `<span class="sub">TriPeaks • dokładaj ±1 (Król ↔ As) i buduj serię Combo!</span>`;
+    }
+  }
+
+  // INICJALIZACJA ROZDANIA DLA KAŻDEGO Z 4 TRYBÓW
+  function startNewGame() {
+    stopCascade();
+    historyStack = [];
+    selection = null;
+    hintFlash = null;
+    document.getElementById('btn-undo').disabled = true;
+
+    timerSec = 0;
+    if (timerHandle) clearInterval(timerHandle);
+    timerHandle = setInterval(() => {
+      if (G && !G.won && G.moves > 0) {
+        timerSec++;
+        updateTimeHud();
+      }
+    }, 1000);
+
+    if (mode === 'klondike') initKlondike();
+    else if (mode === 'spider') initSpider();
+    else if (mode === 'freecell') initFreeCell();
+    else initTriPeaks();
+
+    updateBestLabel();
+    render();
+  }
+
+  function initKlondike() {
+    const deck = makeDeck(SUITS, 1);
+    const cols = Array.from({ length: 7 }, () => []);
+    for (let c = 0; c < 7; c++) {
+      for (let r = 0; r <= c; r++) {
+        const card = deck.pop();
+        card.up = (r === c);
+        cols[c].push(card);
+      }
+    }
+    G = {
+      score: klondikeScoring === 'vegas' ? -52 : 0,
+      moves: 0,
+      won: false,
+      stock: deck, // zakryte
+      waste: [],
+      foundations: [[], [], [], []],
+      cols,
+      redeals: 0
+    };
+    setMsg(`Klondike (${klondikeDraw === 1 ? 'Dobierz 1' : 'Dobierz 3'}, ${klondikeScoring === 'vegas' ? 'Vegas' : 'Standard'}). Powodzenia!`);
+  }
+
+  function initSpider() {
+    let deck = [];
+    if (spiderSuits === 1) deck = makeDeck(['♠'], 8);
+    else if (spiderSuits === 2) deck = makeDeck(['♠', '♥'], 4);
+    else deck = makeDeck(SUITS, 2);
+
+    const cols = Array.from({ length: 10 }, () => []);
+    // Pierwsze 4 kolumny po 6 kart, pozostałe 6 kolumn po 5 kart = 54 karty na stole, 50 w 5 pakietach
+    for (let c = 0; c < 10; c++) {
+      const cnt = c < 4 ? 6 : 5;
+      for (let r = 0; r < cnt; r++) {
+        const card = deck.pop();
+        card.up = (r === cnt - 1);
+        cols[c].push(card);
+      }
+    }
+    G = {
+      score: 500,
+      moves: 0,
+      won: false,
+      stock: deck, // 50 kart = 5 rozdań po 10
+      completedRuns: [], // tablica kolorów ukończonych sekwensów (cel: 8)
+      cols
+    };
+    setMsg(`Pająk (${spiderSuits} kol.) — ułóż 8 pełnych sekwensów K → A w jednym kolorze.`);
+  }
+
+  function initFreeCell() {
+    const deck = makeDeck(SUITS, 1);
+    deck.forEach(c => c.up = true);
+    const cols = Array.from({ length: 8 }, () => []);
+    for (let i = 0; i < 52; i++) {
+      cols[i % 8].push(deck[i]);
+    }
+    G = {
+      score: 0,
+      moves: 0,
+      won: false,
+      cells: [null, null, null, null],
+      foundations: [[], [], [], []],
+      cols
+    };
+    setMsg('FreeCell — zaplanuj kolejność odblokowywania Asów.');
+  }
+
+  function initTriPeaks() {
+    const deck = makeDeck(SUITS, 1);
+    // Struktura 28 kart:
+    // Rząd 0 (3 szczyty): x = 1.5, 4.5, 7.5 -> indeksy 0..2
+    // Rząd 1 (6 kart):    x = 1,2, 4,5, 7,8 -> indeksy 3..8
+    // Rząd 2 (9 kart):    x = 0.5..8.5      -> indeksy 9..17
+    // Rząd 3 (10 kart):   x = 0..9          -> indeksy 18..27
+    const layout = [
+      { row: 0, x: 1.5, cov: [3, 4] }, { row: 0, x: 4.5, cov: [5, 6] }, { row: 0, x: 7.5, cov: [7, 8] },
+      { row: 1, x: 1.0, cov: [9, 10] }, { row: 1, x: 2.0, cov: [10, 11] },
+      { row: 1, x: 4.0, cov: [12, 13] }, { row: 1, x: 5.0, cov: [13, 14] },
+      { row: 1, x: 7.0, cov: [15, 16] }, { row: 1, x: 8.0, cov: [16, 17] },
+      { row: 2, x: 0.5, cov: [18, 19] }, { row: 2, x: 1.5, cov: [19, 20] }, { row: 2, x: 2.5, cov: [20, 21] },
+      { row: 2, x: 3.5, cov: [21, 22] }, { row: 2, x: 4.5, cov: [22, 23] }, { row: 2, x: 5.5, cov: [23, 24] },
+      { row: 2, x: 6.5, cov: [24, 25] }, { row: 2, x: 7.5, cov: [25, 26] }, { row: 2, x: 8.5, cov: [26, 27] },
+      { row: 3, x: 0.0, cov: [] }, { row: 3, x: 1.0, cov: [] }, { row: 3, x: 2.0, cov: [] },
+      { row: 3, x: 3.0, cov: [] }, { row: 3, x: 4.0, cov: [] }, { row: 3, x: 5.0, cov: [] },
+      { row: 3, x: 6.0, cov: [] }, { row: 3, x: 7.0, cov: [] }, { row: 3, x: 8.0, cov: [] }, { row: 3, x: 9.0, cov: [] }
+    ];
+
+    const nodes = layout.map((pos, idx) => {
+      const card = deck.pop();
+      card.up = (pos.row === 3);
+      return { idx, row: pos.row, x: pos.x, cov: pos.cov, card, removed: false };
+    });
+
+    const firstWaste = deck.pop();
+    firstWaste.up = true;
+
+    G = {
+      score: 0,
+      moves: 0,
+      won: false,
+      streak: 0,
+      nodes,
+      stock: deck,
+      waste: [firstWaste]
+    };
+    setMsg('TriPeaks — klikaj odkryte karty o 1 wyższe lub niższe od karty bazowej (K ↔ A).');
+  }
+
+  function refreshTriPeaksVisibility() {
+    for (const n of G.nodes) {
+      if (n.removed) continue;
+      const blocked = n.cov.some(childIdx => !G.nodes[childIdx].removed);
+      n.card.up = !blocked;
+    }
+  }
+
+  // REGUŁY WALIDACJI RUCHÓW
+  function canPlaceOnFoundation(card, pile) {
+    if (!pile.length) return card.v === 1;
+    const top = pile[pile.length - 1];
+    return top.s === card.s && card.v === top.v + 1;
+  }
+
+  function canStackAlternating(movingBottom, targetTop) {
+    return isRed(movingBottom.s) !== isRed(targetTop.s) && movingBottom.v === targetTop.v - 1;
+  }
+
+  function isValidMovingStack(colCards, startIdx) {
+    if (mode === 'klondike') {
+      for (let i = startIdx; i < colCards.length; i++) {
+        if (!colCards[i].up) return false;
+        if (i > startIdx && !canStackAlternating(colCards[i], colCards[i - 1])) return false;
+      }
+      return true;
+    }
+    if (mode === 'spider') {
+      for (let i = startIdx; i < colCards.length; i++) {
+        if (!colCards[i].up) return false;
+        if (i > startIdx) {
+          if (colCards[i].s !== colCards[i - 1].s || colCards[i].v !== colCards[i - 1].v - 1) return false;
+        }
+      }
+      return true;
+    }
+    if (mode === 'freecell') {
+      for (let i = startIdx; i < colCards.length; i++) {
+        if (i > startIdx && !canStackAlternating(colCards[i], colCards[i - 1])) return false;
+      }
+      return true;
+    }
+    return false;
+  }
+
+  function freeCellMaxMove(destColIsEmpty) {
+    const emptyCells = G.cells.filter(c => c === null).length;
+    let emptyCols = G.cols.filter(c => c.length === 0).length;
+    if (destColIsEmpty && emptyCols > 0) emptyCols--;
+    return (1 + emptyCells) * Math.pow(2, emptyCols);
+  }
+
+  // AKCJE TALII (KLONDIKE / SPIDER / TRIPEAKS)
+  function clickStock() {
+    if (G.won) return;
+    selection = null;
+    hintFlash = null;
+
+    if (mode === 'klondike') {
+      if (G.stock.length > 0) {
+        pushUndo();
+        const cnt = Math.min(klondikeDraw, G.stock.length);
+        for (let i = 0; i < cnt; i++) {
+          const c = G.stock.pop();
+          c.up = true;
+          G.waste.push(c);
+        }
+        G.moves++;
+      } else if (G.waste.length > 0) {
+        const maxRedeals = klondikeScoring === 'vegas' ? (klondikeDraw === 3 ? 2 : 0) : Infinity;
+        if (G.redeals >= maxRedeals) {
+          setMsg('W trybie Vegas wyczerpano limit przetasowań talii!');
+          return;
+        }
+        pushUndo();
+        while (G.waste.length > 0) {
+          const c = G.waste.pop();
+          c.up = false;
+          G.stock.push(c);
+        }
+        G.redeals++;
+        G.moves++;
+        if (klondikeScoring === 'std' && klondikeDraw === 1) {
+          G.score = Math.max(0, G.score - 100);
+        }
+      }
+      render();
+      return;
+    }
+
+    if (mode === 'spider') {
+      if (!G.stock.length) return;
+      if (G.cols.some(c => c.length === 0)) {
+        setMsg('W Pająku przed rozdaniem kolejnego rzędu każda z 10 kolumn musi zawierać co najmniej 1 kartę!');
+        return;
+      }
+      pushUndo();
+      for (let c = 0; c < 10; c++) {
+        const card = G.stock.pop();
+        card.up = true;
+        G.cols[c].push(card);
+        checkSpiderRun(c);
+      }
+      G.moves++;
+      checkVictory();
+      render();
+      return;
+    }
+
+    if (mode === 'tripeaks') {
+      if (!G.stock.length) return;
+      pushUndo();
+      const card = G.stock.pop();
+      card.up = true;
+      G.waste.push(card);
+      G.streak = 0;
+      G.moves++;
+      render();
+    }
+  }
+
+  // SPRAWDZANIE PEŁNEGO SEKWENSU K->A W PAJĄKU
+  function checkSpiderRun(colIdx) {
+    const col = G.cols[colIdx];
+    if (col.length < 13) return false;
+    const start = col.length - 13;
+    const suit = col[start].s;
+    if (!col[start].up || col[start].v !== 13) return false;
+    for (let i = 0; i < 13; i++) {
+      const c = col[start + i];
+      if (!c.up || c.s !== suit || c.v !== 13 - i) return false;
+    }
+    col.splice(start, 13);
+    if (col.length > 0 && !col[col.length - 1].up) {
+      col[col.length - 1].up = true;
+    }
+    G.completedRuns.push(suit);
+    G.score += 100;
+    setMsg(`🕷️ Złożono pełny sekwens (${suit})! Ukończono ${G.completedRuns.length} / 8.`);
+    return true;
+  }
+
+  // WYKONYWANIE RUCHU MIĘDZY STREFAMI (KLONDIKE, PAJĄK, FREECELL)
+  function tryExecuteMove(src, dst) {
+    if (!src || !dst || G.won) return false;
+
+    // Pobierz przenoszone karty
+    let moving = [];
+    if (src.zone === 'waste') {
+      if (!G.waste.length) return false;
+      moving = [G.waste[G.waste.length - 1]];
+    } else if (src.zone === 'cell') {
+      if (!G.cells[src.col]) return false;
+      moving = [G.cells[src.col]];
+    } else if (src.zone === 'foundation') {
+      const f = G.foundations[src.col];
+      if (!f.length) return false;
+      moving = [f[f.length - 1]];
+    } else if (src.zone === 'col') {
+      const col = G.cols[src.col];
+      if (src.idx < 0 || src.idx >= col.length) return false;
+      if (!isValidMovingStack(col, src.idx)) return false;
+      moving = col.slice(src.idx);
+    }
+    if (!moving.length) return false;
+
+    // Walidacja celu
+    if (dst.zone === 'foundation') {
+      if (moving.length !== 1) return false;
+      if (src.zone === 'foundation' && src.col === dst.col) return false;
+      const f = G.foundations[dst.col];
+      if (!canPlaceOnFoundation(moving[0], f)) return false;
+
+      pushUndo();
+      removeFromSource(src, 1);
+      f.push(moving[0]);
+      G.moves++;
+      if (mode === 'klondike') G.score += (klondikeScoring === 'vegas' ? 5 : 10);
+      else G.score += 10;
+      afterColumnRemoval(src);
+      checkVictory();
+      return true;
+    }
+
+    if (dst.zone === 'cell') {
+      if (mode !== 'freecell' || moving.length !== 1) return false;
+      if (G.cells[dst.col] !== null) return false;
+      pushUndo();
+      removeFromSource(src, 1);
+      G.cells[dst.col] = moving[0];
+      G.moves++;
+      afterColumnRemoval(src);
+      return true;
+    }
+
+    if (dst.zone === 'col') {
+      if (src.zone === 'col' && src.col === dst.col) return false;
+      const targetCol = G.cols[dst.col];
+      const bottom = moving[0];
+
+      if (mode === 'klondike') {
+        if (targetCol.length === 0) {
+          if (bottom.v !== 13) return false;
+        } else {
+          const top = targetCol[targetCol.length - 1];
+          if (!canStackAlternating(bottom, top)) return false;
+        }
+        pushUndo();
+        removeFromSource(src, moving.length);
+        targetCol.push(...moving);
+        G.moves++;
+        if (klondikeScoring === 'std') {
+          if (src.zone === 'waste') G.score += 5;
+          else if (src.zone === 'foundation') G.score = Math.max(0, G.score - 15);
+        } else if (src.zone === 'foundation') {
+          G.score -= 5;
+        }
+        afterColumnRemoval(src);
+        return true;
+      }
+
+      if (mode === 'spider') {
+        if (targetCol.length > 0) {
+          const top = targetCol[targetCol.length - 1];
+          if (bottom.v !== top.v - 1) return false;
+        }
+        pushUndo();
+        removeFromSource(src, moving.length);
+        targetCol.push(...moving);
+        G.moves++;
+        G.score = Math.max(0, G.score - 1);
+        afterColumnRemoval(src);
+        checkSpiderRun(dst.col);
+        checkVictory();
+        return true;
+      }
+
+      if (mode === 'freecell') {
+        const maxAllowed = freeCellMaxMove(targetCol.length === 0);
+        if (moving.length > maxAllowed) {
+          setMsg(`Za mało wolnych komórek/kolumn, by przenieść ${moving.length} kart naraz (maks. ${maxAllowed}).`);
+          return false;
+        }
+        if (targetCol.length > 0) {
+          const top = targetCol[targetCol.length - 1];
+          if (!canStackAlternating(bottom, top)) return false;
+        }
+        pushUndo();
+        removeFromSource(src, moving.length);
+        targetCol.push(...moving);
+        G.moves++;
+        afterColumnRemoval(src);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function removeFromSource(src, count) {
+    if (src.zone === 'waste') G.waste.pop();
+    else if (src.zone === 'cell') G.cells[src.col] = null;
+    else if (src.zone === 'foundation') G.foundations[src.col].pop();
+    else if (src.zone === 'col') G.cols[src.col].splice(src.idx, count);
+  }
+
+  function afterColumnRemoval(src) {
+    if (src.zone === 'col') {
+      const col = G.cols[src.col];
+      if (col.length > 0 && !col[col.length - 1].up) {
+        col[col.length - 1].up = true;
+        if (mode === 'klondike' && klondikeScoring === 'std') G.score += 5;
+      }
+    }
+  }
+
+  // RUCH W TRIPEAKS
+  function clickTriPeakNode(nodeIdx) {
+    if (G.won) return;
+    const node = G.nodes[nodeIdx];
+    if (!node || node.removed || !node.card.up) return;
+
+    const topWaste = G.waste[G.waste.length - 1];
+    const diff = Math.abs(node.card.v - topWaste.v);
+    const valid = diff === 1 || diff === 12; // 12 obsługuje K(13) <-> A(1)
+    if (!valid) {
+      setMsg(`Kartę ${node.card.r}${node.card.s} możesz zdjąć tylko na kartę o 1 wyższą lub niższą (teraz na dole: ${topWaste.r}${topWaste.s}).`);
+      return;
+    }
+
+    pushUndo();
+    node.removed = true;
+    G.waste.push(node.card);
+    G.streak++;
+    G.moves++;
+    const pts = G.streak * 15 + (node.row === 0 ? 150 : 0);
+    G.score += pts;
+    refreshTriPeaksVisibility();
+    setMsg(`Zdjęto ${node.card.r}${node.card.s}! Seria Combo: ×${G.streak} (+${pts} pkt).`);
+    checkVictory();
+    render();
+  }
+
+  // KLIKNIĘCIA I PODWÓJNE KLIKNIĘCIA
+  function handleZoneClick(target) {
+    if (G.won) return;
+    hintFlash = null;
+
+    if (!selection) {
+      // Zaznacz źródło, jeśli jest z czego ruszyć
+      if (target.zone === 'waste' && G.waste.length > 0) {
+        selection = { zone: 'waste', col: 0, idx: G.waste.length - 1 };
+      } else if (target.zone === 'cell' && G.cells[target.col]) {
+        selection = { zone: 'cell', col: target.col, idx: 0 };
+      } else if (target.zone === 'foundation' && G.foundations[target.col].length > 0) {
+        selection = { zone: 'foundation', col: target.col, idx: G.foundations[target.col].length - 1 };
+      } else if (target.zone === 'col') {
+        const col = G.cols[target.col];
+        if (target.idx >= 0 && target.idx < col.length && isValidMovingStack(col, target.idx)) {
+          selection = target;
+        }
+      }
+      render();
+      return;
+    }
+
+    // Odznaczenie tego samego miejsca
+    if (selection.zone === target.zone && selection.col === target.col && selection.idx === target.idx) {
+      selection = null;
+      render();
+      return;
+    }
+
+    // Próba wykonania ruchu do celu
+    const dst = target.zone === 'col' ? { zone: 'col', col: target.col } : target;
+    if (tryExecuteMove(selection, dst)) {
+      selection = null;
+      render();
+      return;
+    }
+
+    // Jeśli nie można przenieść, przełącz zaznaczenie na nowo klikniętą kartę (jeśli poprawna)
+    if (target.zone === 'col' && target.idx >= 0 && isValidMovingStack(G.cols[target.col], target.idx)) {
+      selection = target;
+    } else if (target.zone === 'cell' && G.cells[target.col]) {
+      selection = target;
+    } else if (target.zone === 'waste' && G.waste.length > 0) {
+      selection = { zone: 'waste', col: 0, idx: G.waste.length - 1 };
+    } else {
+      selection = null;
+    }
+    render();
+  }
+
+  function handleQuickAutoMove(src) {
+    if (G.won || mode === 'spider' || mode === 'tripeaks') return;
+    selection = null;
+
+    // Tylko wierzchnia karta ze źródła
+    let card = null;
+    if (src.zone === 'waste' && G.waste.length) card = G.waste[G.waste.length - 1];
+    else if (src.zone === 'cell' && G.cells[src.col]) card = G.cells[src.col];
+    else if (src.zone === 'col') {
+      const col = G.cols[src.col];
+      if (src.idx === col.length - 1) card = col[src.idx];
+    }
+    if (!card) return;
+
+    for (let f = 0; f < 4; f++) {
+      if (canPlaceOnFoundation(card, G.foundations[f])) {
+        if (tryExecuteMove(src, { zone: 'foundation', col: f })) {
+          render();
+          return;
+        }
+      }
+    }
+
+    if (mode === 'freecell' && src.zone === 'col') {
+      const emptyCell = G.cells.findIndex(c => c === null);
+      if (emptyCell !== -1 && tryExecuteMove(src, { zone: 'cell', col: emptyCell })) {
+        render();
+      }
+    }
+  }
+
+  // WYSZUKIWANIE PODPOWIEDZI
+  function findBestMove() {
+    if (mode === 'tripeaks') {
+      const top = G.waste[G.waste.length - 1];
+      for (const n of G.nodes) {
+        if (!n.removed && n.card.up) {
+          const diff = Math.abs(n.card.v - top.v);
+          if (diff === 1 || diff === 12) return { triNode: n.idx };
+        }
+      }
+      if (G.stock.length > 0) return { stockHint: true };
+      return null;
+    }
+
+    if (mode === 'klondike' || mode === 'freecell') {
+      // 1. Karta na stos bazowy
+      if (mode === 'klondike' && G.waste.length) {
+        const c = G.waste[G.waste.length - 1];
+        for (let f = 0; f < 4; f++) {
+          if (canPlaceOnFoundation(c, G.foundations[f])) {
+            return { src: { zone: 'waste', col: 0, idx: G.waste.length - 1 }, dst: { zone: 'foundation', col: f } };
+          }
+        }
+      }
+      if (mode === 'freecell') {
+        for (let i = 0; i < 4; i++) {
+          if (G.cells[i]) {
+            for (let f = 0; f < 4; f++) {
+              if (canPlaceOnFoundation(G.cells[i], G.foundations[f])) {
+                return { src: { zone: 'cell', col: i, idx: 0 }, dst: { zone: 'foundation', col: f } };
+              }
+            }
+          }
+        }
+      }
+      for (let c = 0; c < G.cols.length; c++) {
+        const col = G.cols[c];
+        if (!col.length) continue;
+        const top = col[col.length - 1];
+        for (let f = 0; f < 4; f++) {
+          if (canPlaceOnFoundation(top, G.foundations[f])) {
+            return { src: { zone: 'col', col: c, idx: col.length - 1 }, dst: { zone: 'foundation', col: f } };
+          }
+        }
+      }
+
+      // 2. Przeniesienie sekwensu odkrywające kartę lub porządkujące kolumnę
+      for (let c = 0; c < G.cols.length; c++) {
+        const col = G.cols[c];
+        const firstUp = col.findIndex(x => x.up);
+        if (firstUp === -1) continue;
+        for (let idx = firstUp; idx < col.length; idx++) {
+          if (!isValidMovingStack(col, idx)) continue;
+          // Unikaj bezsensownego przesuwania Króla z pustego dna na inną pustą kolumnę
+          for (let dc = 0; dc < G.cols.length; dc++) {
+            if (dc === c) continue;
+            const dcol = G.cols[dc];
+            if (dcol.length === 0) {
+              if (idx === 0) continue;
+              if (mode === 'klondike' && col[idx].v === 13) {
+                return { src: { zone: 'col', col: c, idx }, dst: { zone: 'col', col: dc } };
+              }
+            } else if (canStackAlternating(col[idx], dcol[dcol.length - 1])) {
+              if (idx === firstUp) {
+                return { src: { zone: 'col', col: c, idx }, dst: { zone: 'col', col: dc } };
+              }
+            }
+          }
+        }
+      }
+
+      // 3. Ze stosu odkrytego (Klondike) lub wolnej komórki (FreeCell) na kolumnę
+      if (mode === 'klondike' && G.waste.length) {
+        const wc = G.waste[G.waste.length - 1];
+        for (let dc = 0; dc < 7; dc++) {
+          const dcol = G.cols[dc];
+          if ((dcol.length === 0 && wc.v === 13) || (dcol.length > 0 && canStackAlternating(wc, dcol[dcol.length - 1]))) {
+            return { src: { zone: 'waste', col: 0, idx: G.waste.length - 1 }, dst: { zone: 'col', col: dc } };
+          }
+        }
+        if (G.stock.length > 0 || G.waste.length > 0) return { stockHint: true };
+      }
+    }
+
+    if (mode === 'spider') {
+      // Szukaj dopasowania w tym samym kolorze najpierw, potem w dowolnym
+      for (const sameSuitOnly of [true, false]) {
+        for (let c = 0; c < 10; c++) {
+          const col = G.cols[c];
+          if (!col.length) continue;
+          let idx = col.length - 1;
+          while (idx > 0 && col[idx - 1].up && col[idx - 1].s === col[idx].s && col[idx - 1].v === col[idx].v + 1) idx--;
+          const movingBottom = col[idx];
+          for (let dc = 0; dc < 10; dc++) {
+            if (dc === c || !G.cols[dc].length) continue;
+            const top = G.cols[dc][G.cols[dc].length - 1];
+            if (top.v === movingBottom.v + 1 && (!sameSuitOnly || top.s === movingBottom.s)) {
+              // Nie przenoś już ułożonego w kolorze segmentu na inny kolor
+              if (idx > 0 && col[idx - 1].up && col[idx - 1].s === movingBottom.s && col[idx - 1].v === movingBottom.v + 1) continue;
+              return { src: { zone: 'col', col: c, idx }, dst: { zone: 'col', col: dc } };
+            }
+          }
+        }
+      }
+      if (G.stock.length > 0) return { stockHint: true };
+    }
+    return null;
+  }
+
+  function showHint() {
+    if (G.won) return;
+    const h = findBestMove();
+    if (!h) {
+      setMsg('Brak oczywistych ruchów — rozważ cofnięcie (Z) lub nowe rozdanie.');
+      return;
+    }
+    if (h.stockHint) {
+      hintFlash = { stock: true };
+      setMsg('💡 Podpowiedź: dobierz karty z talii rezerwowej.');
+    } else if (h.triNode !== undefined) {
+      hintFlash = { triNode: h.triNode };
+      const c = G.nodes[h.triNode].card;
+      setMsg(`💡 Podpowiedź: zdejmij kartę ${c.r}${c.s} z piramidy.`);
+    } else {
+      hintFlash = h;
+      setMsg('💡 Podpowiedź podświetlona na zielono.');
+    }
+    render();
+  }
+
+  // AUTO-DOKOŃCZENIE (GDY WSZYSTKIE KARTY ODKRYTE W KLONDIKE / FREECELL)
+  function canAutoComplete() {
+    if (G.won) return false;
+    if (mode === 'klondike') {
+      if (G.stock.length > 0 || G.waste.length > 0) return false;
+      return G.cols.every(col => col.every(c => c.up));
+    }
+    if (mode === 'freecell') {
+      // Gdy każda kolumna jest uporządkowana malejąco
+      return G.cols.every(col => col.every((c, i) => i === 0 || c.v < col[i - 1].v));
+    }
+    return false;
+  }
+
+  function autoComplete() {
+    if (!canAutoComplete()) return;
+    pushUndo();
+    let safety = 200;
+    while (!G.won && safety-- > 0) {
+      let moved = false;
+      if (mode === 'freecell') {
+        for (let i = 0; i < 4; i++) {
+          if (G.cells[i]) {
+            for (let f = 0; f < 4; f++) {
+              if (canPlaceOnFoundation(G.cells[i], G.foundations[f])) {
+                G.foundations[f].push(G.cells[i]);
+                G.cells[i] = null;
+                G.score += 10;
+                G.moves++;
+                moved = true;
+                break;
+              }
+            }
+          }
+        }
+      }
+      for (let c = 0; c < G.cols.length; c++) {
+        const col = G.cols[c];
+        if (!col.length) continue;
+        const top = col[col.length - 1];
+        for (let f = 0; f < 4; f++) {
+          if (canPlaceOnFoundation(top, G.foundations[f])) {
+            G.foundations[f].push(col.pop());
+            G.score += (mode === 'klondike' && klondikeScoring === 'vegas') ? 5 : 10;
+            G.moves++;
+            moved = true;
+            break;
+          }
+        }
+      }
+      checkVictory();
+      if (!moved) break;
+    }
+    render();
+  }
+
+  // SPRAWDZENIE ZWYCIĘSTWA, ZAPIS WYNIKU I ODPALENIE KASKADY KART
+  function checkVictory() {
+    if (G.won) return;
+    let isWin = false;
+    if (mode === 'klondike' || mode === 'freecell') {
+      const total = G.foundations.reduce((s, f) => s + f.length, 0);
+      isWin = (total === 52);
+    } else if (mode === 'spider') {
+      isWin = (G.completedRuns.length === 8);
+    } else if (mode === 'tripeaks') {
+      isWin = G.nodes.every(n => n.removed);
+    }
+
+    if (!isWin) return;
+    G.won = true;
+
+    // Bonus czasowy w trybie standardowym
+    if (mode !== 'klondike' || klondikeScoring === 'std') {
+      const timeBonus = Math.max(0, Math.round(600 - timerSec * 1.5));
+      G.score += timeBonus;
+    }
+
+    // Rekord lokalny i zapis do Huba
+    const bKey = `sol_best_${subModeKey()}`;
+    const prevBest = Number(localStorage.getItem(bKey) || -99999);
+    if (G.score > prevBest) localStorage.setItem(bKey, String(G.score));
+    updateBestLabel();
+
+    if (window.parent && typeof window.parent.saveGameScore === 'function') {
+      window.parent.saveGameScore('solitaire', subModeKey(), 'win', G.score, {
+        moves: G.moves,
+        timeSec: timerSec
+      });
+    }
+
+    startWinCascade();
+  }
+
+  // ANIMACJA SKACZĄCYCH KART W STYLU WINDOWS 98 / XP
+  function startWinCascade() {
+    const canvas = document.getElementById('win-canvas');
+    const overlay = document.getElementById('win-overlay');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    canvas.style.display = 'block';
+    overlay.style.display = 'block';
+
+    document.getElementById('win-stats').textContent =
+      `Wynik: ${G.score} • Ruchy: ${G.moves} • Czas: ${formatTime(timerSec)}`;
+
+    const ctx = canvas.getContext('2d');
+    // Półprzezroczyste ciemnozielone tło tylko raz na starcie — kolejne klatki NIE czyszczą ekranu, zostawiając kultowy ślad kart!
+    ctx.fillStyle = 'rgba(7, 26, 19, 0.72)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const queue = [];
+    for (let v = 13; v >= 1; v--) {
+      for (const s of SUITS) queue.push({ r: rankLabel(v), s });
+    }
+
+    let active = null;
+    let frame = 0;
+    const cw = 78, ch = 110;
+
+    function spawnNext(idx) {
+      if (!queue.length) return null;
+      const c = queue.shift();
+      const startX = Math.min(canvas.width - cw - 20, Math.max(30, (canvas.width * 0.25) + (idx % 4) * 125));
+      const vx = (Math.random() < 0.5 ? -1 : 1) * (3.2 + Math.random() * 4.5);
+      return { ...c, x: startX, y: 48, vx, vy: -2 - Math.random() * 3, bounces: 0 };
+    }
+
+    let spawned = 0;
+    active = spawnNext(spawned++);
+
+    function tick() {
+      frame++;
+      // Wypuszczamy nawet po 2 kroki fizyki na klatkę dla gęstego śladu
+      for (let step = 0; step < 2; step++) {
+        if (!active) {
+          active = spawnNext(spawned++);
+          if (!active) {
+            // Gdy wszystkie 52 przelecą, doładuj kolejną talię, dopóki gracz nie zamknie
+            for (let v = 13; v >= 1; v--) for (const s of SUITS) queue.push({ r: rankLabel(v), s });
+            active = spawnNext(spawned++);
+          }
+        }
+        active.x += active.vx;
+        active.y += active.vy;
+        active.vy += 0.58; // grawitacja
+
+        if (active.y + ch >= canvas.height) {
+          active.y = canvas.height - ch;
+          active.vy = -active.vy * 0.80;
+          active.bounces++;
+        }
+
+        drawCanvasCard(ctx, active.x, active.y, cw, ch, active.r, active.s);
+
+        if (active.x < -cw || active.x > canvas.width + cw || active.bounces > 8) {
+          active = null;
+        }
+      }
+      cascadeAnimId = requestAnimationFrame(tick);
+    }
+    cascadeAnimId = requestAnimationFrame(tick);
+  }
+
+  function drawCanvasCard(ctx, x, y, w, h, r, s) {
+    ctx.save();
+    ctx.fillStyle = '#f8fafc';
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = isRed(s) ? '#dc2626' : '#0f172a';
+    ctx.font = 'bold 15px Inter, system-ui, sans-serif';
+    ctx.fillText(`${r}${s}`, x + 7, y + 19);
+    ctx.font = 'bold 28px Inter, system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(s, x + w / 2, y + h / 2 + 10);
+    ctx.restore();
+  }
+
+  function stopCascade() {
+    if (cascadeAnimId) {
+      cancelAnimationFrame(cascadeAnimId);
+      cascadeAnimId = null;
+    }
+    document.getElementById('win-canvas').style.display = 'none';
+    document.getElementById('win-overlay').style.display = 'none';
+  }
+
+  // POMOCNIKI UI I RENDEROWANIE STOŁU
+  function formatTime(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  function updateTimeHud() {
+    document.getElementById('hud-time').textContent = formatTime(timerSec);
+  }
+
+  function updateBestLabel() {
+    const raw = localStorage.getItem(`sol_best_${subModeKey()}`);
+    document.getElementById('best-label').textContent = raw !== null
+      ? `Rekord trybu: ${raw}`
+      : 'Rekord trybu: brak ukończenia';
+  }
+
+  function setMsg(html) {
+    document.getElementById('msg').innerHTML = html;
+  }
+
+  function isSelected(zone, col, idx) {
+    if (!selection) return false;
+    if (selection.zone !== zone || selection.col !== col) return false;
+    if (zone === 'col') return idx >= selection.idx;
+    return selection.idx === idx;
+  }
+
+  function isHintSrc(zone, col, idx) {
+    if (!hintFlash || !hintFlash.src) return false;
+    return hintFlash.src.zone === zone && hintFlash.src.col === col && idx >= hintFlash.src.idx;
+  }
+
+  function isHintDst(zone, col) {
+    if (!hintFlash || !hintFlash.dst) return false;
+    return hintFlash.dst.zone === zone && hintFlash.dst.col === col;
+  }
+
+  function cardHtml(card, topPx, leftPx, extraCls, attrs) {
+    if (!card.up) {
+      return `<div class="card back ${extraCls}" style="top:${topPx}px;left:${leftPx}px;" ${attrs}></div>`;
+    }
+    const red = isRed(card.s) ? 'red' : '';
+    return `
+      <div class="card ${red} ${extraCls}" style="top:${topPx}px;left:${leftPx}px;" ${attrs}>
+        <div class="c-top"><span>${card.r}</span><span>${card.s}</span></div>
+        <div class="c-mid">${card.s}</div>
+        <div class="c-bot">${card.r}${card.s}</div>
+      </div>`;
+  }
+
+  function onDragStartCard(ev, zone, col, idx) {
+    dragData = { zone, col, idx };
+    ev.dataTransfer.setData('text/plain', JSON.stringify(dragData));
+  }
+
+  function onDropZone(ev, zone, col) {
+    ev.preventDefault();
+    const src = dragData;
+    dragData = null;
+    if (!src) return;
+    if (tryExecuteMove(src, { zone, col })) {
+      selection = null;
+      hintFlash = null;
+      render();
+    }
+  }
+
+  function render() {
+    if (!G) return;
+    document.getElementById('lbl-score').textContent = (mode === 'klondike' && klondikeScoring === 'vegas') ? 'Saldo Vegas' : 'Punkty';
+    document.getElementById('hud-score').textContent = (mode === 'klondike' && klondikeScoring === 'vegas')
+      ? `${G.score >= 0 ? '+' : ''}${G.score} $`
+      : G.score.toLocaleString('pl-PL');
+    document.getElementById('hud-moves').textContent = G.moves;
+    updateTimeHud();
+
+    if (mode === 'klondike' || mode === 'freecell') {
+      const done = G.foundations.reduce((s, f) => s + f.length, 0);
+      document.getElementById('hud-progress').textContent = `${done} / 52`;
+    } else if (mode === 'spider') {
+      document.getElementById('hud-progress').textContent = `${G.completedRuns.length} / 8 sekw.`;
+    } else {
+      const cleared = G.nodes.filter(n => n.removed).length;
+      document.getElementById('hud-progress').textContent = `${cleared}/28 (Combo ×${G.streak})`;
+    }
+
+    document.getElementById('btn-auto').style.display = canAutoComplete() ? 'inline-block' : 'none';
+
+    const root = document.getElementById('table-root');
+    if (mode === 'klondike') root.innerHTML = renderKlondikeBoard();
+    else if (mode === 'spider') root.innerHTML = renderSpiderBoard();
+    else if (mode === 'freecell') root.innerHTML = renderFreeCellBoard();
+    else root.innerHTML = renderTriPeaksBoard();
+
+    applyTutHighlight();
+  }
+
+  function renderKlondikeBoard() {
+    const stockHintCls = hintFlash && hintFlash.stock ? 'hint-target' : '';
+    const stockHtml = G.stock.length > 0
+      ? `<div class="slot ${stockHintCls}" onclick="clickStock()" title="Dobierz z talii (Spacja)">
+           <div class="card back" style="position:static;"></div>
+           <span style="position:absolute;bottom:5px;right:7px;font-size:0.72rem;background:rgba(0,0,0,0.65);padding:1px 5px;border-radius:5px;color:#fff;">${G.stock.length}</span>
+         </div>`
+      : `<div class="slot ${stockHintCls}" onclick="clickStock()" title="Przetasuj stos odkryty">↻</div>`;
+
+    const fan = G.waste.slice(-3);
+    let wasteCardsHtml = '';
+    fan.forEach((c, i) => {
+      const isTop = i === fan.length - 1;
+      const realIdx = G.waste.length - fan.length + i;
+      const sel = isTop && isSelected('waste', 0, realIdx) ? 'selected' : '';
+      const hSrc = isTop && isHintSrc('waste', 0, realIdx) ? 'hint-src' : '';
+      const attrs = isTop
+        ? `draggable="true" ondragstart="onDragStartCard(event,'waste',0,${realIdx})" onclick="event.stopPropagation();handleZoneClick({zone:'waste',col:0,idx:${realIdx}})" ondblclick="event.stopPropagation();handleQuickAutoMove({zone:'waste',col:0,idx:${realIdx}})"`
+        : '';
+      wasteCardsHtml += cardHtml(c, 0, i * 18, `${sel} ${hSrc}`, attrs);
+    });
+
+    const fIcons = ['♠', '♥', '♦', '♣'];
+    const foundHtml = G.foundations.map((pile, f) => {
+      const hDst = isHintDst('foundation', f) ? 'hint-target' : '';
+      const top = pile.length ? pile[pile.length - 1] : null;
+      const inner = top
+        ? cardHtml(
+            top, 0, 0,
+            isSelected('foundation', f, pile.length - 1) ? 'selected' : '',
+            `draggable="true" ondragstart="onDragStartCard(event,'foundation',${f},${pile.length - 1})" onclick="event.stopPropagation();handleZoneClick({zone:'foundation',col:${f},idx:${pile.length - 1}})"`
+          )
+        : fIcons[f];
+      return `<div class="slot ${hDst}" ondragover="event.preventDefault()" ondrop="onDropZone(event,'foundation',${f})" onclick="handleZoneClick({zone:'foundation',col:${f},idx:0})">${inner}</div>`;
+    }).join('');
+
+    return `
+      <div class="top-slots" id="zone-top">
+        <div class="slot-group">
+          ${stockHtml}
+          <div class="waste-fan">${wasteCardsHtml}</div>
+        </div>
+        <div class="slot-group">${foundHtml}</div>
+      </div>
+      ${renderColumnsHtml(7, 'K')}
+    `;
+  }
+
+  function renderSpiderBoard() {
+    const packs = Math.floor(G.stock.length / 10);
+    const stockHintCls = hintFlash && hintFlash.stock ? 'hint-target' : '';
+    const completedHtml = Array.from({ length: 8 }, (_, i) => {
+      const doneSuit = G.completedRuns[i];
+      if (!doneSuit) return `<div class="slot" style="width:46px;font-size:0.95rem;">A-K</div>`;
+      const red = isRed(doneSuit) ? 'color:#fca5a5;border-color:#f87171;' : 'color:#e2e8f0;border-color:#93c5fd;';
+      return `<div class="slot" style="width:46px;border-style:solid;${red}background:rgba(255,255,255,0.1);">K${doneSuit}</div>`;
+    }).join('');
+
+    const stockSlot = packs > 0
+      ? `<div class="slot ${stockHintCls}" onclick="clickStock()" title="Rozdaj po 1 karcie na każdą z 10 kolumn">
+           <div class="card back" style="position:static;"></div>
+           <span style="position:absolute;bottom:5px;right:6px;font-size:0.72rem;background:rgba(0,0,0,0.72);padding:1px 6px;border-radius:6px;color:#fbbf24;">×${packs}</span>
+         </div>`
+      : `<div class="slot" style="opacity:0.4;">0</div>`;
+
+    return `
+      <div class="top-slots" id="zone-top">
+        <div class="slot-group">${completedHtml}</div>
+        <div class="slot-group">${stockSlot}</div>
+      </div>
+      ${renderColumnsHtml(10, '')}
+    `;
+  }
+
+  function renderFreeCellBoard() {
+    const cellsHtml = G.cells.map((card, i) => {
+      const hDst = isHintDst('cell', i) ? 'hint-target' : '';
+      const inner = card
+        ? cardHtml(
+            card, 0, 0,
+            `${isSelected('cell', i, 0) ? 'selected' : ''} ${isHintSrc('cell', i, 0) ? 'hint-src' : ''}`,
+            `draggable="true" ondragstart="onDragStartCard(event,'cell',${i},0)" onclick="event.stopPropagation();handleZoneClick({zone:'cell',col:${i},idx:0})" ondblclick="event.stopPropagation();handleQuickAutoMove({zone:'cell',col:${i},idx:0})"`
+          )
+        : 'FC';
+      return `<div class="slot ${hDst}" style="font-size:0.85rem;" ondragover="event.preventDefault()" ondrop="onDropZone(event,'cell',${i})" onclick="handleZoneClick({zone:'cell',col:${i},idx:0})">${inner}</div>`;
+    }).join('');
+
+    const fIcons = ['♠', '♥', '♦', '♣'];
+    const foundHtml = G.foundations.map((pile, f) => {
+      const hDst = isHintDst('foundation', f) ? 'hint-target' : '';
+      const top = pile.length ? pile[pile.length - 1] : null;
+      const inner = top ? cardHtml(top, 0, 0, '', '') : fIcons[f];
+      return `<div class="slot ${hDst}" ondragover="event.preventDefault()" ondrop="onDropZone(event,'foundation',${f})" onclick="handleZoneClick({zone:'foundation',col:${f},idx:0})">${inner}</div>`;
+    }).join('');
+
+    return `
+      <div class="top-slots" id="zone-top">
+        <div class="slot-group">${cellsHtml}</div>
+        <div class="slot-group">${foundHtml}</div>
+      </div>
+      ${renderColumnsHtml(8, '')}
+    `;
+  }
+
+  function renderColumnsHtml(colCount, emptySymbol) {
+    const colsHtml = G.cols.slice(0, colCount).map((col, cIdx) => {
+      const hDst = isHintDst('col', cIdx) ? 'hint-target' : '';
+      let y = 0;
+      let cardsStr = '';
+      col.forEach((card, idx) => {
+        const sel = isSelected('col', cIdx, idx) ? 'selected' : '';
+        const hSrc = isHintSrc('col', cIdx, idx) ? 'hint-src' : '';
+        const movable = card.up && isValidMovingStack(col, idx);
+        const dim = (mode === 'spider' && card.up && !movable) ? 'dimmed' : '';
+        const dragAttr = movable
+          ? `draggable="true" ondragstart="onDragStartCard(event,'col',${cIdx},${idx})"`
+          : '';
+        const clickAttr = card.up
+          ? `onclick="event.stopPropagation();handleZoneClick({zone:'col',col:${cIdx},idx:${idx}})" ondblclick="event.stopPropagation();handleQuickAutoMove({zone:'col',col:${cIdx},idx:${idx}})"`
+          : '';
+        cardsStr += cardHtml(card, y, 0, `${sel} ${hSrc} ${dim}`, `${dragAttr} ${clickAttr}`);
+        y += card.up ? (col.length > 13 ? 21 : 26) : 13;
+      });
+      const minH = Math.max(220, y + 115);
+      return `
+        <div class="col" style="min-height:${minH}px;" ondragover="event.preventDefault()" ondrop="onDropZone(event,'col',${cIdx})" onclick="handleZoneClick({zone:'col',col:${cIdx},idx:-1})">
+          <div class="col-base ${hDst}">${emptySymbol}</div>
+          ${cardsStr}
+        </div>`;
+    }).join('');
+
+    return `<div class="tableau" id="zone-main">${colsHtml}</div>`;
+  }
+
+  function renderTriPeaksBoard() {
+    let nodesHtml = '';
+    for (const n of G.nodes) {
+      if (n.removed) continue;
+      const leftPx = Math.round(n.x * 76 + 8);
+      const topPx = n.row * 56 + 6;
+      const hCls = (hintFlash && hintFlash.triNode === n.idx) ? 'hint-src' : '';
+      const attrs = n.card.up ? `onclick="clickTriPeakNode(${n.idx})"` : '';
+      nodesHtml += cardHtml(n.card, topPx, leftPx, hCls, `style="top:${topPx}px;left:${leftPx}px;z-index:${n.row + 1};" ${attrs}`);
+    }
+
+    // Poprawka inline-style (cardHtml generuje własny style, więc budujemy czysto dla TriPeaks)
+    nodesHtml = G.nodes.filter(n => !n.removed).map(n => {
+      const leftPx = Math.round(n.x * 76 + 8);
+      const topPx = n.row * 56 + 6;
+      const hCls = (hintFlash && hintFlash.triNode === n.idx) ? 'hint-src' : '';
+      if (!n.card.up) {
+        return `<div class="card back" style="top:${topPx}px;left:${leftPx}px;z-index:${n.row + 1};"></div>`;
+      }
+      const red = isRed(n.card.s) ? 'red' : '';
+      return `
+        <div class="card ${red} ${hCls}" style="top:${topPx}px;left:${leftPx}px;z-index:${n.row + 2};" onclick="clickTriPeakNode(${n.idx})">
+          <div class="c-top"><span>${n.card.r}</span><span>${n.card.s}</span></div>
+          <div class="c-mid">${n.card.s}</div>
+          <div class="c-bot">${n.card.r}${n.card.s}</div>
+        </div>`;
+    }).join('');
+
+    const stockHintCls = hintFlash && hintFlash.stock ? 'hint-target' : '';
+    const stockHtml = G.stock.length > 0
+      ? `<div class="slot ${stockHintCls}" onclick="clickStock()" title="Dobierz nową kartę bazową (resetuje serię Combo)">
+           <div class="card back" style="position:static;"></div>
+           <span style="position:absolute;bottom:5px;right:7px;font-size:0.74rem;background:rgba(0,0,0,0.7);padding:1px 6px;border-radius:6px;color:#fff;">${G.stock.length}</span>
+         </div>`
+      : `<div class="slot" style="opacity:0.35;">0</div>`;
+
+    const topWaste = G.waste[G.waste.length - 1];
+    const wasteCard = cardHtml(topWaste, 0, 0, '', '');
+
+    return `
+      <div class="tripeaks-board" id="zone-main">${nodesHtml}</div>
+      <div class="tripeaks-bottom" id="zone-top">
+        ${stockHtml}
+        <div class="slot" style="border-style:solid;border-color:var(--gold);">${wasteCard}</div>
+        <div class="sub" style="max-width:260px;line-height:1.45;">
+          Aktualna karta bazowa: <strong style="color:var(--gold);">${topWaste.r}${topWaste.s}</strong><br>
+          Pasują odkryte karty o wartości o 1 wyższej lub niższej (K ↔ A).
+        </div>
+      </div>
+    `;
+  }
+
+  // SAMOUCZEK I MODAL ZASAD
+  function toggleRules(show) {
+    document.getElementById('rules-modal').classList.toggle('show', !!show);
+  }
+
+  function startTutorial() {
+    tutIdx = 0;
+    renderTut();
+  }
+
+  function stepTut(delta) {
+    tutIdx += delta;
+    if (tutIdx >= TUT_STEPS.length) { closeTut(); return; }
+    if (tutIdx < 0) tutIdx = 0;
+    renderTut();
+  }
+
+  function closeTut() {
+    tutIdx = -1;
+    document.getElementById('tut-bar').classList.remove('show');
+    document.querySelectorAll('.tut-hi').forEach(el => el.classList.remove('tut-hi'));
+    localStorage.setItem('sol_tut_seen', '1');
+  }
+
+  function renderTut() {
+    const step = TUT_STEPS[tutIdx];
+    if (!step) return;
+    document.getElementById('tut-bar').classList.add('show');
+    document.getElementById('tut-title').textContent = step.title;
+    document.getElementById('tut-text').textContent = step.text;
+    document.getElementById('tut-next-btn').textContent = tutIdx === TUT_STEPS.length - 1 ? 'Zakończ ✓' : 'Dalej →';
+    applyTutHighlight();
+  }
+
+  function applyTutHighlight() {
+    document.querySelectorAll('.tut-hi').forEach(el => el.classList.remove('tut-hi'));
+    if (tutIdx < 0 || !TUT_STEPS[tutIdx]) return;
+    const target = document.getElementById(TUT_STEPS[tutIdx].target);
+    if (target) target.classList.add('tut-hi');
+  }
+
+  // SKRÓTY KLAWISZOWE
+  document.addEventListener('keydown', e => {
+    if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    const k = e.key.toLowerCase();
+    if (k === 'z') undoMove();
+    else if (k === 'h') showHint();
+    else if (k === 'n') startNewGame();
+    else if (k === ' ') {
+      e.preventDefault();
+      clickStock();
+    }
+  });
+
+  renderVariantControls();
+  startNewGame();
+  if (!localStorage.getItem('sol_tut_seen')) startTutorial();
+</script>
+</body>
+</html>
