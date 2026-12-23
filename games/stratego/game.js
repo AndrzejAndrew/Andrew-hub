@@ -1,10 +1,9 @@
-// Silnik Stratego 3D (Three.js): 5 Map Taktycznych, Płynne Animacje Ruchów i Starć, AI Bota + Online Supabase
+// Silnik Stratego: Kamienny Stół Planszowy (styl Szachów Czarodziejów), 4 Epoki Figurek, 5 Map, Animacje Starć z Odłamkami, AI + Online
 (function () {
   const SUPABASE_URL = 'https://wtgibsqcxwkylhsfidgy.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_Xa3OHOsKSa0_ZTJiHRY45A_fpUfBgpp';
   const dbClient = (window.parent && window.parent.dbClient) || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  // Definicje jednostek i liczebność zależna od rozmiaru mapy (standard 40, mała 24, duża 48)
   const UNIT_DEFS = {
     '10': { rank: '10', num: 10, name: 'Marszałek', short: 'MAR', icon: '👑', movable: true },
     '9':  { rank: '9',  num: 9,  name: 'Generał',   short: 'GEN', icon: '⭐', movable: true },
@@ -14,7 +13,7 @@
     '5':  { rank: '5',  num: 5,  name: 'Porucznik', short: 'POR', icon: '🗡️', movable: true },
     '4':  { rank: '4',  num: 4,  name: 'Sierżant',  short: 'SIER',icon: '🪖', movable: true },
     '3':  { rank: '3',  num: 3,  name: 'Saper',     short: 'SAP', icon: '🧨', movable: true },
-    '2':  { rank: '2',  num: 2,  name: 'Zwiadowca', short: 'ZWD', icon: '🔭', movable: true },
+    '2':  { rank: '2',  num: 2,  name: 'Zwiadowca', short: 'ZWD', icon: '🏹', movable: true },
     '1':  { rank: '1',  num: 1,  name: 'Szpieg',    short: 'SZP', icon: '🕵️', movable: true },
     'B':  { rank: 'B',  num: 0,  name: 'Bomba',     short: 'BOM', icon: '💣', movable: false },
     'F':  { rank: 'F',  num: -1, name: 'Flaga',     short: 'FLG', icon: '🚩', movable: false }
@@ -27,79 +26,77 @@
     48: { '10':1, '9':1, '8':2, '7':4, '6':5, '5':5, '4':5, '3':6, '2':10,'1':1, 'B':7, 'F':1 }
   };
 
-  // 5 MAP TAKTYCZNYCH (teren: 0 = trawa, 1 = woda/jezioro [blokada], 2 = skały/góry [blokada], 3 = kamienny most [przejście!])
   const MAPS = {
     classic: {
       id: 'classic', name: 'Klasyczne Jeziora (10×10)', size: 10, setupRows: 4, armySize: 40,
-      desc: 'Tradycyjna plansza turniejowa z 2 jeziorami i 3 przesmykami.',
       terrainFn: (r, c) => ((r === 4 || r === 5) && (c === 2 || c === 3 || c === 6 || c === 7)) ? 1 : 0
     },
     river: {
       id: 'river', name: 'Dolina Rzeczna — 3 Mosty (10×10)', size: 10, setupRows: 4, armySize: 40,
-      desc: 'Szeroka rzeka dzieli armie. Przeprawa możliwa wyłącznie przez 3 kamienne mosty!',
       terrainFn: (r, c) => {
         if (r === 4 || r === 5) {
-          if (c === 1 || c === 4 || c === 5 || c === 8) return 3; // mosty
-          return 1; // rzeka
+          if (c === 1 || c === 4 || c === 5 || c === 8) return 3;
+          return 1;
         }
         return 0;
       }
     },
     pass: {
       id: 'pass', name: 'Górska Twierdza (10×10)', size: 10, setupRows: 4, armySize: 40,
-      desc: 'Skalny masyw w centrum wymusza oskrzydlanie i walkę o wąski wąwóz środkowy.',
       terrainFn: (r, c) => {
-        if ((r === 4 || r === 5) && (c === 3 || c === 4 || c === 6)) return 2; // skały
+        if ((r === 4 || r === 5) && (c === 3 || c === 4 || c === 6)) return 2;
         if (r === 4 && c === 1) return 2;
         if (r === 5 && c === 8) return 2;
         return 0;
       }
     },
     skirmish: {
-      id: 'skirmish', name: 'Szybka Potyczka (8×8 • 24 pionki)', size: 8, setupRows: 3, armySize: 24,
-      desc: 'Zwarty front 8×8 z dwoma stawami — dynamiczna, krótka bitwa po 24 jednostki.',
+      id: 'skirmish', name: 'Szybka Potyczka (8×8 • 24 figurki)', size: 8, setupRows: 3, armySize: 24,
       terrainFn: (r, c) => ((r === 3 || r === 4) && (c === 2 || c === 5)) ? 1 : 0
     },
     archipelago: {
-      id: 'archipelago', name: 'Wielka Kampania — Archipelag (12×12 • 48 pionków)', size: 12, setupRows: 4, armySize: 48,
-      desc: 'Rozległa mapa 12×12 z jeziorami, wyspą centralną, mostami i granią skalną.',
+      id: 'archipelago', name: 'Wielka Kampania — Archipelag (12×12 • 48 figurek)', size: 12, setupRows: 4, armySize: 48,
       terrainFn: (r, c) => {
         if ((r === 5 || r === 6) && (c === 2 || c === 3 || c === 8 || c === 9)) return 1;
-        if ((r === 5 || r === 6) && (c === 4 || c === 7)) return 3; // mosty przy jeziorach
+        if ((r === 5 || r === 6) && (c === 4 || c === 7)) return 3;
         if (r === 5 && c === 5) return 2;
         if (r === 6 && c === 6) return 2;
         return 0;
       }
     }
   };
-  window.STRATEGO_MAPS = MAPS;
 
-  // --- SCENA THREE.JS ---
+  // --- SCENA THREE.JS (DUŻY, JASNY STÓŁ KOMNATOWY) ---
   const stageEl = document.getElementById('stratego-3d-stage');
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x08101d);
+  scene.background = new THREE.Color(0x0c121e);
 
-  const camera = new THREE.PerspectiveCamera(40, 1, 0.5, 90);
+  const camera = new THREE.PerspectiveCamera(37, 1, 0.5, 100);
   const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setSize(560, 560);
+  renderer.setSize(720, 720);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   stageEl.insertBefore(renderer.domElement, stageEl.firstChild);
 
-  const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x14281d, 0.85);
+  const hemi = new THREE.HemisphereLight(0xfef3c7, 0x1e293b, 0.95);
   scene.add(hemi);
 
-  const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.05);
-  dirLight.position.set(-10, 18, 12);
+  const dirLight = new THREE.DirectionalLight(0xfff7ed, 1.15);
+  dirLight.position.set(-9, 19, 13);
   dirLight.castShadow = true;
   dirLight.shadow.mapSize.width = 1024;
   dirLight.shadow.mapSize.height = 1024;
-  dirLight.shadow.camera.left = -10;
-  dirLight.shadow.camera.right = 10;
-  dirLight.shadow.camera.top = 10;
-  dirLight.shadow.camera.bottom = -10;
+  dirLight.shadow.camera.left = -11;
+  dirLight.shadow.camera.right = 11;
+  dirLight.shadow.camera.top = 11;
+  dirLight.shadow.camera.bottom = -11;
   scene.add(dirLight);
+
+  // Ciepłe światło pochodni znad stołu
+  const warmGlow = new THREE.PointLight(0xf59e0b, 0.65, 28);
+  warmGlow.position.set(0, 8, 2);
+  scene.add(warmGlow);
 
   const boardGroup = new THREE.Group();
   const highlightsGroup = new THREE.Group();
@@ -109,11 +106,12 @@
 
   const raycaster = new THREE.Raycaster();
   const pointerNDC = new THREE.Vector2();
-  let tileMeshes = [];               // klikalne kafelki z userData { r, c }
-  let unitMeshesById = new Map();    // unit.id -> THREE.Group
+  let tileMeshes = [];
+  let unitMeshesById = new Map();
+  let debrisParticles = [];
 
-  let camViewMode = '3d';            // '3d' | 'top'
-  let animSpeedSetting = 'normal';   // 'slow' | 'normal' | 'fast'
+  let camViewMode = '3d';
+  let animSpeedSetting = 'normal';
   let isAnimatingAction = false;
 
   let currentUser = null;
@@ -132,6 +130,9 @@
   let botTimer = null;
   let scoreRecorded = false;
 
+  // Odstęp między polami (1.06 zamiast 1.0 tworzy wyraźne kamienne fugi i przestrzeń między figurkami!)
+  const CELL_STEP = 1.05;
+
   function esc(s) {
     return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
@@ -140,55 +141,79 @@
     return MAPS[G?.mapId || selectedMapId] || MAPS.classic;
   }
 
+  function themedUnitTitle(rank) {
+    const th = window.StrategoModels.getTheme();
+    return th.units[rank]?.title || UNIT_DEFS[rank].name;
+  }
+
   function isBlockedTerrain(mapCfg, r, c) {
     const t = mapCfg.terrainFn(r, c);
     return t === 1 || t === 2;
   }
 
-  // Konwersja (r, c) planszy na współrzędne 3D (X, Z) z uwzględnieniem obrotu dla gracza Czerwonego!
   function boardToWorld(r, c) {
     const N = currentMapCfg().size;
     const half = (N - 1) / 2;
     const flip = (mySide === 'red');
     const vr = flip ? (N - 1 - r) : r;
     const vc = flip ? (N - 1 - c) : c;
-    return { x: vc - half, z: vr - half };
+    return { x: (vc - half) * CELL_STEP, z: (vr - half) * CELL_STEP };
   }
 
   function updateCameraPosition() {
     const N = currentMapCfg().size;
-    const distScale = N / 10;
+    const span = (N * CELL_STEP) / 10.5;
     if (camViewMode === 'top') {
-      camera.position.set(0, 16.2 * distScale, 0.01);
+      camera.position.set(0, 17.6 * span, 0.01);
       camera.lookAt(0, 0, 0);
     } else {
-      camera.position.set(0, 12.2 * distScale, 10.6 * distScale);
-      camera.lookAt(0, -0.2, 0.45 * distScale);
+      // Kąt stołu planszowego: blisko i szeroko, widać rzeźby wszystkich rzędów bez zasłaniania!
+      camera.position.set(0, 12.6 * span, 11.4 * span);
+      camera.lookAt(0, -0.15, 0.55 * span);
+    }
+
+    // Dopasuj nachylenie sylwetek figurek do kamery (w widoku 2D z góry kładziemy je mocniej, żeby były w 100% widoczne!)
+    const tiltX = camViewMode === 'top' ? -1.28 : -0.36;
+    for (const m of unitMeshesById.values()) {
+      if (m.userData?.figPlane) m.userData.figPlane.rotation.x = tiltX;
     }
   }
 
   window.toggleCameraAngle = function () {
     camViewMode = camViewMode === '3d' ? 'top' : '3d';
     const btn = document.getElementById('btn-cam-view');
-    if (btn) btn.textContent = camViewMode === '3d' ? '🎥 Widok: 3D Sztabowy' : '🗺️ Widok: 2D z góry';
+    if (btn) btn.textContent = camViewMode === '3d' ? '🎥 Kamera: Stół 3D' : '🗺️ Kamera: Z góry';
     updateCameraPosition();
   };
 
-  window.setAnimSpeed = function (val) {
-    animSpeedSetting = val;
+  window.changeSkinTheme = function (skinId) {
+    window.StrategoModels.setThemeId(skinId);
+    const s1 = document.getElementById('menu-skin-select');
+    const s2 = document.getElementById('game-skin-select');
+    if (s1 && s1.value !== skinId) s1.value = skinId;
+    if (s2 && s2.value !== skinId) s2.value = skinId;
+    builtBoardKey = '';
+    if (G) {
+      rebuildBoard3DIfNeeded();
+      syncAllUnits3D();
+      syncHighlights3D();
+      renderHudPanels();
+    }
   };
 
+  window.setAnimSpeed = function (val) { animSpeedSetting = val; };
   function speedDurationFactor() {
     if (animSpeedSetting === 'slow') return 1.55;
     if (animSpeedSetting === 'fast') return 0.58;
     return 1.0;
   }
 
-  // --- BUDOWA PLANSZY 3D DLA WYBRANEJ MAPY ---
+  // --- KAMIENNO-DĘBOWA PLANSZA SZACHÓW CZARODZIEJÓW ---
   let builtBoardKey = '';
   function rebuildBoard3DIfNeeded() {
     const cfg = currentMapCfg();
-    const key = `${cfg.id}_${mySide}`;
+    const th = window.StrategoModels.getTheme();
+    const key = `${cfg.id}_${mySide}_${th.id}`;
     if (builtBoardKey === key) return;
     builtBoardKey = key;
 
@@ -196,31 +221,51 @@
     tileMeshes = [];
 
     const N = cfg.size;
+    const totalSpan = N * CELL_STEP;
     updateCameraPosition();
 
-    // Drewniano-stalowa rama stołu taktycznego
-    const frameMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6, metalness: 0.35 });
-    const tableBase = new THREE.Mesh(new THREE.BoxGeometry(N + 0.6, 0.24, N + 0.6), frameMat);
-    tableBase.position.y = -0.14;
-    tableBase.receiveShadow = true;
-    boardGroup.add(tableBase);
+    // Ciężka dębowa / bazaltowa oprawa stołu ze złotą listwą
+    const woodFrame = new THREE.Mesh(
+      new THREE.BoxGeometry(totalSpan + 1.1, 0.32, totalSpan + 1.1),
+      new THREE.MeshStandardMaterial({ color: th.frameWood, roughness: 0.72, metalness: 0.15 })
+    );
+    woodFrame.position.y = -0.18;
+    woodFrame.receiveShadow = true;
+    boardGroup.add(woodFrame);
 
-    const grassA = new THREE.MeshStandardMaterial({ color: 0x1d3f2b, roughness: 0.88 });
-    const grassB = new THREE.MeshStandardMaterial({ color: 0x173322, roughness: 0.9 });
-    const waterMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.22, metalness: 0.45 });
+    const brassTrim = new THREE.Mesh(
+      new THREE.BoxGeometry(totalSpan + 0.32, 0.35, totalSpan + 0.32),
+      new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.85 })
+    );
+    brassTrim.position.y = -0.17;
+    boardGroup.add(brassTrim);
 
-    const tileGeo = new THREE.BoxGeometry(0.96, 0.08, 0.96);
+    // 4 narożne kandelabry z ogniem
+    const cornerOff = totalSpan / 2 + 0.34;
+    for (const [cx, cz] of [[-cornerOff,-cornerOff],[cornerOff,-cornerOff],[-cornerOff,cornerOff],[cornerOff,cornerOff]]) {
+      const br = window.StrategoModels.createCornerBrazier3D();
+      br.position.set(cx, -0.02, cz);
+      boardGroup.add(br);
+    }
+
+    // Wyraźna, kontrastowa kamienna szachownica (jasny wapień/marmur vs ciemny łupek — od razu widać każde pole!)
+    const stoneLight = new THREE.MeshStandardMaterial({ color: th.boardLight, roughness: 0.75, metalness: 0.06 });
+    const stoneDark  = new THREE.MeshStandardMaterial({ color: th.boardDark,  roughness: 0.82, metalness: 0.1 });
+    const waterMat   = new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.2, metalness: 0.55 });
+
+    // Kafelek 0.94 w siatce co 1.05 daje czytelną, ciemną fugę między wszystkimi polami!
+    const tileGeo = new THREE.BoxGeometry(0.94, 0.12, 0.94);
 
     for (let r = 0; r < N; r++) {
       for (let c = 0; c < N; c++) {
         const tType = cfg.terrainFn(r, c);
         const pos = boardToWorld(r, c);
 
-        let mat = ((r + c) % 2 === 0) ? grassA : grassB;
+        let mat = ((r + c) % 2 === 0) ? stoneLight : stoneDark;
         if (tType === 1 || tType === 3) mat = waterMat;
 
         const tile = new THREE.Mesh(tileGeo, mat);
-        tile.position.set(pos.x, tType === 1 ? -0.03 : 0, pos.z);
+        tile.position.set(pos.x, tType === 1 ? -0.04 : 0, pos.z);
         tile.receiveShadow = true;
         tile.userData = { r, c, terrain: tType };
         boardGroup.add(tile);
@@ -228,18 +273,17 @@
 
         if (tType === 2) {
           const rock = window.StrategoModels.createRockObstacle3D();
-          rock.position.set(pos.x, 0.04, pos.z);
+          rock.position.set(pos.x, 0.06, pos.z);
           boardGroup.add(rock);
         } else if (tType === 3) {
           const bridge = window.StrategoModels.createBridgeTile3D();
-          bridge.position.set(pos.x, 0.01, pos.z);
+          bridge.position.set(pos.x, 0.03, pos.z);
           boardGroup.add(bridge);
         }
       }
     }
   }
 
-  // Synchronizacja figurek 3D ze stanem logicznym G.board
   function syncAllUnits3D() {
     while (unitsGroup.children.length) unitsGroup.remove(unitsGroup.children[0]);
     unitMeshesById.clear();
@@ -247,6 +291,7 @@
 
     const N = currentMapCfg().size;
     const revealAll = (G.phase === 'finished');
+    const tiltX = camViewMode === 'top' ? -1.28 : -0.36;
 
     for (let r = 0; r < N; r++) {
       for (let c = 0; c < N; c++) {
@@ -254,45 +299,41 @@
         if (!u) continue;
         const pos = boardToWorld(r, c);
         const mesh = window.StrategoModels.createUnitPiece3D(u, UNIT_DEFS[u.rank], mySide, revealAll);
-        mesh.position.set(pos.x, 0.04, pos.z);
+        mesh.position.set(pos.x, 0.06, pos.z);
+        if (mesh.userData?.figPlane) mesh.userData.figPlane.rotation.x = tiltX;
         unitsGroup.add(mesh);
         unitMeshesById.set(u.id, mesh);
       }
     }
   }
 
-  // Podświetlenia na planszy 3D (wybrany pionek, dozwolone pola ruchu, czerwone cele ataku, złoty ślad ostatniego ruchu!)
   function syncHighlights3D() {
     while (highlightsGroup.children.length) highlightsGroup.remove(highlightsGroup.children[0]);
     if (!G) return;
     const cfg = currentMapCfg();
 
-    const addSquareRing = (r, c, colorHex, opacity = 0.75) => {
+    const addSquareRing = (r, c, colorHex, opacity = 0.85) => {
       const pos = boardToWorld(r, c);
       const ring = new THREE.Mesh(
-        new THREE.RingGeometry(0.36, 0.47, 4),
+        new THREE.RingGeometry(0.38, 0.48, 4),
         new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity, side: THREE.DoubleSide })
       );
       ring.rotation.x = -Math.PI / 2;
       ring.rotation.z = Math.PI / 4;
-      ring.position.set(pos.x, 0.055, pos.z);
+      ring.position.set(pos.x, 0.072, pos.z);
       highlightsGroup.add(ring);
     };
 
-    // Strefa rozstawiania w fazie setup
     if (G.phase === 'setup' && !G.ready[mySide]) {
       for (let r = 0; r < cfg.size; r++) {
         if (!isMySetupRow(r)) continue;
-        for (let c = 0; c < cfg.size; c++) {
-          addSquareRing(r, c, 0x38bdf8, 0.22);
-        }
+        for (let c = 0; c < cfg.size; c++) addSquareRing(r, c, 0x38bdf8, 0.28);
       }
     }
 
-    // Ostatni ruch na planszy + strzałka łącząca pole startowe z docelowym!
     if (G.lastMove) {
-      addSquareRing(G.lastMove.from.r, G.lastMove.from.c, 0x38bdf8, 0.65);
-      addSquareRing(G.lastMove.to.r, G.lastMove.to.c, 0xfbbf24, 0.9);
+      addSquareRing(G.lastMove.from.r, G.lastMove.from.c, 0x38bdf8, 0.75);
+      addSquareRing(G.lastMove.to.r, G.lastMove.to.c, 0xfbbf24, 0.95);
 
       const pA = boardToWorld(G.lastMove.from.r, G.lastMove.from.c);
       const pB = boardToWorld(G.lastMove.to.r, G.lastMove.to.c);
@@ -300,12 +341,12 @@
       const len = Math.hypot(dx, dz);
       if (len > 0.1) {
         const lineMesh = new THREE.Mesh(
-          new THREE.PlaneGeometry(0.11, len),
-          new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.48, side: THREE.DoubleSide })
+          new THREE.PlaneGeometry(0.13, len),
+          new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.55, side: THREE.DoubleSide })
         );
         lineMesh.rotation.x = -Math.PI / 2;
         lineMesh.rotation.z = -Math.atan2(dx, dz);
-        lineMesh.position.set((pA.x + pB.x) / 2, 0.05, (pA.z + pB.z) / 2);
+        lineMesh.position.set((pA.x + pB.x) / 2, 0.068, (pA.z + pB.z) / 2);
         highlightsGroup.add(lineMesh);
       }
     }
@@ -318,14 +359,14 @@
         for (const t of legal) {
           const pos = boardToWorld(t.r, t.c);
           if (t.attack) {
-            addSquareRing(t.r, t.c, 0xf43f5e, 0.95);
+            addSquareRing(t.r, t.c, 0xf43f5e, 0.98);
           } else {
             const dot = new THREE.Mesh(
-              new THREE.CircleGeometry(0.17, 16),
-              new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.85 })
+              new THREE.CircleGeometry(0.18, 20),
+              new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.92 })
             );
             dot.rotation.x = -Math.PI / 2;
-            dot.position.set(pos.x, 0.06, pos.z);
+            dot.position.set(pos.x, 0.075, pos.z);
             highlightsGroup.add(dot);
           }
         }
@@ -333,14 +374,55 @@
     }
   }
 
-  // Pętla renderująca WebGL
-  function renderLoop() {
+  // Efekt roztrzaskania kamiennej figury w stylu Szachów z Harry'ego Pottera!
+  function spawnStoneShatterFX(worldX, worldZ, side) {
+    const geo = new THREE.DodecahedronGeometry(0.11, 0);
+    const matStone = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.8 });
+    const matGem = new THREE.MeshBasicMaterial({ color: side === 'blue' ? 0x3b82f6 : 0xef4444 });
+
+    for (let i = 0; i < 18; i++) {
+      const m = new THREE.Mesh(geo, i % 3 === 0 ? matGem : matStone);
+      m.position.set(worldX, 0.35 + Math.random() * 0.3, worldZ);
+      fxGroup.add(m);
+      debrisParticles.push({
+        mesh: m,
+        vx: (Math.random() - 0.5) * 4.5,
+        vy: 2.0 + Math.random() * 3.8,
+        vz: (Math.random() - 0.5) * 4.5,
+        life: 0.75 + Math.random() * 0.25
+      });
+    }
+  }
+
+  let prevTs = performance.now();
+  function renderLoop(now) {
+    const dt = Math.min(0.05, (now - prevTs) / 1000);
+    prevTs = now;
+
+    for (let i = debrisParticles.length - 1; i >= 0; i--) {
+      const p = debrisParticles[i];
+      p.mesh.position.x += p.vx * dt;
+      p.mesh.position.y += p.vy * dt;
+      p.mesh.position.z += p.vz * dt;
+      p.mesh.rotation.x += 6 * dt;
+      p.mesh.rotation.z += 5 * dt;
+      p.vy -= 11 * dt;
+      if (p.mesh.position.y < 0.08) {
+        p.mesh.position.y = 0.08;
+        p.vy *= -0.35;
+      }
+      p.life -= dt;
+      if (p.life <= 0) {
+        fxGroup.remove(p.mesh);
+        debrisParticles.splice(i, 1);
+      }
+    }
+
     renderer.render(scene, camera);
     requestAnimationFrame(renderLoop);
   }
   requestAnimationFrame(renderLoop);
 
-  // Obsługa kliknięcia myszą / dotykiem w pole 3D (Raycasting)
   renderer.domElement.addEventListener('pointerdown', (ev) => {
     if (isAnimatingAction || !G) return;
     const rect = renderer.domElement.getBoundingClientRect();
@@ -355,32 +437,32 @@
     }
   });
 
-  // --- WIDOWISKOWA ANIMACJA MARSZU I STARCIA (ŻEBY GRACZ DOKŁADNIE WIDZIAŁ RUCH WROGA!) ---
-  function sleep(ms) {
-    return new Promise(res => setTimeout(res, ms));
-  }
+  // --- WIDOWISKOWA ANIMACJA MARSZU I ROZTRZASKANIA POSĄGU W STYLU SZACHÓW CZARODZIEJÓW ---
+  function sleep(ms) { return new Promise(res => setTimeout(res, ms)); }
 
   function showClashBannerOverlay(attUnit, defUnit, resultLabel) {
     const el = document.getElementById('clash-popup');
     if (!el) return;
     const aDef = UNIT_DEFS[attUnit.rank];
     const dDef = UNIT_DEFS[defUnit.rank];
+    const aTitle = themedUnitTitle(attUnit.rank);
+    const dTitle = themedUnitTitle(defUnit.rank);
     const aColor = attUnit.side === 'blue' ? '#60a5fa' : '#f87171';
     const dColor = defUnit.side === 'blue' ? '#60a5fa' : '#f87171';
 
     el.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:center;gap:14px;">
         <div style="text-align:center;">
-          <div style="font-size:1.5rem;">${aDef.icon}</div>
-          <strong style="color:${aColor};">${aDef.name} [${attUnit.rank}]</strong>
+          <div style="font-size:1.45rem;">${aDef.icon}</div>
+          <strong style="color:${aColor};font-size:0.86rem;">${esc(aTitle)} [${attUnit.rank}]</strong>
         </div>
-        <div style="font-size:1.25rem;font-weight:900;color:#fbbf24;">⚔️ VS</div>
+        <div style="font-size:1.2rem;font-weight:900;color:#fbbf24;">⚔️ VS</div>
         <div style="text-align:center;">
-          <div style="font-size:1.5rem;">${dDef.icon}</div>
-          <strong style="color:${dColor};">${dDef.name} [${defUnit.rank}]</strong>
+          <div style="font-size:1.45rem;">${dDef.icon}</div>
+          <strong style="color:${dColor};font-size:0.86rem;">${esc(dTitle)} [${defUnit.rank}]</strong>
         </div>
       </div>
-      <div style="margin-top:6px;font-size:0.84rem;color:#fde68a;font-weight:700;">${esc(resultLabel)}</div>
+      <div style="margin-top:6px;font-size:0.83rem;color:#fde68a;font-weight:700;">${esc(resultLabel)}</div>
     `;
     el.classList.add('show');
   }
@@ -398,14 +480,14 @@
     const pFrom = boardToWorld(evObj.from.r, evObj.from.c);
     const pTo = boardToWorld(evObj.to.r, evObj.to.c);
 
-    // FAZA 1: Podświetlenie pionka, który rozpoczyna ruch (szczególnie ważne, gdy rusza się przeciwnik!)
+    // 1. Złoty znak rozkazu pod figurką wroga przed wymarszem
     if (evObj.attUnit.side !== mySide && attMesh) {
       const beacon = new THREE.Mesh(
-        new THREE.RingGeometry(0.42, 0.56, 24),
+        new THREE.RingGeometry(0.4, 0.54, 24),
         new THREE.MeshBasicMaterial({ color: 0xfbbf24, side: THREE.DoubleSide })
       );
       beacon.rotation.x = -Math.PI / 2;
-      beacon.position.set(pFrom.x, 0.07, pFrom.z);
+      beacon.position.set(pFrom.x, 0.08, pFrom.z);
       fxGroup.add(beacon);
 
       const prepMs = 460 * factor;
@@ -415,7 +497,7 @@
           const k = Math.min(1, (now - t0) / prepMs);
           const sc = 1 + Math.sin(k * Math.PI * 2) * 0.18;
           beacon.scale.set(sc, sc, 1);
-          attMesh.position.y = 0.04 + Math.sin(k * Math.PI) * 0.16;
+          attMesh.position.y = 0.06 + Math.sin(k * Math.PI) * 0.16;
           if (k < 1) requestAnimationFrame(pulseFrame);
           else resolve();
         }
@@ -424,13 +506,13 @@
       fxGroup.remove(beacon);
     }
 
-    // FAZA 2: Płynny przemarsz figurki z pola startowego na docelowe (z zatrzymaniem tuż przed obrońcą w razie walki)
+    // 2. Ciężki, płynny posuw kamiennej figurki po szachownicy
     if (attMesh) {
-      const stopRatio = defMesh ? 0.72 : 1.0;
+      const stopRatio = defMesh ? 0.68 : 1.0;
       const targetX = pFrom.x + (pTo.x - pFrom.x) * stopRatio;
       const targetZ = pFrom.z + (pTo.z - pFrom.z) * stopRatio;
       const dist = Math.hypot(pTo.x - pFrom.x, pTo.z - pFrom.z);
-      const slideMs = Math.min(1050, (440 + dist * 95) * factor);
+      const slideMs = Math.min(1050, (440 + dist * 90) * factor);
 
       const tStart = performance.now();
       await new Promise(resolve => {
@@ -439,7 +521,7 @@
           const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
           attMesh.position.x = pFrom.x + (targetX - pFrom.x) * ease;
           attMesh.position.z = pFrom.z + (targetZ - pFrom.z) * ease;
-          attMesh.position.y = 0.04 + Math.sin(t * Math.PI) * 0.22;
+          attMesh.position.y = 0.06 + Math.sin(t * Math.PI) * 0.18;
           if (t < 1) requestAnimationFrame(slideFrame);
           else resolve();
         }
@@ -447,31 +529,36 @@
       });
     }
 
-    // FAZA 3: Jeśli to STARCIE — obróć ukrytą figurkę wroga o 180°, pokaż kartę pojedynku i animację zwycięzcy!
+    // 3. Starcie: zrzucenie kamiennego płaszcza z wrogiej figury + roztrzaskanie przegranego posągu w odłamki!
     if (evObj.defUnit) {
       const enemyMesh = evObj.attUnit.side !== mySide ? attMesh : defMesh;
-      if (enemyMesh) {
-        // Obrót wrogiego monolitu o 180°, odsłaniający jego przednią tarczę z rangą!
-        const flipMs = 340 * factor;
-        const tF = performance.now();
-        await new Promise(resolve => {
-          function flipFrame(now) {
-            const t = Math.min(1, (now - tF) / flipMs);
-            enemyMesh.rotation.y = t * Math.PI;
-            if (t < 1) requestAnimationFrame(flipFrame);
-            else resolve();
-          }
-          requestAnimationFrame(flipFrame);
-        });
+      if (enemyMesh && enemyMesh.userData?.revealTrueSculpture) {
+        enemyMesh.userData.revealTrueSculpture();
       }
 
       showClashBannerOverlay(evObj.attUnit, evObj.defUnit, evObj.shortResult);
-      await sleep(1250 * factor);
+      await sleep(550 * factor);
+
+      // Roztrzaskaj przegraną figurę w kamienne odłamki!
+      if (evObj.outcome === 'attacker' || evObj.outcome === 'flag') {
+        if (defMesh) defMesh.visible = false;
+        spawnStoneShatterFX(pTo.x, pTo.z, evObj.defUnit.side);
+      } else if (evObj.outcome === 'defender') {
+        if (attMesh) attMesh.visible = false;
+        spawnStoneShatterFX(pTo.x, pTo.z, evObj.attUnit.side);
+      } else if (evObj.outcome === 'both_die') {
+        if (attMesh) attMesh.visible = false;
+        if (defMesh) defMesh.visible = false;
+        spawnStoneShatterFX(pTo.x, pTo.z, evObj.attUnit.side);
+        spawnStoneShatterFX(pTo.x, pTo.z, evObj.defUnit.side);
+      }
+
+      await sleep(850 * factor);
       hideClashBannerOverlay();
     }
   }
 
-  // --- GENERATOR FORMACJI DOPASOWANY DO DOWOLNEJ MAPY (8x8, 10x10, 12x12) ---
+  // --- GENERATOR FORMACJI ---
   function buildFormationForMap(mapCfg, preset = 'corner') {
     const counts = ARMY_COUNTS[mapCfg.armySize];
     const pool = [];
@@ -482,11 +569,9 @@
     const R = mapCfg.setupRows;
     const C = mapCfg.size;
     const grid = Array.from({ length: R }, () => Array(C).fill(null));
-
     const take = (rk) => {
       const idx = pool.indexOf(rk);
-      if (idx !== -1) return pool.splice(idx, 1)[0];
-      return null;
+      return idx !== -1 ? pool.splice(idx, 1)[0] : null;
     };
 
     const mirror = Math.random() < 0.5;
@@ -504,7 +589,6 @@
       grid[1][col(C - 3)] = take('9');
       grid[2 % R][col(C - 3)] = take('1');
     } else if (preset === 'decoy') {
-      // Fałszywy bunkier w rogu, prawdziwa Flaga bliżej środka
       grid[back][col(C - 1)] = take('4');
       grid[back][col(C - 2)] = take('B');
       grid[back - 1][col(C - 1)] = take('B');
@@ -516,7 +600,6 @@
       grid[back][col(Math.floor(C / 2))] = take('1');
       grid[1][col(C - 2)] = take('9');
     } else {
-      // Szpica Szturmowa
       const mid = Math.floor(C / 2);
       grid[back][col(mid)] = take('F');
       grid[back][col(mid - 1)] = take('B');
@@ -528,14 +611,9 @@
     }
 
     pool.sort(() => Math.random() - 0.5);
-
-    // Zadbaj, żeby na froncie (rząd 0) naprzeciw przejść i mostów stali Zwiadowcy/Oficerowie, a nie same Bomby
     for (let c = 0; c < C; c++) {
-      if (!grid[0][c] && pool.includes('2') && Math.random() < 0.45) {
-        grid[0][c] = take('2');
-      }
+      if (!grid[0][c] && pool.includes('2') && Math.random() < 0.45) grid[0][c] = take('2');
     }
-
     for (let r = 0; r < R; r++) {
       for (let c = 0; c < C; c++) {
         if (!grid[r][c]) grid[r][c] = pool.pop();
@@ -547,7 +625,6 @@
   function placeArmyOnBoard(board, mapCfg, side, preset) {
     const N = mapCfg.size;
     const R = mapCfg.setupRows;
-    // Najpierw wyczyść strefę tej strony
     for (let localR = 0; localR < R; localR++) {
       const br = side === 'blue' ? (N - R + localR) : (R - 1 - localR);
       for (let c = 0; c < N; c++) board[br][c] = null;
@@ -589,14 +666,14 @@
       ready: { blue: false, red: !!isBotGame },
       board,
       lastMove: null,
-      lastClashText: `Mapa: ${cfg.name}. Rozstaw swoje ${cfg.armySize} jednostek i rozpocznij bitwę!`,
-      logs: [`Teatr działań: ${cfg.name} (${cfg.armySize} pionków na stronę).`],
+      lastClashText: `Plansza: ${cfg.name}. Rozstaw swoje ${cfg.armySize} figurek i rozpocznij bitwę!`,
+      logs: [`Teatr działań: ${cfg.name} (${cfg.armySize} figurek na stronę).`],
       winner: null,
       winReason: ''
     };
   }
 
-  // --- START Z BOTEM ORAZ ONLINE ---
+  // --- START GRY ---
   window.startLocalBotMatch = function () {
     if (botTimer) clearTimeout(botTimer);
     matchMode = 'bot';
@@ -610,7 +687,12 @@
     botDiff = parseInt(document.getElementById('bot-diff').value, 10) || 2;
     selectedMapId = document.getElementById('bot-map').value || 'classic';
 
-    G = createInitialGameState(selectedMapId, myNick || 'Ty', 'Sztab Czerwonych (Bot)', true, botDiff);
+    const chosenSkin = document.getElementById('menu-skin-select')?.value || 'fantasy';
+    window.StrategoModels.setThemeId(chosenSkin);
+    const gs = document.getElementById('game-skin-select');
+    if (gs) gs.value = chosenSkin;
+
+    G = createInitialGameState(selectedMapId, myNick || 'Ty', 'Armia Czerwona (Bot)', true, botDiff);
     switchView('view-game');
     rebuildBoard3DIfNeeded();
     syncAllUnits3D();
@@ -774,7 +856,6 @@
   }
   window.switchView = switchView;
 
-  // --- FAZA ROZSTAWIANIA ---
   function isMySetupRow(r) {
     const cfg = currentMapCfg();
     return mySide === 'blue' ? (r >= cfg.size - cfg.setupRows) : (r < cfg.setupRows);
@@ -812,15 +893,15 @@
     if (G.ready.blue && G.ready.red) {
       G.phase = 'playing';
       G.turn = 'blue';
-      G.lastClashText = '🎺 Obie armie zajęły pozycje! Niebiescy wykonują pierwszy rozkaz.';
+      G.lastClashText = '🎺 Obie armie zajęły pozycje! Niebiescy wykonują pierwszy ruch.';
       addLog('Bitwa rozpoczęta! Pierwszy ruch należy do Niebieskich.');
     } else {
-      G.lastClashText = 'Twoja armia jest gotowa. Oczekiwanie na zakończenie rozstawiania przez przeciwnika...';
+      G.lastClashText = 'Twoja armia stoi na pozycjach. Czekanie na drugiego dowódcę...';
     }
     await pushState();
   };
 
-  // --- RUCHY I POJEDYNKI Z ANIMACJĄ 3D ---
+  // --- LOGIKA RUCHU I WALKI ---
   function getLegalTargets(board, r, c, side) {
     const cfg = currentMapCfg();
     const N = cfg.size;
@@ -835,9 +916,8 @@
         let nr = r + dr, nc = c + dc;
         while (nr >= 0 && nr < N && nc >= 0 && nc < N && !isBlockedTerrain(cfg, nr, nc)) {
           const occ = board[nr][nc];
-          if (!occ) {
-            targets.push({ r: nr, c: nc, attack: false });
-          } else {
+          if (!occ) targets.push({ r: nr, c: nc, attack: false });
+          else {
             if (occ.side !== side) targets.push({ r: nr, c: nc, attack: true });
             break;
           }
@@ -891,18 +971,19 @@
     let shortResult = '';
     if (def) {
       outcome = resolveCombatOutcome(att.rank, def.rank);
-      const aDef = UNIT_DEFS[att.rank], dDef = UNIT_DEFS[def.rank];
-      if (outcome === 'flag') shortResult = `🚩 ZDOBYTO FLAGĘ WROGA!`;
+      const aTitle = themedUnitTitle(att.rank);
+      const dTitle = themedUnitTitle(def.rank);
+      if (outcome === 'flag') shortResult = `🚩 ZDOBYTO SZTANDAR WROGA!`;
       else if (outcome === 'attacker') {
         shortResult = (att.rank === '1' && def.rank === '10')
-          ? `🕵️ Szpieg eliminuje Marszałka!`
-          : (def.rank === 'B' ? `🧨 Saper rozbroił Bombę!` : `Zwycięża ${aDef.name} (${att.rank})!`);
+          ? `🕵️ Zasadzka! ${aTitle} eliminuje ${dTitle}!`
+          : (def.rank === 'B' ? `🧨 ${aTitle} rozbroił ładunek!` : `Zwycięża ${aTitle} [${att.rank}]!`);
       } else if (outcome === 'defender') {
         shortResult = def.rank === 'B'
-          ? `💥 Jednostka wpadła na Bombę!`
-          : `Atak odparty — wygrywa ${dDef.name} (${def.rank})!`;
+          ? `💥 Eksplozja! ${aTitle} roztrzaskany!`
+          : `Atak odparty — zwycięża ${dTitle} [${def.rank}]!`;
       } else {
-        shortResult = `⚖️ Równe rangi (${att.rank}) — obie jednostki giną!`;
+        shortResult = `⚖️ Równe rangi [${att.rank}] — oba posągi roztrzaskane!`;
       }
     }
 
@@ -915,12 +996,10 @@
       shortResult
     };
 
-    // Najpierw odegraj płynną animację 3D na ekranie!
     isAnimatingAction = true;
     await animateStep3D(evObj);
     isAnimatingAction = false;
 
-    // Następnie zaktualizuj stan planszy
     att.moved = true;
     if (dist > 1) att.revealed = true;
 
@@ -936,16 +1015,16 @@
     if (!def) {
       G.board[toR][toC] = att;
       G.lastClashText = dist > 1
-        ? `🔭 ${sideLabel} Zwiadowca (2) przebiegł ${dist} pola.`
-        : `${sideLabel} oddział przemieścił się na nową pozycję.`;
+        ? `🏹 ${sideLabel} ${themedUnitTitle('2')} [2] przemknął o ${dist} pola.`
+        : `${sideLabel} oddział zajął nowe pole.`;
     } else {
-      const aDef = UNIT_DEFS[att.rank], dDef = UNIT_DEFS[def.rank];
+      const aTitle = themedUnitTitle(att.rank), dTitle = themedUnitTitle(def.rank);
       if (outcome === 'flag') {
         G.board[toR][toC] = att;
         G.phase = 'finished';
         G.winner = att.side;
-        G.winReason = 'Zdobyto Flagę wroga!';
-        const msg = `🚩 ${sideLabel} ${aDef.name} (${att.rank}) zdobywa FLAGĘ przeciwnika!`;
+        G.winReason = 'Zdobyto Flagę przeciwnika!';
+        const msg = `🚩 ${sideLabel} ${aTitle} [${att.rank}] zdobywa SZTANDAR wroga!`;
         G.lastClashText = msg;
         addLog(msg);
         await pushState();
@@ -954,20 +1033,20 @@
       if (outcome === 'attacker') {
         att.revealed = true;
         G.board[toR][toC] = att;
-        const msg = `⚔️ ${aDef.icon} ${aDef.name} (${att.rank}) pokonuje: ${dDef.icon} ${dDef.name} (${def.rank})!`;
+        const msg = `⚔️ ${aTitle} [${att.rank}] rozbija: ${dTitle} [${def.rank}]!`;
         G.lastClashText = msg;
         addLog(msg);
       } else if (outcome === 'defender') {
         def.revealed = true;
         G.board[toR][toC] = def;
         const msg = def.rank === 'B'
-          ? `💥 ${aDef.icon} ${aDef.name} (${att.rank}) wyleciał na wrogiej BOMBIE!`
-          : `🛡️ Obrona skuteczna! ${dDef.icon} ${dDef.name} (${def.rank}) odpiera atak (${aDef.name} ${att.rank}).`;
+          ? `💥 ${aTitle} [${att.rank}] zniszczony na ładunku wybuchowym!`
+          : `🛡️ ${dTitle} [${def.rank}] niszczy atakującego (${aTitle} [${att.rank}]).`;
         G.lastClashText = msg;
         addLog(msg);
       } else {
         G.board[toR][toC] = null;
-        const msg = `⚖️ Obustronna strata na randze ${att.rank} (${aDef.name}).`;
+        const msg = `⚖️ Obustronne zniszczenie na randze [${att.rank}] (${aTitle}).`;
         G.lastClashText = msg;
         addLog(msg);
       }
@@ -1032,12 +1111,11 @@
     syncHighlights3D();
   }
 
-  // --- AI BOTA (Z CZYTELNYM ODSTĘPEM PRZED RUCHEM) ---
+  // --- AI BOTA ---
   function scheduleBotIfNeeded() {
     if (botTimer) { clearTimeout(botTimer); botTimer = null; }
     if (matchMode !== 'bot' || !G || G.phase !== 'playing' || G.turn !== 'red' || isAnimatingAction) return;
-    const waitMs = Math.round(620 * speedDurationFactor());
-    botTimer = setTimeout(runBotMove, waitMs);
+    botTimer = setTimeout(runBotMove, Math.round(620 * speedDurationFactor()));
   }
   window.scheduleBotIfNeeded = scheduleBotIfNeeded;
 
@@ -1126,7 +1204,6 @@
     }
   }
 
-  // --- PANEL BOCZNY SZTABU ---
   function renderHudPanels() {
     if (!G) return;
     const cfg = currentMapCfg();
@@ -1145,25 +1222,25 @@
       rematchBtn.style.display = 'none';
       const amReady = G.ready[mySide];
       document.getElementById('lbl-turn-title').textContent = amReady
-        ? '⏳ Oczekiwanie na przeciwnika...'
-        : `📐 Rozstawianie armii (${cfg.name})`;
+        ? '⏳ Czekanie na przeciwnika...'
+        : `📐 Rozstawianie figurek (${cfg.name})`;
       document.getElementById('lbl-turn-sub').textContent = amReady
-        ? 'Twoje oddziały stoją na pozycjach.'
-        : `Kliknij dwie własne figurki w ${cfg.setupRows} dolnych rzędach, aby zamienić je miejscami.`;
+        ? 'Twoje figurki stoją na szachownicy.'
+        : `Kliknij dwie swoje figurki w ${cfg.setupRows} dolnych rzędach, aby zamienić je miejscami.`;
       document.getElementById('btn-ready').disabled = amReady;
       document.getElementById('btn-ready').textContent = amReady
         ? '✓ Oczekiwanie na rywala...'
-        : '⚔️ Armia rozstawiona — Rozpocznij bitwę!';
+        : '⚔️ Rozpocznij bitwę!';
     } else if (G.phase === 'playing') {
       setupPanel.style.display = 'none';
       rematchBtn.style.display = 'none';
       const myTurn = G.turn === mySide;
       document.getElementById('lbl-turn-title').innerHTML = myTurn
-        ? `<span style="color:var(--ok);">👉 Twój rozkaz (Tura #${G.turnCount})</span>`
+        ? `<span style="color:var(--ok);">👉 Twój ruch (Tura #${G.turnCount})</span>`
         : `<span style="color:var(--gold);">⏳ Ruch wroga: ${esc(G.names[G.turn])}</span>`;
       document.getElementById('lbl-turn-sub').textContent = myTurn
-        ? 'Kliknij swoją figurkę 3D, a następnie zielony punkt ruchu lub czerwony cel ataku.'
-        : 'Obserwuj ruch oddziałów przeciwnika na stole...';
+        ? 'Kliknij swoją figurkę, a potem zielony punkt na szachownicy lub czerwony cel ataku.'
+        : 'Obserwuj ruch posągów przeciwnika na planszy...';
     } else {
       setupPanel.style.display = 'none';
       rematchBtn.style.display = (matchMode === 'bot' || isHost) ? 'inline-block' : 'none';
@@ -1187,14 +1264,15 @@
         }
       }
     }
-    document.getElementById('intel-total').textContent = `${enemySum} / ${cfg.armySize} na polu`;
+    document.getElementById('intel-total').textContent = `${enemySum} / ${cfg.armySize} na stole`;
     document.getElementById('intel-grid').innerHTML = ROSTER_ORDER.map(rk => {
       const d = UNIT_DEFS[rk];
       const rem = enemyCounts[rk];
       const maxC = counts[rk] || 0;
+      const customName = themedUnitTitle(rk);
       return `
-        <div class="roster-chip ${rem === 0 ? 'wiped' : ''}">
-          <span>${d.icon} <strong>${rk}</strong> ${d.short}</span>
+        <div class="roster-chip ${rem === 0 ? 'wiped' : ''}" title="${esc(customName)}">
+          <span>${d.icon} <strong>${rk}</strong> ${esc(customName.split(' ')[0])}</span>
           <strong>${rem}/${maxC}</strong>
         </div>`;
     }).join('');
@@ -1203,6 +1281,7 @@
       .map(l => `<div class="log-row">${esc(l)}</div>`)
       .join('');
   }
+
   window.render = function () {
     rebuildBoard3DIfNeeded();
     syncAllUnits3D();
@@ -1210,8 +1289,13 @@
     renderHudPanels();
   };
 
-  // --- AUTORYZACJA I MOSTEK ZAPISU DLA ANDREW HUBA ---
   (async function initAuth() {
+    const savedSkin = localStorage.getItem('stratego_skin_theme') || 'fantasy';
+    const s1 = document.getElementById('menu-skin-select');
+    const s2 = document.getElementById('game-skin-select');
+    if (s1) s1.value = savedSkin;
+    if (s2) s2.value = savedSkin;
+
     const { data: { session } } = await dbClient.auth.getSession();
     if (session && session.user) {
       currentUser = session.user;
@@ -1219,7 +1303,7 @@
       const fallback = (currentUser.email || 'Dowodca').split('@')[0];
       myNick = (pNick && pNick !== 'Gracz') ? String(pNick).trim().slice(0, 22) : (fallback.charAt(0).toUpperCase() + fallback.slice(1));
       document.getElementById('online-nick').value = myNick;
-      document.getElementById('auth-status').textContent = `Dowódca: ${myNick} • Stół 3D, 5 Map Taktycznych, Boty i Online`;
+      document.getElementById('auth-status').textContent = `Dowódca: ${myNick} • Stół Planszowy, 4 Epoki Figurek, 5 Map`;
     } else {
       document.getElementById('online-nick').value = 'Dowódca';
       document.getElementById('auth-status').textContent = 'Tryb lokalny • Zaloguj się w Hubie, aby grać Online';
