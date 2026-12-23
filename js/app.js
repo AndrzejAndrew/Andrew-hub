@@ -60,6 +60,17 @@ function injectHubEnhancementStyles() {
       color: #fbbf24;
       border-color: rgba(251, 191, 36, 0.38);
     }
+    .app-layout.fullscreen-mode {
+  grid-template-columns: 1fr !important;
+}
+.app-layout.fullscreen-mode .main-area {
+  padding: 0 !important;
+}
+.floating-return-btn {
+  background: rgba(11, 17, 30, 0.92) !important;
+  border-color: rgba(56, 189, 248, 0.55) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65) !important;
+}
     body.festive-winter .tag-gold {
       background: rgba(251, 191, 36, 0.22);
       color: #fde68a;
