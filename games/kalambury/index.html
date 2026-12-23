@@ -17,7 +17,7 @@
       justify-content: center;
     }
     .kal-wrapper {
-      max-width: 980px;
+      max-width: 1000px;
       width: 100%;
     }
     h1 {
@@ -73,17 +73,23 @@
       color: #8b95a5;
       margin-bottom: 5px;
     }
-    .input-control, select.input-control {
+    .input-control, select.input-control, textarea.input-control {
       width: 100%;
       padding: 10px 12px;
       border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.12);
       background: rgba(0, 0, 0, 0.45);
       color: #f8fafc;
-      font-size: 0.94rem;
+      font-size: 0.92rem;
+      font-family: inherit;
       outline: none;
     }
-    .input-control:focus, select.input-control:focus {
+    textarea.input-control {
+      resize: vertical;
+      min-height: 76px;
+      line-height: 1.4;
+    }
+    .input-control:focus, select.input-control:focus, textarea.input-control:focus {
       border-color: #38bdf8;
     }
     select.input-control option {
@@ -134,6 +140,12 @@
       color: #7dd3fc;
       font-weight: 600;
     }
+    .btn-gold {
+      background: linear-gradient(180deg, rgba(251, 191, 36, 0.22), rgba(251, 191, 36, 0.06));
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fbbf24;
+      font-weight: 600;
+    }
     .btn-danger {
       background: rgba(244, 63, 94, 0.14);
       border-color: rgba(244, 63, 94, 0.35);
@@ -156,8 +168,8 @@
       text-shadow: 0 0 24px rgba(52, 211, 153, 0.28);
     }
     .invite-box {
-      max-width: 560px;
-      margin: 12px auto 18px;
+      max-width: 600px;
+      margin: 12px auto 16px;
       padding: 14px 16px;
       border-radius: 14px;
       background: rgba(56, 189, 248, 0.06);
@@ -189,12 +201,64 @@
       margin-top: 6px;
       font-weight: 600;
     }
+
+    /* WŁASNE HASŁA W POCZEKALNI */
+    .custom-words-card {
+      max-width: 600px;
+      margin: 14px auto 18px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(251, 191, 36, 0.05);
+      border: 1px solid rgba(251, 191, 36, 0.24);
+      text-align: left;
+    }
+    .custom-words-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .custom-words-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .custom-words-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .cw-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.13);
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      color: #fde68a;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .cw-chip button {
+      background: none;
+      border: none;
+      color: #fda4af;
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 0.85rem;
+      line-height: 1;
+    }
+
     .players-chips {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
       gap: 10px;
-      margin: 16px 0 20px;
+      margin: 14px 0 18px;
     }
     .player-chip {
       padding: 9px 15px;
@@ -263,16 +327,16 @@
       font-weight: 700;
       font-size: 1.15rem;
       color: #fbbf24;
-      min-width: 48px;
+      min-width: 52px;
       text-align: right;
     }
 
     .main-grid {
       display: grid;
-      grid-template-columns: 1fr 275px;
+      grid-template-columns: 1fr 280px;
       gap: 14px;
     }
-    @media (max-width: 840px) {
+    @media (max-width: 850px) {
       .main-grid { grid-template-columns: 1fr; }
     }
 
@@ -302,16 +366,99 @@
       transform: scale(1.15);
       box-shadow: 0 0 10px rgba(255,255,255,0.45);
     }
+
+    /* WRAPPER PŁÓTNA + NAKŁADKA WYBORU 1 Z 3 HASEŁ */
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      max-width: 660px;
+    }
     canvas#draw-canvas {
       display: block;
       width: 100%;
-      max-width: 660px;
       height: auto;
       background: #070b14;
       border-radius: 12px;
       border: 1px solid rgba(56, 189, 248, 0.22);
       touch-action: none;
       cursor: crosshair;
+    }
+    .choice-overlay {
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      background: rgba(6, 10, 19, 0.92);
+      backdrop-filter: blur(5px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      z-index: 8;
+    }
+    .choice-title {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin: 0 0 6px 0;
+    }
+    .choice-sub {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      margin: 0 0 16px 0;
+    }
+    .choice-cards {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 580px;
+    }
+    .word-choice-btn {
+      flex: 1 1 165px;
+      padding: 13px 12px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.16), rgba(56, 189, 248, 0.04));
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      color: #f8fafc;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+    .word-choice-btn:hover {
+      transform: translateY(-2px);
+      background: rgba(52, 211, 153, 0.2);
+      border-color: #34d399;
+    }
+    .word-choice-btn.is-custom {
+      background: linear-gradient(180deg, rgba(251, 191, 36, 0.2), rgba(251, 191, 36, 0.05));
+      border-color: rgba(251, 191, 36, 0.55);
+    }
+    .wc-tag {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #7dd3fc;
+      font-weight: 700;
+    }
+    .word-choice-btn.is-custom .wc-tag {
+      color: #fbbf24;
+    }
+    .wc-word {
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      word-break: break-word;
+    }
+    .wc-bonus {
+      font-size: 0.73rem;
+      color: #34d399;
+      font-weight: 600;
     }
 
     .side-col {
@@ -352,7 +499,7 @@
     }
 
     .chat-log {
-      height: 200px;
+      height: 205px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -371,6 +518,12 @@
     .chat-msg.sys {
       color: #7dd3fc;
       background: rgba(56, 189, 248, 0.08);
+    }
+    .chat-msg.close-hint {
+      color: #fde68a;
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      font-weight: 600;
     }
     .chat-msg.win {
       color: #34d399;
@@ -411,14 +564,14 @@
     <h1>🎨 Kalambury Realtime</h1>
     <p class="kal-meta" id="kal-auth-status">Łączenie z Andrew Hub...</p>
 
-    <!-- WIDOK 1: MENU GŁÓWNE (SPÓJNE Z RESZTĄ PORTALU) -->
+    <!-- WIDOK 1: MENU GŁÓWNE -->
     <div id="view-menu" class="view-section active-view">
       <div class="grid-2">
         <!-- UTWÓRZ POKÓJ (HOST) -->
         <div class="panel">
           <h2 style="margin-top:0; color:#34d399;">🎨 Utwórz Pokój (Host)</h2>
           <p style="color:#8b95a5; font-size:0.86rem; margin-top:0;">
-            Załóż nowy stół rysunkowy, skopiuj gotowy link zaproszenia i wyślij znajomym.
+            Załóż stół rysunkowy, dopisz własne hasła (opcjonalnie) i wyślij link znajomym.
           </p>
           <div class="input-group">
             <label for="host-nick">Twój nick</label>
@@ -445,12 +598,26 @@
             </div>
           </div>
 
+          <div class="row-2">
+            <div class="input-group">
+              <label for="set-word-mode">Pula haseł w grze</label>
+              <select id="set-word-mode" class="input-control">
+                <option value="mixed" selected>Baza (250+) + Własne hasła</option>
+                <option value="custom_only">Tylko własne hasła (gdy dodano)</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label for="set-penalty">Brak trafienia przed czasem</label>
+              <select id="set-penalty" class="input-control">
+                <option value="0" selected>0 pkt (bez kary)</option>
+                <option value="-30">-30 pkt dla osób bez trafienia</option>
+              </select>
+            </div>
+          </div>
+
           <div class="input-group">
-            <label for="set-penalty">Brak trafienia przed końcem czasu</label>
-            <select id="set-penalty" class="input-control">
-              <option value="0" selected>0 pkt (bez kary ujemnej)</option>
-              <option value="-20">-20 pkt dla osób bez trafienia</option>
-            </select>
+            <label for="set-custom-words">Własne hasła na start (opcjonalnie — oddziel przecinkiem lub Enterem)</label>
+            <textarea id="set-custom-words" class="input-control" placeholder="np. AWARIA SERWERA, KEBAB NA OSTRO, KOT W BUTACH..."></textarea>
           </div>
 
           <button class="btn btn-primary" onclick="createRoomAsHost()">➕ Utwórz pokój (Host)</button>
@@ -482,12 +649,12 @@
       </div>
     </div>
 
-    <!-- WIDOK 2: POCZEKALNIA (LOBBY POKOJU Z LINKIEM DO SKOPIOWANIA) -->
+    <!-- WIDOK 2: POCZEKALNIA -->
     <div id="view-lobby" class="view-section panel" style="text-align:center;">
       <h2 style="margin-top:0;">Poczekalnia Kalamburów</h2>
       <p style="color:#8b95a5; margin:0 0 2px 0; font-size:0.88rem;">Kod pokoju:</p>
       <div class="code-display" id="lobby-code">-----</div>
-      <p id="lobby-settings-info" style="color:#94a3b8; font-size:0.88rem; margin:0 0 10px 0;"></p>
+      <p id="lobby-settings-info" style="color:#94a3b8; font-size:0.86rem; margin:0 0 10px 0;"></p>
 
       <div class="invite-box">
         <div class="invite-actions">
@@ -496,6 +663,21 @@
         </div>
         <input type="text" id="invite-url-preview" class="invite-url-preview" readonly onclick="this.select()" title="Link bezpośredni do tego pokoju" />
         <div class="copy-feedback" id="copy-feedback">🟢 Pokój jest widoczny w Lobby Huba — wyślij link znajomym!</div>
+      </div>
+
+      <!-- PULA WŁASNYCH HASEŁ W POCZEKALNI (DLA HOSTA I GRACZY) -->
+      <div class="custom-words-card">
+        <div class="custom-words-head">
+          <strong style="font-size:0.88rem; color:#fde68a;">✨ Własne hasła w tym pokoju (<span id="custom-words-count">0</span>)</strong>
+          <span style="font-size:0.77rem; color:#94a3b8;">Każdy gracz może dorzucić hasła do puli (pojawią się w wyborze 1 z 3)</span>
+        </div>
+        <div class="custom-words-row">
+          <input type="text" id="lobby-custom-input" class="input-control" placeholder="Dopisz hasło lub kilka po przecinku (np. DZIK W ŻOŁĘDZIACH, SERWEROWNIA)..." onkeydown="if(event.key==='Enter') addCustomWordsFromLobby()">
+          <button type="button" class="btn btn-gold" onclick="addCustomWordsFromLobby()">➕ Dodaj</button>
+        </div>
+        <div id="host-custom-Tags-wrap">
+          <div class="custom-words-tags" id="custom-words-tags"></div>
+        </div>
       </div>
 
       <div style="font-size:0.85rem; color:#94a3b8;" id="lobby-count-label">Oczekujący gracze (0):</div>
@@ -546,6 +728,7 @@
             <button class="color-swatch" style="background:#f472b6" data-color="#f472b6" title="Różowy" onclick="pickColor(this)"></button>
             <button class="color-swatch" style="background:#ef4444" data-color="#ef4444" title="Czerwony" onclick="pickColor(this)"></button>
             <button class="color-swatch" style="background:#a78bfa" data-color="#a78bfa" title="Fioletowy" onclick="pickColor(this)"></button>
+            <button class="color-swatch" style="background:#a16207" data-color="#a16207" title="Brązowy" onclick="pickColor(this)"></button>
             <button class="btn btn-sm" data-color="#070b14" onclick="pickEraser(this)" id="btn-eraser">🧽 Gumka</button>
 
             <select id="brush-size" class="input-control" style="width:auto; padding:5px 10px; font-size:0.82rem;" title="Grubość pędzla">
@@ -557,14 +740,23 @@
             <button class="btn btn-sm" id="btn-clear" onclick="clearCanvas(true)" disabled>🧹 Wyczyść</button>
           </div>
 
-          <canvas id="draw-canvas" width="660" height="380"></canvas>
+          <div class="canvas-stage">
+            <canvas id="draw-canvas" width="660" height="380"></canvas>
+
+            <!-- NAKŁADKA WYBORU 1 Z 3 HASEŁ PRZEZ RYSUJĄCEGO -->
+            <div id="word-choice-overlay" class="choice-overlay hidden">
+              <h3 class="choice-title" id="choice-overlay-title">Wybierz hasło do narysowania</h3>
+              <p class="choice-sub" id="choice-overlay-sub">Masz chwilę na decyzję — trudniejsze hasło daje bonus dla rysującego!</p>
+              <div class="choice-cards" id="choice-cards-box"></div>
+            </div>
+          </div>
 
           <div class="summary-banner" id="summary-banner"></div>
         </div>
 
         <div class="side-col">
           <div class="side-card">
-            <h3>Gracze w pokoju</h3>
+            <h3>Tabela wyników</h3>
             <ul class="player-list" id="players-list"></ul>
           </div>
 
@@ -586,25 +778,78 @@
     const SUPABASE_KEY = 'sb_publishable_Xa3OHOsKSa0_ZTJiHRY45A_fpUfBgpp';
     const dbClient = (window.parent && window.parent.dbClient) || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    const WORD_POOL = [
-      'LATARNIA MORSKA', 'ROBOT KUCHENNY', 'KOZIOŁKI POZNAŃSKIE', 'MOST ZWODZONY',
-      'KAKTUS W DONICZCE', 'SAMOLOT PAPIEROWY', 'ZEGAR SŁONECZNY', 'TRAMPKI',
-      'KOMPAS', 'SMOK WAWELSKI', 'ODKURZACZ', 'LODOWISKO', 'MIKROSKOP',
-      'HAMAK MIĘDZY DRZEWAMI', 'KLAWIATURA MECHANICZNA', 'PARASOLKA', 'TELEPORT',
-      'ŁÓDŹ PODWODNA', 'BATERIA SŁONECZNA', 'POCIĄG TOWAROWY', 'ŻURAW BUDOWLANY',
-      'KSIĘŻYC W PEŁNI', 'SŁUCHAWKI BEZPRZEWODOWE', 'SZACHOWNICA', 'ZAMEK Z PIASKU',
-      'SKOK ZE SPADOCHRONEM', 'BAŁWAN ŚNIEŻNY', 'EKSPRES DO KAWY', 'WĘDKA',
-      'GITARA ELEKTRYCZNA', 'BALON NA GORĄCE POWIETRZE', 'KASK ROWEROWY',
-      'DINOZAUR', 'WULKAN', 'TĘCZA PO DESZCZU', 'ŚLIMAK NA LIŚCIU',
-      'PINGWIN NA KRZE', 'HELIKOPTER RATUNKOWY', 'OGNISKO W LESIE',
-      'TORT URODZINOWY', 'OKULARY PRZECIWSŁONECZNE', 'WÓZEK WIDŁOWY',
-      'ZJEŻDŻALNIA WODNA', 'AUTOMAT Z NAPOJAMI', 'KORONA KRÓLEWSKA',
-      'PIRAMIDA EGIPSKA', 'STATUA WOLNOŚCI', 'WIEŻA EIFFLA', 'UFO',
-      'KARUZELA', 'ŁYŻWOROLKI', 'DESKOROLKA', 'MŁYN WODNY', 'WIATRAK',
-      'SKRZYNIA SKARBÓW', 'MAPA SKARBÓW', 'KULA ŚNIEŻNA', 'PRALKA AUTOMATYCZNA',
-      'ZMYWARKA', 'TOSTER', 'SUSZARKA DO WŁOSÓW', 'SZCZOTECZKA DO ZĘBÓW',
-      'KONEWKA', 'DRABINA STRAŻACKA', 'GAŚNICA', 'SYGNALIZACJA ŚWIETLNA'
-    ].map(w => w.trim().toUpperCase());
+    const WORD_BANK = {
+      easy: [
+        'BAŁWAN ŚNIEŻNY', 'PARASOLKA', 'TRAMPKI', 'KOMPAS', 'ODKURZACZ', 'MIKROSKOP',
+        'SZACHOWNICA', 'WĘDKA', 'DINOZAUR', 'WULKAN', 'UFO', 'KARUZELA', 'DESKOROLKA',
+        'WIATRAK', 'ZMYWARKA', 'TOSTER', 'KONEWKA', 'GAŚNICA', 'KORONA', 'GITARA',
+        'OKULARY', 'SŁUCHAWKI', 'PIZZA', 'HAMBURGER', 'LODY W ROŻKU', 'TORT URODZINOWY',
+        'ANANAS', 'ARBUZ', 'TRUSKAWKA', 'BANAN', 'MARCHEWKA', 'KAKTUS', 'PALMA',
+        'SŁONECZNIK', 'MUCHOMOR', 'CHOINKA', 'PREZENT', 'ŚWIECZKA', 'ŻARÓWKA', 'KLUCZ',
+        'KŁÓDKA', 'MŁOTEK', 'NOŻYCZKI', 'DRABINA', 'TACZKA', 'ROWER', 'HULAJNOGA',
+        'TRAKTOR', 'KARETKA', 'WÓZ STRAŻACKI', 'RAKIETA KOSMICZNA', 'BALON', 'LATAWIEC',
+        'KOTWICA', 'ŻAGLÓWKA', 'NAMIOT', 'OGNISKO', 'IGLOO', 'PIRAMIDA', 'ZAMEK',
+        'MOŚCIK', 'TĘCZA', 'BŁYSKAWICA', 'CHMURA BURZOWA', 'KSIĘŻYC', 'PLANETA SATURN',
+        'PINGWIN', 'ŻYRAFA', 'SŁOŃ', 'KROKODYL', 'ŻÓŁW', 'ŚLIMAK', 'OŚMIORNICA',
+        'REKIN', 'WIELORYB', 'MOTYL', 'PAJĄK W SIECI', 'PSZCZOŁA', 'SOWA', 'PAPUGA',
+        'FLAMING', 'JEŻ', 'WIEWIÓRKA', 'KANGUR', 'WIELBŁĄD', 'DUCH', 'CZAROWNICA',
+        'MIECZ ŚWIETLNY', 'TARCZA RYCERZA', 'ŁUK I STRZAŁA', 'SKRZYNIA SKARBÓW'
+      ],
+      medium: [
+        'LATARNIA MORSKA', 'ROBOT KUCHENNY', 'MOST ZWODZONY', 'KAKTUS W DONICZCE',
+        'SAMOLOT PAPIEROWY', 'ZEGAR SŁONECZNY', 'LODOWISKO', 'KLAWIATURA MECHANICZNA',
+        'ŁÓDŹ PODWODNA', 'BATERIA SŁONECZNA', 'POCIĄG TOWAROWY', 'ŻURAW BUDOWLANY',
+        'KSIĘŻYC W PEŁNI', 'ZAMEK Z PIASKU', 'EKSPRES DO KAWY', 'GITARA ELEKTRYCZNA',
+        'KASK ROWEROWY', 'ŚLIMAK NA LIŚCIU', 'PINGWIN NA KRZE', 'HELIKOPTER RATUNKOWY',
+        'OGNISKO W LESIE', 'OKULARY PRZECIWSŁONECZNE', 'WÓZEK WIDŁOWY', 'ZJEŻDŻALNIA WODNA',
+        'AUTOMAT Z NAPOJAMI', 'KORONA KRÓLEWSKA', 'STATUA WOLNOŚCI', 'WIEŻA EIFFLA',
+        'ŁYŻWOROLKI', 'MŁYN WODNY', 'MAPA SKARBÓW', 'KULA ŚNIEŻNA', 'PRALKA AUTOMATYCZNA',
+        'SUSZARKA DO WŁOSÓW', 'SZCZOTECZKA DO ZĘBÓW', 'DRABINA STRAŻACKA', 'SYGNALIZACJA ŚWIETLNA',
+        'FOTEL BUJANY', 'DESKA DO PRASOWANIA', 'MASZYNA DO SZYCIA', 'BUDZIK NAKRĘCANY',
+        'KLEPSYDRA', 'LORNETKA', 'APARAT FOTOGRAFICZNY', 'KAMERA FILMOWA', 'GRAMOFON',
+        'SŁUCHAWKI BEZPRZEWODOWE', 'PAD DO KONSOLI', 'DRON Z KAMERĄ', 'MYSZKA KOMPUTEROWA',
+        'KARTON MLEKA', 'JAJKO SADZONE', 'FRYTKI Z KETCHUPEM', 'PĄCZEK Z LUKREM',
+        'GORĄCA CZEKOLADA', 'POPCORN W KINIE', 'KOKOS Z RURKĄ', 'WATA CUKROWA',
+        'ZBROJA RYCERSKA', 'HEŁM WIKINGA', 'CZAPKA KUCHARZA', 'KAPELUSZ KOWBOJSKI',
+        'RĘKAWICE BOKSERSKIE', 'WĘDKA Z RYBĄ', 'PŁETWY DO NURKOWANIA', 'DESKA SURFINGOWA',
+        'NARTY WODNE', 'SKOCZNIA NARCIARSKA', 'KOŁO RATUNKOWE', 'LEŻAK PLAŻOWY',
+        'BUDKA TELEFONICZNA', 'SKRZYNKA NA LISTY', 'PRZYSTANEK AUTOBUSOWY', 'PRZEJŚCIE DLA PIESZYCH',
+        'RONDO DROGOWE', 'MYJNIA SAMOCHODOWA', 'STACJA BENZYNOWA', 'WÓZEK SKLEPOWY',
+        'KASA FISKALNA', 'WAGA SZALKOWA', 'TERMOMETR LEKARSKI', 'STETOSKOP', 'STRZYKAWKA',
+        'GIPS NA NODZE', 'KULE ORTOPEDYCZNE', 'AKWARIUM Z RYBKĄ', 'KLATKA DLA PAPUGI',
+        'BUDA DLA PSA', 'DRAPAK DLA KOTA', 'KARMNIK DLA PTAKÓW', 'STRACH NA WRÓBLE',
+        'UL Z PSZCZOŁAMI', 'KOSIARKA DO TRAWY', 'PIŁA ŁAŃCUCHOWA', 'WIERTARKA UDAROWA'
+      ],
+      hard: [
+        'KOZIOŁKI POZNAŃSKIE', 'SMOK WAWELSKI', 'HAMAK MIĘDZY DRZEWAMI', 'TELEPORT',
+        'SKOK ZE SPADOCHRONEM', 'BALON NA GORĄCE POWIETRZE', 'TĘCZA PO DESZCZU',
+        'PIRAMIDA EGIPSKA', 'KOŃ TROJAŃSKI', 'KRZYWA WIEŻA W PIZIE', 'WIELKI MUR CHIŃSKI',
+        'LATAJĄCY DYWAN', 'LAMPA ALADYNA', 'SYRENKA WARSZAWSKA', 'POTWÓR Z LOCH NESS',
+        'STATEK KOSMICZNY OBCYCH', 'CZARNA DZIURA', 'SPADAJĄCA GWIAZDA', 'ZAĆMIENIE SŁOŃCA',
+        'LĄDOWANIE NA KSIĘŻYCU', 'SPACER W KOSMOSIE', 'WYBUCH WULKANU', 'GÓRA LODOWA',
+        'BEZLUDNA WYSPA', 'ROZBITEK NA TRATWIE', 'POSZUKIWACZ ZŁOTA', 'ZAKLINACZ WĘŻY',
+        'POŁYKACZ OGNIA', 'LINOSKOCZEK W CYRKU', 'KRÓLIK Z KAPELUSZA', 'KULA WRÓŻKI',
+        'PODKOWA NA SZCZĘŚCIE', 'CZTEROLISTNA KONICZYNA', 'ZŁOTA RYBKA', 'KOT W BUTACH',
+        'CZERWONY KAPTUREK', 'BABA JAGA NA MIOTLE', 'ZŁODZIEJ W KOMINIARCE', 'DETEKTYW Z LUPĄ',
+        'ŚLADY STÓP NA ŚNIEGU', 'ODCISK PALCA', 'DETEKTOR KŁAMSTW', 'SEJF BANKOWY',
+        'LASEROWY ALARM', 'PUŁAPKA NA MYSZY', 'DZIADEK DO ORZECHÓW', 'SZWAJCARSKI SCYZORYK',
+        'ZAMEK BŁYSKAWICZNY', 'KOSTKA RUBIKA', 'DOMINO', 'DOMEK Z KART',
+        'WYŚCIG ŚLIMAKÓW', 'WALKA NA PODUSZKI', 'PRZECIĄGANIE LINY', 'SKOK O TYCZCE',
+        'RZUT MŁOTEM', 'PODNOSZENIE CIĘŻARÓW', 'BIEŻNIA TRENINGOWA', 'SAUNA PAROWA',
+        'JACUZZI Z BĄBELKAMI', 'ŚNIADANIE DO ŁÓŻKA', 'KOLACJA PRZY ŚWIECACH', 'TORT PIĘTROWY',
+        'AWARIA PRĄDU', 'KOREK ULICZNY', 'MANDAT ZA PARKOWANIE', 'DZIURA W DRODZE',
+        'ŚWIATŁOWÓD', 'CHMURA OBLICZENIOWA', 'SZTUCZNA INTELIGENCJA', 'DRUKARKA TRÓJWYMIAROWA',
+        'OKULARY WIRTUALNEJ RZECZYWISTOŚCI', 'ŁADOWARKA INDUKCYJNA', 'ODKURZACZ AUTOMATYCZNY',
+        'INTELIGENTNY ZEGAREK', 'ZDALNIE STEROWANY SAMOCHÓD', 'KOLEJKA GÓRSKA', 'DIABELSKI MŁYN',
+        'TUNEL STRACHU', 'GABINET KRZYWYCH LUSTER', 'BITWA NA ŚNIEŻKI', 'LEPIENIE PIEROGÓW'
+      ]
+    };
+
+    for (const tier of ['easy', 'medium', 'hard']) {
+      WORD_BANK[tier] = [...new Set(WORD_BANK[tier].map(w => w.trim().toUpperCase().replace(/\s+/g, ' ')))];
+    }
+
+    const CHOICE_SECONDS = 15;
 
     const canvas = document.getElementById('draw-canvas');
     const ctx = canvas.getContext('2d');
@@ -620,8 +865,11 @@
     let roomConfig = {
       roundDuration: 60,
       cycles: 1,
-      penaltyPts: 0
+      penaltyPts: 0,
+      wordMode: 'mixed'
     };
+
+    let customWordsPool = [];
 
     let currentColor = '#f8fafc';
     let drawing = false;
@@ -629,14 +877,18 @@
     let hasDrawnThisTurn = false;
     let currentTurnStrokes = [];
     let usedWordsInSession = new Set();
+    let activeChoiceOptions = [];
 
-    let presencePlayers = {}; // id -> { id, nick, joinedAt }
+    let presencePlayers = {};
     let match = {
       active: false,
+      phase: 'idle',
       turnOrder: [],
       turnIndex: 0,
       drawerId: null,
       secretWord: '',
+      wordBonus: 0,
+      choiceDeadlineTs: 0,
       roundDuration: 60,
       cycles: 1,
       penaltyPts: 0,
@@ -648,6 +900,7 @@
     };
 
     let tickerInterval = null;
+    let choiceInterval = null;
     let scoreSavedForMatch = false;
     let identityReady = false;
     let pendingAutoRoom = '';
@@ -673,10 +926,31 @@
         .replace(/\s+/g, ' ');
     }
 
+    function editDistance(a, b) {
+      if (Math.abs(a.length - b.length) > 2) return 99;
+      const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+      for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+      for (let i = 1; i <= a.length; i++) {
+        for (let j = 1; j <= b.length; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        }
+      }
+      return dp[a.length][b.length];
+    }
+
     function escapeHtml(s) {
       return String(s || '').replace(/[&<>"']/g, m => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[m]));
+    }
+
+    function parseRawCustomWords(rawText) {
+      if (!rawText) return [];
+      return rawText
+        .split(/[\n,;]+/)
+        .map(s => s.trim().toUpperCase().replace(/\s+/g, ' '))
+        .filter(s => s.length >= 2 && s.length <= 42);
     }
 
     async function resolveHubPlayerNick(db, session, fallback = 'Gracz') {
@@ -731,7 +1005,7 @@
       syncNickInputs(finalNick);
 
       document.getElementById('kal-auth-status').textContent = loggedIn
-        ? `Zalogowano jako: ${finalNick} • Utwórz pokój lub dołącz z linku`
+        ? `Zalogowano jako: ${finalNick} • Ponad 250 haseł, własna pula i wybór 1 z 3 przed rysowaniem`
         : `Tryb gościa (${finalNick}) • Zaloguj się w Hubie, aby zapisywać wyniki w rankingu`;
 
       identityReady = true;
@@ -843,13 +1117,81 @@
       } catch (_) {}
     }
 
+    function renderCustomWordsUi() {
+      document.getElementById('custom-words-count').textContent = String(customWordsPool.length);
+      const box = document.getElementById('custom-words-tags');
+      if (customWordsPool.length === 0) {
+        box.innerHTML = '<span style="font-size:0.78rem; color:#64748b;">Brak własnych haseł — gra wylosuje propozycje z głównej bazy 250+ haseł.</span>';
+        return;
+      }
+
+      box.innerHTML = customWordsPool.map((item, idx) => {
+        const isMine = item.authorId === clientId;
+        const canRemove = isMine || isAuthority();
+        const label = isMine ? escapeHtml(item.word) : `🔒 Hasło od ${escapeHtml(item.author)}`;
+        return `
+          <span class="cw-chip" title="${isMine ? 'Twoje własne hasło' : 'Ukryte hasło dodane przez gracza'}">
+            ${label}
+            ${canRemove ? `<button type="button" onclick="removeCustomWord(${idx})" title="Usuń z puli">✕</button>` : ''}
+          </span>
+        `;
+      }).join('');
+    }
+
+    function addCustomWordsFromLobby() {
+      const inp = document.getElementById('lobby-custom-input');
+      const parsed = parseRawCustomWords(inp.value);
+      if (!parsed.length) return;
+      inp.value = '';
+
+      const existingSet = new Set(customWordsPool.map(x => x.word));
+      let addedCount = 0;
+      for (const w of parsed) {
+        if (!existingSet.has(w) && customWordsPool.length < 80) {
+          existingSet.add(w);
+          customWordsPool.push({ word: w, author: myNick, authorId: clientId });
+          addedCount++;
+        }
+      }
+
+      if (addedCount > 0) {
+        renderCustomWordsUi();
+        updateLobbySettingsLabel();
+        channel?.send({
+          type: 'broadcast',
+          event: 'custom_words_sync',
+          payload: { customWordsPool }
+        });
+      }
+    }
+
+    function removeCustomWord(idx) {
+      if (idx < 0 || idx >= customWordsPool.length) return;
+      const item = customWordsPool[idx];
+      if (item.authorId !== clientId && !isAuthority()) return;
+      customWordsPool.splice(idx, 1);
+      renderCustomWordsUi();
+      updateLobbySettingsLabel();
+      channel?.send({
+        type: 'broadcast',
+        event: 'custom_words_sync',
+        payload: { customWordsPool }
+      });
+    }
+
     function createRoomAsHost() {
       const code = Math.random().toString(36).substring(2, 7).toUpperCase();
       roomConfig = {
         roundDuration: Number(document.getElementById('set-round-sec').value) || 60,
         cycles: Number(document.getElementById('set-cycles').value) || 1,
-        penaltyPts: Number(document.getElementById('set-penalty').value) || 0
+        penaltyPts: Number(document.getElementById('set-penalty').value) || 0,
+        wordMode: document.getElementById('set-word-mode').value || 'mixed'
       };
+
+      const initialWords = parseRawCustomWords(document.getElementById('set-custom-words').value);
+      const uniqueInitial = [...new Set(initialWords)].slice(0, 60);
+      customWordsPool = uniqueInitial.map(w => ({ word: w, author: myNick || 'Host', authorId: clientId }));
+
       joinSpecificRoom(code, true);
     }
 
@@ -868,6 +1210,12 @@
       syncNickInputs(myNick);
       localStorage.setItem('andrew_hub_kal_nick', myNick);
 
+      if (createdAsHost) {
+        customWordsPool.forEach(item => { item.author = myNick; });
+      } else {
+        customWordsPool = [];
+      }
+
       activeRoomCode = roomCode.trim().toUpperCase();
       joinedAtLocal = createdAsHost ? (Date.now() - 5000) : Date.now();
 
@@ -875,15 +1223,19 @@
         await dbClient.removeChannel(channel);
         channel = null;
       }
-      clearInterval(tickerInterval);
+      clearAllTimers();
 
       presencePlayers = {};
+      usedWordsInSession.clear();
       match = {
         active: false,
+        phase: 'idle',
         turnOrder: [],
         turnIndex: 0,
         drawerId: null,
         secretWord: '',
+        wordBonus: 0,
+        choiceDeadlineTs: 0,
         roundDuration: roomConfig.roundDuration,
         cycles: roomConfig.cycles,
         penaltyPts: roomConfig.penaltyPts,
@@ -899,6 +1251,7 @@
       document.getElementById('lobby-code').textContent = activeRoomCode;
       document.getElementById('game-room-code').textContent = activeRoomCode;
       document.getElementById('invite-url-preview').value = buildInviteLink(activeRoomCode);
+      renderCustomWordsUi();
       updateLobbySettingsLabel();
       switchView('view-lobby');
 
@@ -918,6 +1271,13 @@
         handlePresenceChange();
       });
 
+      channel.on('broadcast', { event: 'custom_words_sync' }, ({ payload }) => {
+        if (!payload || !Array.isArray(payload.customWordsPool)) return;
+        customWordsPool = payload.customWordsPool;
+        renderCustomWordsUi();
+        updateLobbySettingsLabel();
+      });
+
       channel.on('broadcast', { event: 'request_sync' }, ({ payload }) => {
         if (!isAuthority() || !payload || payload.requesterId === clientId) return;
         channel.send({
@@ -926,8 +1286,9 @@
           payload: {
             targetId: payload.requesterId,
             roomConfig,
-            match,
-            strokes: match.active ? currentTurnStrokes : []
+            customWordsPool,
+            match: { ...match },
+            strokes: match.active && match.phase === 'drawing' ? currentTurnStrokes : []
           }
         });
       });
@@ -936,22 +1297,87 @@
         if (!payload || (payload.targetId && payload.targetId !== clientId)) return;
         if (payload.roomConfig) {
           roomConfig = { ...roomConfig, ...payload.roomConfig };
-          updateLobbySettingsLabel();
         }
+        if (Array.isArray(payload.customWordsPool)) {
+          customWordsPool = payload.customWordsPool;
+          renderCustomWordsUi();
+        }
+        updateLobbySettingsLabel();
+
         if (payload.match && payload.match.active) {
           match = { ...match, ...payload.match };
           switchView('view-game');
           clearCanvas(false);
-          if (Array.isArray(payload.strokes)) {
+          if (match.phase === 'drawing' && Array.isArray(payload.strokes)) {
             currentTurnStrokes = [...payload.strokes];
             for (const s of payload.strokes) {
               drawSegment(s.x1, s.y1, s.x2, s.y2, s.color, s.size);
             }
+            startRoundTicker();
+          } else if (match.phase === 'choosing') {
+            startChoiceTicker();
           }
           updateTurnUi();
-          startRoundTicker();
           notifyHubRoomStatus(activeRoomCode, 'playing');
         }
+      });
+
+      channel.on('broadcast', { event: 'turn_choosing' }, ({ payload }) => {
+        if (!payload) return;
+        clearAllTimers();
+        match = {
+          ...match,
+          active: true,
+          phase: 'choosing',
+          turnOrder: payload.turnOrder,
+          turnIndex: payload.turnIndex,
+          drawerId: payload.drawerId,
+          secretWord: '',
+          wordBonus: 0,
+          choiceDeadlineTs: payload.choiceDeadlineTs,
+          roundDuration: payload.roundDuration,
+          cycles: payload.cycles,
+          penaltyPts: payload.penaltyPts,
+          scores: payload.scores || match.scores,
+          guessedIds: [],
+          roundEnded: false
+        };
+
+        activeChoiceOptions = (payload.drawerId === clientId && Array.isArray(payload.options))
+          ? payload.options
+          : [];
+
+        currentTurnStrokes = [];
+        hasDrawnThisTurn = false;
+        document.getElementById('summary-banner').classList.remove('visible');
+        switchView('view-game');
+        notifyHubRoomStatus(activeRoomCode, 'playing');
+        clearCanvas(false);
+        updateTurnUi();
+        startChoiceTicker();
+      });
+
+      channel.on('broadcast', { event: 'drawer_picked_word' }, ({ payload }) => {
+        if (!isAuthority() || !payload) return;
+        if (!match.active || match.phase !== 'choosing' || payload.drawerId !== match.drawerId) return;
+        hostLockWordAndBeginDrawing(payload.word, Number(payload.bonus) || 0);
+      });
+
+      channel.on('broadcast', { event: 'match_state' }, ({ payload }) => {
+        if (!payload) return;
+        clearAllTimers();
+        match = { ...match, ...payload, phase: 'drawing' };
+        activeChoiceOptions = [];
+        document.getElementById('summary-banner').classList.remove('visible');
+        switchView('view-game');
+        notifyHubRoomStatus(activeRoomCode, 'playing');
+        if (payload.clearBoard) {
+          currentTurnStrokes = [];
+          clearCanvas(false);
+        }
+        updateTurnUi();
+        startRoundTicker();
+        checkEveryoneGuessed();
       });
 
       channel.on('broadcast', { event: 'stroke' }, ({ payload }) => {
@@ -970,33 +1396,21 @@
         appendChat(`${payload.nick}: ${payload.text}`);
       });
 
-      channel.on('broadcast', { event: 'match_state' }, ({ payload }) => {
-        if (!payload) return;
-        match = { ...match, ...payload };
-        document.getElementById('summary-banner').classList.remove('visible');
-        switchView('view-game');
-        notifyHubRoomStatus(activeRoomCode, 'playing');
-        if (payload.clearBoard) {
-          currentTurnStrokes = [];
-          clearCanvas(false);
-        }
-        updateTurnUi();
-        startRoundTicker();
-        checkEveryoneGuessed();
-      });
-
       channel.on('broadcast', { event: 'guess_correct' }, ({ payload }) => {
         if (!payload) return;
         match.scores = payload.scores || match.scores;
         match.guessedIds = payload.guessedIds || match.guessedIds;
-        appendChat(`🎉 ${payload.nick} odgadł hasło (+${payload.points} pkt)!`, 'win');
+        const orderBadge = payload.orderRank === 1 ? '🥇 1. trafienie!' : (payload.orderRank === 2 ? '🥈 2. trafienie!' : '🎯 Trafione!');
+        appendChat(`🎉 ${payload.nick} odgadł hasło (${orderBadge} +${payload.points} pkt, rysujący +${payload.drawerGain} pkt)!`, 'win');
         updateTurnUi();
         checkEveryoneGuessed();
       });
 
       channel.on('broadcast', { event: 'round_end' }, ({ payload }) => {
         if (!payload) return;
+        clearAllTimers();
         match.roundEnded = true;
+        match.phase = 'round_end';
         match.scores = payload.scores || match.scores;
         appendChat(`⏱ ${payload.reason}. Hasło: ${payload.secretWord}`, 'sys');
         updateTurnUi();
@@ -1004,9 +1418,10 @@
 
       channel.on('broadcast', { event: 'match_end' }, ({ payload }) => {
         if (!payload) return;
+        clearAllTimers();
         match.active = false;
+        match.phase = 'idle';
         match.scores = payload.scores || match.scores;
-        clearInterval(tickerInterval);
         document.getElementById('timer-display').textContent = '--s';
         notifyHubRoomStatus(activeRoomCode, 'lobby');
         updateTurnUi();
@@ -1015,8 +1430,9 @@
       });
 
       channel.on('broadcast', { event: 'return_lobby' }, () => {
+        clearAllTimers();
         match.active = false;
-        clearInterval(tickerInterval);
+        match.phase = 'idle';
         notifyHubRoomStatus(activeRoomCode, 'lobby');
         switchView('view-lobby');
         renderLobbyPlayers();
@@ -1045,11 +1461,19 @@
       });
     }
 
+    function clearAllTimers() {
+      if (tickerInterval) { clearInterval(tickerInterval); tickerInterval = null; }
+      if (choiceInterval) { clearInterval(choiceInterval); choiceInterval = null; }
+    }
+
     function updateLobbySettingsLabel() {
       const penLabel = roomConfig.penaltyPts < 0 ? `${roomConfig.penaltyPts} pkt` : '0 pkt';
       const cycLabel = roomConfig.cycles === 1 ? '1 kolejka' : `${roomConfig.cycles} kolejki`;
+      const modeLabel = (roomConfig.wordMode === 'custom_only' && customWordsPool.length > 0)
+        ? `Tylko własne (${customWordsPool.length})`
+        : `Baza 250+ oraz własne (${customWordsPool.length})`;
       document.getElementById('lobby-settings-info').textContent =
-        `Czas rundy: ${roomConfig.roundDuration}s • Długość: ${cycLabel} • Brak trafienia: ${penLabel}`;
+        `Czas: ${roomConfig.roundDuration}s • ${cycLabel} • Pula: ${modeLabel} • Kara: ${penLabel}`;
     }
 
     function getOrderedActivePlayers() {
@@ -1088,21 +1512,26 @@
           : `▶ Rozpocznij Kalambury (${ordered.length} graczy)`;
         waitHint.textContent = ordered.length < 2
           ? 'Skopiuj link powyżej i wyślij znajomym — gdy dołączą, przycisk się odblokuje.'
-          : 'Wszyscy gotowi! Możesz wystartować grę.';
+          : 'Wszyscy gotowi! Każdy rysujący wybierze 1 z 3 haseł na początku swojej tury.';
       }
+      renderCustomWordsUi();
     }
 
     function renderPlayersList() {
       const list = document.getElementById('players-list');
-      const ordered = getOrderedActivePlayers();
-      list.innerHTML = ordered.map((p, idx) => {
+      const ordered = [...getOrderedActivePlayers()].sort((a, b) => (match.scores[b.id] ?? 0) - (match.scores[a.id] ?? 0));
+      const hostId = getOrderedActivePlayers()[0]?.id;
+
+      list.innerHTML = ordered.map(p => {
         const isDrawer = match.active && match.drawerId === p.id;
         const hasGuessed = match.guessedIds.includes(p.id);
         const pts = match.scores[p.id] ?? 0;
-        const badge = isDrawer ? '✏️ Rysuje' : (hasGuessed ? '✅ Zgadł' : '');
+        const badge = isDrawer
+          ? (match.phase === 'choosing' ? '🤔 Wybiera' : '✏️ Rysuje')
+          : (hasGuessed ? '✅ Zgadł' : '');
         return `
           <li class="player-item ${isDrawer ? 'drawer' : ''} ${hasGuessed ? 'guessed' : ''}">
-            <span>${idx === 0 ? '👑 ' : ''}<strong>${escapeHtml(p.nick)}</strong> ${p.id === clientId ? '(Ty)' : ''}</span>
+            <span>${p.id === hostId ? '👑 ' : ''}<strong>${escapeHtml(p.nick)}</strong> ${p.id === clientId ? '(Ty)' : ''}</span>
             <span>${badge} <strong>${pts} pkt</strong></span>
           </li>
         `;
@@ -1123,7 +1552,9 @@
         }
         return;
       }
-      checkEveryoneGuessed();
+      if (match.phase === 'drawing') {
+        checkEveryoneGuessed();
+      }
     }
 
     function appendChat(text, cls = '') {
@@ -1151,7 +1582,7 @@
     function clearCanvas(broadcast = false) {
       ctx.fillStyle = '#070b14';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      if (broadcast && channel && match.drawerId === clientId) {
+      if (broadcast && channel && match.drawerId === clientId && match.phase === 'drawing') {
         currentTurnStrokes = [];
         channel.send({ type: 'broadcast', event: 'clear', payload: {} });
       }
@@ -1178,14 +1609,14 @@
     }
 
     canvas.addEventListener('pointerdown', (e) => {
-      if (!match.active || match.roundEnded || match.drawerId !== clientId) return;
+      if (!match.active || match.phase !== 'drawing' || match.roundEnded || match.drawerId !== clientId) return;
       drawing = true;
       hasDrawnThisTurn = true;
       lastPt = getCanvasCoords(e);
     });
 
     canvas.addEventListener('pointermove', (e) => {
-      if (!drawing || !match.active || match.roundEnded || match.drawerId !== clientId) return;
+      if (!drawing || !match.active || match.phase !== 'drawing' || match.roundEnded || match.drawerId !== clientId) return;
       const pt = getCanvasCoords(e);
       const size = Number(document.getElementById('brush-size').value) || 6;
       drawSegment(lastPt.x, lastPt.y, pt.x, pt.y, currentColor, size);
@@ -1212,343 +1643,76 @@
       canvas.addEventListener(ev, () => { drawing = false; lastPt = null; });
     });
 
-    function pickNextWord() {
-      const available = WORD_POOL.filter(w => !usedWordsInSession.has(w));
-      const pool = available.length > 0 ? available : WORD_POOL;
-      if (available.length === 0) usedWordsInSession.clear();
-      const picked = pool[Math.floor(Math.random() * pool.length)];
-      usedWordsInSession.add(picked);
-      return picked;
+    function pickRandomFromArr(arr, excludeSet) {
+      const avail = arr.filter(w => !excludeSet.has(w));
+      if (!avail.length) return null;
+      return avail[Math.floor(Math.random() * avail.length)];
     }
 
-    function updateTurnUi() {
-      const drawerObj = presencePlayers[match.drawerId];
-      document.getElementById('drawer-name').textContent = drawerObj ? drawerObj.nick : '—';
-      document.getElementById('turn-counter').textContent = match.active
-        ? `Tura ${Math.min(match.turnIndex + 1, match.turnOrder.length)}/${match.turnOrder.length}`
-        : 'Koniec gry';
+    function generateThreeWordOptions() {
+      const exclude = new Set(usedWordsInSession);
+      const options = [];
 
-      const amDrawer = match.active && !match.roundEnded && match.drawerId === clientId;
-      document.getElementById('btn-clear').disabled = !amDrawer;
-      document.getElementById('guess-input').disabled = !channel || !match.active || match.roundEnded || amDrawer;
-      document.getElementById('btn-send').disabled = !channel || !match.active || match.roundEnded || amDrawer;
+      const customWordsOnly = customWordsPool.map(x => x.word);
+      const availCustom = customWordsOnly.filter(w => !exclude.has(w));
 
-      const wordEl = document.getElementById('word-display');
-      if (!match.active) {
-        wordEl.className = 'word-box guessing';
-        wordEl.textContent = 'Partia zakończona';
-      } else if (match.drawerId === clientId) {
-        wordEl.className = 'word-box';
-        wordEl.textContent = `RYSUJESZ: ${match.secretWord}`;
-      } else {
-        const hint = match.secretWord
-          .split(' ')
-          .map(part => '_ '.repeat(part.length).trim())
-          .join('   /   ');
-        wordEl.className = 'word-box guessing';
-        wordEl.textContent = `HASŁO: ${hint}`;
+      if (roomConfig.wordMode === 'custom_only' && customWordsOnly.length > 0) {
+        const source = availCustom.length >= 3 ? availCustom : customWordsOnly;
+        const shuffled = [...source].sort(() => Math.random() - 0.5).slice(0, 3);
+        shuffled.forEach(w => {
+          exclude.add(w);
+          options.push({ word: w, tier: 'Własne hasło', bonus: 25, isCustom: true });
+        });
+      } else if (availCustom.length > 0) {
+        const cw = availCustom[Math.floor(Math.random() * availCustom.length)];
+        exclude.add(cw);
+        options.push({ word: cw, tier: '✨ Własne z pokoju', bonus: 25, isCustom: true });
       }
-      renderPlayersList();
+
+      const tiersPlan = [
+        { key: 'easy', label: '🟢 Łatwe', bonus: 0 },
+        { key: 'medium', label: '🟡 Średnie', bonus: 20 },
+        { key: 'hard', label: '🔴 Trudne (Premia)', bonus: 45 }
+      ];
+
+      const startTierIdx = options.length === 1 ? (Math.random() < 0.5 ? 0 : 1) : 0;
+
+      for (let i = startTierIdx; i < tiersPlan.length && options.length < 3; i++) {
+        const t = tiersPlan[i];
+        let picked = pickRandomFromArr(WORD_BANK[t.key], exclude);
+        if (!picked) {
+          usedWordsInSession.clear();
+          picked = pickRandomFromArr(WORD_BANK[t.key], new Set(options.map(o => o.word)));
+        }
+        if (picked) {
+          exclude.add(picked);
+          options.push({ word: picked, tier: t.label, bonus: t.bonus, isCustom: false });
+        }
+      }
+
+      while (options.length < 3) {
+        const fallback = pickRandomFromArr(WORD_BANK.medium, exclude) || 'LATARNIA MORSKA';
+        exclude.add(fallback);
+        options.push({ word: fallback, tier: '🟡 Średnie', bonus: 20, isCustom: false });
+      }
+
+      return options;
     }
 
-    function hostStartMatch() {
-      if (!channel || !isAuthority()) return;
-      const ordered = getOrderedActivePlayers();
-      if (ordered.length < 2) return;
+    function renderChoiceOverlay() {
+      const overlay = document.getElementById('word-choice-overlay');
+      const titleEl = document.getElementById('choice-overlay-title');
+      const subEl = document.getElementById('choice-overlay-sub');
+      const cardsBox = document.getElementById('choice-cards-box');
 
-      scoreSavedForMatch = false;
-      document.getElementById('summary-banner').classList.remove('visible');
-
-      const scores = {};
-      ordered.forEach(p => { scores[p.id] = 0; });
-
-      const cycles = Math.max(1, Number(roomConfig.cycles) || 1);
-      const turnOrder = [];
-      for (let c = 0; c < cycles; c++) {
-        ordered.forEach(p => turnOrder.push(p.id));
-      }
-
-      match.active = true;
-      match.turnOrder = turnOrder;
-      match.turnIndex = 0;
-      match.roundDuration = Number(roomConfig.roundDuration) || 60;
-      match.cycles = cycles;
-      match.penaltyPts = Number(roomConfig.penaltyPts) || 0;
-      match.scores = scores;
-
-      switchView('view-game');
-      notifyHubRoomStatus(activeRoomCode, 'playing');
-      startTurnAt(0);
-    }
-
-    function startTurnAt(idx) {
-      while (idx < match.turnOrder.length && !presencePlayers[match.turnOrder[idx]]) {
-        idx++;
-      }
-
-      if (idx >= match.turnOrder.length) {
-        finishFullMatch();
+      if (!match.active || match.phase !== 'choosing') {
+        overlay.classList.add('hidden');
         return;
       }
 
-      const drawerId = match.turnOrder[idx];
-      const secretWord = pickNextWord();
+      overlay.classList.remove('hidden');
+      const drawerNick = presencePlayers[match.drawerId]?.nick || 'Gracz';
 
-      match.turnIndex = idx;
-      match.drawerId = drawerId;
-      match.secretWord = secretWord;
-      match.guessedIds = [];
-      match.roundEnded = false;
-      match.roundStartTs = Date.now();
-      match.secondsLeft = match.roundDuration;
-      hasDrawnThisTurn = false;
-      currentTurnStrokes = [];
-
-      const snapshot = {
-        active: true,
-        turnOrder: match.turnOrder,
-        turnIndex: match.turnIndex,
-        drawerId: match.drawerId,
-        secretWord: match.secretWord,
-        roundDuration: match.roundDuration,
-        cycles: match.cycles,
-        penaltyPts: match.penaltyPts,
-        roundStartTs: match.roundStartTs,
-        secondsLeft: match.secondsLeft,
-        scores: match.scores,
-        guessedIds: [],
-        roundEnded: false,
-        clearBoard: true
-      };
-
-      match = { ...match, ...snapshot };
-      clearCanvas(false);
-      updateTurnUi();
-
-      channel?.send({
-        type: 'broadcast',
-        event: 'match_state',
-        payload: snapshot
-      });
-
-      startRoundTicker();
-    }
-
-    function startRoundTicker() {
-      if (tickerInterval) clearInterval(tickerInterval);
-      tickerInterval = setInterval(() => {
-        if (!match.active || match.roundEnded) return;
-        const elapsed = Math.floor((Date.now() - match.roundStartTs) / 1000);
-        const left = Math.max(0, match.roundDuration - elapsed);
-        match.secondsLeft = left;
-        document.getElementById('timer-display').textContent = `${left}s`;
-
-        if (elapsed >= 20 && !hasDrawnThisTurn && match.drawerId === clientId) {
-          requestSkipTurn('Rysujący nie rozpoczął rysowania przez 20s');
-          return;
-        }
-
-        if (left <= 0 && isAuthority()) {
-          concludeRound('Koniec czasu rundy', true);
-        }
-      }, 400);
-    }
-
-    function requestSkipTurn(reason) {
-      if (!channel || !match.active || match.roundEnded) return;
-      if (isAuthority() || match.drawerId === clientId) {
-        concludeRound(reason, false);
-      }
-    }
-
-    function getActiveGuessersIds() {
-      return Object.keys(presencePlayers).filter(id => id !== match.drawerId);
-    }
-
-    function checkEveryoneGuessed() {
-      if (!match.active || match.roundEnded || !isAuthority()) return;
-      const guessers = getActiveGuessersIds();
-      if (guessers.length === 0) return;
-
-      const allGuessed = guessers.every(id => match.guessedIds.includes(id));
-      if (allGuessed) {
-        const drawerBonus = 50 + guessers.length * 15;
-        match.scores[match.drawerId] = (match.scores[match.drawerId] || 0) + drawerBonus;
-        channel.send({
-          type: 'broadcast',
-          event: 'chat',
-          payload: {
-            nick: 'System',
-            text: `Wszyscy odgadli! Rysujący otrzymuje +${drawerBonus} pkt bonusu.`
-          }
-        });
-        concludeRound('Wszyscy gracze odgadli hasło', false);
-      }
-    }
-
-    function concludeRound(reason, applyTimeoutPenalty) {
-      if (!match.active || match.roundEnded) return;
-      match.roundEnded = true;
-      clearInterval(tickerInterval);
-
-      if (applyTimeoutPenalty && match.penaltyPts !== 0) {
-        const guessers = getActiveGuessersIds();
-        guessers.forEach(gid => {
-          if (!match.guessedIds.includes(gid)) {
-            match.scores[gid] = (match.scores[gid] || 0) + match.penaltyPts;
-          }
-        });
-      }
-
-      channel?.send({
-        type: 'broadcast',
-        event: 'round_end',
-        payload: {
-          reason,
-          secretWord: match.secretWord,
-          scores: match.scores
-        }
-      });
-
-      appendChat(`⏱ ${reason}. Hasło: ${match.secretWord}`, 'sys');
-      updateTurnUi();
-
-      setTimeout(() => {
-        if (!match.active || !isAuthority()) return;
-        startTurnAt(match.turnIndex + 1);
-      }, 2600);
-    }
-
-    async function finishFullMatch() {
-      match.active = false;
-      clearInterval(tickerInterval);
-      document.getElementById('timer-display').textContent = '--s';
-      notifyHubRoomStatus(activeRoomCode, 'lobby');
-      updateTurnUi();
-
-      channel?.send({
-        type: 'broadcast',
-        event: 'match_end',
-        payload: { scores: match.scores }
-      });
-
-      showFinalSummary(match.scores);
-      await saveMyMatchScore(match.scores);
-    }
-
-    function showFinalSummary(scoresMap) {
-      const rows = Object.entries(scoresMap || {})
-        .map(([pid, pts]) => ({
-          nick: presencePlayers[pid]?.nick || 'Gracz',
-          pts
-        }))
-        .sort((a, b) => b.pts - a.pts);
-
-      const hostBtns = isAuthority() ? `
-        <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-sm" style="background:rgba(52,211,153,0.2);border-color:#34d399;color:#34d399;font-weight:600;" onclick="hostStartMatch()">🔄 Zagraj ponownie w tym składzie</button>
-          <button type="button" class="btn btn-sm" onclick="broadcastReturnToLobby()">🏛 Wróć z ekipą do poczekalni</button>
-        </div>
-      ` : '';
-
-      const banner = document.getElementById('summary-banner');
-      banner.innerHTML = `
-        <strong>🏆 Koniec meczu Kalamburów!</strong><br/>
-        <div style="margin-top:6px;">
-          ${rows.map((r, i) => `${i === 0 ? '🥇 ' : (i === 1 ? '🥈 ' : (i === 2 ? '🥉 ' : `${i + 1}. `))}<strong>${escapeHtml(r.nick)}</strong> — ${r.pts} pkt`).join(' &nbsp;•&nbsp; ')}
-        </div>
-        ${hostBtns}
-      `;
-      banner.classList.add('visible');
-    }
-
-    function broadcastReturnToLobby() {
-      if (!channel || !isAuthority()) return;
-      channel.send({ type: 'broadcast', event: 'return_lobby', payload: {} });
-      returnToLobbyView();
-    }
-
-    function returnToLobbyView() {
-      if (match.active && !confirm('Gra jeszcze trwa — przejść do widoku poczekalni?')) return;
-      switchView('view-lobby');
-      renderLobbyPlayers();
-    }
-
-    async function leaveToMenu() {
-      clearInterval(tickerInterval);
-      if (channel) {
-        await dbClient.removeChannel(channel);
-        channel = null;
-      }
-      activeRoomCode = '';
-      presencePlayers = {};
-      match.active = false;
-      notifyHubRoomStatus('', 'lobby');
-      switchView('view-menu');
-    }
-
-    async function saveMyMatchScore(scoresMap) {
-      if (scoreSavedForMatch) return;
-      scoreSavedForMatch = true;
-
-      const myPts = scoresMap?.[clientId] ?? 0;
-      const allPts = Object.values(scoresMap || {});
-      const maxPts = allPts.length ? Math.max(...allPts) : myPts;
-      const winnersCount = allPts.filter(x => x === maxPts).length;
-      const resultLabel = myPts > 0 && myPts >= maxPts
-        ? (winnersCount > 1 ? 'draw' : 'win')
-        : 'loss';
-
-      if (window.parent && typeof window.parent.saveGameScore === 'function') {
-        await window.parent.saveGameScore('kalambury', 'online', resultLabel, Math.max(0, myPts), {
-          raw_score: myPts,
-          players_count: Object.keys(presencePlayers).length
-        });
-      }
-    }
-
-    function sendGuessOrChat(e) {
-      e.preventDefault();
-      const input = document.getElementById('guess-input');
-      const rawText = input.value.trim();
-      if (!rawText || !channel || !match.active || match.roundEnded) return;
-      if (match.drawerId === clientId) return;
-
-      input.value = '';
-
-      if (!match.guessedIds.includes(clientId) && normalizeWord(rawText) === normalizeWord(match.secretWord)) {
-        const timeRatio = Math.max(0.2, match.secondsLeft / Math.max(1, match.roundDuration));
-        const earned = Math.round(50 + timeRatio * 100);
-
-        match.guessedIds = [...match.guessedIds, clientId];
-        match.scores[clientId] = (match.scores[clientId] || 0) + earned;
-        match.scores[match.drawerId] = (match.scores[match.drawerId] || 0) + 20;
-
-        channel.send({
-          type: 'broadcast',
-          event: 'guess_correct',
-          payload: {
-            playerId: clientId,
-            nick: myNick,
-            points: earned,
-            guessedIds: match.guessedIds,
-            scores: match.scores
-          }
-        });
-
-        appendChat(`🎉 Odgadłeś hasło! +${earned} pkt`, 'win');
-        updateTurnUi();
-        checkEveryoneGuessed();
-      } else {
-        if (match.guessedIds.includes(clientId)) return;
-        channel.send({
-          type: 'broadcast',
-          event: 'chat',
-          payload: { nick: myNick, text: rawText }
-        });
-        appendChat(`${myNick}: ${rawText}`);
-      }
-    }
-  </script>
-</body>
-</html>
+      if (match.drawerId === clientId) {
+        titleEl.textContent = '🎨 Twoja kolej! Wybierz 1 z 3 haseł do narysowania:';
+        subEl.textContent = 'Trudniejsze hasło daje dodatkową
