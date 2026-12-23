@@ -41,8 +41,11 @@ const LOCAL_RECENT_KEY = 'andrew_hub_recent_games';
 const LOCAL_SAVE_PREFIX = 'andrew_hub_save_';
 const CLEANUP_TS_KEY = 'andrew_hub_last_cleanup_ts';
 
-const SAVEABLE_GAMES = new Set(['solitaire', 'rummy', 'tysiac', 'hearts', 'blackjack', 'hanza', 'checkers', 'maze', 'snake', 'breaker', 'space_impact']);
-
+const SAVEABLE_GAMES = new Set([
+  'solitaire', 'rummy', 'tysiac', 'hearts', 'blackjack', 'hanza',
+  'checkers', 'maze', 'snake', 'breaker', 'space_impact',
+  'tetris', 'highway', 'stratego'
+]);
 // =========================================================
 // STYL DODATKOWY (PRZYCISK ZAPISU, WIDOK IKON, TAG-GOLD)
 // =========================================================
