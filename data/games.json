@@ -280,5 +280,41 @@
     "mode": "sidebar",
     "url": "./games/rummy/index.html",
     "featured": false
+  },
+  {
+    "id": "tetris",
+    "title": "Tetris Kolekcja",
+    "description": "4 tryby (Klasyczny, Sprint 40 linii, Ultra 2 min, Kaskada Śmieci), schowek Hold, Ghost Piece i rankingi.",
+    "category": "arcade",
+    "tag": "Arcade / Klasyk",
+    "tagColor": "cyan",
+    "span": "span-1x1",
+    "mode": "sidebar",
+    "url": "./games/tetris/index.html",
+    "featured": false
+  },
+  {
+    "id": "highway",
+    "title": "Highway Pursuit",
+    "description": "Płynny pościg 60 FPS w duchu Spy Huntera: działka pokładowe, plamy oleju, zasłona dymna, radiowozy i furgonetki z uzbrojeniem.",
+    "category": "arcade",
+    "tag": "Pościg / Akcja",
+    "tagColor": "pink",
+    "span": "span-1x1",
+    "mode": "sidebar",
+    "url": "./games/highway/index.html",
+    "featured": false
+  },
+  {
+    "id": "stratego",
+    "title": "Stratego (40 pionków)",
+    "description": "Klasyczna bitwa ukrytych armii 10×10: Marszałek, Szpieg, Saperzy rozbrajający Bomby, Zwiadowcy i szturm na Flagę (Bot + Online).",
+    "category": "strategy",
+    "tag": "Taktyka / Planszowa",
+    "tagColor": "gold",
+    "span": "span-1x1",
+    "mode": "sidebar",
+    "url": "./games/stratego/index.html",
+    "featured": false
   }
 ]
