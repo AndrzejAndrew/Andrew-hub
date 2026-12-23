@@ -408,26 +408,26 @@
 </head>
 <body>
   <div class="kal-wrapper">
-    <h1>馃帹 Kalambury Realtime</h1>
-    <p class="kal-meta" id="kal-auth-status">艁膮czenie z Andrew Hub...</p>
+    <h1>🎨 Kalambury Realtime</h1>
+    <p class="kal-meta" id="kal-auth-status">Łączenie z Andrew Hub...</p>
 
-    <!-- WIDOK 1: MENU G艁脫WNE (SP脫JNE Z RESZT膭 PORTALU) -->
+    <!-- WIDOK 1: MENU GŁÓWNE (SPÓJNE Z RESZTĄ PORTALU) -->
     <div id="view-menu" class="view-section active-view">
       <div class="grid-2">
-        <!-- UTW脫RZ POK脫J (HOST) -->
+        <!-- UTWÓRZ POKÓJ (HOST) -->
         <div class="panel">
-          <h2 style="margin-top:0; color:#34d399;">馃帹 Utw贸rz Pok贸j (Host)</h2>
+          <h2 style="margin-top:0; color:#34d399;">🎨 Utwórz Pokój (Host)</h2>
           <p style="color:#8b95a5; font-size:0.86rem; margin-top:0;">
-            Za艂贸偶 nowy st贸艂 rysunkowy, skopiuj gotowy link zaproszenia i wy艣lij znajomym.
+            Załóż nowy stół rysunkowy, skopiuj gotowy link zaproszenia i wyślij znajomym.
           </p>
           <div class="input-group">
-            <label for="host-nick">Tw贸j nick</label>
-            <input type="text" id="host-nick" class="input-control" placeholder="Tw贸j nick" oninput="syncNickInputs(this.value)">
+            <label for="host-nick">Twój nick</label>
+            <input type="text" id="host-nick" class="input-control" placeholder="Twój nick" oninput="syncNickInputs(this.value)">
           </div>
 
           <div class="row-2">
             <div class="input-group">
-              <label for="set-round-sec">Czas na has艂o</label>
+              <label for="set-round-sec">Czas na hasło</label>
               <select id="set-round-sec" class="input-control">
                 <option value="45">45 sekund (szybkie)</option>
                 <option value="60" selected>60 sekund (klasyk)</option>
@@ -438,7 +438,7 @@
             <div class="input-group">
               <label for="set-cycles">Liczba kolejek</label>
               <select id="set-cycles" class="input-control">
-                <option value="1" selected>1 kolejka (ka偶dy raz)</option>
+                <option value="1" selected>1 kolejka (każdy raz)</option>
                 <option value="2">2 kolejki</option>
                 <option value="3">3 kolejki</option>
               </select>
@@ -446,25 +446,25 @@
           </div>
 
           <div class="input-group">
-            <label for="set-penalty">Brak trafienia przed ko艅cem czasu</label>
+            <label for="set-penalty">Brak trafienia przed końcem czasu</label>
             <select id="set-penalty" class="input-control">
               <option value="0" selected>0 pkt (bez kary ujemnej)</option>
-              <option value="-20">-20 pkt dla os贸b bez trafienia</option>
+              <option value="-20">-20 pkt dla osób bez trafienia</option>
             </select>
           </div>
 
-          <button class="btn btn-primary" onclick="createRoomAsHost()">鉃?Utw贸rz pok贸j (Host)</button>
+          <button class="btn btn-primary" onclick="createRoomAsHost()">➕ Utwórz pokój (Host)</button>
         </div>
 
-        <!-- DO艁膭CZ DO POKOJU -->
+        <!-- DOŁĄCZ DO POKOJU -->
         <div class="panel">
-          <h2 style="margin-top:0; color:#7dd3fc;">馃懃 Do艂膮cz do Gry</h2>
+          <h2 style="margin-top:0; color:#7dd3fc;">👥 Dołącz do Gry</h2>
           <p style="color:#8b95a5; font-size:0.86rem; margin-top:0;">
-            Masz kod od znajomego? Wpisz go poni偶ej albo wskocz do otwartego pokoju wsp贸lnego.
+            Masz kod od znajomego? Wpisz go poniżej albo wskocz do otwartego pokoju wspólnego.
           </p>
           <div class="input-group">
-            <label for="join-nick">Tw贸j nick</label>
-            <input type="text" id="join-nick" class="input-control" placeholder="Tw贸j nick" oninput="syncNickInputs(this.value)">
+            <label for="join-nick">Twój nick</label>
+            <input type="text" id="join-nick" class="input-control" placeholder="Twój nick" oninput="syncNickInputs(this.value)">
           </div>
 
           <div class="input-group">
@@ -472,11 +472,11 @@
             <input type="text" id="join-code" class="input-control" maxlength="10" placeholder="KOD" style="text-transform:uppercase; text-align:center; font-weight:700; letter-spacing:3px; font-size:1.05rem;" onkeydown="if(event.key==='Enter') joinRoomFromInput()">
           </div>
 
-          <button class="btn btn-primary btn-cyan" style="margin-bottom:14px;" onclick="joinRoomFromInput()">Do艂膮cz do pokoju</button>
+          <button class="btn btn-primary btn-cyan" style="margin-bottom:14px;" onclick="joinRoomFromInput()">Dołącz do pokoju</button>
 
           <div style="border-top:1px solid rgba(255,255,255,0.08); padding-top:14px; text-align:center;">
-            <span style="display:block; font-size:0.8rem; color:#8b95a5; margin-bottom:8px;">Chcesz po prostu porysowa膰 na wsp贸lnym kanale?</span>
-            <button class="btn" style="width:100%;" onclick="joinSpecificRoom('HUB-01', false)">鈿?Wejd藕 do otwartego pokoju HUB-01</button>
+            <span style="display:block; font-size:0.8rem; color:#8b95a5; margin-bottom:8px;">Chcesz po prostu porysować na wspólnym kanale?</span>
+            <button class="btn" style="width:100%;" onclick="joinSpecificRoom('HUB-01', false)">⚡ Wejdź do otwartego pokoju HUB-01</button>
           </div>
         </div>
       </div>
@@ -484,30 +484,30 @@
 
     <!-- WIDOK 2: POCZEKALNIA (LOBBY POKOJU Z LINKIEM DO SKOPIOWANIA) -->
     <div id="view-lobby" class="view-section panel" style="text-align:center;">
-      <h2 style="margin-top:0;">Poczekalnia Kalambur贸w</h2>
+      <h2 style="margin-top:0;">Poczekalnia Kalamburów</h2>
       <p style="color:#8b95a5; margin:0 0 2px 0; font-size:0.88rem;">Kod pokoju:</p>
       <div class="code-display" id="lobby-code">-----</div>
       <p id="lobby-settings-info" style="color:#94a3b8; font-size:0.88rem; margin:0 0 10px 0;"></p>
 
       <div class="invite-box">
         <div class="invite-actions">
-          <button type="button" class="btn btn-cyan" onclick="copyInviteLink()">馃敆 Skopiuj link do gry</button>
-          <button type="button" class="btn" onclick="copyRoomCodeOnly()">馃搵 Skopiuj sam kod</button>
+          <button type="button" class="btn btn-cyan" onclick="copyInviteLink()">🔗 Skopiuj link do gry</button>
+          <button type="button" class="btn" onclick="copyRoomCodeOnly()">📋 Skopiuj sam kod</button>
         </div>
-        <input type="text" id="invite-url-preview" class="invite-url-preview" readonly onclick="this.select()" title="Link bezpo艣redni do tego pokoju" />
-        <div class="copy-feedback" id="copy-feedback">馃煝 Pok贸j jest widoczny w Lobby Huba 鈥?wy艣lij link znajomym!</div>
+        <input type="text" id="invite-url-preview" class="invite-url-preview" readonly onclick="this.select()" title="Link bezpośredni do tego pokoju" />
+        <div class="copy-feedback" id="copy-feedback">🟢 Pokój jest widoczny w Lobby Huba — wyślij link znajomym!</div>
       </div>
 
-      <div style="font-size:0.85rem; color:#94a3b8;" id="lobby-count-label">Oczekuj膮cy gracze (0):</div>
+      <div style="font-size:0.85rem; color:#94a3b8;" id="lobby-count-label">Oczekujący gracze (0):</div>
       <div class="players-chips" id="lobby-players-chips"></div>
 
       <div id="lobby-host-box" style="max-width:360px; margin:16px auto 0;">
-        <button class="btn btn-primary" id="btn-lobby-start" onclick="hostStartMatch()" disabled>鈻?Start gry (min. 2 graczy)</button>
+        <button class="btn btn-primary" id="btn-lobby-start" onclick="hostStartMatch()" disabled>▶ Start gry (min. 2 graczy)</button>
         <p id="lobby-wait-hint" style="font-size:0.82rem; color:#8b95a5; margin:8px 0 0 0;"></p>
       </div>
 
       <div style="margin-top:16px;">
-        <button class="btn" onclick="leaveToMenu()">鈫?Opu艣膰 pok贸j i wr贸膰 do menu</button>
+        <button class="btn" onclick="leaveToMenu()">← Opuść pokój i wróć do menu</button>
       </div>
     </div>
 
@@ -515,20 +515,20 @@
     <div id="view-game" class="view-section">
       <div class="game-topbar">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <span class="room-pill">Pok贸j: <span id="game-room-code">----</span></span>
-          <button type="button" class="btn btn-sm btn-cyan" onclick="copyInviteLink(true)" id="btn-game-copy-link">馃敆 Kopiuj link zaproszenia</button>
+          <span class="room-pill">Pokój: <span id="game-room-code">----</span></span>
+          <button type="button" class="btn btn-sm btn-cyan" onclick="copyInviteLink(true)" id="btn-game-copy-link">🔗 Kopiuj link zaproszenia</button>
         </div>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-sm btn-danger" id="btn-skip-turn" onclick="requestSkipTurn('R臋czne pomini臋cie tury')" disabled>鈴?Pomi艅 tur臋</button>
-          <button type="button" class="btn btn-sm" id="btn-back-lobby" onclick="returnToLobbyView()">馃彌 Poczekalnia</button>
-          <button type="button" class="btn btn-sm" onclick="leaveToMenu()">鉁?Wyjd藕</button>
+          <button type="button" class="btn btn-sm btn-danger" id="btn-skip-turn" onclick="requestSkipTurn('Ręczne pominięcie tury')" disabled>⏭ Pomiń turę</button>
+          <button type="button" class="btn btn-sm" id="btn-back-lobby" onclick="returnToLobbyView()">🏛 Poczekalnia</button>
+          <button type="button" class="btn btn-sm" onclick="leaveToMenu()">✕ Wyjdź</button>
         </div>
       </div>
 
       <div class="status-strip">
         <div>
           <span style="color:#8b95a5;font-size:0.84rem;">Rysuje: </span>
-          <strong id="drawer-name">鈥?/strong>
+          <strong id="drawer-name">—</strong>
           <span style="color:#8b95a5;font-size:0.82rem;margin-left:10px;" id="turn-counter">Tura 0/0</span>
         </div>
         <div class="word-box guessing" id="word-display">Oczekiwanie na start...</div>
@@ -538,23 +538,23 @@
       <div class="main-grid">
         <div class="board-card">
           <div class="draw-tools">
-            <button class="color-swatch active" style="background:#f8fafc" data-color="#f8fafc" title="Bia艂y" onclick="pickColor(this)"></button>
-            <button class="color-swatch" style="background:#34d399" data-color="#34d399" title="Mi臋towy" onclick="pickColor(this)"></button>
-            <button class="color-swatch" style="background:#38bdf8" data-color="#38bdf8" title="B艂臋kitny" onclick="pickColor(this)"></button>
-            <button class="color-swatch" style="background:#fbbf24" data-color="#fbbf24" title="呕贸艂ty" onclick="pickColor(this)"></button>
-            <button class="color-swatch" style="background:#fb923c" data-color="#fb923c" title="Pomara艅czowy" onclick="pickColor(this)"></button>
-            <button class="color-swatch" style="background:#f472b6" data-color="#f472b6" title="R贸偶owy" onclick="pickColor(this)"></button>
+            <button class="color-swatch active" style="background:#f8fafc" data-color="#f8fafc" title="Biały" onclick="pickColor(this)"></button>
+            <button class="color-swatch" style="background:#34d399" data-color="#34d399" title="Miętowy" onclick="pickColor(this)"></button>
+            <button class="color-swatch" style="background:#38bdf8" data-color="#38bdf8" title="Błękitny" onclick="pickColor(this)"></button>
+            <button class="color-swatch" style="background:#fbbf24" data-color="#fbbf24" title="Żółty" onclick="pickColor(this)"></button>
+            <button class="color-swatch" style="background:#fb923c" data-color="#fb923c" title="Pomarańczowy" onclick="pickColor(this)"></button>
+            <button class="color-swatch" style="background:#f472b6" data-color="#f472b6" title="Różowy" onclick="pickColor(this)"></button>
             <button class="color-swatch" style="background:#ef4444" data-color="#ef4444" title="Czerwony" onclick="pickColor(this)"></button>
             <button class="color-swatch" style="background:#a78bfa" data-color="#a78bfa" title="Fioletowy" onclick="pickColor(this)"></button>
-            <button class="btn btn-sm" data-color="#070b14" onclick="pickEraser(this)" id="btn-eraser">馃Ы Gumka</button>
+            <button class="btn btn-sm" data-color="#070b14" onclick="pickEraser(this)" id="btn-eraser">🧽 Gumka</button>
 
-            <select id="brush-size" class="input-control" style="width:auto; padding:5px 10px; font-size:0.82rem;" title="Grubo艣膰 p臋dzla">
+            <select id="brush-size" class="input-control" style="width:auto; padding:5px 10px; font-size:0.82rem;" title="Grubość pędzla">
               <option value="3">Cienki</option>
-              <option value="6" selected>艢redni</option>
+              <option value="6" selected>Średni</option>
               <option value="12">Gruby</option>
               <option value="22">Bardzo gruby</option>
             </select>
-            <button class="btn btn-sm" id="btn-clear" onclick="clearCanvas(true)" disabled>馃Ч Wyczy艣膰</button>
+            <button class="btn btn-sm" id="btn-clear" onclick="clearCanvas(true)" disabled>🧹 Wyczyść</button>
           </div>
 
           <canvas id="draw-canvas" width="660" height="380"></canvas>
@@ -572,8 +572,8 @@
             <h3>Czat / Zgadywanie</h3>
             <div class="chat-log" id="chat-log"></div>
             <form class="chat-form" onsubmit="sendGuessOrChat(event)">
-              <input type="text" id="guess-input" placeholder="Wpisz has艂o lub wiadomo艣膰..." autocomplete="off" disabled />
-              <button class="btn btn-sm" style="background:rgba(52,211,153,0.2);border-color:rgba(52,211,153,0.45);color:#34d399;" type="submit" id="btn-send" disabled>Wy艣lij</button>
+              <input type="text" id="guess-input" placeholder="Wpisz hasło lub wiadomość..." autocomplete="off" disabled />
+              <button class="btn btn-sm" style="background:rgba(52,211,153,0.2);border-color:rgba(52,211,153,0.45);color:#34d399;" type="submit" id="btn-send" disabled>Wyślij</button>
             </form>
           </div>
         </div>
@@ -587,24 +587,24 @@
     const dbClient = (window.parent && window.parent.dbClient) || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const WORD_POOL = [
-      'LATARNIA MORSKA', 'ROBOT KUCHENNY', 'KOZIO艁KI POZNA艃SKIE', 'MOST ZWODZONY',
-      'KAKTUS W DONICZCE', 'SAMOLOT PAPIEROWY', 'ZEGAR S艁ONECZNY', 'TRAMPKI',
+      'LATARNIA MORSKA', 'ROBOT KUCHENNY', 'KOZIOŁKI POZNAŃSKIE', 'MOST ZWODZONY',
+      'KAKTUS W DONICZCE', 'SAMOLOT PAPIEROWY', 'ZEGAR SŁONECZNY', 'TRAMPKI',
       'KOMPAS', 'SMOK WAWELSKI', 'ODKURZACZ', 'LODOWISKO', 'MIKROSKOP',
-      'HAMAK MI臉DZY DRZEWAMI', 'KLAWIATURA MECHANICZNA', 'PARASOLKA', 'TELEPORT',
-      '艁脫D殴 PODWODNA', 'BATERIA S艁ONECZNA', 'POCI膭G TOWAROWY', '呕URAW BUDOWLANY',
-      'KSI臉呕YC W PE艁NI', 'S艁UCHAWKI BEZPRZEWODOWE', 'SZACHOWNICA', 'ZAMEK Z PIASKU',
-      ' SKOK ZE SPADOCHRONEM', 'BA艁WAN 艢NIE呕NY', 'EKSPRES DO KAWY', 'W臉DKA',
-      ' GITARA ELEKTRYCZNA', ' BALON NA GOR膭CE POWIETRZE', ' KASK ROWEROWY',
-      ' DINOZAUR', ' WULKAN', ' T臉CZA PO DESZCZU', ' 艢LIMAK NA LI艢CIU',
-      ' PINGWIN NA KRZE', ' HELIKOPTER RATUNKOWY', ' OGNISKO W LESIE',
-      ' TORT URODZINOWY', ' OKULARY PRZECIWS艁ONECZNE', ' W脫ZEK WID艁OWY',
-      ' ZJE呕D呕ALNIA WODNA', ' AUTOMAT Z NAPOJAMI', ' KORONA KR脫LEWSKA',
-      ' PIRAMIDA EGIPSKA', ' STATUA WOLNO艢CI', ' WIE呕A EIFFLA', ' UFO',
-      ' KARUZELA', ' 艁Y呕WOROLKI', ' DESKOROLKA', ' M艁YN WODNY', ' WIATRAK',
-      ' SKRZYNIA SKARB脫W', ' MAPA SKARB脫W', ' Kula 艢NIE呕NA', ' PRALKA AUTOMATYCZNA',
-      ' ZMYWARKA', ' TOSTER', ' SUSZARKA DO W艁OS脫W', ' SZCZOTECZKA DO Z臉B脫W',
-      ' K Konewka', ' DRABINA STRA呕ACKA', ' GA艢NICA', ' SYGNALIZACJA 艢WIETLNA'
-    ].map(w => w.trim().toUpperCase().replace(/^K KONEWKA$/, 'KONEWKA'));
+      'HAMAK MIĘDZY DRZEWAMI', 'KLAWIATURA MECHANICZNA', 'PARASOLKA', 'TELEPORT',
+      'ŁÓDŹ PODWODNA', 'BATERIA SŁONECZNA', 'POCIĄG TOWAROWY', 'ŻURAW BUDOWLANY',
+      'KSIĘŻYC W PEŁNI', 'SŁUCHAWKI BEZPRZEWODOWE', 'SZACHOWNICA', 'ZAMEK Z PIASKU',
+      'SKOK ZE SPADOCHRONEM', 'BAŁWAN ŚNIEŻNY', 'EKSPRES DO KAWY', 'WĘDKA',
+      'GITARA ELEKTRYCZNA', 'BALON NA GORĄCE POWIETRZE', 'KASK ROWEROWY',
+      'DINOZAUR', 'WULKAN', 'TĘCZA PO DESZCZU', 'ŚLIMAK NA LIŚCIU',
+      'PINGWIN NA KRZE', 'HELIKOPTER RATUNKOWY', 'OGNISKO W LESIE',
+      'TORT URODZINOWY', 'OKULARY PRZECIWSŁONECZNE', 'WÓZEK WIDŁOWY',
+      'ZJEŻDŻALNIA WODNA', 'AUTOMAT Z NAPOJAMI', 'KORONA KRÓLEWSKA',
+      'PIRAMIDA EGIPSKA', 'STATUA WOLNOŚCI', 'WIEŻA EIFFLA', 'UFO',
+      'KARUZELA', 'ŁYŻWOROLKI', 'DESKOROLKA', 'MŁYN WODNY', 'WIATRAK',
+      'SKRZYNIA SKARBÓW', 'MAPA SKARBÓW', 'KULA ŚNIEŻNA', 'PRALKA AUTOMATYCZNA',
+      'ZMYWARKA', 'TOSTER', 'SUSZARKA DO WŁOSÓW', 'SZCZOTECZKA DO ZĘBÓW',
+      'KONEWKA', 'DRABINA STRAŻACKA', 'GAŚNICA', 'SYGNALIZACJA ŚWIETLNA'
+    ].map(w => w.trim().toUpperCase());
 
     const canvas = document.getElementById('draw-canvas');
     const ctx = canvas.getContext('2d');
@@ -731,12 +731,11 @@
       syncNickInputs(finalNick);
 
       document.getElementById('kal-auth-status').textContent = loggedIn
-        ? `Zalogowano jako: ${finalNick} 鈥?Utw贸rz pok贸j lub do艂膮cz z linku`
-        : `Tryb go艣cia (${finalNick}) 鈥?Zaloguj si臋 w Hubie, aby zapisywa膰 wyniki w rankingu`;
+        ? `Zalogowano jako: ${finalNick} • Utwórz pokój lub dołącz z linku`
+        : `Tryb gościa (${finalNick}) • Zaloguj się w Hubie, aby zapisywać wyniki w rankingu`;
 
       identityReady = true;
 
-      // Sprawd藕 parametr ?room=KOD w URL iframe lub oczekuj膮ce do艂膮czenie z Huba
       const urlRoom = new URLSearchParams(window.location.search).get('room');
       const roomToAutoJoin = (pendingAutoRoom || urlRoom || '').trim().toUpperCase();
       if (roomToAutoJoin) {
@@ -747,7 +746,6 @@
     }
     initIdentity();
 
-    // Nas艂uch zaproszenia przekazanego z g艂贸wnego Huba (Toast / Lobby "Do艂膮cz")
     window.addEventListener('message', (event) => {
       const data = event?.data;
       if (!data || typeof data !== 'object') return;
@@ -817,15 +815,15 @@
         const btn = document.getElementById('btn-game-copy-link');
         if (btn) {
           const old = btn.textContent;
-          btn.textContent = '鉁?Skopiowano link!';
+          btn.textContent = '✅ Skopiowano link!';
           setTimeout(() => { btn.textContent = old; }, 2200);
         }
       } else {
         const fb = document.getElementById('copy-feedback');
         if (fb) {
-          fb.textContent = '鉁?Skopiowano bezpo艣redni link do gry! Wklej go znajomym (Ctrl+V).';
+          fb.textContent = '✅ Skopiowano bezpośredni link do gry! Wklej go znajomym (Ctrl+V).';
           setTimeout(() => {
-            if (activeRoomCode) fb.textContent = '馃煝 Pok贸j jest widoczny w Lobby Huba 鈥?wy艣lij link znajomym!';
+            if (activeRoomCode) fb.textContent = '🟢 Pokój jest widoczny w Lobby Huba — wyślij link znajomym!';
           }, 3500);
         }
       }
@@ -837,15 +835,14 @@
         await navigator.clipboard.writeText(activeRoomCode);
         const fb = document.getElementById('copy-feedback');
         if (fb) {
-          fb.textContent = `鉁?Skopiowano kod pokoju: ${activeRoomCode}`;
+          fb.textContent = `✅ Skopiowano kod pokoju: ${activeRoomCode}`;
           setTimeout(() => {
-            if (activeRoomCode) fb.textContent = '馃煝 Pok贸j jest widoczny w Lobby Huba 鈥?wy艣lij link znajomym!';
+            if (activeRoomCode) fb.textContent = '🟢 Pokój jest widoczny w Lobby Huba — wyślij link znajomym!';
           }, 3000);
         }
       } catch (_) {}
     }
 
-    // --- TWORZENIE POKOJU (HOST) I DO艁膭CZANIE ---
     function createRoomAsHost() {
       const code = Math.random().toString(36).substring(2, 7).toUpperCase();
       roomConfig = {
@@ -859,7 +856,7 @@
     function joinRoomFromInput() {
       const code = (document.getElementById('join-code').value || '').trim().toUpperCase();
       if (!code) {
-        alert('Wpisz kod pokoju, aby do艂膮czy膰.');
+        alert('Wpisz kod pokoju, aby dołączyć.');
         return;
       }
       joinSpecificRoom(code, false);
@@ -872,7 +869,6 @@
       localStorage.setItem('andrew_hub_kal_nick', myNick);
 
       activeRoomCode = roomCode.trim().toUpperCase();
-      // Host dostaje ciut wcze艣niejszy znacznik czasu, aby zawsze by艂 pierwszy na li艣cie autorytetu
       joinedAtLocal = createdAsHost ? (Date.now() - 5000) : Date.now();
 
       if (channel) {
@@ -993,7 +989,7 @@
         if (!payload) return;
         match.scores = payload.scores || match.scores;
         match.guessedIds = payload.guessedIds || match.guessedIds;
-        appendChat(`馃帀 ${payload.nick} odgad艂 has艂o (+${payload.points} pkt)!`, 'win');
+        appendChat(`🎉 ${payload.nick} odgadł hasło (+${payload.points} pkt)!`, 'win');
         updateTurnUi();
         checkEveryoneGuessed();
       });
@@ -1002,7 +998,7 @@
         if (!payload) return;
         match.roundEnded = true;
         match.scores = payload.scores || match.scores;
-        appendChat(`鈴?${payload.reason}. Has艂o: ${payload.secretWord}`, 'sys');
+        appendChat(`⏱ ${payload.reason}. Hasło: ${payload.secretWord}`, 'sys');
         updateTurnUi();
       });
 
@@ -1034,7 +1030,7 @@
             joinedAt: joinedAtLocal
           });
           notifyHubRoomStatus(activeRoomCode, 'lobby');
-          appendChat(`Po艂膮czono z pokojem ${activeRoomCode} jako ${myNick}.`, 'sys');
+          appendChat(`Połączono z pokojem ${activeRoomCode} jako ${myNick}.`, 'sys');
 
           if (!createdAsHost) {
             setTimeout(() => {
@@ -1053,7 +1049,7 @@
       const penLabel = roomConfig.penaltyPts < 0 ? `${roomConfig.penaltyPts} pkt` : '0 pkt';
       const cycLabel = roomConfig.cycles === 1 ? '1 kolejka' : `${roomConfig.cycles} kolejki`;
       document.getElementById('lobby-settings-info').textContent =
-        `Czas rundy: ${roomConfig.roundDuration}s 鈥?D艂ugo艣膰: ${cycLabel} 鈥?Brak trafienia: ${penLabel}`;
+        `Czas rundy: ${roomConfig.roundDuration}s • Długość: ${cycLabel} • Brak trafienia: ${penLabel}`;
     }
 
     function getOrderedActivePlayers() {
@@ -1067,11 +1063,11 @@
 
     function renderLobbyPlayers() {
       const ordered = getOrderedActivePlayers();
-      document.getElementById('lobby-count-label').textContent = `Oczekuj膮cy gracze w pokoju (${ordered.length}):`;
+      document.getElementById('lobby-count-label').textContent = `Oczekujący gracze w pokoju (${ordered.length}):`;
       document.getElementById('lobby-players-chips').innerHTML = ordered.map((p, idx) => {
         const isHostPlayer = idx === 0;
         const meSuffix = p.id === clientId ? ' (Ty)' : '';
-        return `<div class="player-chip ${isHostPlayer ? 'host-chip' : ''}">${isHostPlayer ? '馃憫 ' : '馃帹 '}${escapeHtml(p.nick)}${meSuffix}</div>`;
+        return `<div class="player-chip ${isHostPlayer ? 'host-chip' : ''}">${isHostPlayer ? '👑 ' : '🎨 '}${escapeHtml(p.nick)}${meSuffix}</div>`;
       }).join('');
 
       const startBtn = document.getElementById('btn-lobby-start');
@@ -1082,17 +1078,17 @@
         startBtn.classList.add('hidden');
         const hostName = ordered[0]?.nick || 'Hosta';
         waitHint.textContent = ordered.length < 2
-          ? 'Czekanie na wi臋cej graczy...'
-          : `Oczekiwanie a偶 ${hostName} rozpocznie gr臋...`;
+          ? 'Czekanie na więcej graczy...'
+          : `Oczekiwanie aż ${hostName} rozpocznie grę...`;
       } else {
         startBtn.classList.remove('hidden');
         startBtn.disabled = ordered.length < 2;
         startBtn.textContent = ordered.length < 2
-          ? '鈻?Start gry (wymagane min. 2 osoby)'
-          : `鈻?Rozpocznij Kalambury (${ordered.length} graczy)`;
+          ? '▶ Start gry (wymagane min. 2 osoby)'
+          : `▶ Rozpocznij Kalambury (${ordered.length} graczy)`;
         waitHint.textContent = ordered.length < 2
-          ? 'Skopiuj link powy偶ej i wy艣lij znajomym 鈥?gdy do艂膮cz膮, przycisk si臋 odblokuje.'
-          : 'Wszyscy gotowi! Mo偶esz wystartowa膰 gr臋.';
+          ? 'Skopiuj link powyżej i wyślij znajomym — gdy dołączą, przycisk się odblokuje.'
+          : 'Wszyscy gotowi! Możesz wystartować grę.';
       }
     }
 
@@ -1103,10 +1099,10 @@
         const isDrawer = match.active && match.drawerId === p.id;
         const hasGuessed = match.guessedIds.includes(p.id);
         const pts = match.scores[p.id] ?? 0;
-        const badge = isDrawer ? '鉁忥笍 Rysuje' : (hasGuessed ? '鉁?Zgad艂' : '');
+        const badge = isDrawer ? '✏️ Rysuje' : (hasGuessed ? '✅ Zgadł' : '');
         return `
           <li class="player-item ${isDrawer ? 'drawer' : ''} ${hasGuessed ? 'guessed' : ''}">
-            <span>${idx === 0 ? '馃憫 ' : ''}<strong>${escapeHtml(p.nick)}</strong> ${p.id === clientId ? '(Ty)' : ''}</span>
+            <span>${idx === 0 ? '👑 ' : ''}<strong>${escapeHtml(p.nick)}</strong> ${p.id === clientId ? '(Ty)' : ''}</span>
             <span>${badge} <strong>${pts} pkt</strong></span>
           </li>
         `;
@@ -1123,14 +1119,13 @@
 
       if (match.drawerId && !presencePlayers[match.drawerId]) {
         if (isAuthority()) {
-          concludeRound('Rysuj膮cy opu艣ci艂 pok贸j', false);
+          concludeRound('Rysujący opuścił pokój', false);
         }
         return;
       }
       checkEveryoneGuessed();
     }
 
-    // --- NARZ臉DZIA RYSOWANIA ---
     function appendChat(text, cls = '') {
       const log = document.getElementById('chat-log');
       const div = document.createElement('div');
@@ -1217,7 +1212,6 @@
       canvas.addEventListener(ev, () => { drawing = false; lastPt = null; });
     });
 
-    // --- PRZEBIEG MECZU I TUR ---
     function pickNextWord() {
       const available = WORD_POOL.filter(w => !usedWordsInSession.has(w));
       const pool = available.length > 0 ? available : WORD_POOL;
@@ -1229,7 +1223,7 @@
 
     function updateTurnUi() {
       const drawerObj = presencePlayers[match.drawerId];
-      document.getElementById('drawer-name').textContent = drawerObj ? drawerObj.nick : '鈥?;
+      document.getElementById('drawer-name').textContent = drawerObj ? drawerObj.nick : '—';
       document.getElementById('turn-counter').textContent = match.active
         ? `Tura ${Math.min(match.turnIndex + 1, match.turnOrder.length)}/${match.turnOrder.length}`
         : 'Koniec gry';
@@ -1242,7 +1236,7 @@
       const wordEl = document.getElementById('word-display');
       if (!match.active) {
         wordEl.className = 'word-box guessing';
-        wordEl.textContent = 'Partia zako艅czona';
+        wordEl.textContent = 'Partia zakończona';
       } else if (match.drawerId === clientId) {
         wordEl.className = 'word-box';
         wordEl.textContent = `RYSUJESZ: ${match.secretWord}`;
@@ -1252,7 +1246,7 @@
           .map(part => '_ '.repeat(part.length).trim())
           .join('   /   ');
         wordEl.className = 'word-box guessing';
-        wordEl.textContent = `HAS艁O: ${hint}`;
+        wordEl.textContent = `HASŁO: ${hint}`;
       }
       renderPlayersList();
     }
@@ -1350,7 +1344,7 @@
         document.getElementById('timer-display').textContent = `${left}s`;
 
         if (elapsed >= 20 && !hasDrawnThisTurn && match.drawerId === clientId) {
-          requestSkipTurn('Rysuj膮cy nie rozpocz膮艂 rysowania przez 20s');
+          requestSkipTurn('Rysujący nie rozpoczął rysowania przez 20s');
           return;
         }
 
@@ -1385,10 +1379,10 @@
           event: 'chat',
           payload: {
             nick: 'System',
-            text: `Wszyscy odgadli! Rysuj膮cy otrzymuje +${drawerBonus} pkt bonusu.`
+            text: `Wszyscy odgadli! Rysujący otrzymuje +${drawerBonus} pkt bonusu.`
           }
         });
-        concludeRound('Wszyscy gracze odgadli has艂o', false);
+        concludeRound('Wszyscy gracze odgadli hasło', false);
       }
     }
 
@@ -1416,7 +1410,7 @@
         }
       });
 
-      appendChat(`鈴?${reason}. Has艂o: ${match.secretWord}`, 'sys');
+      appendChat(`⏱ ${reason}. Hasło: ${match.secretWord}`, 'sys');
       updateTurnUi();
 
       setTimeout(() => {
@@ -1452,16 +1446,16 @@
 
       const hostBtns = isAuthority() ? `
         <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-sm" style="background:rgba(52,211,153,0.2);border-color:#34d399;color:#34d399;font-weight:600;" onclick="hostStartMatch()">馃攧 Zagraj ponownie w tym sk艂adzie</button>
-          <button type="button" class="btn btn-sm" onclick="broadcastReturnToLobby()">馃彌 Wr贸膰 z ekip膮 do poczekalni</button>
+          <button type="button" class="btn btn-sm" style="background:rgba(52,211,153,0.2);border-color:#34d399;color:#34d399;font-weight:600;" onclick="hostStartMatch()">🔄 Zagraj ponownie w tym składzie</button>
+          <button type="button" class="btn btn-sm" onclick="broadcastReturnToLobby()">🏛 Wróć z ekipą do poczekalni</button>
         </div>
       ` : '';
 
       const banner = document.getElementById('summary-banner');
       banner.innerHTML = `
-        <strong>馃弳 Koniec meczu Kalambur贸w!</strong><br/>
+        <strong>🏆 Koniec meczu Kalamburów!</strong><br/>
         <div style="margin-top:6px;">
-          ${rows.map((r, i) => `${i === 0 ? '馃 ' : (i === 1 ? '馃 ' : (i === 2 ? '馃 ' : `${i + 1}. `))}<strong>${escapeHtml(r.nick)}</strong> 鈥?${r.pts} pkt`).join(' &nbsp;鈥?nbsp; ')}
+          ${rows.map((r, i) => `${i === 0 ? '🥇 ' : (i === 1 ? '🥈 ' : (i === 2 ? '🥉 ' : `${i + 1}. `))}<strong>${escapeHtml(r.nick)}</strong> — ${r.pts} pkt`).join(' &nbsp;•&nbsp; ')}
         </div>
         ${hostBtns}
       `;
@@ -1475,7 +1469,7 @@
     }
 
     function returnToLobbyView() {
-      if (match.active && !confirm('Gra jeszcze trwa 鈥?przej艣膰 do widoku poczekalni?')) return;
+      if (match.active && !confirm('Gra jeszcze trwa — przejść do widoku poczekalni?')) return;
       switchView('view-lobby');
       renderLobbyPlayers();
     }
@@ -1542,7 +1536,7 @@
           }
         });
 
-        appendChat(`馃帀 Odgad艂e艣 has艂o! +${earned} pkt`, 'win');
+        appendChat(`🎉 Odgadłeś hasło! +${earned} pkt`, 'win');
         updateTurnUi();
         checkEveryoneGuessed();
       } else {
