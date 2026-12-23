@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Stratego (40 pionków) // Andrew Hub</title>
+  <title>Stratego 3D // Andrew Hub</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <style>
     :root {
       --bg: #070b12;
@@ -16,15 +17,13 @@
       --gold: #fbbf24;
       --ok: #34d399;
       --warn: #fb7185;
-      --blue-army: linear-gradient(160deg, #1d4ed8, #1e3a8a);
-      --red-army: linear-gradient(160deg, #b91c1c, #7f1d1d);
     }
     * { box-sizing: border-box; user-select: none; }
     body {
       margin: 0; padding: 14px; background: var(--bg); color: var(--text);
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
     }
-    .wrap { max-width: 1180px; margin: 0 auto; }
+    .wrap { max-width: 1200px; margin: 0 auto; }
 
     .topbar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
@@ -38,7 +37,7 @@
     .view-section.active-view { display: block; }
 
     .grid-2 {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px;
     }
     .panel {
       background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
@@ -48,7 +47,7 @@
     .input-group label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; }
     .input-control {
       width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border);
-      background: rgba(0,0,0,0.45); color: var(--text); font-size: 0.92rem; outline: none;
+      background: rgba(0,0,0,0.45); color: var(--text); font-size: 0.9rem; outline: none;
     }
     .code-display {
       font-size: 2.2rem; font-weight: 800; letter-spacing: 5px; color: var(--ok);
@@ -81,85 +80,52 @@
       border-radius: 14px;
     }
 
-    /* UKŁAD POLA BITWY */
+    /* UKŁAD STOŁU 3D */
     .battle-layout {
-      display: grid; grid-template-columns: minmax(310px, 560px) 1fr;
+      display: grid; grid-template-columns: minmax(320px, 585px) 1fr;
       gap: 16px; align-items: start;
     }
-    @media (max-width: 900px) { .battle-layout { grid-template-columns: 1fr; } }
+    @media (max-width: 920px) { .battle-layout { grid-template-columns: 1fr; } }
 
     .board-frame {
       background: var(--panel); border: 1px solid var(--border);
       border-radius: 18px; padding: 12px; box-shadow: 0 16px 40px rgba(0,0,0,0.6);
     }
-    .board-grid {
-      width: 100%; aspect-ratio: 1 / 1;
-      display: grid; grid-template-columns: repeat(10, 1fr); grid-template-rows: repeat(10, 1fr);
-      gap: 2px; background: #1e293b; padding: 3px; border-radius: 12px;
-      border: 2px solid rgba(255,255,255,0.14);
+    .stage-toolbar {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; flex-wrap: wrap; margin-bottom: 8px;
+    }
+    .stage-3d {
+      position: relative; width: 100%; aspect-ratio: 1 / 1;
+      border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.14);
+      background: #08101d; cursor: pointer;
+    }
+    .stage-3d canvas {
+      width: 100% !important; height: 100% !important; display: block;
     }
 
-    .cell {
-      position: relative; border-radius: 5px;
-      background: radial-gradient(circle at 50% 50%, #1d3b2a, #13281c);
-      display: flex; align-items: center; justify-content: center;
-      cursor: pointer; overflow: hidden;
+    /* WYSKAKUJĄCA KARTA POJEDYNKU NA STOLE */
+    .clash-popup {
+      position: absolute; left: 50%; top: 16px; transform: translateX(-50%) scale(0.92);
+      background: rgba(11, 17, 30, 0.95); border: 2px solid var(--gold);
+      border-radius: 14px; padding: 12px 18px; text-align: center;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.8); z-index: 10;
+      opacity: 0; pointer-events: none; transition: all 0.18s ease; min-width: 270px;
     }
-    .cell.alt { background: radial-gradient(circle at 50% 50%, #193425, #102318); }
-    .cell.lake {
-      background: radial-gradient(circle at 40% 35%, #0ea5e9, #0369a1 70%, #0c4a6e);
-      cursor: not-allowed;
-      box-shadow: inset 0 0 10px rgba(0,0,0,0.55);
-    }
-    .cell.lake::after { content: '🌊'; font-size: 0.9rem; opacity: 0.55; }
-    .cell.setup-zone { box-shadow: inset 0 0 0 1px rgba(56,189,248,0.28); }
-    .cell.selected { box-shadow: inset 0 0 0 3px var(--gold) !important; }
-    .cell.last-from { box-shadow: inset 0 0 0 2px rgba(56,189,248,0.6); }
-    .cell.last-to { box-shadow: inset 0 0 0 2px rgba(251,191,36,0.85); }
-    .cell.hint-move::before {
-      content: ''; width: 30%; height: 30%; border-radius: 50%;
-      background: rgba(52,211,153,0.45); border: 2px solid var(--ok);
-    }
-    .cell.hint-attack {
-      box-shadow: inset 0 0 0 3px var(--warn) !important;
+    .clash-popup.show {
+      opacity: 1; transform: translateX(-50%) scale(1);
     }
 
-    /* PIONEK-WIEŻYCZKA STRATEGO */
-    .token {
-      width: 86%; height: 88%; border-radius: 7px 7px 4px 4px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      box-shadow: 0 4px 8px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.3);
-      border: 1.5px solid rgba(255,255,255,0.25);
-      position: relative; line-height: 1; transition: transform 0.12s;
-    }
-    .token:hover { transform: translateY(-1px); }
-    .token.blue { background: var(--blue-army); border-color: #60a5fa; color: #f8fafc; }
-    .token.red { background: var(--red-army); border-color: #f87171; color: #fef2f2; }
-    .token .t-rank {
-      position: absolute; top: 2px; left: 4px;
-      font-size: clamp(0.56rem, 1.1vw, 0.72rem); font-weight: 900; color: #fde047;
-    }
-    .token .t-icon { font-size: clamp(0.85rem, 1.7vw, 1.2rem); margin-top: 4px; }
-    .token .t-short {
-      font-size: clamp(0.46rem, 0.85vw, 0.58rem); color: rgba(255,255,255,0.82);
-      font-weight: 700; margin-top: 1px; letter-spacing: -0.02em;
-    }
-    .token.hidden-enemy .t-icon { font-size: clamp(0.9rem, 1.6vw, 1.15rem); margin-top: 0; opacity: 0.85; }
-    .token.revealed-mem { border-color: var(--gold); box-shadow: 0 0 8px rgba(251,191,36,0.45); }
-
-    /* PANEL BOCZNY DOWODZENIA */
     .side-stack { display: flex; flex-direction: column; gap: 12px; }
     .turn-banner {
       display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
       padding: 12px 15px; border-radius: 14px; background: var(--panel); border: 1px solid var(--border);
     }
-
     .clash-box {
       padding: 11px 13px; border-radius: 12px;
       background: linear-gradient(135deg, rgba(251,191,36,0.14), rgba(244,63,94,0.1));
       border: 1px solid rgba(251,191,36,0.4); font-size: 0.84rem; line-height: 1.45;
     }
-
     .roster-grid {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; font-size: 0.76rem;
     }
@@ -172,7 +138,7 @@
     .roster-chip.wiped { opacity: 0.38; text-decoration: line-through; }
 
     .battle-log {
-      max-height: 155px; overflow-y: auto; font-size: 0.79rem; color: #cbd5e1;
+      max-height: 150px; overflow-y: auto; font-size: 0.79rem; color: #cbd5e1;
       display: flex; flex-direction: column; gap: 4px;
     }
     .log-row {
@@ -180,7 +146,6 @@
       border-left: 3px solid var(--accent);
     }
 
-    /* MODAL ZASAD I PORADNIKA */
     .backdrop {
       display: none; position: fixed; inset: 0; background: rgba(2,6,14,0.85);
       z-index: 60; align-items: center; justify-content: center; padding: 16px;
@@ -199,11 +164,10 @@
 </head>
 <body>
 <div class="wrap">
-  <!-- PASEK GÓRNY -->
   <div class="topbar">
     <div>
-      <h1>🎖️ Stratego — Bitwa Ukrytych Armii</h1>
-      <div class="sub" id="auth-status">Plansza 10×10 • 40 pionków na stronę • Szpieg, Saperzy, Zwiadowcy i Flaga</div>
+      <h1>🎖️ Stratego 3D — Bitwa Ukrytych Armii</h1>
+      <div class="sub" id="auth-status">Figurki 3D • Płynne animacje ruchów i pojedynków • 5 Map Taktycznych</div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button class="btn gold" onclick="startTutorial()">📘 Samouczek</button>
@@ -212,10 +176,10 @@
     </div>
   </div>
 
-  <!-- PASEK SAMOUCZKA -->
+  <!-- SAMOUCZEK -->
   <div class="tutorial-bar" id="tut-bar">
     <div>
-      <strong id="tut-title">Samouczek Stratego</strong>
+      <strong id="tut-title">Samouczek Stratego 3D</strong>
       <div class="sub" id="tut-text" style="color:#e2e8f0;margin-top:2px;"></div>
     </div>
     <div style="display:flex;gap:6px;">
@@ -225,33 +189,47 @@
     </div>
   </div>
 
-  <!-- WIDOK 1: MENU TRYBÓW -->
+  <!-- WIDOK 1: MENU WYBORU MAPY I TRYBU -->
   <div id="view-menu" class="view-section active-view">
     <div class="grid-2">
       <div class="panel">
         <h2 style="margin-top:0;color:var(--ok);">🤖 Kampania z Botem</h2>
-        <p class="sub" style="margin-top:0;line-height:1.5;">
-          Rozstaw 40 pionków swojej Niebieskiej Armii (lub wybierz jedną z gotowych formacji sztabowych), ukryj Flagę za Bombami i odnajdź sztab wroga!
-        </p>
+        <div class="input-group">
+          <label for="bot-map">Wybierz Mapę Taktyczną i rozmiar armii</label>
+          <select id="bot-map" class="input-control">
+            <option value="classic" selected>1. Klasyczne Jeziora (10×10 • 40 pionków)</option>
+            <option value="river">2. Dolina Rzeczna — 3 Mosty (10×10 • 40 pionków)</option>
+            <option value="pass">3. Górska Twierdza — Skały (10×10 • 40 pionków)</option>
+            <option value="skirmish">4. Szybka Potyczka (8×8 • 24 pionki)</option>
+            <option value="archipelago">5. Wielka Kampania — Archipelag (12×12 • 48 pionków)</option>
+          </select>
+        </div>
         <div class="input-group">
           <label for="bot-diff">Zmysł taktyczny Bota</label>
           <select id="bot-diff" class="input-control">
-            <option value="1">1. Kadet (ostrożny, częściej zdradza rangi)</option>
-            <option value="2" selected>2. Pułkownik (pamięta odkryte pionki, wysyła Saperów na bomby)</option>
-            <option value="3">3. Marszałek Polny (agresywny zwiad, zasadzki Szpiegiem)</option>
+            <option value="1">1. Kadet (ostrożny, dobre tempo nauki)</option>
+            <option value="2" selected>2. Pułkownik (pamięta odkryte rangi, posyła Saperów na bomby)</option>
+            <option value="3">3. Marszałek Polny (agresywny zwiad i zasadzki)</option>
           </select>
         </div>
-        <button class="btn ok full" onclick="startLocalBotMatch()">Rozstaw armię i graj z Botem</button>
+        <button class="btn ok full" onclick="startLocalBotMatch()">Rozstaw figurki 3D i graj z Botem</button>
       </div>
 
       <div class="panel">
         <h2 style="margin-top:0;color:var(--accent);">🌐 Pojedynek Online (1 na 1 • Supabase)</h2>
-        <p class="sub" style="margin-top:0;line-height:1.5;">
-          Obaj dowódcy tajnie rozstawiają swoje 40 jednostek na tej samej mapie 10×10, a po kliknięciu „Gotowy do bitwy” rozpoczyna się wojna podjazdowa.
-        </p>
         <div class="input-group">
           <label for="online-nick">Twój nick dowódcy</label>
           <input type="text" id="online-nick" class="input-control" placeholder="Twój nick">
+        </div>
+        <div class="input-group">
+          <label for="online-map">Mapa bitwy (wybiera Host)</label>
+          <select id="online-map" class="input-control">
+            <option value="classic" selected>Klasyczne Jeziora (10×10 • 40 pionków)</option>
+            <option value="river">Dolina Rzeczna — 3 Mosty (10×10 • 40 pionków)</option>
+            <option value="pass">Górska Twierdza (10×10 • 40 pionków)</option>
+            <option value="skirmish">Szybka Potyczka (8×8 • 24 pionki)</option>
+            <option value="archipelago">Wielka Kampania (12×12 • 48 pionków)</option>
+          </select>
         </div>
         <button class="btn ok full" style="margin-bottom:12px;" onclick="createOnlineRoom()">Utwórz sztab Online (Niebiescy)</button>
         <div style="display:flex;gap:8px;">
@@ -262,39 +240,49 @@
     </div>
   </div>
 
-  <!-- WIDOK 2: POCZEKALNIA ONLINE -->
+  <!-- WIDOK 2: POCZEKALNIA -->
   <div id="view-waiting" class="view-section">
     <div class="panel" style="text-align:center;">
       <h2 style="margin-top:0;">Oczekiwanie na drugiego dowódcę</h2>
-      <p class="sub">Przekaż przeciwnikowi 5-znakowy kod pokoju:</p>
       <div class="code-display" id="wait-code">-----</div>
       <p id="wait-info" style="color:var(--accent);font-weight:600;"></p>
       <button class="btn warn" onclick="leaveToMenu()">Anuluj / Wróć</button>
     </div>
   </div>
 
-  <!-- WIDOK 3: PLANSZA BITWY I SZTAB -->
+  <!-- WIDOK 3: STÓŁ TAKTYCZNY 3D -->
   <div id="view-game" class="view-section">
     <div class="battle-layout">
-      <!-- PLANSZA 10x10 -->
       <div class="board-frame" id="zone-board">
-        <div class="board-grid" id="board-grid"></div>
+        <div class="stage-toolbar">
+          <button class="btn sm" id="btn-cam-view" onclick="toggleCameraAngle()">🎥 Widok: 3D Sztabowy</button>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="sub">Tempo ruchu wroga:</span>
+            <select class="input-control" style="width:auto;padding:4px 8px;font-size:0.78rem;" onchange="setAnimSpeed(this.value)">
+              <option value="slow">Powolne (dokładne)</option>
+              <option value="normal" selected>Normalne</option>
+              <option value="fast">Szybkie</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="stage-3d" id="stratego-3d-stage">
+          <div class="clash-popup" id="clash-popup"></div>
+        </div>
       </div>
 
-      <!-- PRAWA KOLUMNA DOWODZENIA -->
       <div class="side-stack">
         <div class="turn-banner" id="zone-turn">
           <div>
             <div style="font-weight:800;font-size:0.98rem;" id="lbl-turn-title">Faza rozstawiania armii</div>
-            <div class="sub" id="lbl-turn-sub">Kliknij dwa własne pionki w 4 dolnych rzędach, aby zamienić je miejscami.</div>
+            <div class="sub" id="lbl-turn-sub">Kliknij dwie własne figurki, aby zamienić je miejscami.</div>
           </div>
           <span class="btn sm" style="cursor:default;pointer-events:none;" id="lbl-my-army">🛡️ Niebiescy</span>
         </div>
 
-        <!-- PANEL FAZY ROZSTAWIANIA (WIDOCZNY TYLKO PRZED STARTEM BITWY) -->
         <div class="panel" id="zone-setup">
           <div style="font-weight:700;font-size:0.88rem;margin-bottom:8px;color:var(--gold);">
-            📐 Szybkie formacje sztabowe (40 pionków):
+            📐 Szybkie doktryny rozstawienia:
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
             <button class="btn sm" onclick="applyPresetFormation('corner')">🏰 Twierdza Narożna</button>
@@ -302,18 +290,16 @@
             <button class="btn sm" onclick="applyPresetFormation('blitz')">⚔️ Szpica Szturmowa</button>
           </div>
           <div class="sub" style="margin-bottom:10px;line-height:1.45;">
-            Możesz ręcznie dopracować układ, klikając dowolne dwa swoje pionki na planszy, aby zamienić je pozycjami.
+            Kliknij dowolne dwie własne figurki 3D na podświetlonych dolnych rzędach, aby ręcznie przestawić oddziały.
           </div>
           <button class="btn ok full" id="btn-ready" onclick="confirmArmySetup()">⚔️ Armia rozstawiona — Rozpocznij bitwę!</button>
         </div>
 
-        <!-- OSTATNIE STARCIE -->
         <div class="clash-box" id="zone-clash">
           <strong>⚔️ Meldunek z frontu:</strong>
           <div id="clash-text" style="margin-top:3px;">Rozstaw swoje oddziały i ukryj Flagę przed zwiadem wroga.</div>
         </div>
 
-        <!-- WYWIAD: POZOSTAŁE SIŁY WROGA -->
         <div class="panel" id="zone-intel">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
             <strong style="font-size:0.88rem;">🕵️ Wywiad — pozostałe oddziały wroga</strong>
@@ -322,7 +308,6 @@
           <div class="roster-grid" id="intel-grid"></div>
         </div>
 
-        <!-- DZIENNIK BITWY -->
         <div class="panel">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
             <strong style="font-size:0.86rem;">📖 Dziennik sztabowy</strong>
@@ -335,866 +320,61 @@
   </div>
 </div>
 
-<!-- MODAL ZASAD, TABELI RANG I PORAD TAKTYCZNYCH -->
+<!-- MODAL ZASAD I PORAD TAKTYCZNYCH -->
 <div class="backdrop" id="rules-modal" onclick="if(event.target===this)toggleRules(false)">
   <div class="modal">
-    <h3 style="margin-top:0;color:var(--gold);">🎖️ Stratego — Kompletny spis zasad i poradnik dowódcy</h3>
+    <h3 style="margin-top:0;color:var(--gold);">🎖️ Stratego 3D — Kompletny spis zasad, jednostki i porady</h3>
     <p class="sub" style="color:#cbd5e1;font-size:0.85rem;line-height:1.5;">
-      <strong>Stratego</strong> to klasyczna gra blefu, pamięci i rozpoznania bojem dla 2 armii po <strong>40 ukrytych pionków</strong> na planszy 10×10. Wygrywasz, gdy <strong>zdobędziesz Flagę wroga</strong> lub wyeliminujesz wszystkie jego ruchome jednostki.
+      Obie armie stają naprzeciw siebie z ukrytymi stopniami. Wygrywasz, gdy <strong>zdobędziesz Flagę wroga</strong> lub pozbawisz go wszystkich ruchomych oddziałów.
     </p>
 
-    <h4>1. Skład armii (40 pionków) i zdolności specjalne</h4>
+    <h4>1. Skład armii i specjalne zdolności</h4>
     <table class="rules-tbl">
-      <thead>
-        <tr><th>Ranga</th><th>Jednostka</th><th>Liczba</th><th>Zasady ruchu i walki</th></tr>
-      </thead>
+      <thead><tr><th>Ranga</th><th>Jednostka (Model 3D)</th><th>Zdolności w polu</th></tr></thead>
       <tbody>
-        <tr><td><strong>10</strong></td><td>👑 Marszałek</td><td>1×</td><td>Najsilniejsza jednostka na polu bitwy. <strong>Uwaga:</strong> ginie, jeśli pierwszy zaatakuje go wrogi <em>Szpieg (1)</em>!</td></tr>
-        <tr><td><strong>9</strong></td><td>⭐ Generał</td><td>1×</td><td>Druga siła armii — bije rangi 1–8 (w tym Szpiega nawet w obronie).</td></tr>
-        <tr><td><strong>8</strong></td><td>🎖️ Pułkownik</td><td>2×</td><td>Silne wsparcie skrzydłowe (bije rangi 1–7).</td></tr>
-        <tr><td><strong>7</strong></td><td>⚔️ Major</td><td>3×</td><td>Trzon uderzeniowy drugiej linii.</td></tr>
-        <tr><td><strong>6</strong></td><td>🛡️ Kapitan</td><td>4×</td><td>Uniwersalny oficer do czyszczenia zwiadu i saperów wroga.</td></tr>
-        <tr><td><strong>5</strong></td><td>🗡️ Porucznik</td><td>4×</td><td>Jednostka rozpoznania bojem.</td></tr>
-        <tr><td><strong>4</strong></td><td>🪖 Sierżant</td><td>4×</td><td>Ochrona flanki i polowanie na wrogich Saperów.</td></tr>
-        <tr><td><strong>3</strong></td><td>🧨 Saper (Miner)</td><td>5×</td><td><strong>Jedyny oddział potrafiący rozbroić Bombę (B)!</strong> Bez Saperów nie przebijesz się przez zaminowaną Flagę.</td></tr>
-        <tr><td><strong>2</strong></td><td>🔭 Zwiadowca (Scout)</td><td>8×</td><td><strong>Porusza się o dowolną liczbę pustych pól</strong> w pionie lub poziomie (jak wieża w szachach) i może od razu zaatakować!</td></tr>
-        <tr><td><strong>1</strong></td><td>🕵️ Szpieg (Spy)</td><td>1×</td><td>Najsłabszy w obronie (ginie od każdego), ale <strong>gdy sam atakuje Marszałka (10) — zabija go!</strong></td></tr>
-        <tr><td><strong>B</strong></td><td>💣 Bomba</td><td>6×</td><td><strong>Nieruchoma.</strong> Niszczy każdego atakującego żołnierza oprócz Sapera (3).</td></tr>
-        <tr><td><strong>F</strong></td><td>🚩 Flaga</td><td>1×</td><td><strong>Nieruchoma.</strong> Jej zdobycie natychmiast kończy grę zwycięstwem!</td></tr>
+        <tr><td><strong>10</strong></td><td>👑 Marszałek (Korona i buława)</td><td>Najsilniejszy żołnierz. <strong>Ginie jednak, gdy pierwszy zaatakuje go Szpieg (1)!</strong></td></tr>
+        <tr><td><strong>9</strong></td><td>⭐ Generał (Gwiazda)</td><td>Druga siła armii — bije rangi 1–8 (w tym Szpiega w każdej sytuacji).</td></tr>
+        <tr><td><strong>8–4</strong></td><td>🎖️ Oficerowie (Pułkownik → Sierżant)</td><td>Trzon uderzeniowy: Pułkownik (8), Major (7), Kapitan (6), Porucznik (5), Sierżant (4).</td></tr>
+        <tr><td><strong>3</strong></td><td>🧨 Saper (Złoty hełm i dynamit)</td><td><strong>Jedyna jednostka rozbrajająca Bomby (B)!</strong> Chroń Saperów na szturm finałowy.</td></tr>
+        <tr><td><strong>2</strong></td><td>🔭 Zwiadowca (Lornetka)</td><td><strong>Biega o dowolną liczbę wolnych pól</strong> w linii prostej (także przez mosty!) i może od razu atakować.</td></tr>
+        <tr><td><strong>1</strong></td><td>🕵️ Szpieg (Czarna fedora)</td><td>W obronie ginie od każdego, ale <strong>atakując jako pierwszy Marszałka (10) — eliminuje go!</strong></td></tr>
+        <tr><td><strong>B</strong></td><td>💣 Bomba (Mina kolczasta)</td><td><strong>Nieruchoma.</strong> Wysadza każdego atakującego z wyjątkiem Sapera (3).</td></tr>
+        <tr><td><strong>F</strong></td><td>🚩 Flaga (Sztandar)</td><td><strong>Nieruchoma.</strong> Jej zdobycie oznacza natychmiastowy triumf!</td></tr>
       </tbody>
     </table>
 
-    <h4>2. Ruch i rozstrzyganie pojedynków</h4>
+    <h4>2. Mapy, animacje starć i pamięć wywiadu</h4>
     <ul>
-      <li>W swojej turze przesuwasz wybrany ruchomy pionek o <strong>1 pole</strong> w górę, w dół, w lewo lub w prawo (nie wolno chodzić na ukos ani wchodzić w 2 jeziora 🌊 na środku planszy). Wyjątkiem jest <strong>Zwiadowca (2)</strong> biegający po prostych liniach.</li>
-      <li>Wejście na pole zajęte przez wroga wywołuje <strong>Starcie</strong>: oba pionki ujawniają swoje rangi. Wyższa ranga wygrywa; przy <strong>równej randze</strong> (np. Major 7 na Majora 7) <strong>obie jednostki giną</strong>!</li>
-      <li>Pionek wroga, który przeżył starcie (lub wykonał długi bieg jako Zwiadowca), otrzymuje złotą obwódkę — Twój wywiad pamięta już jego rangę (najedź myszką, aby podejrzeć).</li>
+      <li><strong>Teren:</strong> Woda (jeziora i rzeki) oraz Górskie Skały są nieprzekraczalne. <strong>Kamienne Mosty</strong> (na mapach <em>Dolina Rzeczna</em> i <em>Archipelag</em>) pozwalają przejść nad wodą i stanowią kluczowe punkty obronne!</li>
+      <li><strong>Czytelny ruch wroga:</strong> przed ruchem przeciwnika pod jego wieżyczką pulsuje złoty pierścień, figurka przesuwa się płynnie po planszy ze złotym śladem, a podczas walki obraca się o 180° i wyświetla kartę pojedynku. Tempo animacji możesz regulować nad planszą.</li>
+      <li><strong>Złoty pierścień pamięci:</strong> wroga wieżyczka, która przeżyła walkę lub wykonała długi bieg Zwiadowcy, zachowuje na plecach <strong>ujawnioną tarczę ze złotą obwódką (👁️)</strong>.</li>
     </ul>
 
-    <h4>3. Porady taktyczne dla dowódców (Jak wygrywać?)</h4>
+    <h4>3. Sprawdzone porady taktyczne</h4>
     <ul>
-      <li><strong>Blef „Fałszywej Twierdzy”:</strong> obuduj jeden róg planszy trzema Bombami, ale w środku postaw np. Sierżanta, a prawdziwą Flagę schowaj spokojnie w drugim skrzydle za jedną Bombą. Przeciwnik zmarnuje Saperów na pusty bunkier!</li>
-      <li><strong>Nie marnuj wszystkich Saperów (3) na początku:</strong> trzymaj przynajmniej 2–3 Saperów bezpiecznie w ostatnim rzędzie na drugą połowę bitwy — gdy zostaną Ci same wysokie figury bez Saperów, nie sforsujesz zaminowanej Flagi.</li>
-      <li><strong>Para Generał (9) + Szpieg (1):</strong> prowadź Szpiega tuż za swoim Generałem. Jeśli wrogi Marszałek (10) zabije Twojego Generała, w następnym ruchu Twój Szpieg natychmiast pomści go i zdejmie Marszałka!</li>
-      <li><strong>Uważaj na nieruchome pionki:</strong> pionki w tylnym rzędzie wroga, które od 30 tur ani drgnęły, to niemal na pewno Bomby oraz Flaga.</li>
+      <li><strong>Fałszywy bunkier:</strong> zaminuj jeden róg z Sierżantem w środku, a prawdziwą Flagę postaw niepozornie za pojedynczą Bombą kilka pól obok.</li>
+      <li><strong>Blokada mostów:</strong> na mapie <em>Dolina Rzeczna</em> ustaw Pułkownika lub Majora tuż za mostem — zmusisz wroga do zdradzenia jego Marszałka lub Generała przy forsowaniu przeprawy, gdzie będzie już czekał Twój Szpieg (1)!</li>
+      <li><strong>Rezerwa Saperów:</strong> nigdy nie wysyłaj wszystkich Saperów (3) w pierwszej fali — zachowaj co najmniej dwóch w ostatnim rzędzie na rozbrojenie twierdzy wokół Flagi.</li>
     </ul>
-
     <div style="text-align:right;margin-top:12px;">
-      <button class="btn ok" onclick="toggleRules(false)">Rozumiem, do sztabu!</button>
+      <button class="btn ok" onclick="toggleRules(false)">Rozumiem, na stanowiska!</button>
     </div>
   </div>
 </div>
 
+<script src="./models.js"></script>
+<script src="./game.js"></script>
 <script>
-  const SUPABASE_URL = 'https://wtgibsqcxwkylhsfidgy.supabase.co';
-  const SUPABASE_KEY = 'sb_publishable_Xa3OHOsKSa0_ZTJiHRY45A_fpUfBgpp';
-  const dbClient = (window.parent && window.parent.dbClient) || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-  // Definicja 40 pionków klasycznego Stratego
-  const UNIT_DEFS = {
-    '10': { rank: '10', num: 10, name: 'Marszałek', short: 'MAR', icon: '👑', count: 1, movable: true },
-    '9':  { rank: '9',  num: 9,  name: 'Generał',   short: 'GEN', icon: '⭐', count: 1, movable: true },
-    '8':  { rank: '8',  num: 8,  name: 'Pułkownik', short: 'PŁK', icon: '🎖️', count: 2, movable: true },
-    '7':  { rank: '7',  num: 7,  name: 'Major',     short: 'MJR', icon: '⚔️', count: 3, movable: true },
-    '6':  { rank: '6',  num: 6,  name: 'Kapitan',   short: 'KPT', icon: '🛡️', count: 4, movable: true },
-    '5':  { rank: '5',  num: 5,  name: 'Porucznik', short: 'POR', icon: '🗡️', count: 4, movable: true },
-    '4':  { rank: '4',  num: 4,  name: 'Sierżant',  short: 'SIER',icon: '🪖', count: 4, movable: true },
-    '3':  { rank: '3',  num: 3,  name: 'Saper',     short: 'SAP', icon: '🧨', count: 5, movable: true },
-    '2':  { rank: '2',  num: 2,  name: 'Zwiadowca', short: 'ZWD', icon: '🔭', count: 8, movable: true },
-    '1':  { rank: '1',  num: 1,  name: 'Szpieg',    short: 'SZP', icon: '🕵️', count: 1, movable: true },
-    'B':  { rank: 'B',  num: 0,  name: 'Bomba',     short: 'BOM', icon: '💣', count: 6, movable: false },
-    'F':  { rank: 'F',  num: -1, name: 'Flaga',     short: 'FLG', icon: '🚩', count: 1, movable: false }
-  };
-  const ROSTER_ORDER = ['10','9','8','7','6','5','4','3','2','1','B','F'];
-
-  // 2 jeziora (r=4..5, c=2..3 oraz r=4..5, c=6..7)
-  function isLake(r, c) {
-    return (r === 4 || r === 5) && (c === 2 || c === 3 || c === 6 || c === 7);
-  }
-
   const TUT_STEPS = [
-    { target: 'zone-setup', title: 'Krok 1/6 — Rozstaw 40 pionków i ukryj Flagę', text: 'Przed bitwą wybierz gotową formację (np. Fałszywa Flaga) albo klikaj dowolne dwa swoje pionki w 4 dolnych rzędach, aby zamienić je miejscami.' },
-    { target: 'zone-board', title: 'Krok 2/6 — Ukryte rangi i 2 jeziora', text: 'Widzisz stopnie tylko swoich ludzi — wrogie wieżyczki są zakryte aż do momentu walki! Dwa jeziora na środku tworzą 3 wąskie przesmyki.' },
-    { target: 'zone-board', title: 'Krok 3/6 — Zwiadowcy (2), Saperzy (3) i Szpieg (1)', text: 'Zwiadowca (2) biega o wiele pól w linii prostej. Bomby (B) niszczą każdego z wyjątkiem Sapera (3). Szpieg (1) zabija Marszałka (10), gdy sam go zaatakuje!' },
-    { target: 'zone-clash', title: 'Krok 4/6 — Meldunki ze starć i pamięć wywiadu', text: 'Po każdym pojedynku tutaj zobaczysz ujawnione rangi obu stron. Wrogi pionek, który przeżył walkę, dostaje złotą ramkę (najedź kursorem, by sprawdzić jego rangę).' },
-    { target: 'zone-intel', title: 'Krok 5/6 — Licznik pozostałych sił wroga', text: 'Tabela wywiadu na bieżąco skreśla wyeliminowane jednostki przeciwnika — wiesz od razu, czy wróg ma jeszcze Marszałka albo Saperów!' },
-    { target: 'zone-turn', title: 'Krok 6/6 — Zdobądź Flagę (Boty, Online i Zapis)', text: 'Gdy jesteś gotowy, kliknij „Rozpocznij bitwę!”. Mecz z botem możesz w każdej chwili zapisać przyciskiem Huba i dokończyć później.' }
+    { target: 'zone-board', title: 'Krok 1/6 — Stół 3D, Kamera i Tempo Ruchu', text: ' Twoje jednostki mają własne rzeźbione figurki 3D i tarcze rangowe, a wrogie stoją odwrócone tyłem. Nad planszą możesz przełączyć kamerę 3D/2D oraz tempo animacji wroga!' },
+    { target: 'zone-setup', title: 'Krok 2/6 — Doktryny rozstawienia i 5 Map', text: 'W Menu wybierasz mapę (Jeziora, Mosty nad Rzeką, Góry, 8×8 lub 12×12). Przed bitwą użyj gotowej formacji albo kliknij dwie swoje figurki, aby zamienić je miejscami.' },
+    { target: 'zone-board', title: 'Krok 3/6 — Animowane starcia i pamięć wywiadu', text: 'Gdy wróg rusza, najpierw zapala się pod nim złoty pierścień, potem figurka maszeruje, a w walce obraca się przodem i pokazuje kartę pojedynku! Odkryty wróg zachowuje złotą tarczę 👁️.' },
+    { target: 'zone-board', title: 'Krok 4/6 — Trójkąt specjalny: Szpieg (1), Zwiadowca (2), Saper (3)', text: 'Zwiadowca (2) biega po prostych o wiele pól. Saper (3) jako jedyny rozbraja kolczaste Bomby (B). Szpieg (1) w czarnym kapeluszu zabija Marszałka (10), gdy sam go zaatakuje!' },
+    { target: 'zone-intel', title: 'Krok 5/6 — Tabela wywiadu', text: 'Tutaj sprawdzisz, ile dokładnie figur każdego stopnia zostało jeszcze w armii przeciwnika.' },
+    { target: 'zone-turn', title: 'Krok 6/6 — Zapis kampanii i Online', text: 'Kliknij „Rozpocznij bitwę!”, aby wydać pierwszy rozkaz. Kampanię z botem możesz zapisać w dowolnej chwili przyciskiem 💾 na pasku Huba!' }
   ];
-
-  let currentUser = null;
-  let myNick = 'Dowódca';
-
-  let matchMode = 'bot'; // 'bot' | 'online'
-  let botDiff = 2;
-  let mySide = 'blue';   // 'blue' (rzędy 6..9 na dole) | 'red' (rzędy 0..3, dla czerwonego gracza widok jest obrócony o 180°!)
-  let roomRow = null;
-  let roomChannel = null;
-  let isHost = true;
-
-  let G = null;
-  let selectedCell = null; // { r, c }
-  let botTimer = null;
   let tutIdx = -1;
-  let scoreRecorded = false;
 
-  function esc(s) {
-    return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
-
-  function switchView(id) {
-    document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active-view'));
-    document.getElementById(id).classList.add('active-view');
-    document.getElementById('btn-leave').style.display = id === 'view-menu' ? 'none' : 'inline-block';
-  }
-
-  async function initAuth() {
-    const { data: { session } } = await dbClient.auth.getSession();
-    if (session && session.user) {
-      currentUser = session.user;
-      const pNick = window.parent?.currentPlayerNick;
-      const fallback = (currentUser.email || 'Dowodca').split('@')[0];
-      myNick = (pNick && pNick !== 'Gracz') ? String(pNick).trim().slice(0, 22) : (fallback.charAt(0).toUpperCase() + fallback.slice(1));
-      document.getElementById('online-nick').value = myNick;
-      document.getElementById('auth-status').textContent = `Dowódca: ${myNick} • Kampania z Botem oraz Pojedynki Online`;
-    } else {
-      document.getElementById('online-nick').value = 'Dowódca';
-      document.getElementById('auth-status').textContent = 'Tryb lokalny • Zaloguj się w Hubie, aby toczyć bitwy Online';
-    }
-  }
-
-  // GENERATOR FORMACJI 40 PIONKÓW (zwraca tablicę 4x10 od rzędu frontowego [0] do tylnego [3])
-  function buildFormationRows(preset = 'corner') {
-    const pool = [];
-    for (const rk of ROSTER_ORDER) {
-      for (let i = 0; i < UNIT_DEFS[rk].count; i++) pool.push(rk);
-    }
-
-    const grid4x10 = Array.from({ length: 4 }, () => Array(10).fill(null));
-    const take = (rk) => {
-      const idx = pool.indexOf(rk);
-      if (idx !== -1) pool.splice(idx, 1);
-      return rk;
-    };
-
-    const mirror = Math.random() < 0.5;
-    const col = (c) => mirror ? (9 - c) : c;
-
-    if (preset === 'corner') {
-      // Flaga w tylnym rogu otoczona bombami, Saperzy na tyłach, Zwiadowcy na froncie
-      grid4x10[3][col(0)] = take('F');
-      grid4x10[3][col(1)] = take('B');
-      grid4x10[2][col(0)] = take('B');
-      grid4x10[2][col(1)] = take('B');
-      grid4x10[3][col(8)] = take('B');
-      grid4x10[1][col(3)] = take('B');
-      grid4x10[1][col(6)] = take('B');
-      // Saperzy w głębi
-      grid4x10[3][col(3)] = take('3');
-      grid4x10[3][col(5)] = take('3');
-      grid4x10[3][col(7)] = take('3');
-      // Szpieg za Generałem
-      grid4x10[1][col(7)] = take('9');
-      grid4x10[2][col(7)] = take('1');
-      grid4x10[1][col(2)] = take('10');
-    } else if (preset === 'decoy') {
-      // Fałszywy bunkier z bomb w jednym rogu, prawdziwa Flaga cicho na środku-boku
-      grid4x10[3][col(9)] = take('4'); // zmyłka w rogu!
-      grid4x10[3][col(8)] = take('B');
-      grid4x10[2][col(9)] = take('B');
-      grid4x10[3][col(2)] = take('F'); // prawdziwa flaga
-      grid4x10[3][col(1)] = take('B');
-      grid4x10[3][col(3)] = take('B');
-      grid4x10[2][col(2)] = take('B');
-      grid4x10[0][col(5)] = take('B');
-      grid4x10[1][col(4)] = take('10');
-      grid4x10[2][col(4)] = take('1');
-      grid4x10[1][col(8)] = take('9');
-      grid4x10[3][col(5)] = take('3');
-      grid4x10[3][col(6)] = take('3');
-    } else {
-      // Szpica Szturmowa: mocny pierwszy rząd w przesmykach (kolumny 0-1, 4-5, 8-9)
-      grid4x10[3][col(4)] = take('F');
-      grid4x10[3][col(3)] = take('B');
-      grid4x10[3][col(5)] = take('B');
-      grid4x10[2][col(4)] = take('B');
-      grid4x10[0][col(2)] = take('B'); // za jeziorem
-      grid4x10[0][col(7)] = take('B'); // za drugim jeziorem
-      grid4x10[2][col(0)] = take('B');
-      grid4x10[0][col(1)] = take('10');
-      grid4x10[0][col(5)] = take('9');
-      grid4x10[1][col(5)] = take('1');
-      grid4x10[0][col(0)] = take('2');
-      grid4x10[0][col(4)] = take('2');
-      grid4x10[0][col(8)] = take('8');
-      grid4x10[0][col(9)] = take('2');
-      grid4x10[3][col(1)] = take('3');
-      grid4x10[3][col(7)] = take('3');
-    }
-
-    // Wymieszaj resztę (z preferencją Zwiadowców bliżej frontu)
-    pool.sort(() => Math.random() - 0.5);
-    // Wstaw część Zwiadowców na front (rząd 0), żeby nie utknąć za bombami
-    for (let c = 0; c < 10; c++) {
-      if (!grid4x10[0][c] && c !== 2 && c !== 3 && c !== 6 && c !== 7) {
-        const scIdx = pool.indexOf('2');
-        if (scIdx !== -1 && Math.random() < 0.55) {
-          grid4x10[0][c] = pool.splice(scIdx, 1)[0];
-        }
-      }
-    }
-
-    for (let r = 0; r < 4; r++) {
-      for (let c = 0; c < 10; c++) {
-        if (!grid4x10[r][c]) grid4x10[r][c] = pool.pop();
-      }
-    }
-    return grid4x10;
-  }
-
-  function placeFormationOnBoard(board, side, preset) {
-    const rows4 = buildFormationRows(preset);
-    let uid = side === 'blue' ? 100 : 200;
-    for (let localR = 0; localR < 4; localR++) {
-      for (let c = 0; c < 10; c++) {
-        // localR = 0 to linia frontu (r=6 dla blue, r=3 dla red), localR = 3 to głęboki tył (r=9 dla blue, r=0 dla red)
-        const boardR = side === 'blue' ? (6 + localR) : (3 - localR);
-        const boardC = side === 'blue' ? c : (9 - c);
-        board[boardR][boardC] = {
-          id: uid++,
-          side,
-          rank: rows4[localR][c],
-          revealed: false,
-          moved: false
-        };
-      }
-    }
-  }
-
-  function createInitialGameState(blueName, redName, isBotGame, diff) {
-    const board = Array.from({ length: 10 }, () => Array(10).fill(null));
-    placeFormationOnBoard(board, 'blue', 'corner');
-    const botPresets = ['corner', 'decoy', 'blitz'];
-    placeFormationOnBoard(board, 'red', botPresets[Math.floor(Math.random() * botPresets.length)]);
-
-    return {
-      phase: 'setup', // 'setup' | 'playing' | 'finished'
-      turn: 'blue',
-      turnCount: 1,
-      botDiff: diff || 2,
-      names: { blue: blueName, red: redName },
-      ready: { blue: false, red: !!isBotGame },
-      board,
-      lastMove: null, // { from: {r,c}, to: {r,c} }
-      lastClashText: 'Rozstaw swoje oddziały w 4 dolnych rzędach i kliknij „Rozpocznij bitwę!”.',
-      logs: ['Sztab otwarty. Obie armie liczą po 40 jednostek.'],
-      winner: null,
-      winReason: ''
-    };
-  }
-
-  // --- START GRY Z BOTEM ---
-  function startLocalBotMatch() {
-    if (botTimer) clearTimeout(botTimer);
-    matchMode = 'bot';
-    isHost = true;
-    mySide = 'blue';
-    scoreRecorded = false;
-    selectedCell = null;
-    botDiff = parseInt(document.getElementById('bot-diff').value, 10) || 2;
-
-    G = createInitialGameState(myNick || 'Ty', 'Sztab Czerwonych (Bot)', true, botDiff);
-    switchView('view-game');
-    render();
-  }
-
-  // --- STOŁY ONLINE (card_rooms, game_type = 'stratego') ---
-  async function createOnlineRoom() {
-    if (!currentUser) return alert('Zaloguj się w Andrew-hub, aby utworzyć pokój Online.');
-    myNick = (document.getElementById('online-nick').value || myNick).trim().slice(0, 22) || 'Niebieski';
-    const code = Math.random().toString(36).substring(2, 7).toUpperCase();
-
-    const { data, error } = await dbClient
-      .from('card_rooms')
-      .insert([{
-        game_type: 'stratego',
-        room_code: code,
-        host_id: currentUser.id,
-        status: 'waiting',
-        max_players: 2,
-        players: [{ side: 'blue', userId: currentUser.id, name: myNick }],
-        state: {}
-      }])
-      .select()
-      .single();
-
-    if (error) return alert('Błąd tworzenia pokoju: ' + error.message);
-
-    matchMode = 'online';
-    isHost = true;
-    mySide = 'blue';
-    roomRow = data;
-    document.getElementById('wait-code').textContent = code;
-    document.getElementById('wait-info').textContent = `Niebiescy: ${myNick} • Oczekiwanie na dowódcę Czerwonych...`;
-    switchView('view-waiting');
-    subscribeRoom(data.id);
-  }
-
-  async function joinOnlineRoom() {
-    if (!currentUser) return alert('Zaloguj się w Andrew-hub, aby dołączyć do pokoju.');
-    const code = document.getElementById('join-code').value.trim().toUpperCase();
-    if (!code) return alert('Wpisz 5-znakowy kod pokoju.');
-    myNick = (document.getElementById('online-nick').value || myNick).trim().slice(0, 22) || 'Czerwony';
-
-    const { data: room, error } = await dbClient
-      .from('card_rooms')
-      .select('*')
-      .eq('room_code', code)
-      .eq('game_type', 'stratego')
-      .single();
-
-    if (error || !room) return alert('Nie znaleziono sztabu Stratego o podanym kodzie.');
-
-    let pls = Array.isArray(room.players) ? [...room.players] : [];
-    const me = pls.find(p => p.userId === currentUser.id);
-
-    if (me) {
-      mySide = me.side;
-      roomRow = room;
-    } else {
-      if (pls.length >= 2) return alert('Ten pokój jest już pełny.');
-      mySide = 'red';
-      pls.push({ side: 'red', userId: currentUser.id, name: myNick });
-      const initState = createInitialGameState(pls[0].name, myNick, false, 2);
-
-      const { data: updated, error: uErr } = await dbClient
-        .from('card_rooms')
-        .update({ players: pls, status: 'playing', state: initState, updated_at: new Date().toISOString() })
-        .eq('id', room.id)
-        .select()
-        .single();
-
-      if (uErr) return alert('Błąd dołączania: ' + uErr.message);
-      roomRow = updated;
-    }
-
-    matchMode = 'online';
-    isHost = (roomRow.host_id === currentUser.id);
-    scoreRecorded = false;
-    selectedCell = null;
-    subscribeRoom(room.id);
-
-    if (roomRow.status !== 'waiting' && roomRow.state && roomRow.state.board) {
-      G = roomRow.state;
-      switchView('view-game');
-      render();
-    } else {
-      switchView('view-waiting');
-    }
-  }
-
-  function subscribeRoom(id) {
-    if (roomChannel) dbClient.removeChannel(roomChannel);
-    roomChannel = dbClient.channel('stratego-room-' + id)
-      .on('postgres_changes', {
-        event: 'UPDATE', schema: 'public', table: 'card_rooms', filter: `id=eq.${id}`
-      }, payload => {
-        roomRow = payload.new;
-        if (roomRow.status !== 'waiting' && roomRow.state && roomRow.state.board) {
-          G = roomRow.state;
-          switchView('view-game');
-          render();
-          checkEndAndRecordScore();
-        }
-      })
-      .subscribe();
-  }
-
-  async function pushState() {
-    if (matchMode === 'online' && roomRow) {
-      await dbClient.from('card_rooms').update({
-        state: G,
-        status: G.phase === 'finished' ? 'finished' : 'playing',
-        updated_at: new Date().toISOString()
-      }).eq('id', roomRow.id);
-    } else {
-      render();
-      checkEndAndRecordScore();
-      scheduleBotIfNeeded();
-    }
-  }
-
-  function leaveToMenu() {
-    if (botTimer) { clearTimeout(botTimer); botTimer = null; }
-    if (roomChannel) { dbClient.removeChannel(roomChannel); roomChannel = null; }
-    roomRow = null;
-    G = null;
-    selectedCell = null;
-    switchView('view-menu');
-  }
-
-  // --- FAZA ROZSTAWIANIA ARMII ---
-  function isMySetupRow(r) {
-    return mySide === 'blue' ? (r >= 6 && r <= 9) : (r >= 0 && r <= 3);
-  }
-
-  async function applyPresetFormation(preset) {
-    if (!G || G.phase !== 'setup' || G.ready[mySide]) return;
-    if (matchMode === 'online' && roomRow) {
-      const { data: fresh } = await dbClient.from('card_rooms').select('state').eq('id', roomRow.id).single();
-      if (fresh?.state?.board) G = fresh.state;
-    }
-    placeFormationOnBoard(G.board, mySide, preset);
-    selectedCell = null;
-    await pushState();
-  }
-
-  async function confirmArmySetup() {
-    if (!G || G.phase !== 'setup' || G.ready[mySide]) return;
-    selectedCell = null;
-
-    if (matchMode === 'online' && roomRow) {
-      const { data: fresh } = await dbClient.from('card_rooms').select('state').eq('id', roomRow.id).single();
-      if (fresh?.state?.board) {
-        // Zachowaj moje 4 rzędy, a weź aktualne 4 rzędy rywala z bazy
-        const myRows = mySide === 'blue' ? [6,7,8,9] : [0,1,2,3];
-        for (let r = 0; r < 10; r++) {
-          if (!myRows.includes(r)) G.board[r] = fresh.state.board[r];
-        }
-        G.ready = fresh.state.ready || { blue: false, red: false };
-      }
-    }
-
-    G.ready[mySide] = true;
-    if (G.ready.blue && G.ready.red) {
-      G.phase = 'playing';
-      G.turn = 'blue';
-      G.lastClashText = '🎺 Obie armie zajęły pozycje! Niebiescy wykonują pierwszy ruch.';
-      addLog('Bitwa rozpoczęta! Pierwszy rozkaz należy do Niebieskich.');
-    } else {
-      G.lastClashText = 'Twoja armia jest gotowa. Oczekiwanie na zakończenie rozstawiania przez przeciwnika...';
-    }
-    await pushState();
-  }
-
-  // --- RUCHY I WALKA W STRATEGO ---
-  function getLegalTargets(board, r, c, side) {
-    const unit = board[r][c];
-    if (!unit || unit.side !== side || !UNIT_DEFS[unit.rank].movable) return [];
-
-    const targets = [];
-    const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
-
-    if (unit.rank === '2') {
-      // Zwiadowca: dowolna liczba pustych pól w linii prostej (bez przeskakiwania jezior i pionków)
-      for (const [dr, dc] of dirs) {
-        let nr = r + dr, nc = c + dc;
-        while (nr >= 0 && nr < 10 && nc >= 0 && nc < 10 && !isLake(nr, nc)) {
-          const occ = board[nr][nc];
-          if (!occ) {
-            targets.push({ r: nr, c: nc, attack: false });
-          } else {
-            if (occ.side !== side) targets.push({ r: nr, c: nc, attack: true });
-            break;
-          }
-          nr += dr; nc += dc;
-        }
-      }
-    } else {
-      for (const [dr, dc] of dirs) {
-        const nr = r + dr, nc = c + dc;
-        if (nr < 0 || nr >= 10 || nc < 0 || nc >= 10 || isLake(nr, nc)) continue;
-        const occ = board[nr][nc];
-        if (!occ) targets.push({ r: nr, c: nc, attack: false });
-        else if (occ.side !== side) targets.push({ r: nr, c: nc, attack: true });
-      }
-    }
-    return targets;
-  }
-
-  function hasAnyLegalMove(board, side) {
-    for (let r = 0; r < 10; r++) {
-      for (let c = 0; c < 10; c++) {
-        if (board[r][c]?.side === side && getLegalTargets(board, r, c, side).length > 0) return true;
-      }
-    }
-    return false;
-  }
-
-  function resolveCombatOutcome(attRank, defRank) {
-    if (defRank === 'F') return 'flag';
-    if (defRank === 'B') return attRank === '3' ? 'attacker' : 'defender';
-    if (attRank === '1' && defRank === '10') return 'attacker'; // Szpieg atakujący Marszałka!
-    const aNum = UNIT_DEFS[attRank].num;
-    const dNum = UNIT_DEFS[defRank].num;
-    if (aNum > dNum) return 'attacker';
-    if (aNum < dNum) return 'defender';
-    return 'both_die';
-  }
-
-  async function executeMove(fromR, fromC, toR, toC) {
-    const att = G.board[fromR][fromC];
-    if (!att) return;
-    const def = G.board[toR][toC];
-    const dist = Math.abs(toR - fromR) + Math.abs(toC - fromC);
-
-    att.moved = true;
-    // Długi bieg zdradza wszystkim, że to Zwiadowca (2)
-    if (dist > 1) att.revealed = true;
-
-    G.board[fromR][fromC] = null;
-    G.lastMove = { from: { r: fromR, c: fromC }, to: { r: toR, c: toC } };
-
-    const sideLabel = att.side === 'blue' ? 'Niebieski' : 'Czerwony';
-    const enemySide = att.side === 'blue' ? 'red' : 'blue';
-
-    if (!def) {
-      G.board[toR][toC] = att;
-      if (dist > 1) {
-        G.lastClashText = `🔭 ${sideLabel} Zwiadowca (2) przebiegł ${dist} pola.`;
-      }
-    } else {
-      const aDef = UNIT_DEFS[att.rank];
-      const dDef = UNIT_DEFS[def.rank];
-      const outcome = resolveCombatOutcome(att.rank, def.rank);
-
-      if (outcome === 'flag') {
-        G.board[toR][toC] = att;
-        G.phase = 'finished';
-        G.winner = att.side;
-        G.winReason = 'Zdobyto Flagę wroga!';
-        const msg = `🚩 ${sideLabel} ${aDef.name} (${att.rank}) zdobywa FLAGĘ przeciwnika! Koniec bitwy!`;
-        G.lastClashText = msg;
-        addLog(msg);
-        await pushState();
-        return;
-      }
-
-      if (outcome === 'attacker') {
-        att.revealed = true;
-        G.board[toR][toC] = att;
-        const special = (att.rank === '1' && def.rank === '10')
-          ? ' (Zasadzka Szpiega na Marszałka!)'
-          : (def.rank === 'B' ? ' (Saper rozbroił Bombę!)' : '');
-        const msg = `⚔️ ${aDef.icon} ${aDef.name} (${att.rank}) pokonuje wrogą jednostkę: ${dDef.icon} ${dDef.name} (${def.rank})${special}!`;
-        G.lastClashText = msg;
-        addLog(msg);
-      } else if (outcome === 'defender') {
-        def.revealed = true;
-        G.board[toR][toC] = def;
-        const msg = def.rank === 'B'
-          ? `💥 ${aDef.icon} ${aDef.name} (${att.rank}) wpadł na wrogą BOMBĘ (💣) i zginął!`
-          : `🛡️ Atak odparty! ${aDef.icon} ${aDef.name} (${att.rank}) nadział się na silniejszą jednostkę: ${dDef.icon} ${dDef.name} (${def.rank}).`;
-        G.lastClashText = msg;
-        addLog(msg);
-      } else {
-        G.board[toR][toC] = null;
-        const msg = `⚖️ Obustronna eliminacja! ${aDef.icon} ${aDef.name} (${att.rank}) zderzył się z równą rangą (${def.rank}).`;
-        G.lastClashText = msg;
-        addLog(msg);
-      }
-    }
-
-    // Sprawdź, czy przeciwnik ma jeszcze jakikolwiek legalny ruch
-    if (!hasAnyLegalMove(G.board, enemySide)) {
-      G.phase = 'finished';
-      G.winner = att.side;
-      G.winReason = 'Przeciwnik nie posiada już zdolnych do ruchu oddziałów!';
-      addLog(`🏆 Zwycięstwo! ${G.winReason}`);
-    } else {
-      G.turn = enemySide;
-      G.turnCount++;
-    }
-
-    selectedCell = null;
-    await pushState();
-  }
-
-  function addLog(txt) {
-    G.logs.unshift(`[T${G.turnCount}] ${txt}`);
-    G.logs = G.logs.slice(0, 40);
-  }
-
-  // KLIKNIĘCIE POLA NA PLANSZY
-  async function onCellClick(r, c) {
-    if (!G || isLake(r, c)) return;
-
-    // 1. Faza rozstawiania: zamiana miejsc dwóch własnych pionków
-    if (G.phase === 'setup') {
-      if (G.ready[mySide] || !isMySetupRow(r)) return;
-      if (!selectedCell) {
-        selectedCell = { r, c };
-      } else if (selectedCell.r === r && selectedCell.c === c) {
-        selectedCell = null;
-      } else {
-        const tmp = G.board[selectedCell.r][selectedCell.c];
-        G.board[selectedCell.r][selectedCell.c] = G.board[r][c];
-        G.board[r][c] = tmp;
-        selectedCell = null;
-      }
-      render();
-      return;
-    }
-
-    // 2. Faza bitwy
-    if (G.phase !== 'playing' || G.turn !== mySide) return;
-
-    if (selectedCell) {
-      const legal = getLegalTargets(G.board, selectedCell.r, selectedCell.c, mySide);
-      const hit = legal.find(t => t.r === r && t.c === c);
-      if (hit) {
-        await executeMove(selectedCell.r, selectedCell.c, r, c);
-        return;
-      }
-    }
-
-    const clicked = G.board[r][c];
-    if (clicked && clicked.side === mySide && UNIT_DEFS[clicked.rank].movable) {
-      selectedCell = (selectedCell && selectedCell.r === r && selectedCell.c === c) ? null : { r, c };
-    } else {
-      selectedCell = null;
-    }
-    render();
-  }
-
-  // --- SZTUCZNA INTELIGENCJA BOTA (CZERWONI) ---
-  function scheduleBotIfNeeded() {
-    if (botTimer) { clearTimeout(botTimer); botTimer = null; }
-    if (matchMode !== 'bot' || !G || G.phase !== 'playing' || G.turn !== 'red') return;
-    botTimer = setTimeout(runBotMove, 520);
-  }
-
-  function runBotMove() {
-    if (!G || G.phase !== 'playing' || G.turn !== 'red') return;
-
-    const allMoves = [];
-    for (let r = 0; r < 10; r++) {
-      for (let c = 0; c < 10; c++) {
-        const u = G.board[r][c];
-        if (!u || u.side !== 'red' || !UNIT_DEFS[u.rank].movable) continue;
-        const tgts = getLegalTargets(G.board, r, c, 'red');
-        for (const t of tgts) {
-          allMoves.push({ fromR: r, fromC: c, toR: t.r, toC: t.c, attack: t.attack, unit: u });
-        }
-      }
-    }
-
-    if (!allMoves.length) return;
-
-    // Ocena heurystyczna każdego ruchu bota (korzysta WYŁĄCZNIE z uczciwych informacji: czy pionek gracza był już odkryty i czy kiedykolwiek się ruszał!)
-    for (const m of allMoves) {
-      let sc = (m.toR - m.fromR) * 14 + (Math.random() * (G.botDiff === 1 ? 45 : 14));
-      const uRank = m.unit.rank;
-      const uNum = UNIT_DEFS[uRank].num;
-
-      // Nie pchaj Marszałka ani Szpiega w ciemno na pierwszym szpicy, jeśli są zwiadowcy
-      if (!m.attack) {
-        if (uRank === '2') sc += 10;
-        if (uRank === '3' && G.turnCount < 24) sc -= 12; // oszczędzaj Saperów na początku
-        // Kieruj się w stronę nieruszanych pionków w rzędzie 9 gracza
-        sc += m.toR * 2.5;
-      } else {
-        const target = G.board[m.toR][m.toC];
-        if (target.revealed && G.botDiff >= 2) {
-          // Bot pamięta odkrytą wcześniej rangę gracza!
-          const out = resolveCombatOutcome(uRank, target.rank);
-          if (out === 'attacker') sc += 240 + UNIT_DEFS[target.rank].num * 18;
-          else if (out === 'both_die') sc += (uNum <= 6 ? 45 : -40);
-          else sc -= 350;
-        } else {
-          // Pionek nieznany: jeśli nigdy się nie ruszał i stoi w głębi (r >= 8), podejrzewaj Bombę lub Flagę!
-          const suspiciousImmobile = !target.moved && m.toR >= 8;
-          if (suspiciousImmobile && G.botDiff >= 2) {
-            if (uRank === '3') sc += 185;       // Saper idzie rozbroić podejrzany bunkier!
-            else if (uRank === '2') sc += 55;   // Zwiadowca sprawdza nieznany cel
-            else if (uNum >= 8) sc -= 140;      // Nie wysyłaj Marszałka/Generała na potencjalną Bombę!
-            else sc += 25;
-          } else {
-            // Zwykłe starcie rozpoznawcze w polu
-            if (uRank === '2' || uRank === '4' || uRank === '5') sc += 70;
-            else if (uRank === '1') sc -= 90;   // nie atakuj Szpiegiem nieznanych pionków
-            else if (uRank === '3') sc += 15;
-            else sc += 50;
-          }
-        }
-      }
-      m.score = sc;
-    }
-
-    allMoves.sort((a, b) => b.score - a.score);
-    const pick = allMoves[0];
-    executeMove(pick.fromR, pick.fromC, pick.toR, pick.toC);
-  }
-
-  async function requestRematch() {
-    if (!G || (matchMode === 'online' && !isHost)) return;
-    scoreRecorded = false;
-    selectedCell = null;
-    G = createInitialGameState(G.names.blue, G.names.red, matchMode === 'bot', G.botDiff);
-    await pushState();
-  }
-
-  function checkEndAndRecordScore() {
-    if (!G || G.phase !== 'finished' || scoreRecorded) return;
-    scoreRecorded = true;
-    if (window.parent && typeof window.parent.saveGameScore === 'function') {
-      const won = G.winner === mySide;
-      // Policz ocalałe własne pionki jako bonus punktowy
-      let survivors = 0;
-      for (let r = 0; r < 10; r++) for (let c = 0; c < 10; c++) {
-        if (G.board[r][c]?.side === mySide) survivors++;
-      }
-      const pts = won ? (150 + survivors * 5) : Math.max(15, survivors * 2);
-      window.parent.saveGameScore('stratego', matchMode, won ? 'win' : 'loss', pts, {
-        turns: G.turnCount,
-        survivors,
-        reason: G.winReason
-      });
-    }
-  }
-
-  // --- RENDEROWANIE PLANSZY (Z AUTOMATYCZNYM OBROTEM DLA GRACZA CZERWONEGO W ONLINE) ---
-  function render() {
-    if (!G) return;
-    const gridEl = document.getElementById('board-grid');
-    const enemySide = mySide === 'blue' ? 'red' : 'blue';
-
-    document.getElementById('lbl-my-army').textContent = mySide === 'blue'
-      ? `🛡️ Niebiescy (${G.names.blue})`
-      : `⚔️ Czerwoni (${G.names.red})`;
-
-    // Nagłówek tury i faza setupu
-    const setupPanel = document.getElementById('zone-setup');
-    const rematchBtn = document.getElementById('btn-rematch');
-
-    if (G.phase === 'setup') {
-      setupPanel.style.display = 'block';
-      rematchBtn.style.display = 'none';
-      const amReady = G.ready[mySide];
-      document.getElementById('lbl-turn-title').textContent = amReady
-        ? '⏳ Oczekiwanie na gotowość przeciwnika...'
-        : '📐 Faza rozstawiania własnej armii';
-      document.getElementById('lbl-turn-sub').textContent = amReady
-        ? 'Twoje 40 oddziałów stoi na pozycjach.'
-        : 'Wybierz formację lub kliknij dwa swoje pionki, by zamienić je miejscami.';
-      document.getElementById('btn-ready').disabled = amReady;
-      document.getElementById('btn-ready').textContent = amReady
-        ? '✓ Oczekiwanie na rywala...'
-        : '⚔️ Armia rozstawiona — Rozpocznij bitwę!';
-    } else if (G.phase === 'playing') {
-      setupPanel.style.display = 'none';
-      rematchBtn.style.display = 'none';
-      const myTurn = G.turn === mySide;
-      document.getElementById('lbl-turn-title').innerHTML = myTurn
-        ? `<span style="color:var(--ok);">👉 Twój rozkaz (Tura #${G.turnCount})</span>`
-        : `<span style="color:var(--gold);">⏳ Ruch przeciwnika: ${esc(G.names[G.turn])}</span>`;
-      document.getElementById('lbl-turn-sub').textContent = myTurn
-        ? 'Kliknij swoją jednostkę, a następnie podświetlone pole ruchu lub ataku.'
-        : 'Przeciwnik przemieszcza oddziały...';
-    } else {
-      setupPanel.style.display = 'none';
-      rematchBtn.style.display = (matchMode === 'bot' || isHost) ? 'inline-block' : 'none';
-      const won = G.winner === mySide;
-      document.getElementById('lbl-turn-title').innerHTML = won
-        ? `<span style="color:var(--gold);">🏆 ZWYCIĘSTWO!</span>`
-        : `<span style="color:var(--warn);">❌ PORAŻKA</span>`;
-      document.getElementById('lbl-turn-sub').textContent = G.winReason;
-    }
-
-    document.getElementById('clash-text').textContent = G.lastClashText || '';
-
-    // Legalne ruchy aktualnie zaznaczonego pionka
-    const legalMap = new Map();
-    if (G.phase === 'playing' && G.turn === mySide && selectedCell) {
-      for (const t of getLegalTargets(G.board, selectedCell.r, selectedCell.c, mySide)) {
-        legalMap.set(`${t.r},${t.c}`, t.attack ? 'attack' : 'move');
-      }
-    }
-
-    // Budowa 100 pól (dla gracza Czerwonego w Online obracamy widok o 180°, żeby zawsze miał swoje 4 rzędy na dole!)
-    const flip = (mySide === 'red');
-    let html = '';
-    for (let vr = 0; vr < 10; vr++) {
-      for (let vc = 0; vc < 10; vc++) {
-        const r = flip ? (9 - vr) : vr;
-        const c = flip ? (9 - vc) : vc;
-        const lake = isLake(r, c);
-
-        let cls = `cell ${(r + c) % 2 === 1 ? 'alt' : ''}`;
-        if (lake) cls += ' lake';
-        if (G.phase === 'setup' && !G.ready[mySide] && isMySetupRow(r)) cls += ' setup-zone';
-        if (selectedCell && selectedCell.r === r && selectedCell.c === c) cls += ' selected';
-        if (G.lastMove) {
-          if (G.lastMove.from.r === r && G.lastMove.from.c === c) cls += ' last-from';
-          if (G.lastMove.to.r === r && G.lastMove.to.c === c) cls += ' last-to';
-        }
-        const hint = legalMap.get(`${r},${c}`);
-        if (hint === 'move') cls += ' hint-move';
-        if (hint === 'attack') cls += ' hint-attack';
-
-        let inner = '';
-        const u = G.board[r][c];
-        if (u && !lake) {
-          const def = UNIT_DEFS[u.rank];
-          const showFace = (u.side === mySide) || (G.phase === 'finished');
-          if (showFace) {
-            inner = `
-              <div class="token ${u.side}" title="${def.name} (Ranga: ${u.rank})">
-                <span class="t-rank">${u.rank}</span>
-                <span class="t-icon">${def.icon}</span>
-                <span class="t-short">${def.short}</span>
-              </div>`;
-          } else {
-            // Ukryty pionek wroga (jeśli był już odkryty w walce lub biegu, wywiad pokazuje rangę w dymku i złotą ramkę!)
-            const memCls = u.revealed ? 'revealed-mem' : '';
-            const memTip = u.revealed
-              ? `Rozpoznany oddział wroga: ${def.name} (Ranga ${u.rank})`
-              : 'Nieznany oddział wroga';
-            inner = `
-              <div class="token ${u.side} hidden-enemy ${memCls}" title="${memTip}">
-                ${u.revealed ? `<span class="t-rank">${u.rank}</span>` : ''}
-                <span class="t-icon">${u.revealed ? def.icon : '🛡️'}</span>
-                ${u.revealed ? `<span class="t-short">${def.short}</span>` : ''}
-              </div>`;
-          }
-        }
-
-        html += `<div class="${cls}" onclick="onCellClick(${r},${c})">${inner}</div>`;
-      }
-    }
-    gridEl.innerHTML = html;
-
-    // Panel Wywiadu (ile jakich pionków ma jeszcze przeciwnik na planszy)
-    const enemyCounts = Object.fromEntries(ROSTER_ORDER.map(rk => [rk, 0]));
-    let enemySum = 0;
-    for (let r = 0; r < 10; r++) {
-      for (let c = 0; c < 10; c++) {
-        const u = G.board[r][c];
-        if (u && u.side === enemySide) {
-          enemyCounts[u.rank]++;
-          enemySum++;
-        }
-      }
-    }
-    document.getElementById('intel-total').textContent = `${enemySum} / 40 na polu`;
-    document.getElementById('intel-grid').innerHTML = ROSTER_ORDER.map(rk => {
-      const d = UNIT_DEFS[rk];
-      const rem = enemyCounts[rk];
-      return `
-        <div class="roster-chip ${rem === 0 ? 'wiped' : ''}">
-          <span>${d.icon} <strong>${rk}</strong> ${d.short}</span>
-          <strong>${rem}/${d.count}</strong>
-        </div>`;
-    }).join('');
-
-    // Dziennik sztabowy
-    document.getElementById('battle-log').innerHTML = G.logs
-      .map(l => `<div class="log-row">${esc(l)}</div>`)
-      .join('');
-
-    applyTutHighlight();
-  }
-
-  // --- SAMOUCZEK I MODAL ZASAD ---
   function toggleRules(show) { document.getElementById('rules-modal').classList.toggle('show', !!show); }
   function startTutorial() { tutIdx = 0; renderTut(); }
   function stepTut(d) {
@@ -1207,7 +387,7 @@
     tutIdx = -1;
     document.getElementById('tut-bar').classList.remove('show');
     document.querySelectorAll('.tut-hi').forEach(e => e.classList.remove('tut-hi'));
-    localStorage.setItem('stratego_tut_seen', '1');
+    localStorage.setItem('stratego3d_tut_seen', '1');
   }
   function renderTut() {
     const s = TUT_STEPS[tutIdx];
@@ -1216,42 +396,11 @@
     document.getElementById('tut-title').textContent = s.title;
     document.getElementById('tut-text').textContent = s.text;
     document.getElementById('tut-next').textContent = tutIdx === TUT_STEPS.length - 1 ? 'Zakończ ✓' : 'Dalej →';
-    applyTutHighlight();
-  }
-  function applyTutHighlight() {
     document.querySelectorAll('.tut-hi').forEach(e => e.classList.remove('tut-hi'));
-    if (tutIdx < 0 || !TUT_STEPS[tutIdx]) return;
-    document.getElementById(TUT_STEPS[tutIdx].target)?.classList.add('tut-hi');
+    document.getElementById(s.target)?.classList.add('tut-hi');
   }
 
-  // WBUDOWANY MOSTEK ZAPISU STANU DLA ANDREW HUBA (DLA KAMPANII Z BOTEM)
-  window.__hubBridge = {
-    read: function() {
-      if (!G || matchMode !== 'bot') return null;
-      return {
-        finished: G.phase === 'finished',
-        active: G.phase !== 'finished' && (G.turnCount > 1 || G.phase === 'playing'),
-        summary: `Tura #${G.turnCount} • Poziom Bota: ${G.botDiff}`,
-        payload: { G }
-      };
-    },
-    restore: function(_, data) {
-      if (!data || !data.G) return false;
-      if (botTimer) clearTimeout(botTimer);
-      matchMode = 'bot';
-      isHost = true;
-      mySide = 'blue';
-      selectedCell = null;
-      G = JSON.parse(JSON.stringify(data.G));
-      switchView('view-game');
-      render();
-      scheduleBotIfNeeded();
-      return true;
-    }
-  };
-
-  initAuth();
-  if (!localStorage.getItem('stratego_tut_seen')) startTutorial();
+  if (!localStorage.getItem('stratego3d_tut_seen')) startTutorial();
 </script>
 </body>
 </html>
