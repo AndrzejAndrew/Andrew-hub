@@ -46,6 +46,7 @@ const SAVEABLE_GAMES = new Set([
   'checkers', 'maze', 'snake', 'breaker', 'space_impact',
   'tetris', 'highway', 'stratego'
 ]);
+
 // =========================================================
 // STYL DODATKOWY (PRZYCISK ZAPISU, WIDOK IKON, TAG-GOLD)
 // =========================================================
@@ -533,8 +534,6 @@ function syncIframeTheme() {
 // =========================================================
 // SYSTEM ZAPISU STANU GIER (AUTO-ZAPIS JAK W EVOLVE + PRZYCISK FIZYCZNY)
 // =========================================================
-
-// Mapuje rozmaite ID z games.json (np. "Tysiac", "Hearts") oraz URL na spójny klucz folderu gry
 function normalizeGameId(rawId, fallbackUrl = '') {
   const m = String(fallbackUrl || '').match(/games\/([^/]+)\//i);
   if (m && m[1]) {
@@ -603,7 +602,6 @@ window.saveHubSession = function(gameId, summary, stateObj, options = {}) {
   if (!gid || !stateObj) return false;
 
   const serialized = JSON.stringify(stateObj);
-  // Jeśli auto-zapis próbuje zapisać dokładnie ten sam stan co 4 sekundy temu — pomiń
   if (!options.force && serialized === lastSerializedSnapshot) {
     return false;
   }
@@ -744,7 +742,7 @@ async function maybeRunPeriodicSupabaseCleanup() {
 }
 
 // =========================================================
-// AGENT WEWNĄTRZ IFRAME: ODCZYT I ZAPIS ZMIENNYCH `let` (G, state, bank, timerSec)
+// AGENT WEWNĄTRZ IFRAME: ODCZYT I ZAPIS ZMIENNYCH `let`
 // =========================================================
 function installIframeStateBridge() {
   if (!gameIframe || !currentActiveGameId || !SAVEABLE_GAMES.has(currentActiveGameId)) return;
@@ -753,8 +751,7 @@ function installIframeStateBridge() {
     const doc = gameIframe.contentDocument;
     if (!win || !doc || gameIframe.src === 'about:blank') return;
 
-    // Wstrzykujemy do globalnego zasięgu gry mostek, który ma dostęp do jej top-level `let`!
-    win.eval(`
+    if (!win.__hubBridge) win.eval(`
       window.__hubBridge = {
         read: function(gid) {
           if (gid === 'solitaire') {
@@ -1089,9 +1086,7 @@ function installIframeStateBridge() {
       };
     `);
 
-    // Przechwytujemy powrót do menu (leaveToMenu) w Remiku/Tysiącu/Kierkach/Warcabach,
-    // żeby najpierw zapisało stan meczu zanim funkcja wyzeruje stan!
-    if (['rummy', 'tysiac', 'hearts', 'checkers'].includes(currentActiveGameId) && typeof win.leaveToMenu === 'function' && !win.__hubWrappedLeave) {
+    if (['rummy', 'tysiac', 'hearts', 'checkers', 'stratego'].includes(currentActiveGameId) && typeof win.leaveToMenu === 'function' && !win.__hubWrappedLeave) {
       const origLeave = win.leaveToMenu;
       win.leaveToMenu = function(...args) {
         captureIframeGameState({ force: true, flushNow: true });
@@ -1102,7 +1097,6 @@ function installIframeStateBridge() {
       win.__hubWrappedLeave = true;
     }
 
-    // Przy świadomym starcie nowej gry w grach jednoekranowych czyścimy poprzedni zapis
     if (['solitaire', 'snake'].includes(currentActiveGameId) && typeof win.startNewGame === 'function' && !win.__hubWrappedNew) {
       const origNew = win.startNewGame;
       const gidSnap = currentActiveGameId;
@@ -1113,7 +1107,7 @@ function installIframeStateBridge() {
       };
       win.__hubWrappedNew = true;
     }
-    if (['maze', 'breaker', 'space_impact'].includes(currentActiveGameId) && typeof win.startGame === 'function' && !win.__hubWrappedStart) {
+    if (['maze', 'breaker', 'space_impact', 'tetris', 'highway'].includes(currentActiveGameId) && typeof win.startGame === 'function' && !win.__hubWrappedStart) {
       const origStart = win.startGame;
       const gidSnap = currentActiveGameId;
       win.startGame = function(...args) {
@@ -1124,7 +1118,6 @@ function installIframeStateBridge() {
       win.__hubWrappedStart = true;
     }
 
-    // Po każdym kliknięciu wewnątrz gry wykonaj lekki auto-zapis po 350 ms (dokładnie jak w grach typu Evolve)
     doc.addEventListener('click', () => {
       setTimeout(() => captureIframeGameState({ force: false, flushNow: false }), 350);
     });
@@ -1156,7 +1149,7 @@ function captureIframeGameState(options = {}) {
 }
 
 function injectCardGameResumeBanner() {
-  if (!gameIframe || !['rummy', 'tysiac', 'hearts', 'checkers'].includes(currentActiveGameId)) return;
+  if (!gameIframe || !['rummy', 'tysiac', 'hearts', 'checkers', 'stratego'].includes(currentActiveGameId)) return;
   const saved = window.loadHubSession(currentActiveGameId);
   if (!saved || !saved.state || (!saved.state.G && !saved.state.board)) return;
 
@@ -1213,8 +1206,7 @@ function tryRestoreIframeGameStateOnLoad() {
     const win = gameIframe.contentWindow;
     if (!win || !win.__hubBridge) return;
 
-    // Gry jednoekranowe (Pasjans, Blackjack, Hanza, Maze, Snake, Breaker, Space Impact) wznawiamy od razu po wejściu!
-    if (['solitaire', 'blackjack', 'hanza', 'maze', 'snake', 'breaker', 'space_impact'].includes(currentActiveGameId)) {
+    if (['solitaire', 'blackjack', 'hanza', 'maze', 'snake', 'breaker', 'space_impact', 'tetris', 'highway'].includes(currentActiveGameId)) {
       const ok = win.__hubBridge.restore(currentActiveGameId, saved.state);
       if (ok) {
         const timeStr = new Date(saved.updatedAt || Date.now()).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
@@ -1223,8 +1215,7 @@ function tryRestoreIframeGameStateOnLoad() {
       return;
     }
 
-    // W grach z Menu (Boty + Online: Remik, Tysiąc, Kierki, Warcaby) pokazujemy wyraźny złoty boks "▶ Wznów zapisany mecz"
-    if (['rummy', 'tysiac', 'hearts', 'checkers'].includes(currentActiveGameId)) {
+    if (['rummy', 'tysiac', 'hearts', 'checkers', 'stratego'].includes(currentActiveGameId)) {
       injectCardGameResumeBanner();
       updateSaveIndicatorUi(`Dostępny zapis: ${saved.summary}`);
     }
@@ -1234,7 +1225,6 @@ function tryRestoreIframeGameStateOnLoad() {
 function startContinuousAutoSaveLoop() {
   stopContinuousAutoSaveLoop();
   if (!SAVEABLE_GAMES.has(currentActiveGameId)) return;
-  // Cykliczny auto-zapis co 4 sekundy (jak w Evolve)
   autoSaveIntervalId = setInterval(() => {
     captureIframeGameState({ force: false, flushNow: false });
   }, 4000);
@@ -1748,6 +1738,9 @@ function getGameIcon(game) {
   if (key.includes('tysiac') || key.includes('tysiąc')) return '👑';
   if (key.includes('hearts') || key.includes('kierki')) return '♥️';
   if (key.includes('rummy') || key.includes('remi')) return '🃏';
+  if (key.includes('tetris')) return '🧱';
+  if (key.includes('highway') || key.includes('pursuit')) return '🏎️';
+  if (key.includes('stratego')) return '🎖️';
   return '🎮';
 }
 
@@ -2005,7 +1998,7 @@ function renderDeckLauncherView() {
     const nid = normalizeGameId(game.id, game.url);
     const hasSave = Boolean(savedSessionsMap[nid]);
     const isExt = Boolean(game.newTab || game.mode === 'newtab' || /^https?:\/\//i.test(game.url));
-    const isMulti = /multi|online|realtime|quiz/i.test(`${game.tag || ''} ${game.category || ''} ${game.description || ''}`) || ['tysiac', 'hearts', 'rummy'].includes(nid);
+    const isMulti = /multi|online|realtime|quiz/i.test(`${game.tag || ''} ${game.category || ''} ${game.description || ''}`) || ['tysiac', 'hearts', 'rummy', 'stratego'].includes(nid);
 
     const safeTitle = String(game.title || '').replace(/'/g, "\\'");
     const safeUrl = String(game.url || '').replace(/'/g, "\\'");
@@ -2205,7 +2198,6 @@ function launchGame(title, url, mode = 'sidebar', newTab = false, explicitGameId
   captureIframeGameState({ force: true, flushNow: false });
   stopContinuousAutoSaveLoop();
 
-  // Zawsze preferujemy nazwę folderu z URL-a (np. ./games/tysiac/index.html -> 'tysiac')
   const resolvedId = normalizeGameId(explicitGameId, url);
   if (resolvedId) recordRecentGame(resolvedId);
 
@@ -2543,9 +2535,9 @@ function getInvitableGamesList() {
     'leaderboard', 'feedback',
     'snake', 'space-impact', 'space_impact', 'memory',
     'evolve', 'vallheru', 'kittens', 'dark-room', 'bitburner', '2048', 'minesweeper',
-    'solitaire', 'blackjack', 'hanza', 'breaker', 'maze'
+    'solitaire', 'blackjack', 'hanza', 'breaker', 'maze', 'tetris', 'highway'
   ]);
-  const excludedTitlePattern = /(wąż|snake|space impact|pamięci|memory|evolve|vallheru|kittens|dark room|bitburner|2048|saper|pasjans|blackjack|hanzeatycki)/i;
+  const excludedTitlePattern = /(wąż|snake|space impact|pamięci|memory|evolve|vallheru|kittens|dark room|bitburner|2048|saper|pasjans|blackjack|hanzeatycki|tetris|highway)/i;
 
   const localGames = loadedGamesCache.filter(g => {
     const isExternal = Boolean(g.newTab || g.mode === 'newtab' || /^https?:\/\//i.test(g.url));
@@ -2574,7 +2566,6 @@ function ensureRunnerRoomBar() {
   const runnerControls = document.querySelector('.runner-controls');
   if (!runnerControls) return;
 
-  // 1. Widoczny przycisk FIZYCZNEGO ZAPISU + status auto-zapisu (dla gier wspierających zapis stanu)
   let saveWrap = document.getElementById('runner-save-controls');
   if (!saveWrap) {
     saveWrap = document.createElement('div');
@@ -2606,7 +2597,6 @@ function ensureRunnerRoomBar() {
     }
   }
 
-  // 2. Pole kodu pokoju do lobby multiplayer (ukrywamy w grach czysto jednoosobowych jak Pasjans/Blackjack/Hanza, żeby nie zaśmiecało paska)
   let roomWrap = document.getElementById('runner-room-share');
   if (!roomWrap) {
     roomWrap = document.createElement('div');
@@ -2641,7 +2631,7 @@ function ensureRunnerRoomBar() {
     });
   }
 
-  const soloOnlyGames = new Set(['solitaire', 'blackjack', 'hanza', 'snake', 'memory', 'space_impact', 'breaker', 'maze', 'leaderboard', 'feedback']);
+  const soloOnlyGames = new Set(['solitaire', 'blackjack', 'hanza', 'snake', 'memory', 'space_impact', 'breaker', 'maze', 'tetris', 'highway', 'leaderboard', 'feedback']);
   roomWrap.style.display = soloOnlyGames.has(currentActiveGameId) ? 'none' : 'inline-flex';
 
   const inputEl = document.getElementById('hub-room-code-input');
