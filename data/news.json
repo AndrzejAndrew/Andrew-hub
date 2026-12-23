@@ -1,56 +1,64 @@
 {
-  "updated_at": "23.12.2026 14:12",
+  "updated_at": "23.12.2026 20:06",
   "security": [
     {
-      "title": "Cyberatak na Axpo. Grupa potwierdziła wyciek danych klientów i pracowników - XYZ",
-      "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOeU5kUm1GZWo5Z0tINWNxOHhKQTJ2THdnLW80Sk81U0RQQVpoTFNLeHJnQ0NHUThrTlE5dV9vLTlTNlBCQ29yaUlRXzEtZFY4THFLdVppZ1QwR2VCTC1NVHQ0Wk1Qd3lYNDdnYUJwNTVTRU4wbEl5b0NDdHVVOFF6MDd6V244ZUhBZElPanVKNGRDTU5VUFlWSkN5WDFuWjM5OVU1Q25nMA?oc=5",
-      "source": "XYZ",
+      "title": "Atak hakerski na Netto w Danii. Wyciek danych 175 tys. pracowników - Money.pl",
+      "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOTEZHeDdseTJ3MFVtdGtLNTVrbkUwOFJ4TlVzM0hqcDV3RWdMTWFxRE9IVXMycG5tSmlBTTRtR1JScjNuNUozXzYyUHBOV3dsWVR3LWpZSVowNjhubWtJMkFFZEVkc3VpNXZPU2o5Y2RRbHB2NVplS3YxLUp2YjRYZDl5eUdXNWFWR0dkRE5tbzRxaTFSa0F6dFlEaFhkMldGZzNFXy16WHJPS0lYWVczdC05cHFCZw?oc=5",
+      "source": "Money.pl",
       "badge": "sec",
-      "date": "23.12.2026, 13:45",
-      "timestamp": 1798033556.0
+      "date": "23.12.2026, 18:27",
+      "timestamp": 1798050437.0
     },
     {
-      "title": "Wyciek danych klientów Renault - CyberDefence24",
-      "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxOSGEyVTRUV0JaeWVhcjF0bHdHbXN4Q3hCanpoN3hQRkZyTFdCejdoZXZxdU5rZEc3QzRzcGEyRXgxd1ZnNDRPSjFWQ1ZrcTZzT0NVc29Pb0pCQVNiOGVEdlktQXhrWGUtNVJsQlBQdThrbVczU2JrbS05eXowM0ViTWVOWVctdU9rMzFqWmJaNXFnRjVSa2c?oc=5",
+      "title": "Twoje dane wyciekły z Taurona? Spółka wysyła ostrzeżenia i radzi zastrzec PESEL - Energetyka24",
+      "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxPUnlhdEM3cHlON2daMWVjV3h3YVV3eTJPVkRPWmlrZVE3RFNwWG81RXU3aXBDeEtROHdYcjNReDhfbTdqcUlQUHdHUkxfMW1kZXRvWEp5bkVOcWthSXJ3Ql8zMHFVMEw2WVRLNEhiOHBIb3JoSHlvbzRkcFBqM202aENvLXAwT1JuNDhQb0F4c05UdzROdEZKWjQxTEVGUjhRVWRPOGZMU0gyQVFlQWItWVJhMjdDRHBWZkI3NGNB?oc=5",
+      "source": "Energetyka24",
+      "badge": "sec",
+      "date": "23.12.2026, 18:17",
+      "timestamp": 1798049831.0
+    },
+    {
+      "title": "Wyciek danych klientów Pyszne.pl. Mógł objąć adresy dostaw - CyberDefence24",
+      "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPYXBxQk5lV3pFRnhzeTlRY2x6SGdhTHRkWlcwYlpMMXYzeDhhTVhfS2dycVpsQ3EwemswZWQ1em1MV1ZVOWVaaVYxc2QwMV9GM09QRF9NTjJuNnpHSEJJb3Q1bU54bXpxQmVfeGUwV3BKdG5fTGtUTDBseWhXSVlFdjQ5REc3eUdKMk50N2cxZHJnM1ozODkwNFhCMWVoTC10LTdXd2hheXRya0RqY3VQbldSNk9UUXVp?oc=5",
       "source": "CyberDefence24",
       "badge": "sec",
-      "date": "23.12.2026, 05:48",
-      "timestamp": 1798004901.0
+      "date": "23.12.2026, 17:33",
+      "timestamp": 1798047190.0
     },
     {
-      "title": "13-letnia krytyczna podatność w OpenWrt – można bez uwierzytelnienia wykonywać polecenia w OS jako root. Jest działający exploit.",
-      "link": "https://sekurak.pl/13letnia-krytyczna-podatnosc-w-openwrt-mozna-bez-uwierzytelnienia-wykonywac-polecenia-w-os-jako-root-jest-dzialajacy-exploit/",
+      "title": "Hackuj z nami systemy i pomagaj firmom z incydentami [oferta pracy w Sekuraku/Securitum]",
+      "link": "https://sekurak.pl/hackuj-z-nami-systemy-i-pomagaj-firmom-z-incydentami-oferta-pracy-w-sekuraku-securitum/",
       "source": "Sekurak",
       "badge": "sec",
-      "date": "22.12.2026, 20:36",
-      "timestamp": 1797971815.0
+      "date": "23.12.2026, 14:57",
+      "timestamp": 1798037866.0
     },
     {
-      "title": "Czy AI coś przed nami ukrywa?",
-      "link": "https://sekurak.pl/czy-ai-cos-przed-nami-ukrywa/",
-      "source": "Sekurak",
+      "title": "Hakerzy pozyskali numery dowodów i PESEL. Axpo ujawnia skalę wycieku - Interia Biznes",
+      "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPWERoUElQazNaQ1lldmpRYmFhYVpiM2l0MXZKRFhPSVdubjZSV1Bzc0VvQ2hkdl93Vjlnb1RsRFptRV9OVkpqWTRucEV1Z0s1eW5rdk8tV0FXZ0FaNXlrTmF2eTF1VUVieGlyc3Q3d2pJNWJ1WHBGemU2dW5JWU5ETlVqbzkwRmRBWlRtV3FNbm55SS14SFBWdThEYTRUM3A1a1ZWSEtxUkszRnJXSHBZcjJmeVE?oc=5",
+      "source": "Interia Biznes",
       "badge": "sec",
-      "date": "22.12.2026, 10:32",
-      "timestamp": 1797935520.0
+      "date": "23.12.2026, 14:27",
+      "timestamp": 1798036036.0
     },
     {
-      "title": "Kolejny cyberatak na polską firmę. Wyciek wrażliwych danych klientów - wnp.pl",
-      "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOamZ2TE1aWXg0ODNWeWl2b19aVGs4YnZLUDVHbnNxWWpDX1ZiOThRLXF0TmFJdThVVWtiM1NadjNqeEpIdnRjOVhJSHVOS3EzZi1XS1VOeHdkWTVhZDNILXd1NzVlVlc5S3NyRjFZbTV6MnBvT1JfVjdSRHR1Ni12TU0yVkNINU1hQ3FUY2tvbjJheG55MVhYemlXN3JETk5aQVNlUXJ3VQ?oc=5",
-      "source": "wnp.pl",
+      "title": "Jeden z banków poinformował o wycieku danych. Informacje o klientach są bezpieczne - Next Gazeta.pl",
+      "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxONC0tbFZNUkVBQVRtQWlkallJZWgzSEZsNHRWUHJlV0FobUpyd3BVMjlIckpkeldjbWNjWDdHWFV1N3gyZTJfNEphUDNOYkt6YVQ4OE9sS0VKanVmQjJtYVBPUExWVVMtbFl3cVM5M280M1F0RWVTd1dra2NsaXg1Vnl0bWZBdDlwM3g5bklSTnVZR1lsSXJkaHhzOXpmRkFLZUl1TmNGZVZkeU1UMVJNN0JEWQ?oc=5",
+      "source": "Next Gazeta.pl",
       "badge": "sec",
-      "date": "22.12.2026, 10:18",
-      "timestamp": 1797934680.0
-    },
-    {
-      "title": "Incydent bezpieczeństwa w Krajowej Izbie Rozliczeniowej (KIR). Wyciek danych osobowych w tym numerów dokumentów tożsamości.",
-      "link": "https://sekurak.pl/incydent-bezpieczenstwa-w-krajowej-izbie-rozliczeniowej-kir-wyciek-danych-osobowych-w-tym-numerow-dokumentow-tozsamosci/",
-      "source": "Sekurak",
-      "badge": "sec",
-      "date": "22.12.2026, 08:10",
-      "timestamp": 1797927038.0
+      "date": "23.12.2026, 12:20",
+      "timestamp": 1798028420.0
     }
   ],
   "it_games": [
+    {
+      "title": "Sztuczna inteligencja przyspiesza. Wkrótce będzie uczyła się od siebie - Interia Biznes",
+      "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNZFpXQUQ3UHBoZDBYc1JxYlltMmZYclJDWi1wbURaQUJLc1lraTdxaXZmOEhvODRoM1QzblhlTE1WMTk0ckIwd2Etb3BBYXBMVW9aM01OcHVubUxQNHg3NEw2QXFtQUF1QUtEbGZWV0o3d3hxQVJvRzYwMV9oVXh0ZTVELXpCNE45SmNQRVB6OG9YN0dyWkZaY2xwc3dqcjZycWlnbWNOanE3RE5LYWY0bF9Sa2YtZw?oc=5",
+      "source": "Interia Biznes",
+      "badge": "sec",
+      "date": "23.12.2026, 18:08",
+      "timestamp": 1798049335.0
+    },
     {
       "title": "AI wkroczyła w świąteczną tradycję. Klienci nie kryją rozczarowania - Rzeczpospolita",
       "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPb3FfREs2Ui1uRGpDaUx0N0pRWGdIVXVEaU5jMUY4SS1ZWWRPMXZCNEpSQkItQVZleWtqZ3JIeFdVc0x0cXkweUo0RkUwbkIwbWxaOHpFSUdSbVhxdThlUlBsY0tnRU1VUFBqYnFmNkEwQVc3QjBYNDRFYUxWRjUxRDlnZ2d0MUVXQTBsdzRYaUxzam9xQ0JmbWl1WnducV9hTkJnQjdaWThxNHpTQ2c?oc=5",
@@ -60,17 +68,9 @@
       "timestamp": 1798032799.0
     },
     {
-      "title": "Sztuczna inteligencja ma przywrócić lekarzom czas dla pacjentów. Naukowcy wskazują pięć zasad - Alert Medyczny",
-      "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxOQWExc3JTdDJzZkhhSHJVSHRsdEE3clExWmkwMm1rUTBvQ0Z6WFVpRms0bms3ekNEaGw1WllJUTZ4NzE0cmNIQ1JfZWs1VGpYQmlzbVJVOG9faDhhYkxZYkdoTVh5RHprOG9JdEUxVDR2VE9FUVlSVlZPSVhibldhcWd1bkdMM0dnNElzYmpscUhuSGNtZVRlSXBYTEgtMlZ2MW1WMlJ4Rzh5QmlVeHNfYVRZNW5ERnNveXc?oc=5",
-      "source": "Alert Medyczny",
-      "badge": "sec",
-      "date": "23.12.2026, 11:41",
-      "timestamp": 1798026060.0
-    },
-    {
-      "title": "MS: Sztuczna inteligencja w wymiarze sprawiedliwości (komunikat) - wnp.pl",
+      "title": "MS: Sztuczna inteligencja w wymiarze sprawiedliwości (komunikat) - WNP.PL",
       "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOX0F2MEpZM1R5cTN3bmNJV01MUVppbmgzWFhMVlBabjExbXBZWHF2cGt6RGk1TjdVV2VvbjFZeGloYWZ2V3p5V01Hd19HbXJONDhrWU56RUpBa2ZvUlpEWjBvWmtFV1BWX3ozWHl5QTJUOVA1TlZieU5HSGNQMDJBRFNZOFNCT0RXT0NmcFFYRFdubHVhVE50Y3RIRVgta0dx?oc=5",
-      "source": "wnp.pl",
+      "source": "WNP.PL",
       "badge": "sec",
       "date": "23.12.2026, 10:12",
       "timestamp": 1798020720.0
@@ -84,12 +84,12 @@
       "timestamp": 1798018220.0
     },
     {
-      "title": "\"Financial Times\": Sztuczna inteligencja może sabotować pracę swoich twórców. Niepokojące wyniki badań - TVP Info",
-      "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxPUUZRTjVuTG1nVVZyTGdKTnl3QTRwQ3hNTEJJWE1kdHZYa1ZreVZVeDhxc3UwbjB5NmotQTMxNkNRT1BwNk9HSGlYd1VaUU9zQ2dxS2FhZGFEem4zOWFYLVZ2VDFRT3pMY09TSEF5M015bWpvZWxYWld5eHVtbV83STFRZml2RkZfYTRwOG5SVWItYW40SEFvUVZ3MTJwZ3FBRTRzOTN2Rlgyblp3b2tOSXRIcF9rbG5UV1pBWktwYjRLSGx4ajUw?oc=5",
-      "source": "TVP Info",
+      "title": "Sztuczna inteligencja, szczęście i przyszłość naszej planety: Wyznaczanie trendów w nauce w 2026 roku - CORDIS",
+      "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNRkJzZUJKNF9SckVORDVob3k3cmI0Vzg5UDZBOUZtM3hkSkxaSjUydHIzNThLRk1wZ29jQ2Raa1NwcWFfeW9oMEdGZXlUUFhkbURlX3BIVmRjZzY3Z3N2WUlMWWNydHZrZkR6bE9hSlE1NFplX0tiYWRTanlIWS11V2ZVUEF6RzFWLWtuYldiWS1iTWpiOGw2Ymk5NzV5T0RpSWZfNXloS3JxU210aEtRS1BkMXp6bG9L?oc=5",
+      "source": "CORDIS",
       "badge": "sec",
-      "date": "23.12.2026, 02:52",
-      "timestamp": 1797994320.0
+      "date": "22.12.2026, 23:07",
+      "timestamp": 1797980866.0
     },
     {
       "title": "Marrakesz – premiera gry od wydawnictwa Lucrum Games! - Planszowe Newsy",
@@ -100,12 +100,12 @@
       "timestamp": 1797962558.0
     },
     {
-      "title": "Samodoskonaląca się AI już w 2027? Wyciekły wewnętrzne plany Anthropic - Bankier.pl",
-      "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNZlJ6UkJ6cTRwNUpUVEpfTmlFaVFrZm1DQ2xZcjVTQUx3bGo2MU1hUDBfZjVoTGt5a2tiRlJwUnBwOVNLMVhfcU1SRDFxZTBqcUlDMzBPSzhPeVptUUM4VUNybXBKSW1NbUgxWDdyZVJtWlVDaGw0ZmpVQ2doN21oaXdVZ0tkMnNSWVRBQ0NkbW1CQWZjXzZkaGpWZlFpYWZDaXd2SDZPeXJnVUdwcFpobWpreW9Wdw?oc=5",
-      "source": "Bankier.pl",
+      "title": "AI i ponury scenariusz Billa Gatesa. Ludzie mogą podzielić los koni - Business Insider Polska",
+      "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxOY2FCUkJnV3VfZkVvakJmNHQ0cTZyT01MX0xndmVaeDJtVm9ab09WdzVqRzdVMFFndHJKMmVBbkdsLTVBYnIzRDV1cmxQWDF0aG45RVdoZVZERy1hbzhhaFhNdXlxNTBjWTJFOXR0NEZfWlpsbE11bjFqWXNNUEpFOFA3MVhCbEN0UVNkSVhKbXdJN2FpLWprZWlWVmJMdExNMEpmal9mZHRkdw?oc=5",
+      "source": "Business Insider Polska",
       "badge": "sec",
-      "date": "22.12.2026, 12:00",
-      "timestamp": 1797940800.0
+      "date": "20.12.2026, 15:05",
+      "timestamp": 1797779126.0
     },
     {
       "title": "Tak powinno wyglądać Expeditions! Mocarna premiera nowej off-roadowej gry - PPE",
