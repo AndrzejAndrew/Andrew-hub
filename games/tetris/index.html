@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tetris Kolekcja // Andrew Hub</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #060912;
+      --panel: rgba(12, 18, 30, 0.94);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --gold: #fbbf24;
+      --ok: #34d399;
+      --warn: #fb7185;
+    }
+    * { box-sizing: border-box; user-select: none; }
+    body {
+      margin: 0; padding: 14px; background: var(--bg); color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; }
+
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 11px 16px;
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0; font-size: 1.28rem; }
+    .sub { color: var(--muted); font-size: 0.8rem; }
+
+    .mode-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 9px 13px;
+      margin-bottom: 10px;
+    }
+    .seg {
+      display: inline-flex; flex-wrap: wrap; gap: 4px; background: rgba(0,0,0,0.35);
+      padding: 4px; border-radius: 10px; border: 1px solid var(--border);
+    }
+    .seg-btn {
+      background: transparent; border: none; color: var(--muted);
+      padding: 6px 12px; border-radius: 7px; cursor: pointer; font-weight: 600; font-size: 0.8rem;
+    }
+    .seg-btn:hover { color: var(--text); }
+    .seg-btn.active {
+      background: rgba(56,189,248,0.22); color: #bae6fd;
+      box-shadow: inset 0 0 0 1px rgba(56,189,248,0.48);
+    }
+
+    .btn {
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.16);
+      color: var(--text); padding: 7px 12px; border-radius: 9px; cursor: pointer;
+      font-weight: 600; font-size: 0.8rem; transition: all 0.12s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(56,189,248,0.15); }
+    .btn.sm { padding: 5px 9px; font-size: 0.76rem; }
+    .btn.gold { background: rgba(251,191,36,0.18); border-color: rgba(251,191,36,0.5); color: var(--gold); }
+    .btn.ok { background: rgba(52,211,153,0.18); border-color: rgba(52,211,153,0.5); color: var(--ok); }
+
+    /* SAMOUCZEK */
+    .tutorial-bar {
+      display: none; margin-bottom: 10px; padding: 11px 15px; border-radius: 13px;
+      background: linear-gradient(90deg, rgba(251,191,36,0.18), rgba(56,189,248,0.12));
+      border: 1px solid rgba(251,191,36,0.55); align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .tutorial-bar.show { display: flex; }
+    .tut-hi {
+      outline: 2px solid var(--gold) !important;
+      box-shadow: 0 0 0 4px rgba(251,191,36,0.24) !important;
+      border-radius: 14px;
+    }
+
+    /* ARENA GRY */
+    .stage {
+      display: grid; grid-template-columns: 185px minmax(260px, 320px) 205px;
+      gap: 14px; justify-content: center; align-items: start;
+    }
+    @media (max-width: 760px) {
+      .stage { grid-template-columns: 1fr; justify-items: center; }
+      .side-col { width: 100%; max-width: 340px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    }
+    .panel {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+      padding: 13px; box-shadow: 0 12px 30px rgba(0,0,0,0.48);
+    }
+    .box-label {
+      font-size: 0.71rem; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--muted); font-weight: 700; margin-bottom: 6px; display: block;
+    }
+    .stat-big { font-size: 1.35rem; font-weight: 800; color: var(--ok); }
+    .stat-big.gold { color: var(--gold); }
+    .stat-big.cyan { color: var(--accent); }
+
+    .board-wrap {
+      position: relative; padding: 10px; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 18px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.6);
+    }
+    canvas#board-canvas {
+      display: block; width: 300px; height: 600px; max-width: 100%; height: auto;
+      background: #050811; border-radius: 10px; border: 1px solid rgba(56,189,248,0.22);
+    }
+    canvas.mini-canvas {
+      display: block; margin: 0 auto; background: rgba(0,0,0,0.32);
+      border-radius: 10px; border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .overlay {
+      position: absolute; inset: 10px; border-radius: 10px;
+      background: rgba(4, 7, 15, 0.86); backdrop-filter: blur(4px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 20px; gap: 10px;
+    }
+    .overlay.hidden { display: none; }
+    .overlay h2 { margin: 0; font-size: 1.4rem; color: #fff; }
+    .overlay p { margin: 0; font-size: 0.86rem; color: var(--muted); line-height: 1.45; }
+
+    /* STEROWANIE DOTYKOWE */
+    .touch-controls {
+      display: flex; justify-content: center; gap: 7px; flex-wrap: wrap; margin-top: 12px;
+    }
+    .touch-controls .btn { min-width: 56px; padding: 10px 12px; font-size: 0.95rem; }
+
+    .backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(2,6,14,0.84);
+      z-index: 60; align-items: center; justify-content: center; padding: 16px;
+    }
+    .backdrop.show { display: flex; }
+    .modal {
+      background: #0d1624; border: 1px solid var(--border); border-radius: 16px;
+      max-width: 620px; width: 100%; padding: 20px; max-height: 88vh; overflow-y: auto;
+    }
+    .modal h4 { margin: 14px 0 6px; color: var(--accent); }
+    .modal ul { margin: 4px 0; padding-left: 18px; line-height: 1.55; color: #cbd5e1; font-size: 0.86rem; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <h1>🧱 Tetris Kolekcja</h1>
+      <div class="sub" id="player-banner">4 warianty • Schowek Hold • Ghost Piece • Zapis do rankingów Huba</div>
+    </div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;">
+      <button class="btn" id="btn-pause" onclick="togglePause()">⏸ Pauza (P)</button>
+      <button class="btn" id="btn-sound" onclick="toggleSound()">🔊 Dźwięk</button>
+      <button class="btn gold" onclick="startTutorial()">📘 Samouczek</button>
+      <button class="btn" onclick="toggleRules(true)">❓ Zasady</button>
+      <button class="btn ok" onclick="startGame()">↻ Nowa gra</button>
+    </div>
+  </div>
+
+  <!-- WYBÓR WARIANTU -->
+  <div class="mode-bar" id="zone-modes">
+    <div class="seg">
+      <button class="seg-btn active" id="m-marathon" onclick="selectVariant('marathon')">♾️ Klasyczny (Marathon)</button>
+      <button class="seg-btn" id="m-sprint" onclick="selectVariant('sprint')">⚡ Sprint (40 linii)</button>
+      <button class="seg-btn" id="m-ultra" onclick="selectVariant('ultra')">⏱️ Ultra (2 minuty)</button>
+      <button class="seg-btn" id="m-garbage" onclick="selectVariant('garbage')">🌋 Kaskada Śmieci</button>
+    </div>
+    <span class="sub" id="mode-desc">Rosnące tempo co 10 linii — graj po jak najwyższy wynik!</span>
+  </div>
+
+  <!-- PASEK SAMOUCZKA -->
+  <div class="tutorial-bar" id="tut-bar">
+    <div>
+      <strong id="tut-title">Samouczek</strong>
+      <div class="sub" id="tut-text" style="color:#e2e8f0;margin-top:2px;"></div>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button class="btn sm" onclick="stepTut(-1)">←</button>
+      <button class="btn sm ok" id="tut-next" onclick="stepTut(1)">Dalej →</button>
+      <button class="btn sm" onclick="closeTut()">Zamknij</button>
+    </div>
+  </div>
+
+  <!-- GŁÓWNA SCENA -->
+  <div class="stage">
+    <!-- LEWA KOLUMNA: HOLD + STATYSTYKI -->
+    <div class="side-col" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="panel" id="zone-hold" style="text-align:center;">
+        <span class="box-label">Schowek Hold (C / Shift)</span>
+        <canvas id="hold-canvas" class="mini-canvas" width="110" height="84"></canvas>
+      </div>
+
+      <div class="panel" id="zone-stats" style="display:flex;flex-direction:column;gap:10px;">
+        <div>
+          <span class="box-label">Wynik</span>
+          <div class="stat-big" id="hud-score">0</div>
+        </div>
+        <div>
+          <span class="box-label" id="lbl-lines">Linie</span>
+          <div class="stat-big cyan" id="hud-lines">0</div>
+        </div>
+        <div>
+          <span class="box-label">Poziom / Combo</span>
+          <div class="stat-big gold" id="hud-level">Poz. 1</div>
+        </div>
+        <div>
+          <span class="box-label" id="lbl-timer">Czas</span>
+          <div style="font-size:1.05rem;font-weight:700;" id="hud-time">00:00</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ŚRODEK: PLANSZA 10x20 -->
+    <div class="board-wrap" id="zone-board">
+      <canvas id="board-canvas" width="300" height="600"></canvas>
+      <div class="overlay" id="overlay">
+        <h2 id="ov-title">Tetris Kolekcja</h2>
+        <p id="ov-desc">Strzałki / WASD: ruch i obrót • Spacja: szybki zrzut (Hard Drop) • C: schowek Hold</p>
+        <button class="btn ok" style="padding:10px 20px;font-size:0.95rem;" onclick="onOverlayAction()" id="ov-btn">▶ Rozpocznij grę</button>
+      </div>
+    </div>
+
+    <!-- PRAWA KOLUMNA: NASTĘPNE KLOCKI + REKORD -->
+    <div class="side-col" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="panel" id="zone-next" style="text-align:center;">
+        <span class="box-label">Następne (Next ×3)</span>
+        <canvas id="next-canvas" class="mini-canvas" width="110" height="230"></canvas>
+      </div>
+
+      <div class="panel">
+        <span class="box-label">Rekord wariantu</span>
+        <div class="stat-big gold" id="hud-best">0</div>
+        <div class="sub" style="margin-top:8px;line-height:1.45;font-size:0.75rem;">
+          <strong>Skróty:</strong><br>
+          <code>← →</code> ruch • <code>↑ / W</code> obrót<br>
+          <code>↓</code> miękki opad • <code>Spacja</code> zrzut<br>
+          <code>C / Shift</code> Hold • <code>P</code> pauza
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRZYCISKI EKRANOWE (MOBILE / MYSZ) -->
+  <div class="touch-controls">
+    <button class="btn" onclick="moveHoriz(-1)">◀</button>
+    <button class="btn" onclick="rotatePiece(1)">↻ Obrót</button>
+    <button class="btn" onclick="moveHoriz(1)">▶</button>
+    <button class="btn" onclick="softDrop()">▼</button>
+    <button class="btn gold" onclick="hardDrop()">⏬ Zrzut</button>
+    <button class="btn" onclick="holdCurrentPiece()">📦 Hold</button>
+  </div>
+</div>
+
+<!-- MODAL ZASAD -->
+<div class="backdrop" id="rules-modal" onclick="if(event.target===this)toggleRules(false)">
+  <div class="modal">
+    <h3 style="margin-top:0;color:var(--gold);">🧱 Tetris — Warianty, punktacja i wskazówki</h3>
+    <h4>1. Warianty rozgrywki</h4>
+    <ul>
+      <li><strong>♾️ Klasyczny (Marathon):</strong> co 10 oczyszczonych linii rośnie poziom oraz prędkość opadania. Gra trwa do zablokowania szczytu planszy.</li>
+      <li><strong>⚡ Sprint (40 linii):</strong> oczyść 40 linii w jak najkrótszym czasie! Po ukończeniu wynik rankingowy premiuje szybkość.</li>
+      <li><strong>⏱️ Ultra (2 minuty):</strong> masz dokładnie 120 sekund na zdobycie jak największej liczby punktów.</li>
+      <li><strong>🌋 Kaskada Śmieci:</strong> tryb przetrwania — co 12 sekund od dołu planszy podnosi się szara warstwa z jednym otworem. Zbijaj linie, aby utrzymać niską wieżę!</li>
+    </ul>
+    <h4>2. Punktacja (mnożona przez aktualny Poziom)</h4>
+    <ul>
+      <li><strong>1 linia (Single):</strong> 100 pkt • <strong>2 linie (Double):</strong> 300 pkt • <strong>3 linie (Triple):</strong> 500 pkt • <strong>4 linie naraz (TETRIS!):</strong> aż <strong>800 pkt</strong>!</li>
+      <li><strong>Seria Combo:</strong> każde kolejne oczyszczenie linii bez „pustego” klocka dodaje <code>+50 × seria × poziom</code>.</li>
+      <li><strong>Opadanie:</strong> miękki opad (<code>↓</code>) daje +1 pkt za kratkę, a natychmiastowy zrzut (<code>Spacja</code>) +2 pkt za kratkę.</li>
+    </ul>
+    <h4>3. Mechaniki turniejowe</h4>
+    <ul>
+      <li><strong>7-Bag & Ghost Piece:</strong> klocki losowane są w paczkach po 7 (każdy kształt wypada równo), a półprzezroczysty obrys na dole pokazuje dokładne miejsce lądowania.</li>
+      <li><strong>Schowek Hold (C / Shift):</strong> raz na każdy klocek możesz odłożyć niewygodny kształt do schowka (np. zachować długą belkę <code>I</code> na poczwórnego Tetrisa).</li>
+    </ul>
+    <div style="text-align:right;margin-top:12px;">
+      <button class="btn ok" onclick="toggleRules(false)">Rozumiem, gramy!</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const COLS = 10;
+  const ROWS = 20;
+  const BLOCK = 30;
+
+  const PIECES = {
+    I: { color: '#38bdf8', shape: [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]] },
+    O: { color: '#fbbf24', shape: [[1,1],[1,1]] },
+    T: { color: '#c084fc', shape: [[0,1,0],[1,1,1],[0,0,0]] },
+    S: { color: '#34d399', shape: [[0,1,1],[1,1,0],[0,0,0]] },
+    Z: { color: '#fb7185', shape: [[1,1,0],[0,1,1],[0,0,0]] },
+    J: { color: '#60a5fa', shape: [[1,0,0],[1,1,1],[0,0,0]] },
+    L: { color: '#fb923c', shape: [[0,0,1],[1,1,1],[0,0,0]] }
+  };
+  const GARBAGE_COLOR = '#475569';
+
+  const MODE_INFO = {
+    marathon: 'Rosnące tempo co 10 linii — graj po jak najwyższy wynik!',
+    sprint: 'Oczyść 40 linii w jak najkrótszym czasie!',
+    ultra: 'Zdobądź maksimum punktów w limicie 2 minut (120s)!',
+    garbage: 'Co 12 sekund od dołu wyrasta szary rząd z wyrwą — przetrwaj jak najdłużej!'
+  };
+
+  const TUT_STEPS = [
+    { target: 'zone-modes', title: 'Krok 1/5 — Wybierz jeden z 4 wariantów', text: 'Masz do wyboru Klasyczny Marathon, wyścig Sprint 40 linii, 2-minutowe Ultra oraz Kaskadę Śmieci atakującą od dołu.' },
+    { target: 'zone-board', title: 'Krok 2/5 — Cień lądowania i Szybki Zrzut', text: 'Półprzezroczysty obrys na dole pokazuje, gdzie spadnie klocek. Naciśnij Spację (Hard Drop), aby zrzucić go natychmiast z premią punktową!' },
+    { target: 'zone-hold', title: 'Krok 3/5 — Schowek Hold (C lub Shift)', text: 'Nie pasuje Ci obecny klocek? Wciśnij C, aby odłożyć go do schowka Hold i wyciągnąć w idealnym momencie (np. belkę I na 4 linie).' },
+    { target: 'zone-next', title: 'Krok 4/5 — Podgląd 3 kolejnych klocków', text: 'System 7-bag gwarantuje sprawiedliwy rozkład kształtów. Planuj układ wieży, patrząc na 3 nadchodzące elementy.' },
+    { target: 'zone-stats', title: 'Krok 5/5 — Punktacja Combo i zapis sesji', text: 'Czyszczenie 4 linii naraz (Tetris) oraz serie Combo dają najwięcej punktów. Wyniki każdego wariantu trafiają do rankingu Huba!' }
+  ];
+
+  const boardCanvas = document.getElementById('board-canvas');
+  const bCtx = boardCanvas.getContext('2d');
+  const holdCanvas = document.getElementById('hold-canvas');
+  const hCtx = holdCanvas.getContext('2d');
+  const nextCanvas = document.getElementById('next-canvas');
+  const nCtx = nextCanvas.getContext('2d');
+
+  let variant = 'marathon';
+  let board = createEmptyBoard();
+  let bag = [];
+  let queue = [];
+  let cur = null;      // { type, matrix, x, y, color }
+  let holdType = null;
+  let holdLocked = false;
+
+  let score = 0;
+  let lines = 0;
+  let level = 1;
+  let combo = -1;
+  let elapsedMs = 0;
+  let garbageAccumMs = 0;
+  let dropAccumMs = 0;
+  let lastFrameTs = 0;
+
+  let running = false;
+  let paused = false;
+  let gameOver = false;
+  let scoreSaved = false;
+  let rafId = null;
+
+  let soundOn = true;
+  let audioCtx = null;
+  let tutIdx = -1;
+
+  function createEmptyBoard() {
+    return Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+  }
+
+  function cloneMatrix(m) {
+    return m.map(r => [...r]);
+  }
+
+  function beep(freq = 440, dur = 0.06, type = 'triangle', vol = 0.035) {
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      const now = audioCtx.currentTime;
+      g.gain.setValueAtTime(vol, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + dur + 0.01);
+    } catch (_) {}
+  }
+
+  function toggleSound() {
+    soundOn = !soundOn;
+    document.getElementById('btn-sound').textContent = soundOn ? '🔊 Dźwięk' : '🔇 Cisza';
+  }
+
+  function bestKey() { return `andrew_hub_tetris_best_${variant}`; }
+  function getBest() { return Number(localStorage.getItem(bestKey()) || 0); }
+
+  function selectVariant(v) {
+    variant = v;
+    ['marathon', 'sprint', 'ultra', 'garbage'].forEach(k => {
+      document.getElementById(`m-${k}`).classList.toggle('active', k === v);
+    });
+    document.getElementById('mode-desc').textContent = MODE_INFO[v];
+    startGame();
+  }
+
+  function refillQueue() {
+    while (queue.length < 5) {
+      if (!bag.length) {
+        bag = Object.keys(PIECES);
+        for (let i = bag.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [bag[i], bag[j]] = [bag[j], bag[i]];
+        }
+      }
+      queue.push(bag.pop());
+    }
+  }
+
+  function spawnNextPiece() {
+    refillQueue();
+    const type = queue.shift();
+    refillQueue();
+    const tpl = PIECES[type];
+    const matrix = cloneMatrix(tpl.shape);
+    const x = Math.floor((COLS - matrix[0].length) / 2);
+    const y = 0;
+    cur = { type, matrix, x, y, color: tpl.color };
+    holdLocked = false;
+
+    if (collides(cur.matrix, cur.x, cur.y)) {
+      endGame(false, 'Plansza zapełniona po sam szczyt!');
+    }
+  }
+
+  function collides(matrix, ox, oy) {
+    for (let r = 0; r < matrix.length; r++) {
+      for (let c = 0; c < matrix[r].length; c++) {
+        if (!matrix[r][c]) continue;
+        const nx = ox + c;
+        const ny = oy + r;
+        if (nx < 0 || nx >= COLS || ny >= ROWS) return true;
+        if (ny >= 0 && board[ny][nx]) return true;
+      }
+    }
+    return false;
+  }
+
+  function rotateMatrixCW(m) {
+    const N = m.length;
+    const res = Array.from({ length: N }, () => Array(N).fill(0));
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) res[c][N - 1 - r] = m[r][c];
+    }
+    return res;
+  }
+
+  function rotatePiece() {
+    if (!running || paused || !cur) return;
+    const rotated = rotateMatrixCW(cur.matrix);
+    // Wall-kick: próbuj w miejscu, potem przesunięcia boczne i w górę
+    const kicks = [[0,0], [-1,0], [1,0], [-2,0], [2,0], [0,-1]];
+    for (const [kx, ky] of kicks) {
+      if (!collides(rotated, cur.x + kx, cur.y + ky)) {
+        cur.matrix = rotated;
+        cur.x += kx;
+        cur.y += ky;
+        beep(520, 0.04, 'sine', 0.025);
+        drawAll();
+        return;
+      }
+    }
+  }
+
+  function moveHoriz(dir) {
+    if (!running || paused || !cur) return;
+    if (!collides(cur.matrix, cur.x + dir, cur.y)) {
+      cur.x += dir;
+      beep(340, 0.03, 'sine', 0.02);
+      drawAll();
+    }
+  }
+
+  function softDrop() {
+    if (!running || paused || !cur) return;
+    if (!collides(cur.matrix, cur.x, cur.y + 1)) {
+      cur.y++;
+      score += 1;
+      dropAccumMs = 0;
+      updateHud();
+      drawAll();
+    } else {
+      lockPiece();
+    }
+  }
+
+  function getGhostY() {
+    if (!cur) return 0;
+    let gy = cur.y;
+    while (!collides(cur.matrix, cur.x, gy + 1)) gy++;
+    return gy;
+  }
+
+  function hardDrop() {
+    if (!running || paused || !cur) return;
+    const gy = getGhostY();
+    const dist = Math.max(0, gy - cur.y);
+    cur.y = gy;
+    score += dist * 2;
+    beep(240, 0.06, 'square', 0.035);
+    lockPiece();
+  }
+
+  function holdCurrentPiece() {
+    if (!running || paused || !cur || holdLocked) return;
+    beep(460, 0.05, 'triangle', 0.03);
+    const prevHold = holdType;
+    holdType = cur.type;
+    if (prevHold) {
+      const tpl = PIECES[prevHold];
+      cur = {
+        type: prevHold,
+        matrix: cloneMatrix(tpl.shape),
+        x: Math.floor((COLS - tpl.shape[0].length) / 2),
+        y: 0,
+        color: tpl.color
+      };
+    } else {
+      spawnNextPiece();
+    }
+    holdLocked = true;
+    drawAll();
+  }
+
+  function lockPiece() {
+    if (!cur) return;
+    for (let r = 0; r < cur.matrix.length; r++) {
+      for (let c = 0; c < cur.matrix[r].length; c++) {
+        if (!cur.matrix[r][c]) continue;
+        const ny = cur.y + r;
+        const nx = cur.x + c;
+        if (ny >= 0 && ny < ROWS && nx >= 0 && nx < COLS) {
+          board[ny][nx] = cur.color;
+        }
+      }
+    }
+
+    // Sprawdź pełne linie
+    let cleared = 0;
+    for (let r = ROWS - 1; r >= 0; r--) {
+      if (board[r].every(cell => cell !== null)) {
+        board.splice(r, 1);
+        board.unshift(Array(COLS).fill(null));
+        cleared++;
+        r++;
+      }
+    }
+
+    if (cleared > 0) {
+      combo++;
+      const lineBase = [0, 100, 300, 500, 800][cleared] || 1000;
+      score += lineBase * level + (combo > 0 ? combo * 50 * level : 0);
+      lines += cleared;
+      level = 1 + Math.floor(lines / 10);
+      beep(cleared === 4 ? 880 : 660, cleared === 4 ? 0.16 : 0.09, 'triangle', 0.05);
+
+      if (variant === 'sprint' && lines >= 40) {
+        const sec = Math.max(1, Math.round(elapsedMs / 1000));
+        // Premia za szybki sprint do rankingu
+        const speedBonus = Math.max(500, 12000 - sec * 65);
+        score += speedBonus;
+        updateHud();
+        endGame(true, `Sprint 40 linii ukończony w czasie ${formatTime(elapsedMs)}!`);
+        return;
+      }
+    } else {
+      combo = -1;
+    }
+
+    updateHud();
+    spawnNextPiece();
+    drawAll();
+  }
+
+  function pushGarbageRow() {
+    // Jeżeli najwyższy rząd ma już klocek — wypycha poza sufit
+    if (board[0].some(cell => cell !== null)) {
+      endGame(false, 'Kaskada śmieci wypchnęła wieżę pod sufit!');
+      return;
+    }
+    board.shift();
+    const hole = Math.floor(Math.random() * COLS);
+    const row = Array.from({ length: COLS }, (_, i) => (i === hole ? null : GARBAGE_COLOR));
+    board.push(row);
+    if (cur && collides(cur.matrix, cur.x, cur.y)) {
+      cur.y = Math.max(0, cur.y - 1);
+    }
+    beep(180, 0.1, 'sawtooth', 0.04);
+  }
+
+  function dropIntervalMs() {
+    return Math.max(85, 820 - (level - 1) * 62);
+  }
+
+  function startGame() {
+    if (rafId) cancelAnimationFrame(rafId);
+    board = createEmptyBoard();
+    bag = [];
+    queue = [];
+    holdType = null;
+    holdLocked = false;
+    score = 0;
+    lines = 0;
+    level = 1;
+    combo = -1;
+    elapsedMs = 0;
+    garbageAccumMs = 0;
+    dropAccumMs = 0;
+    running = true;
+    paused = false;
+    gameOver = false;
+    scoreSaved = false;
+
+    document.getElementById('btn-pause').textContent = '⏸ Pauza (P)';
+    document.getElementById('overlay').classList.add('hidden');
+    spawnNextPiece();
+    updateHud();
+    drawAll();
+
+    lastFrameTs = performance.now();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function togglePause() {
+    if (!running || gameOver) return;
+    paused = !paused;
+    document.getElementById('btn-pause').textContent = paused ? '▶ Wznów (P)' : '⏸ Pauza (P)';
+    const ov = document.getElementById('overlay');
+    if (paused) {
+      document.getElementById('ov-title').textContent = '⏸ Pauza';
+      document.getElementById('ov-desc').textContent = 'Gra wstrzymana. Możesz bezpiecznie zapisać sesję lub wrócić do gry.';
+      document.getElementById('ov-btn').textContent = '▶ Wznów grę';
+      ov.classList.remove('hidden');
+    } else {
+      ov.classList.add('hidden');
+      lastFrameTs = performance.now();
+      rafId = requestAnimationFrame(loop);
+    }
+  }
+
+  function onOverlayAction() {
+    if (running && paused) togglePause();
+    else startGame();
+  }
+
+  async function endGame(isWin, desc) {
+    running = false;
+    paused = false;
+    gameOver = true;
+    if (rafId) cancelAnimationFrame(rafId);
+    drawAll();
+
+    if (score > getBest()) {
+      localStorage.setItem(bestKey(), String(score));
+    }
+    updateHud();
+
+    document.getElementById('ov-title').textContent = isWin
+      ? `🏆 Ukończono! (${score.toLocaleString('pl-PL')} pkt)`
+      : `Koniec gry — ${score.toLocaleString('pl-PL')} pkt`;
+    document.getElementById('ov-desc').textContent = desc;
+    document.getElementById('ov-btn').textContent = '↻ Zagraj ponownie';
+    document.getElementById('overlay').classList.remove('hidden');
+
+    if (!scoreSaved && score > 0 && window.parent && typeof window.parent.saveGameScore === 'function') {
+      scoreSaved = true;
+      const winCheck = isWin || (variant === 'ultra' && score >= 4000) || lines >= 20;
+      await window.parent.saveGameScore('tetris', variant, winCheck ? 'win' : 'finish', score, {
+        variant,
+        lines,
+        level,
+        timeSec: Math.round(elapsedMs / 1000)
+      });
+    }
+  }
+
+  function loop(now) {
+    if (!running || paused) return;
+    const dt = Math.min(100, Math.max(0, now - lastFrameTs));
+    lastFrameTs = now;
+
+    elapsedMs += dt;
+    dropAccumMs += dt;
+
+    if (variant === 'ultra' && elapsedMs >= 120000) {
+      elapsedMs = 120000;
+      updateHud();
+      endGame(true, `Koniec 2-minutowej rundy Ultra! Oczyszczono ${lines} linii.`);
+      return;
+    }
+
+    if (variant === 'garbage') {
+      garbageAccumMs += dt;
+      if (garbageAccumMs >= 12000) {
+        garbageAccumMs = 0;
+        pushGarbageRow();
+        if (gameOver) return;
+      }
+    }
+
+    if (dropAccumMs >= dropIntervalMs()) {
+      dropAccumMs = 0;
+      if (cur && !collides(cur.matrix, cur.x, cur.y + 1)) {
+        cur.y++;
+      } else {
+        lockPiece();
+        if (gameOver) return;
+      }
+    }
+
+    updateHud();
+    drawAll();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  // RYSOWANIE PLANSZY I PODGLĄDÓW
+  function formatTime(ms) {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+    const s = String(totalSec % 60).padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  function updateHud() {
+    document.getElementById('hud-score').textContent = score.toLocaleString('pl-PL');
+    document.getElementById('hud-lines').textContent = variant === 'sprint' ? `${lines} / 40` : String(lines);
+    document.getElementById('hud-level').textContent = combo > 0 ? `Poz. ${level} (×${combo})` : `Poz. ${level}`;
+    document.getElementById('lbl-timer').textContent = variant === 'ultra' ? 'Pozostało' : 'Czas';
+    document.getElementById('hud-time').textContent = variant === 'ultra'
+      ? formatTime(120000 - elapsedMs)
+      : formatTime(elapsedMs);
+    document.getElementById('hud-best').textContent = Math.max(score, getBest()).toLocaleString('pl-PL');
+  }
+
+  function drawCell(ctx, x, y, size, color, alpha = 1) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.roundRect(x + 1.5, y + 1.5, size - 3, size - 3, 5);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawMiniPiece(ctx, type, offsetY, boxW) {
+    if (!type || !PIECES[type]) return;
+    const tpl = PIECES[type];
+    const m = tpl.shape;
+    const s = 20;
+    const startX = Math.round((boxW - m[0].length * s) / 2);
+    for (let r = 0; r < m.length; r++) {
+      for (let c = 0; c < m[r].length; c++) {
+        if (m[r][c]) drawCell(ctx, startX + c * s, offsetY + r * s, s, tpl.color);
+      }
+    }
+  }
+
+  function drawAll() {
+    bCtx.fillStyle = '#050811';
+    bCtx.fillRect(0, 0, boardCanvas.width, boardCanvas.height);
+
+    // Siatka
+    bCtx.strokeStyle = 'rgba(255,255,255,0.035)';
+    bCtx.lineWidth = 1;
+    for (let c = 1; c < COLS; c++) {
+      bCtx.beginPath(); bCtx.moveTo(c * BLOCK, 0); bCtx.lineTo(c * BLOCK, ROWS * BLOCK); bCtx.stroke();
+    }
+    for (let r = 1; r < ROWS; r++) {
+      bCtx.beginPath(); bCtx.moveTo(0, r * BLOCK); bCtx.lineTo(COLS * BLOCK, r * BLOCK); bCtx.stroke();
+    }
+
+    // Osadzone bloki
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (board[r][c]) drawCell(bCtx, c * BLOCK, r * BLOCK, BLOCK, board[r][c]);
+      }
+    }
+
+    // Ghost piece + aktywny klocek
+    if (cur && !gameOver) {
+      const gy = getGhostY();
+      for (let r = 0; r < cur.matrix.length; r++) {
+        for (let c = 0; c < cur.matrix[r].length; c++) {
+          if (!cur.matrix[r][c]) continue;
+          drawCell(bCtx, (cur.x + c) * BLOCK, (gy + r) * BLOCK, BLOCK, cur.color, 0.22);
+          if (cur.y + r >= 0) {
+            drawCell(bCtx, (cur.x + c) * BLOCK, (cur.y + r) * BLOCK, BLOCK, cur.color, 1);
+          }
+        }
+      }
+    }
+
+    // Hold
+    hCtx.clearRect(0, 0, holdCanvas.width, holdCanvas.height);
+    if (holdType) drawMiniPiece(hCtx, holdType, 14, holdCanvas.width);
+
+    // Next 3
+    nCtx.clearRect(0, 0, nextCanvas.width, nextCanvas.height);
+    queue.slice(0, 3).forEach((t, idx) => {
+      drawMiniPiece(nCtx, t, 12 + idx * 72, nextCanvas.width);
+    });
+  }
+
+  // SAMOUCZEK I PORADNIK
+  function toggleRules(show) { document.getElementById('rules-modal').classList.toggle('show', !!show); }
+  function startTutorial() { tutIdx = 0; renderTut(); }
+  function stepTut(d) {
+    tutIdx += d;
+    if (tutIdx >= TUT_STEPS.length) { closeTut(); return; }
+    if (tutIdx < 0) tutIdx = 0;
+    renderTut();
+  }
+  function closeTut() {
+    tutIdx = -1;
+    document.getElementById('tut-bar').classList.remove('show');
+    document.querySelectorAll('.tut-hi').forEach(e => e.classList.remove('tut-hi'));
+    localStorage.setItem('tetris_tut_seen', '1');
+  }
+  function renderTut() {
+    const s = TUT_STEPS[tutIdx];
+    if (!s) return;
+    document.getElementById('tut-bar').classList.add('show');
+    document.getElementById('tut-title').textContent = s.title;
+    document.getElementById('tut-text').textContent = s.text;
+    document.getElementById('tut-next').textContent = tutIdx === TUT_STEPS.length - 1 ? 'Zakończ ✓' : 'Dalej →';
+    document.querySelectorAll('.tut-hi').forEach(e => e.classList.remove('tut-hi'));
+    document.getElementById(s.target)?.classList.add('tut-hi');
+  }
+
+  // STEROWANIE KLAWIATURĄ
+  document.addEventListener('keydown', e => {
+    const k = e.key.toLowerCase();
+    if (['arrowleft', 'arrowright', 'arrowdown', 'arrowup', ' '].includes(k)) e.preventDefault();
+    if (k === 'p') { togglePause(); return; }
+    if (!running || paused) {
+      if (k === 'enter') onOverlayAction();
+      return;
+    }
+    if (k === 'arrowleft' || k === 'a') moveHoriz(-1);
+    else if (k === 'arrowright' || k === 'd') moveHoriz(1);
+    else if (k === 'arrowdown' || k === 's') softDrop();
+    else if (k === 'arrowup' || k === 'w' || k === 'x') rotatePiece();
+    else if (k === ' ') hardDrop();
+    else if (k === 'c' || k === 'shift') holdCurrentPiece();
+  });
+
+  // WBUDOWANY MOSTEK ZAPISU STANU DLA ANDREW HUBA
+  window.__hubBridge = {
+    read: function() {
+      return {
+        finished: gameOver,
+        active: running && (score > 0 || lines > 0 || elapsedMs > 3000),
+        summary: `${variant.toUpperCase()} • ${score} pkt • Linie: ${lines}`,
+        payload: {
+          variant, board, bag, queue, cur, holdType, holdLocked,
+          score, lines, level, combo, elapsedMs, garbageAccumMs
+        }
+      };
+    },
+    restore: function(_, data) {
+      if (!data || !data.board) return false;
+      if (rafId) cancelAnimationFrame(rafId);
+      variant = data.variant || 'marathon';
+      ['marathon', 'sprint', 'ultra', 'garbage'].forEach(k => {
+        document.getElementById(`m-${k}`)?.classList.toggle('active', k === variant);
+      });
+      document.getElementById('mode-desc').textContent = MODE_INFO[variant] || '';
+      board = data.board;
+      bag = data.bag || [];
+      queue = data.queue || [];
+      cur = data.cur || null;
+      holdType = data.holdType || null;
+      holdLocked = !!data.holdLocked;
+      score = data.score || 0;
+      lines = data.lines || 0;
+      level = data.level || 1;
+      combo = data.combo ?? -1;
+      elapsedMs = data.elapsedMs || 0;
+      garbageAccumMs = data.garbageAccumMs || 0;
+      running = true;
+      gameOver = false;
+      paused = true;
+      document.getElementById('btn-pause').textContent = '▶ Wznów (P)';
+      document.getElementById('ov-title').textContent = '💾 Zapis wczytany (Pauza)';
+      document.getElementById('ov-desc').textContent = `Wynik: ${score} pkt • Linie: ${lines}. Naciśnij P lub przycisk poniżej, aby grać dalej.`;
+      document.getElementById('ov-btn').textContent = '▶ Wznów grę';
+      document.getElementById('overlay').classList.remove('hidden');
+      updateHud();
+      drawAll();
+      return true;
+    }
+  };
+
+  updateHud();
+  drawAll();
+  if (!localStorage.getItem('tetris_tut_seen')) startTutorial();
+</script>
+</body>
+</html>
