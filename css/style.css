@@ -89,11 +89,14 @@ html, body {
 }
 
 .app-layout.fullscreen-mode {
-  grid-template-columns: 0 1fr;
+  grid-template-columns: 1fr;
 }
 .app-layout.fullscreen-mode .sidebar,
 .app-layout.fullscreen-mode .topbar {
   display: none;
+}
+.app-layout.fullscreen-mode .main-area {
+  padding: 0;
 }
 
 /* Panel boczny */
