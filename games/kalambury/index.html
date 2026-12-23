@@ -12,78 +12,230 @@
       color: #f8fafc;
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       margin: 0;
-      padding: 18px 14px;
+      padding: 20px 14px;
       display: flex;
       justify-content: center;
     }
-    .kal-app {
+    .kal-wrapper {
       max-width: 980px;
       width: 100%;
     }
-    .kal-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .kal-header h1 {
-      margin: 0;
-      font-size: 1.8rem;
+    h1 {
+      text-align: center;
+      margin: 0 0 4px 0;
+      font-size: 2rem;
       color: #fff;
       letter-spacing: -0.5px;
     }
-    .kal-sub {
+    .kal-meta {
+      text-align: center;
       color: #8b95a5;
-      font-size: 0.88rem;
-      margin: 2px 0 0 0;
+      font-size: 0.9rem;
+      margin: 0 0 18px 0;
     }
-    .lobby-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      background: rgba(12, 16, 26, 0.9);
+
+    .panel {
+      background: rgba(10, 12, 18, 0.88);
       border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 14px;
-      padding: 10px 14px;
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+    .view-section {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+    .active-view {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .input-group {
       margin-bottom: 14px;
     }
-    input, select, .btn {
-      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
-      border: 1px solid rgba(255,255,255,0.14);
-      color: #f8fafc;
-      padding: 8px 12px;
+    .input-group label {
+      display: block;
+      font-size: 0.84rem;
+      color: #8b95a5;
+      margin-bottom: 5px;
+    }
+    .input-control, select.input-control {
+      width: 100%;
+      padding: 10px 12px;
       border-radius: 10px;
-      font-size: 0.88rem;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(0, 0, 0, 0.45);
+      color: #f8fafc;
+      font-size: 0.94rem;
       outline: none;
     }
-    input::placeholder { color: #64748b; }
-    select option { background: #0f172a; color: #f8fafc; }
+    .input-control:focus, select.input-control:focus {
+      border-color: #38bdf8;
+    }
+    select.input-control option {
+      background: #0f172a;
+      color: #f8fafc;
+    }
+
     .btn {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f8fafc;
+      padding: 9px 15px;
+      border-radius: 10px;
       cursor: pointer;
+      font-size: 0.9rem;
       font-weight: 500;
-      transition: all 0.2s ease;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
     .btn:hover:not(:disabled) {
-      border-color: rgba(56, 189, 248, 0.5);
-      background: rgba(56, 189, 248, 0.14);
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.45);
+      transform: translateY(-1px);
     }
     .btn:disabled {
       opacity: 0.45;
       cursor: not-allowed;
     }
-    .btn-green {
-      background: linear-gradient(180deg, rgba(52, 211, 153, 0.25), rgba(52, 211, 153, 0.08));
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      background: linear-gradient(180deg, rgba(52, 211, 153, 0.24), rgba(52, 211, 153, 0.07));
       border-color: rgba(52, 211, 153, 0.45);
       color: #34d399;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: rgba(52, 211, 153, 0.3);
+      border-color: #34d399;
+    }
+    .btn-cyan {
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.22), rgba(56, 189, 248, 0.06));
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
       font-weight: 600;
     }
     .btn-danger {
       background: rgba(244, 63, 94, 0.14);
       border-color: rgba(244, 63, 94, 0.35);
       color: #fda4af;
+    }
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+    }
+
+    /* POCZEKALNIA (LOBBY) */
+    .code-display {
+      font-size: 2.3rem;
+      font-weight: 800;
+      letter-spacing: 6px;
+      color: #34d399;
+      text-align: center;
+      margin: 6px 0 10px;
+      text-shadow: 0 0 24px rgba(52, 211, 153, 0.28);
+    }
+    .invite-box {
+      max-width: 560px;
+      margin: 12px auto 18px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(56, 189, 248, 0.06);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+    .invite-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .invite-url-preview {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(0, 0, 0, 0.45);
+      color: #94a3b8;
+      font-size: 0.8rem;
+      text-align: center;
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      outline: none;
+    }
+    .copy-feedback {
+      font-size: 0.82rem;
+      color: #34d399;
+      min-height: 18px;
+      margin-top: 6px;
+      font-weight: 600;
+    }
+    .players-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin: 16px 0 20px;
+    }
+    .player-chip {
+      padding: 9px 15px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.88rem;
+      color: #e2e8f0;
+      font-weight: 500;
+    }
+    .player-chip.host-chip {
+      border-color: rgba(251, 191, 36, 0.5);
+      background: rgba(251, 191, 36, 0.12);
+      color: #fde68a;
+    }
+
+    /* WIDOK GRY */
+    .game-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: rgba(12, 16, 26, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+    }
+    .room-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 11px;
+      border-radius: 9px;
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #34d399;
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
     }
 
     .status-strip {
@@ -95,11 +247,11 @@
       background: rgba(12, 16, 26, 0.88);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 14px;
-      padding: 10px 16px;
+      padding: 11px 16px;
       margin-bottom: 14px;
     }
     .word-box {
-      font-size: 1.05rem;
+      font-size: 1.08rem;
       font-weight: 700;
       color: #34d399;
     }
@@ -109,16 +261,18 @@
     }
     .timer-pill {
       font-weight: 700;
-      font-size: 1.1rem;
+      font-size: 1.15rem;
       color: #fbbf24;
+      min-width: 48px;
+      text-align: right;
     }
 
     .main-grid {
       display: grid;
-      grid-template-columns: 1fr 270px;
+      grid-template-columns: 1fr 275px;
       gap: 14px;
     }
-    @media (max-width: 820px) {
+    @media (max-width: 840px) {
       .main-grid { grid-template-columns: 1fr; }
     }
 
@@ -131,22 +285,24 @@
     .draw-tools {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
       align-items: center;
       margin-bottom: 10px;
     }
     .color-swatch {
-      width: 24px;
-      height: 24px;
+      width: 25px;
+      height: 25px;
       border-radius: 50%;
       border: 2px solid rgba(255,255,255,0.25);
       cursor: pointer;
+      padding: 0;
     }
     .color-swatch.active {
       border-color: #fff;
-      transform: scale(1.12);
+      transform: scale(1.15);
+      box-shadow: 0 0 10px rgba(255,255,255,0.45);
     }
-    canvas {
+    canvas#draw-canvas {
       display: block;
       width: 100%;
       max-width: 660px;
@@ -165,7 +321,7 @@
     }
     .side-card h3 {
       margin: 0 0 8px 0;
-      font-size: 0.9rem;
+      font-size: 0.86rem;
       color: #e2e8f0;
       text-transform: uppercase;
       letter-spacing: 0.6px;
@@ -182,7 +338,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 6px 10px;
+      padding: 7px 10px;
       border-radius: 9px;
       background: rgba(255,255,255,0.03);
       font-size: 0.85rem;
@@ -196,7 +352,7 @@
     }
 
     .chat-log {
-      height: 190px;
+      height: 200px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -219,6 +375,7 @@
     .chat-msg.win {
       color: #34d399;
       background: rgba(52, 211, 153, 0.12);
+      font-weight: 600;
     }
     .chat-form {
       display: flex;
@@ -227,109 +384,227 @@
     .chat-form input {
       flex: 1;
       min-width: 0;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(0,0,0,0.45);
+      color: #f8fafc;
+      font-size: 0.86rem;
+      outline: none;
     }
     .summary-banner {
       margin-top: 12px;
-      padding: 12px 14px;
+      padding: 14px 16px;
       border-radius: 12px;
       background: rgba(56, 189, 248, 0.1);
       border: 1px solid rgba(56, 189, 248, 0.35);
       color: #e0f2fe;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       display: none;
     }
     .summary-banner.visible { display: block; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div class="kal-app">
-    <div class="kal-header">
-      <div>
-        <h1>Kalambury Realtime</h1>
-        <p class="kal-sub" id="conn-status">Łączenie z pokojem przez Supabase Realtime...</p>
-      </div>
-      <div id="user-badge" style="color:#34d399;font-size:0.88rem;font-weight:600;"></div>
-    </div>
+  <div class="kal-wrapper">
+    <h1>馃帹 Kalambury Realtime</h1>
+    <p class="kal-meta" id="kal-auth-status">艁膮czenie z Andrew Hub...</p>
 
-    <div class="lobby-bar">
-      <input type="text" id="nick-input" placeholder="Twój nick" style="width:140px;" />
-      <input type="text" id="room-input" value="HUB-01" placeholder="Kod pokoju" style="width:110px;text-transform:uppercase;" />
-      <button class="btn" id="btn-join" onclick="joinRoom()">Połącz z pokojem</button>
+    <!-- WIDOK 1: MENU G艁脫WNE (SP脫JNE Z RESZT膭 PORTALU) -->
+    <div id="view-menu" class="view-section active-view">
+      <div class="grid-2">
+        <!-- UTW脫RZ POK脫J (HOST) -->
+        <div class="panel">
+          <h2 style="margin-top:0; color:#34d399;">馃帹 Utw贸rz Pok贸j (Host)</h2>
+          <p style="color:#8b95a5; font-size:0.86rem; margin-top:0;">
+            Za艂贸偶 nowy st贸艂 rysunkowy, skopiuj gotowy link zaproszenia i wy艣lij znajomym.
+          </p>
+          <div class="input-group">
+            <label for="host-nick">Tw贸j nick</label>
+            <input type="text" id="host-nick" class="input-control" placeholder="Tw贸j nick" oninput="syncNickInputs(this.value)">
+          </div>
 
-      <select id="round-sec-select" title="Czas rundy">
-        <option value="45">Czas: 45s</option>
-        <option value="60" selected>Czas: 60s</option>
-        <option value="90">Czas: 90s</option>
-      </select>
+          <div class="row-2">
+            <div class="input-group">
+              <label for="set-round-sec">Czas na has艂o</label>
+              <select id="set-round-sec" class="input-control">
+                <option value="45">45 sekund (szybkie)</option>
+                <option value="60" selected>60 sekund (klasyk)</option>
+                <option value="90">90 sekund</option>
+                <option value="120">120 sekund (na spokojnie)</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label for="set-cycles">Liczba kolejek</label>
+              <select id="set-cycles" class="input-control">
+                <option value="1" selected>1 kolejka (ka偶dy raz)</option>
+                <option value="2">2 kolejki</option>
+                <option value="3">3 kolejki</option>
+              </select>
+            </div>
+          </div>
 
-      <select id="penalty-select" title="Punkty za nieodgadnięcie">
-        <option value="0" selected>Brak trafienia: 0 pkt</option>
-        <option value="-20">Brak trafienia: -20 pkt</option>
-      </select>
+          <div class="input-group">
+            <label for="set-penalty">Brak trafienia przed ko艅cem czasu</label>
+            <select id="set-penalty" class="input-control">
+              <option value="0" selected>0 pkt (bez kary ujemnej)</option>
+              <option value="-20">-20 pkt dla os贸b bez trafienia</option>
+            </select>
+          </div>
 
-      <button class="btn btn-green" id="btn-start-match" onclick="hostStartMatch()" disabled>▶ Start gry</button>
-      <button class="btn btn-danger" id="btn-skip-turn" onclick="requestSkipTurn('Ręczne pominięcie tury')" disabled>⏭ Pomiń rysującego</button>
-    </div>
-
-    <div class="status-strip">
-      <div>
-        <span style="color:#8b95a5;font-size:0.84rem;">Rysuje: </span>
-        <strong id="drawer-name">—</strong>
-        <span style="color:#8b95a5;font-size:0.82rem;margin-left:10px;" id="turn-counter">Tura 0/0</span>
-      </div>
-      <div class="word-box guessing" id="word-display">Oczekiwanie na start gry...</div>
-      <div class="timer-pill" id="timer-display">--s</div>
-    </div>
-
-    <div class="main-grid">
-      <div class="board-card">
-        <div class="draw-tools">
-          <button class="color-swatch active" style="background:#f8fafc" data-color="#f8fafc" onclick="pickColor(this)"></button>
-          <button class="color-swatch" style="background:#34d399" data-color="#34d399" onclick="pickColor(this)"></button>
-          <button class="color-swatch" style="background:#38bdf8" data-color="#38bdf8" onclick="pickColor(this)"></button>
-          <button class="color-swatch" style="background:#fbbf24" data-color="#fbbf24" onclick="pickColor(this)"></button>
-          <button class="color-swatch" style="background:#f472b6" data-color="#f472b6" onclick="pickColor(this)"></button>
-          <button class="color-swatch" style="background:#fb7185" data-color="#fb7185" onclick="pickColor(this)"></button>
-          <select id="brush-size" title="Grubość pędzla">
-            <option value="3">Cienki</option>
-            <option value="6" selected>Średni</option>
-            <option value="11">Gruby</option>
-          </select>
-          <button class="btn" id="btn-clear" onclick="clearCanvas(true)" disabled>🧹 Wyczyść</button>
+          <button class="btn btn-primary" onclick="createRoomAsHost()">鉃?Utw贸rz pok贸j (Host)</button>
         </div>
 
-        <canvas id="draw-canvas" width="660" height="380"></canvas>
+        <!-- DO艁膭CZ DO POKOJU -->
+        <div class="panel">
+          <h2 style="margin-top:0; color:#7dd3fc;">馃懃 Do艂膮cz do Gry</h2>
+          <p style="color:#8b95a5; font-size:0.86rem; margin-top:0;">
+            Masz kod od znajomego? Wpisz go poni偶ej albo wskocz do otwartego pokoju wsp贸lnego.
+          </p>
+          <div class="input-group">
+            <label for="join-nick">Tw贸j nick</label>
+            <input type="text" id="join-nick" class="input-control" placeholder="Tw贸j nick" oninput="syncNickInputs(this.value)">
+          </div>
 
-        <div class="summary-banner" id="summary-banner"></div>
+          <div class="input-group">
+            <label for="join-code">Kod pokoju</label>
+            <input type="text" id="join-code" class="input-control" maxlength="10" placeholder="KOD" style="text-transform:uppercase; text-align:center; font-weight:700; letter-spacing:3px; font-size:1.05rem;" onkeydown="if(event.key==='Enter') joinRoomFromInput()">
+          </div>
+
+          <button class="btn btn-primary btn-cyan" style="margin-bottom:14px;" onclick="joinRoomFromInput()">Do艂膮cz do pokoju</button>
+
+          <div style="border-top:1px solid rgba(255,255,255,0.08); padding-top:14px; text-align:center;">
+            <span style="display:block; font-size:0.8rem; color:#8b95a5; margin-bottom:8px;">Chcesz po prostu porysowa膰 na wsp贸lnym kanale?</span>
+            <button class="btn" style="width:100%;" onclick="joinSpecificRoom('HUB-01', false)">鈿?Wejd藕 do otwartego pokoju HUB-01</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WIDOK 2: POCZEKALNIA (LOBBY POKOJU Z LINKIEM DO SKOPIOWANIA) -->
+    <div id="view-lobby" class="view-section panel" style="text-align:center;">
+      <h2 style="margin-top:0;">Poczekalnia Kalambur贸w</h2>
+      <p style="color:#8b95a5; margin:0 0 2px 0; font-size:0.88rem;">Kod pokoju:</p>
+      <div class="code-display" id="lobby-code">-----</div>
+      <p id="lobby-settings-info" style="color:#94a3b8; font-size:0.88rem; margin:0 0 10px 0;"></p>
+
+      <div class="invite-box">
+        <div class="invite-actions">
+          <button type="button" class="btn btn-cyan" onclick="copyInviteLink()">馃敆 Skopiuj link do gry</button>
+          <button type="button" class="btn" onclick="copyRoomCodeOnly()">馃搵 Skopiuj sam kod</button>
+        </div>
+        <input type="text" id="invite-url-preview" class="invite-url-preview" readonly onclick="this.select()" title="Link bezpo艣redni do tego pokoju" />
+        <div class="copy-feedback" id="copy-feedback">馃煝 Pok贸j jest widoczny w Lobby Huba 鈥?wy艣lij link znajomym!</div>
       </div>
 
-      <div class="side-col">
-        <div class="side-card">
-          <h3>Gracze w pokoju</h3>
-          <ul class="player-list" id="players-list"></ul>
+      <div style="font-size:0.85rem; color:#94a3b8;" id="lobby-count-label">Oczekuj膮cy gracze (0):</div>
+      <div class="players-chips" id="lobby-players-chips"></div>
+
+      <div id="lobby-host-box" style="max-width:360px; margin:16px auto 0;">
+        <button class="btn btn-primary" id="btn-lobby-start" onclick="hostStartMatch()" disabled>鈻?Start gry (min. 2 graczy)</button>
+        <p id="lobby-wait-hint" style="font-size:0.82rem; color:#8b95a5; margin:8px 0 0 0;"></p>
+      </div>
+
+      <div style="margin-top:16px;">
+        <button class="btn" onclick="leaveToMenu()">鈫?Opu艣膰 pok贸j i wr贸膰 do menu</button>
+      </div>
+    </div>
+
+    <!-- WIDOK 3: PLANSZA RYSOWANIA I ZGADYWANIA -->
+    <div id="view-game" class="view-section">
+      <div class="game-topbar">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="room-pill">Pok贸j: <span id="game-room-code">----</span></span>
+          <button type="button" class="btn btn-sm btn-cyan" onclick="copyInviteLink(true)" id="btn-game-copy-link">馃敆 Kopiuj link zaproszenia</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-danger" id="btn-skip-turn" onclick="requestSkipTurn('R臋czne pomini臋cie tury')" disabled>鈴?Pomi艅 tur臋</button>
+          <button type="button" class="btn btn-sm" id="btn-back-lobby" onclick="returnToLobbyView()">馃彌 Poczekalnia</button>
+          <button type="button" class="btn btn-sm" onclick="leaveToMenu()">鉁?Wyjd藕</button>
+        </div>
+      </div>
+
+      <div class="status-strip">
+        <div>
+          <span style="color:#8b95a5;font-size:0.84rem;">Rysuje: </span>
+          <strong id="drawer-name">鈥?/strong>
+          <span style="color:#8b95a5;font-size:0.82rem;margin-left:10px;" id="turn-counter">Tura 0/0</span>
+        </div>
+        <div class="word-box guessing" id="word-display">Oczekiwanie na start...</div>
+        <div class="timer-pill" id="timer-display">--s</div>
+      </div>
+
+      <div class="main-grid">
+        <div class="board-card">
+          <div class="draw-tools">
+            <button class="color-swatch active" style="background:#f8fafc" data-color="#f8fafc" title="Bia艂y" onclick="pickColor(this)"></button>
+            <button class="color-swatch" style="background:#34d399" data-color="#34d399" title="Mi臋towy" onclick="pickColor(this)"></button>
+            <button class="color-swatch" style="background:#38bdf8" data-color="#38bdf8" title="B艂臋kitny" onclick="pickColor(this)"></button>
+            <button class="color-swatch" style="background:#fbbf24" data-color="#fbbf24" title="呕贸艂ty" onclick="pickColor(this)"></button>
+            <button class="color-swatch" style="background:#fb923c" data-color="#fb923c" title="Pomara艅czowy" onclick="pickColor(this)"></button>
+            <button class="color-swatch" style="background:#f472b6" data-color="#f472b6" title="R贸偶owy" onclick="pickColor(this)"></button>
+            <button class="color-swatch" style="background:#ef4444" data-color="#ef4444" title="Czerwony" onclick="pickColor(this)"></button>
+            <button class="color-swatch" style="background:#a78bfa" data-color="#a78bfa" title="Fioletowy" onclick="pickColor(this)"></button>
+            <button class="btn btn-sm" data-color="#070b14" onclick="pickEraser(this)" id="btn-eraser">馃Ы Gumka</button>
+
+            <select id="brush-size" class="input-control" style="width:auto; padding:5px 10px; font-size:0.82rem;" title="Grubo艣膰 p臋dzla">
+              <option value="3">Cienki</option>
+              <option value="6" selected>艢redni</option>
+              <option value="12">Gruby</option>
+              <option value="22">Bardzo gruby</option>
+            </select>
+            <button class="btn btn-sm" id="btn-clear" onclick="clearCanvas(true)" disabled>馃Ч Wyczy艣膰</button>
+          </div>
+
+          <canvas id="draw-canvas" width="660" height="380"></canvas>
+
+          <div class="summary-banner" id="summary-banner"></div>
         </div>
 
-        <div class="side-card">
-          <h3>Czat / Zgadywanie</h3>
-          <div class="chat-log" id="chat-log"></div>
-          <form class="chat-form" onsubmit="sendGuessOrChat(event)">
-            <input type="text" id="guess-input" placeholder="Wpisz hasło lub wiadomość..." disabled />
-            <button class="btn btn-green" type="submit" id="btn-send" disabled>Wyślij</button>
-          </form>
+        <div class="side-col">
+          <div class="side-card">
+            <h3>Gracze w pokoju</h3>
+            <ul class="player-list" id="players-list"></ul>
+          </div>
+
+          <div class="side-card">
+            <h3>Czat / Zgadywanie</h3>
+            <div class="chat-log" id="chat-log"></div>
+            <form class="chat-form" onsubmit="sendGuessOrChat(event)">
+              <input type="text" id="guess-input" placeholder="Wpisz has艂o lub wiadomo艣膰..." autocomplete="off" disabled />
+              <button class="btn btn-sm" style="background:rgba(52,211,153,0.2);border-color:rgba(52,211,153,0.45);color:#34d399;" type="submit" id="btn-send" disabled>Wy艣lij</button>
+            </form>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
   <script>
+    const SUPABASE_URL = 'https://wtgibsqcxwkylhsfidgy.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_Xa3OHOsKSa0_ZTJiHRY45A_fpUfBgpp';
+    const dbClient = (window.parent && window.parent.dbClient) || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
     const WORD_POOL = [
-      'LATARNIA MORSKA', 'ROBOT KUCHENNY', 'KOZIOŁKI POZNAŃSKIE', 'MOST ZWISZONY',
-      'KAKTUS W DONICZCE', 'SAMOLOT PAPIEROWY', 'ZEGAR SŁONECZNY', 'TRAMPKI',
+      'LATARNIA MORSKA', 'ROBOT KUCHENNY', 'KOZIO艁KI POZNA艃SKIE', 'MOST ZWODZONY',
+      'KAKTUS W DONICZCE', 'SAMOLOT PAPIEROWY', 'ZEGAR S艁ONECZNY', 'TRAMPKI',
       'KOMPAS', 'SMOK WAWELSKI', 'ODKURZACZ', 'LODOWISKO', 'MIKROSKOP',
-      'HAMAK MIĘDZY DRZEWAMI', 'KLAWIATURA MECHANICZNA', 'PARASOLKA', 'TELEPORT',
-      'ŁÓDŹ PODWODNA', 'BATERIA SŁONECZNA', 'Pociąg towarowy', 'ŻURAW BUDOWLANY',
-      'Księżyc w pełni', 'SŁUCHAWKI', 'SZACHOWNICA'
-    ].map(w => w.toUpperCase());
+      'HAMAK MI臉DZY DRZEWAMI', 'KLAWIATURA MECHANICZNA', 'PARASOLKA', 'TELEPORT',
+      '艁脫D殴 PODWODNA', 'BATERIA S艁ONECZNA', 'POCI膭G TOWAROWY', '呕URAW BUDOWLANY',
+      'KSI臉呕YC W PE艁NI', 'S艁UCHAWKI BEZPRZEWODOWE', 'SZACHOWNICA', 'ZAMEK Z PIASKU',
+      ' SKOK ZE SPADOCHRONEM', 'BA艁WAN 艢NIE呕NY', 'EKSPRES DO KAWY', 'W臉DKA',
+      ' GITARA ELEKTRYCZNA', ' BALON NA GOR膭CE POWIETRZE', ' KASK ROWEROWY',
+      ' DINOZAUR', ' WULKAN', ' T臉CZA PO DESZCZU', ' 艢LIMAK NA LI艢CIU',
+      ' PINGWIN NA KRZE', ' HELIKOPTER RATUNKOWY', ' OGNISKO W LESIE',
+      ' TORT URODZINOWY', ' OKULARY PRZECIWS艁ONECZNE', ' W脫ZEK WID艁OWY',
+      ' ZJE呕D呕ALNIA WODNA', ' AUTOMAT Z NAPOJAMI', ' KORONA KR脫LEWSKA',
+      ' PIRAMIDA EGIPSKA', ' STATUA WOLNO艢CI', ' WIE呕A EIFFLA', ' UFO',
+      ' KARUZELA', ' 艁Y呕WOROLKI', ' DESKOROLKA', ' M艁YN WODNY', ' WIATRAK',
+      ' SKRZYNIA SKARB脫W', ' MAPA SKARB脫W', ' Kula 艢NIE呕NA', ' PRALKA AUTOMATYCZNA',
+      ' ZMYWARKA', ' TOSTER', ' SUSZARKA DO W艁OS脫W', ' SZCZOTECZKA DO Z臉B脫W',
+      ' K Konewka', ' DRABINA STRA呕ACKA', ' GA艢NICA', ' SYGNALIZACJA 艢WIETLNA'
+    ].map(w => w.trim().toUpperCase().replace(/^K KONEWKA$/, 'KONEWKA'));
 
     const canvas = document.getElementById('draw-canvas');
     const ctx = canvas.getContext('2d');
@@ -338,43 +613,73 @@
 
     const clientId = 'p_' + Math.random().toString(36).slice(2, 9);
     let myNick = 'Gracz';
-    let myEmail = null;
     let channel = null;
+    let activeRoomCode = '';
+    let joinedAtLocal = 0;
+
+    let roomConfig = {
+      roundDuration: 60,
+      cycles: 1,
+      penaltyPts: 0
+    };
 
     let currentColor = '#f8fafc';
     let drawing = false;
     let lastPt = null;
     let hasDrawnThisTurn = false;
+    let currentTurnStrokes = [];
+    let usedWordsInSession = new Set();
 
-    // Stan pokoju
     let presencePlayers = {}; // id -> { id, nick, joinedAt }
     let match = {
       active: false,
-      turnOrder: [],     // lista ID graczy (każdy rysuje raz)
+      turnOrder: [],
       turnIndex: 0,
       drawerId: null,
       secretWord: '',
       roundDuration: 60,
+      cycles: 1,
       penaltyPts: 0,
       roundStartTs: 0,
       secondsLeft: 0,
-      scores: {},        // playerId -> punkty w tym meczu
-      guessedIds: [],    // kto już zgadł w bieżącej rundzie
+      scores: {},
+      guessedIds: [],
       roundEnded: false
     };
 
     let tickerInterval = null;
     let scoreSavedForMatch = false;
+    let identityReady = false;
+    let pendingAutoRoom = '';
+
+    function switchView(viewId) {
+      document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active-view'));
+      document.getElementById(viewId).classList.add('active-view');
+    }
+
+    function syncNickInputs(val) {
+      const h = document.getElementById('host-nick');
+      const j = document.getElementById('join-nick');
+      if (h && h.value !== val) h.value = val;
+      if (j && j.value !== val) j.value = val;
+    }
 
     function normalizeWord(str) {
       return (str || '')
         .trim()
         .toUpperCase()
         .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '');
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/\s+/g, ' ');
     }
 
-async function resolveHubPlayerNick(db, session, fallback = 'Gracz') {
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    async function resolveHubPlayerNick(db, session, fallback = 'Gracz') {
       try {
         const parentNick = window.parent?.currentPlayerNick;
         if (parentNick && String(parentNick).trim() && String(parentNick).trim() !== 'Gracz') {
@@ -399,33 +704,433 @@ async function resolveHubPlayerNick(db, session, fallback = 'Gracz') {
         if (mNick && String(mNick).trim()) {
           return String(mNick).trim().slice(0, 24);
         }
+        if (session.user.email) {
+          const base = session.user.email.split('@')[0];
+          return base.charAt(0).toUpperCase() + base.slice(1);
+        }
       }
-
       return fallback;
     }
 
     async function initIdentity() {
       let resolvedNick = myNick;
+      let loggedIn = false;
       try {
-        const db = window.parent?.dbClient;
-        if (db) {
-          const { data: { session } } = await db.auth.getSession();
-          if (session?.user) {
-            myEmail = session.user.email || null;
-            resolvedNick = await resolveHubPlayerNick(db, session, 'Gracz');
-            myNick = resolvedNick;
-            document.getElementById('user-badge').textContent = `Zalogowany: ${myNick}`;
-          }
+        const { data: { session } } = await dbClient.auth.getSession();
+        if (session?.user) {
+          loggedIn = true;
+          resolvedNick = await resolveHubPlayerNick(dbClient, session, 'Gracz');
+        } else {
+          resolvedNick = await resolveHubPlayerNick(dbClient, null, 'Gracz');
         }
       } catch (_) {}
 
       const savedNick = localStorage.getItem('andrew_hub_kal_nick');
-      const finalNick = (resolvedNick && resolvedNick !== 'Gracz') ? resolvedNick : (savedNick || myNick);
+      const finalNick = (resolvedNick && resolvedNick !== 'Gracz') ? resolvedNick : (savedNick || 'Gracz');
       myNick = finalNick;
-      document.getElementById('nick-input').value = finalNick;
+      syncNickInputs(finalNick);
+
+      document.getElementById('kal-auth-status').textContent = loggedIn
+        ? `Zalogowano jako: ${finalNick} 鈥?Utw贸rz pok贸j lub do艂膮cz z linku`
+        : `Tryb go艣cia (${finalNick}) 鈥?Zaloguj si臋 w Hubie, aby zapisywa膰 wyniki w rankingu`;
+
+      identityReady = true;
+
+      // Sprawd藕 parametr ?room=KOD w URL iframe lub oczekuj膮ce do艂膮czenie z Huba
+      const urlRoom = new URLSearchParams(window.location.search).get('room');
+      const roomToAutoJoin = (pendingAutoRoom || urlRoom || '').trim().toUpperCase();
+      if (roomToAutoJoin) {
+        pendingAutoRoom = '';
+        document.getElementById('join-code').value = roomToAutoJoin;
+        joinSpecificRoom(roomToAutoJoin, false);
+      }
     }
     initIdentity();
 
+    // Nas艂uch zaproszenia przekazanego z g艂贸wnego Huba (Toast / Lobby "Do艂膮cz")
+    window.addEventListener('message', (event) => {
+      const data = event?.data;
+      if (!data || typeof data !== 'object') return;
+      if (data.type === 'HUB_JOIN_ROOM' && data.roomCode) {
+        const code = String(data.roomCode).trim().toUpperCase();
+        if (!code || code === activeRoomCode) return;
+        if (!identityReady) {
+          pendingAutoRoom = code;
+        } else {
+          document.getElementById('join-code').value = code;
+          joinSpecificRoom(code, false);
+        }
+      }
+    });
+
+    function notifyHubRoomStatus(code, phase = 'lobby') {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'HUB_ROOM_UPDATE',
+            roomCode: code || '',
+            gameTitle: 'Kalambury Realtime',
+            phase,
+            isFull: false
+          }, '*');
+        }
+      } catch (_) {}
+    }
+
+    function buildInviteLink(code) {
+      if (!code) return '';
+      try {
+        if (window.top && window.top.location && window.top.location.origin) {
+          const u = new URL(window.top.location.origin + window.top.location.pathname);
+          u.searchParams.set('game', 'kalambury');
+          u.searchParams.set('room', code);
+          return u.toString();
+        }
+      } catch (_) {}
+
+      const u = new URL(window.location.href);
+      u.search = '';
+      u.searchParams.set('room', code);
+      return u.toString();
+    }
+
+    async function copyInviteLink(fromGameBar = false) {
+      if (!activeRoomCode) return;
+      const link = buildInviteLink(activeRoomCode);
+      let copied = false;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(link);
+          copied = true;
+        } catch (_) {}
+      }
+      if (!copied) {
+        const prev = document.getElementById('invite-url-preview');
+        if (prev) {
+          prev.focus();
+          prev.select();
+          try { copied = document.execCommand('copy'); } catch (_) {}
+        }
+      }
+
+      if (fromGameBar) {
+        const btn = document.getElementById('btn-game-copy-link');
+        if (btn) {
+          const old = btn.textContent;
+          btn.textContent = '鉁?Skopiowano link!';
+          setTimeout(() => { btn.textContent = old; }, 2200);
+        }
+      } else {
+        const fb = document.getElementById('copy-feedback');
+        if (fb) {
+          fb.textContent = '鉁?Skopiowano bezpo艣redni link do gry! Wklej go znajomym (Ctrl+V).';
+          setTimeout(() => {
+            if (activeRoomCode) fb.textContent = '馃煝 Pok贸j jest widoczny w Lobby Huba 鈥?wy艣lij link znajomym!';
+          }, 3500);
+        }
+      }
+    }
+
+    async function copyRoomCodeOnly() {
+      if (!activeRoomCode) return;
+      try {
+        await navigator.clipboard.writeText(activeRoomCode);
+        const fb = document.getElementById('copy-feedback');
+        if (fb) {
+          fb.textContent = `鉁?Skopiowano kod pokoju: ${activeRoomCode}`;
+          setTimeout(() => {
+            if (activeRoomCode) fb.textContent = '馃煝 Pok贸j jest widoczny w Lobby Huba 鈥?wy艣lij link znajomym!';
+          }, 3000);
+        }
+      } catch (_) {}
+    }
+
+    // --- TWORZENIE POKOJU (HOST) I DO艁膭CZANIE ---
+    function createRoomAsHost() {
+      const code = Math.random().toString(36).substring(2, 7).toUpperCase();
+      roomConfig = {
+        roundDuration: Number(document.getElementById('set-round-sec').value) || 60,
+        cycles: Number(document.getElementById('set-cycles').value) || 1,
+        penaltyPts: Number(document.getElementById('set-penalty').value) || 0
+      };
+      joinSpecificRoom(code, true);
+    }
+
+    function joinRoomFromInput() {
+      const code = (document.getElementById('join-code').value || '').trim().toUpperCase();
+      if (!code) {
+        alert('Wpisz kod pokoju, aby do艂膮czy膰.');
+        return;
+      }
+      joinSpecificRoom(code, false);
+    }
+
+    async function joinSpecificRoom(roomCode, createdAsHost = false) {
+      const nickRaw = (document.getElementById('host-nick').value || document.getElementById('join-nick').value || myNick).trim();
+      myNick = nickRaw.slice(0, 22) || 'Gracz';
+      syncNickInputs(myNick);
+      localStorage.setItem('andrew_hub_kal_nick', myNick);
+
+      activeRoomCode = roomCode.trim().toUpperCase();
+      // Host dostaje ciut wcze艣niejszy znacznik czasu, aby zawsze by艂 pierwszy na li艣cie autorytetu
+      joinedAtLocal = createdAsHost ? (Date.now() - 5000) : Date.now();
+
+      if (channel) {
+        await dbClient.removeChannel(channel);
+        channel = null;
+      }
+      clearInterval(tickerInterval);
+
+      presencePlayers = {};
+      match = {
+        active: false,
+        turnOrder: [],
+        turnIndex: 0,
+        drawerId: null,
+        secretWord: '',
+        roundDuration: roomConfig.roundDuration,
+        cycles: roomConfig.cycles,
+        penaltyPts: roomConfig.penaltyPts,
+        roundStartTs: 0,
+        secondsLeft: 0,
+        scores: {},
+        guessedIds: [],
+        roundEnded: false
+      };
+
+      document.getElementById('chat-log').innerHTML = '';
+      document.getElementById('summary-banner').classList.remove('visible');
+      document.getElementById('lobby-code').textContent = activeRoomCode;
+      document.getElementById('game-room-code').textContent = activeRoomCode;
+      document.getElementById('invite-url-preview').value = buildInviteLink(activeRoomCode);
+      updateLobbySettingsLabel();
+      switchView('view-lobby');
+
+      channel = dbClient.channel(`kalambury_${activeRoomCode}`, {
+        config: { presence: { key: clientId } }
+      });
+
+      channel.on('presence', { event: 'sync' }, () => {
+        const state = channel.presenceState();
+        const nextPresence = {};
+        for (const [key, metas] of Object.entries(state)) {
+          if (metas && metas.length > 0) {
+            nextPresence[key] = metas[0];
+          }
+        }
+        presencePlayers = nextPresence;
+        handlePresenceChange();
+      });
+
+      channel.on('broadcast', { event: 'request_sync' }, ({ payload }) => {
+        if (!isAuthority() || !payload || payload.requesterId === clientId) return;
+        channel.send({
+          type: 'broadcast',
+          event: 'room_sync',
+          payload: {
+            targetId: payload.requesterId,
+            roomConfig,
+            match,
+            strokes: match.active ? currentTurnStrokes : []
+          }
+        });
+      });
+
+      channel.on('broadcast', { event: 'room_sync' }, ({ payload }) => {
+        if (!payload || (payload.targetId && payload.targetId !== clientId)) return;
+        if (payload.roomConfig) {
+          roomConfig = { ...roomConfig, ...payload.roomConfig };
+          updateLobbySettingsLabel();
+        }
+        if (payload.match && payload.match.active) {
+          match = { ...match, ...payload.match };
+          switchView('view-game');
+          clearCanvas(false);
+          if (Array.isArray(payload.strokes)) {
+            currentTurnStrokes = [...payload.strokes];
+            for (const s of payload.strokes) {
+              drawSegment(s.x1, s.y1, s.x2, s.y2, s.color, s.size);
+            }
+          }
+          updateTurnUi();
+          startRoundTicker();
+          notifyHubRoomStatus(activeRoomCode, 'playing');
+        }
+      });
+
+      channel.on('broadcast', { event: 'stroke' }, ({ payload }) => {
+        if (!payload || payload.senderId === clientId) return;
+        currentTurnStrokes.push(payload);
+        drawSegment(payload.x1, payload.y1, payload.x2, payload.y2, payload.color, payload.size);
+      });
+
+      channel.on('broadcast', { event: 'clear' }, () => {
+        currentTurnStrokes = [];
+        clearCanvas(false);
+      });
+
+      channel.on('broadcast', { event: 'chat' }, ({ payload }) => {
+        if (!payload) return;
+        appendChat(`${payload.nick}: ${payload.text}`);
+      });
+
+      channel.on('broadcast', { event: 'match_state' }, ({ payload }) => {
+        if (!payload) return;
+        match = { ...match, ...payload };
+        document.getElementById('summary-banner').classList.remove('visible');
+        switchView('view-game');
+        notifyHubRoomStatus(activeRoomCode, 'playing');
+        if (payload.clearBoard) {
+          currentTurnStrokes = [];
+          clearCanvas(false);
+        }
+        updateTurnUi();
+        startRoundTicker();
+        checkEveryoneGuessed();
+      });
+
+      channel.on('broadcast', { event: 'guess_correct' }, ({ payload }) => {
+        if (!payload) return;
+        match.scores = payload.scores || match.scores;
+        match.guessedIds = payload.guessedIds || match.guessedIds;
+        appendChat(`馃帀 ${payload.nick} odgad艂 has艂o (+${payload.points} pkt)!`, 'win');
+        updateTurnUi();
+        checkEveryoneGuessed();
+      });
+
+      channel.on('broadcast', { event: 'round_end' }, ({ payload }) => {
+        if (!payload) return;
+        match.roundEnded = true;
+        match.scores = payload.scores || match.scores;
+        appendChat(`鈴?${payload.reason}. Has艂o: ${payload.secretWord}`, 'sys');
+        updateTurnUi();
+      });
+
+      channel.on('broadcast', { event: 'match_end' }, ({ payload }) => {
+        if (!payload) return;
+        match.active = false;
+        match.scores = payload.scores || match.scores;
+        clearInterval(tickerInterval);
+        document.getElementById('timer-display').textContent = '--s';
+        notifyHubRoomStatus(activeRoomCode, 'lobby');
+        updateTurnUi();
+        showFinalSummary(payload.scores);
+        saveMyMatchScore(payload.scores);
+      });
+
+      channel.on('broadcast', { event: 'return_lobby' }, () => {
+        match.active = false;
+        clearInterval(tickerInterval);
+        notifyHubRoomStatus(activeRoomCode, 'lobby');
+        switchView('view-lobby');
+        renderLobbyPlayers();
+      });
+
+      channel.subscribe(async (status) => {
+        if (status === 'SUBSCRIBED') {
+          await channel.track({
+            id: clientId,
+            nick: myNick,
+            joinedAt: joinedAtLocal
+          });
+          notifyHubRoomStatus(activeRoomCode, 'lobby');
+          appendChat(`Po艂膮czono z pokojem ${activeRoomCode} jako ${myNick}.`, 'sys');
+
+          if (!createdAsHost) {
+            setTimeout(() => {
+              channel?.send({
+                type: 'broadcast',
+                event: 'request_sync',
+                payload: { requesterId: clientId }
+              });
+            }, 350);
+          }
+        }
+      });
+    }
+
+    function updateLobbySettingsLabel() {
+      const penLabel = roomConfig.penaltyPts < 0 ? `${roomConfig.penaltyPts} pkt` : '0 pkt';
+      const cycLabel = roomConfig.cycles === 1 ? '1 kolejka' : `${roomConfig.cycles} kolejki`;
+      document.getElementById('lobby-settings-info').textContent =
+        `Czas rundy: ${roomConfig.roundDuration}s 鈥?D艂ugo艣膰: ${cycLabel} 鈥?Brak trafienia: ${penLabel}`;
+    }
+
+    function getOrderedActivePlayers() {
+      return Object.values(presencePlayers).sort((a, b) => a.joinedAt - b.joinedAt);
+    }
+
+    function isAuthority() {
+      const ordered = getOrderedActivePlayers();
+      return ordered.length > 0 && ordered[0].id === clientId;
+    }
+
+    function renderLobbyPlayers() {
+      const ordered = getOrderedActivePlayers();
+      document.getElementById('lobby-count-label').textContent = `Oczekuj膮cy gracze w pokoju (${ordered.length}):`;
+      document.getElementById('lobby-players-chips').innerHTML = ordered.map((p, idx) => {
+        const isHostPlayer = idx === 0;
+        const meSuffix = p.id === clientId ? ' (Ty)' : '';
+        return `<div class="player-chip ${isHostPlayer ? 'host-chip' : ''}">${isHostPlayer ? '馃憫 ' : '馃帹 '}${escapeHtml(p.nick)}${meSuffix}</div>`;
+      }).join('');
+
+      const startBtn = document.getElementById('btn-lobby-start');
+      const waitHint = document.getElementById('lobby-wait-hint');
+      const amAuth = isAuthority();
+
+      if (!amAuth) {
+        startBtn.classList.add('hidden');
+        const hostName = ordered[0]?.nick || 'Hosta';
+        waitHint.textContent = ordered.length < 2
+          ? 'Czekanie na wi臋cej graczy...'
+          : `Oczekiwanie a偶 ${hostName} rozpocznie gr臋...`;
+      } else {
+        startBtn.classList.remove('hidden');
+        startBtn.disabled = ordered.length < 2;
+        startBtn.textContent = ordered.length < 2
+          ? '鈻?Start gry (wymagane min. 2 osoby)'
+          : `鈻?Rozpocznij Kalambury (${ordered.length} graczy)`;
+        waitHint.textContent = ordered.length < 2
+          ? 'Skopiuj link powy偶ej i wy艣lij znajomym 鈥?gdy do艂膮cz膮, przycisk si臋 odblokuje.'
+          : 'Wszyscy gotowi! Mo偶esz wystartowa膰 gr臋.';
+      }
+    }
+
+    function renderPlayersList() {
+      const list = document.getElementById('players-list');
+      const ordered = getOrderedActivePlayers();
+      list.innerHTML = ordered.map((p, idx) => {
+        const isDrawer = match.active && match.drawerId === p.id;
+        const hasGuessed = match.guessedIds.includes(p.id);
+        const pts = match.scores[p.id] ?? 0;
+        const badge = isDrawer ? '鉁忥笍 Rysuje' : (hasGuessed ? '鉁?Zgad艂' : '');
+        return `
+          <li class="player-item ${isDrawer ? 'drawer' : ''} ${hasGuessed ? 'guessed' : ''}">
+            <span>${idx === 0 ? '馃憫 ' : ''}<strong>${escapeHtml(p.nick)}</strong> ${p.id === clientId ? '(Ty)' : ''}</span>
+            <span>${badge} <strong>${pts} pkt</strong></span>
+          </li>
+        `;
+      }).join('');
+
+      const canSkip = Boolean(channel && match.active && !match.roundEnded && (isAuthority() || match.drawerId === clientId));
+      document.getElementById('btn-skip-turn').disabled = !canSkip;
+    }
+
+    function handlePresenceChange() {
+      renderLobbyPlayers();
+      renderPlayersList();
+      if (!match.active || match.roundEnded) return;
+
+      if (match.drawerId && !presencePlayers[match.drawerId]) {
+        if (isAuthority()) {
+          concludeRound('Rysuj膮cy opu艣ci艂 pok贸j', false);
+        }
+        return;
+      }
+      checkEveryoneGuessed();
+    }
+
+    // --- NARZ臉DZIA RYSOWANIA ---
     function appendChat(text, cls = '') {
       const log = document.getElementById('chat-log');
       const div = document.createElement('div');
@@ -437,14 +1142,22 @@ async function resolveHubPlayerNick(db, session, fallback = 'Gracz') {
 
     function pickColor(el) {
       document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+      document.getElementById('btn-eraser')?.classList.remove('btn-cyan');
       el.classList.add('active');
       currentColor = el.dataset.color;
+    }
+
+    function pickEraser(btn) {
+      document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+      btn.classList.add('btn-cyan');
+      currentColor = '#070b14';
     }
 
     function clearCanvas(broadcast = false) {
       ctx.fillStyle = '#070b14';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       if (broadcast && channel && match.drawerId === clientId) {
+        currentTurnStrokes = [];
         channel.send({ type: 'broadcast', event: 'clear', payload: {} });
       }
     }
@@ -482,10 +1195,20 @@ async function resolveHubPlayerNick(db, session, fallback = 'Gracz') {
       const size = Number(document.getElementById('brush-size').value) || 6;
       drawSegment(lastPt.x, lastPt.y, pt.x, pt.y, currentColor, size);
 
+      const strokeObj = {
+        senderId: clientId,
+        x1: lastPt.x,
+        y1: lastPt.y,
+        x2: pt.x,
+        y2: pt.y,
+        color: currentColor,
+        size
+      };
+      currentTurnStrokes.push(strokeObj);
       channel?.send({
         type: 'broadcast',
         event: 'stroke',
-        payload: { x1: lastPt.x, y1: lastPt.y, x2: pt.x, y2: pt.y, color: currentColor, size }
+        payload: strokeObj
       });
       lastPt = pt;
     });
@@ -494,47 +1217,22 @@ async function resolveHubPlayerNick(db, session, fallback = 'Gracz') {
       canvas.addEventListener(ev, () => { drawing = false; lastPt = null; });
     });
 
-    function getOrderedActivePlayers() {
-      return Object.values(presencePlayers).sort((a, b) => a.joinedAt - b.joinedAt);
-    }
-
-    function isAuthority() {
-      const ordered = getOrderedActivePlayers();
-      return ordered.length > 0 && ordered[0].id === clientId;
-    }
-
-    function renderPlayersList() {
-      const list = document.getElementById('players-list');
-      const ordered = getOrderedActivePlayers();
-      list.innerHTML = ordered.map(p => {
-        const isDrawer = match.active && match.drawerId === p.id;
-        const hasGuessed = match.guessedIds.includes(p.id);
-        const pts = match.scores[p.id] ?? 0;
-        const badge = isDrawer ? '✏️ Rysuje' : (hasGuessed ? '✅ Zgadł' : '');
-        return `
-          <li class="player-item ${isDrawer ? 'drawer' : ''} ${hasGuessed ? 'guessed' : ''}">
-            <span><strong>${escapeHtml(p.nick)}</strong> ${p.id === clientId ? '(Ty)' : ''}</span>
-            <span>${badge} <strong>${pts} pkt</strong></span>
-          </li>
-        `;
-      }).join('');
-
-      document.getElementById('btn-start-match').disabled = !channel || ordered.length < 2 || match.active;
-      document.getElementById('btn-skip-turn').disabled = !channel || !match.active;
-    }
-
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
+    // --- PRZEBIEG MECZU I TUR ---
+    function pickNextWord() {
+      const available = WORD_POOL.filter(w => !usedWordsInSession.has(w));
+      const pool = available.length > 0 ? available : WORD_POOL;
+      if (available.length === 0) usedWordsInSession.clear();
+      const picked = pool[Math.floor(Math.random() * pool.length)];
+      usedWordsInSession.add(picked);
+      return picked;
     }
 
     function updateTurnUi() {
       const drawerObj = presencePlayers[match.drawerId];
-      document.getElementById('drawer-name').textContent = drawerObj ? drawerObj.nick : '—';
+      document.getElementById('drawer-name').textContent = drawerObj ? drawerObj.nick : '鈥?;
       document.getElementById('turn-counter').textContent = match.active
         ? `Tura ${Math.min(match.turnIndex + 1, match.turnOrder.length)}/${match.turnOrder.length}`
-        : 'Tura 0/0';
+        : 'Koniec gry';
 
       const amDrawer = match.active && !match.roundEnded && match.drawerId === clientId;
       document.getElementById('btn-clear').disabled = !amDrawer;
@@ -544,7 +1242,7 @@ async function resolveHubPlayerNick(db, session, fallback = 'Gracz') {
       const wordEl = document.getElementById('word-display');
       if (!match.active) {
         wordEl.className = 'word-box guessing';
-        wordEl.textContent = 'Oczekiwanie na start gry...';
+        wordEl.textContent = 'Partia zako艅czona';
       } else if (match.drawerId === clientId) {
         wordEl.className = 'word-box';
         wordEl.textContent = `RYSUJESZ: ${match.secretWord}`;
@@ -554,122 +1252,9 @@ async function resolveHubPlayerNick(db, session, fallback = 'Gracz') {
           .map(part => '_ '.repeat(part.length).trim())
           .join('   /   ');
         wordEl.className = 'word-box guessing';
-        wordEl.textContent = `HASŁO: ${hint}`;
+        wordEl.textContent = `HAS艁O: ${hint}`;
       }
       renderPlayersList();
-    }
-
-    async function joinRoom() {
-      const db = window.parent?.dbClient;
-      if (!db) {
-        alert('Brak połączenia z klientem Supabase (dbClient).');
-        return;
-      }
-
-      myNick = (document.getElementById('nick-input').value || 'Gracz').trim().slice(0, 20) || 'Gracz';
-      localStorage.setItem('andrew_hub_kal_nick', myNick);
-      const roomCode = (document.getElementById('room-input').value || 'HUB-01').trim().toUpperCase();
-
-      if (channel) {
-        await db.removeChannel(channel);
-        channel = null;
-      }
-
-      document.getElementById('conn-status').textContent = `Łączenie z pokojem ${roomCode}...`;
-      document.getElementById('summary-banner').classList.remove('visible');
-
-      channel = db.channel(`kalambury_${roomCode}`, {
-        config: { presence: { key: clientId } }
-      });
-
-      channel.on('presence', { event: 'sync' }, () => {
-        const state = channel.presenceState();
-        const nextPresence = {};
-        for (const [key, metas] of Object.entries(state)) {
-          if (metas && metas.length > 0) {
-            nextPresence[key] = metas[0];
-          }
-        }
-        presencePlayers = nextPresence;
-        handlePresenceChange();
-      });
-
-      channel.on('broadcast', { event: 'stroke' }, ({ payload }) => {
-        if (!payload || payload.senderId === clientId) return;
-        drawSegment(payload.x1, payload.y1, payload.x2, payload.y2, payload.color, payload.size);
-      });
-
-      channel.on('broadcast', { event: 'clear' }, () => {
-        clearCanvas(false);
-      });
-
-      channel.on('broadcast', { event: 'chat' }, ({ payload }) => {
-        if (!payload) return;
-        appendChat(`${payload.nick}: ${payload.text}`);
-      });
-
-      channel.on('broadcast', { event: 'match_state' }, ({ payload }) => {
-        if (!payload) return;
-        match = { ...match, ...payload };
-        if (payload.clearBoard) clearCanvas(false);
-        updateTurnUi();
-        checkEveryoneGuessed();
-      });
-
-      channel.on('broadcast', { event: 'guess_correct' }, ({ payload }) => {
-        if (!payload) return;
-        match.scores = payload.scores || match.scores;
-        match.guessedIds = payload.guessedIds || match.guessedIds;
-        appendChat(`🎉 ${payload.nick} zgadł hasło (+${payload.points} pkt)!`, 'win');
-        updateTurnUi();
-        checkEveryoneGuessed();
-      });
-
-      channel.on('broadcast', { event: 'round_end' }, ({ payload }) => {
-        if (!payload) return;
-        match.roundEnded = true;
-        match.scores = payload.scores || match.scores;
-        appendChat(`⏱ Koniec rundy (${payload.reason}). Hasło: ${payload.secretWord}`, 'sys');
-        updateTurnUi();
-      });
-
-      channel.on('broadcast', { event: 'match_end' }, ({ payload }) => {
-        if (!payload) return;
-        match.active = false;
-        match.scores = payload.scores || match.scores;
-        clearInterval(tickerInterval);
-        document.getElementById('timer-display').textContent = '--s';
-        updateTurnUi();
-        showFinalSummary(payload.scores);
-      });
-
-      channel.subscribe(async (status) => {
-        if (status === 'SUBSCRIBED') {
-          document.getElementById('conn-status').textContent = `Połączono z pokojem ${roomCode}`;
-          await channel.track({
-            id: clientId,
-            nick: myNick,
-            joinedAt: Date.now()
-          });
-          appendChat(`Dołączyłeś do pokoju ${roomCode} jako ${myNick}.`, 'sys');
-        }
-      });
-    }
-
-    function handlePresenceChange() {
-      renderPlayersList();
-      if (!match.active || match.roundEnded) return;
-
-      // Jeśli rysujący wyszedł z pokoju, natychmiast kończymy/pomijamy rundę
-      if (match.drawerId && !presencePlayers[match.drawerId]) {
-        if (isAuthority()) {
-          concludeRound('Rysujący opuścił pokój', false);
-        }
-        return;
-      }
-
-      // Jeśli wszyscy pozostali aktywni zgadujący już zgadli, runda może się domknąć
-      checkEveryoneGuessed();
     }
 
     function hostStartMatch() {
@@ -683,18 +1268,26 @@ async function resolveHubPlayerNick(db, session, fallback = 'Gracz') {
       const scores = {};
       ordered.forEach(p => { scores[p.id] = 0; });
 
+      const cycles = Math.max(1, Number(roomConfig.cycles) || 1);
+      const turnOrder = [];
+      for (let c = 0; c < cycles; c++) {
+        ordered.forEach(p => turnOrder.push(p.id));
+      }
+
       match.active = true;
-      match.turnOrder = ordered.map(p => p.id);
+      match.turnOrder = turnOrder;
       match.turnIndex = 0;
-      match.roundDuration = Number(document.getElementById('round-sec-select').value) || 60;
-      match.penaltyPts = Number(document.getElementById('penalty-select').value) || 0;
+      match.roundDuration = Number(roomConfig.roundDuration) || 60;
+      match.cycles = cycles;
+      match.penaltyPts = Number(roomConfig.penaltyPts) || 0;
       match.scores = scores;
 
+      switchView('view-game');
+      notifyHubRoomStatus(activeRoomCode, 'playing');
       startTurnAt(0);
     }
 
     function startTurnAt(idx) {
-      // Pomijamy graczy, którzy w międzyczasie wyszli z pokoju
       while (idx < match.turnOrder.length && !presencePlayers[match.turnOrder[idx]]) {
         idx++;
       }
@@ -705,7 +1298,7 @@ async function resolveHubPlayerNick(db, session, fallback = 'Gracz') {
       }
 
       const drawerId = match.turnOrder[idx];
-      const secretWord = WORD_POOL[Math.floor(Math.random() * WORD_POOL.length)];
+      const secretWord = pickNextWord();
 
       match.turnIndex = idx;
       match.drawerId = drawerId;
@@ -715,6 +1308,7 @@ async function resolveHubPlayerNick(db, session, fallback = 'Gracz') {
       match.roundStartTs = Date.now();
       match.secondsLeft = match.roundDuration;
       hasDrawnThisTurn = false;
+      currentTurnStrokes = [];
 
       const snapshot = {
         active: true,
@@ -723,6 +1317,7 @@ async function resolveHubPlayerNick(db, session, fallback = 'Gracz') {
         drawerId: match.drawerId,
         secretWord: match.secretWord,
         roundDuration: match.roundDuration,
+        cycles: match.cycles,
         penaltyPts: match.penaltyPts,
         roundStartTs: match.roundStartTs,
         secondsLeft: match.secondsLeft,
@@ -754,9 +1349,8 @@ async function resolveHubPlayerNick(db, session, fallback = 'Gracz') {
         match.secondsLeft = left;
         document.getElementById('timer-display').textContent = `${left}s`;
 
-        // Zabezpieczenie: jeśli rysujący nie zaczął rysować przez 20s od startu rundy, pomijamy turę
         if (elapsed >= 20 && !hasDrawnThisTurn && match.drawerId === clientId) {
-          requestSkipTurn('Rysujący nie rozpoczął rysowania w wyznaczonym czasie');
+          requestSkipTurn('Rysuj膮cy nie rozpocz膮艂 rysowania przez 20s');
           return;
         }
 
@@ -784,7 +1378,6 @@ async function resolveHubPlayerNick(db, session, fallback = 'Gracz') {
 
       const allGuessed = guessers.every(id => match.guessedIds.includes(id));
       if (allGuessed) {
-        // Bonus dla rysującego za odgadnięcie przez wszystkich
         const drawerBonus = 50 + guessers.length * 15;
         match.scores[match.drawerId] = (match.scores[match.drawerId] || 0) + drawerBonus;
         channel.send({
@@ -792,10 +1385,10 @@ async function resolveHubPlayerNick(db, session, fallback = 'Gracz') {
           event: 'chat',
           payload: {
             nick: 'System',
-            text: `Wszyscy odgadli! Rysujący otrzymuje +${drawerBonus} pkt bonusu.`
+            text: `Wszyscy odgadli! Rysuj膮cy otrzymuje +${drawerBonus} pkt bonusu.`
           }
         });
-        concludeRound('Wszyscy gracze odgadli hasło!', false);
+        concludeRound('Wszyscy gracze odgadli has艂o', false);
       }
     }
 
@@ -823,7 +1416,7 @@ async function resolveHubPlayerNick(db, session, fallback = 'Gracz') {
         }
       });
 
-      appendChat(`⏱ ${reason} Hasło: ${match.secretWord}`, 'sys');
+      appendChat(`鈴?${reason}. Has艂o: ${match.secretWord}`, 'sys');
       updateTurnUi();
 
       setTimeout(() => {
@@ -836,6 +1429,7 @@ async function resolveHubPlayerNick(db, session, fallback = 'Gracz') {
       match.active = false;
       clearInterval(tickerInterval);
       document.getElementById('timer-display').textContent = '--s';
+      notifyHubRoomStatus(activeRoomCode, 'lobby');
       updateTurnUi();
 
       channel?.send({
@@ -856,12 +1450,47 @@ async function resolveHubPlayerNick(db, session, fallback = 'Gracz') {
         }))
         .sort((a, b) => b.pts - a.pts);
 
+      const hostBtns = isAuthority() ? `
+        <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" style="background:rgba(52,211,153,0.2);border-color:#34d399;color:#34d399;font-weight:600;" onclick="hostStartMatch()">馃攧 Zagraj ponownie w tym sk艂adzie</button>
+          <button type="button" class="btn btn-sm" onclick="broadcastReturnToLobby()">馃彌 Wr贸膰 z ekip膮 do poczekalni</button>
+        </div>
+      ` : '';
+
       const banner = document.getElementById('summary-banner');
       banner.innerHTML = `
-        <strong>Koniec pełnego cyklu Kalamburów!</strong><br/>
-        ${rows.map((r, i) => `${i + 1}. <strong>${escapeHtml(r.nick)}</strong> — ${r.pts} pkt`).join(' • ')}
+        <strong>馃弳 Koniec meczu Kalambur贸w!</strong><br/>
+        <div style="margin-top:6px;">
+          ${rows.map((r, i) => `${i === 0 ? '馃 ' : (i === 1 ? '馃 ' : (i === 2 ? '馃 ' : `${i + 1}. `))}<strong>${escapeHtml(r.nick)}</strong> 鈥?${r.pts} pkt`).join(' &nbsp;鈥?nbsp; ')}
+        </div>
+        ${hostBtns}
       `;
       banner.classList.add('visible');
+    }
+
+    function broadcastReturnToLobby() {
+      if (!channel || !isAuthority()) return;
+      channel.send({ type: 'broadcast', event: 'return_lobby', payload: {} });
+      returnToLobbyView();
+    }
+
+    function returnToLobbyView() {
+      if (match.active && !confirm('Gra jeszcze trwa 鈥?przej艣膰 do widoku poczekalni?')) return;
+      switchView('view-lobby');
+      renderLobbyPlayers();
+    }
+
+    async function leaveToMenu() {
+      clearInterval(tickerInterval);
+      if (channel) {
+        await dbClient.removeChannel(channel);
+        channel = null;
+      }
+      activeRoomCode = '';
+      presencePlayers = {};
+      match.active = false;
+      notifyHubRoomStatus('', 'lobby');
+      switchView('view-menu');
     }
 
     async function saveMyMatchScore(scoresMap) {
@@ -871,10 +1500,13 @@ async function resolveHubPlayerNick(db, session, fallback = 'Gracz') {
       const myPts = scoresMap?.[clientId] ?? 0;
       const allPts = Object.values(scoresMap || {});
       const maxPts = allPts.length ? Math.max(...allPts) : myPts;
-      const resultLabel = myPts > 0 && myPts >= maxPts ? 'win' : (myPts > 0 ? 'draw' : 'loss');
+      const winnersCount = allPts.filter(x => x === maxPts).length;
+      const resultLabel = myPts > 0 && myPts >= maxPts
+        ? (winnersCount > 1 ? 'draw' : 'win')
+        : 'loss';
 
       if (window.parent && typeof window.parent.saveGameScore === 'function') {
-        await window.parent.saveGameScore('kalambury', 'multiplayer', resultLabel, Math.max(0, myPts), {
+        await window.parent.saveGameScore('kalambury', 'online', resultLabel, Math.max(0, myPts), {
           raw_score: myPts,
           players_count: Object.keys(presencePlayers).length
         });
@@ -896,7 +1528,6 @@ async function resolveHubPlayerNick(db, session, fallback = 'Gracz') {
 
         match.guessedIds = [...match.guessedIds, clientId];
         match.scores[clientId] = (match.scores[clientId] || 0) + earned;
-        // Drobny punkt dla rysującego za każde trafienie
         match.scores[match.drawerId] = (match.scores[match.drawerId] || 0) + 20;
 
         channel.send({
@@ -911,11 +1542,10 @@ async function resolveHubPlayerNick(db, session, fallback = 'Gracz') {
           }
         });
 
-        appendChat(`🎉 Zgadłeś hasło! +${earned} pkt`, 'win');
+        appendChat(`馃帀 Odgad艂e艣 has艂o! +${earned} pkt`, 'win');
         updateTurnUi();
         checkEveryoneGuessed();
       } else {
-        // Nie zdradzamy hasła na czacie, jeśli ktoś już zgadł
         if (match.guessedIds.includes(clientId)) return;
         channel.send({
           type: 'broadcast',
