@@ -375,7 +375,7 @@
       </tbody>
     </table>
 
-    <h4>2. Dwa tryby widoku: Postacie (Norland) vs Taktyczny (Civilization)</h4>
+    <h4>2. Dwa tryby widoku: Postacie (Norland) vs Taktyczny (Civ)</h4>
     <ul>
       <li><strong>🧍 Postacie (Norland / Prison Architect):</strong> rysowane postacie z wyraźnym czarnym konturem, nakryciami głowy i bronią dopasowaną do wybranej epoki (Fantasy, Napoleon, II WŚ, Sci-Fi) oraz plakietką rangi w rogu pola.</li>
       <li><strong>🛡️ Taktyczny (Civilization):</strong> czysty, schematyczny widok strategiczny z dużymi tarczami ikon i numerami rang dla błyskawicznej oceny sytuacji na froncie.</li>
@@ -447,7 +447,6 @@
     48: { '10':1, '9':1, '8':2, '7':4, '6':5, '5':5, '4':5, '3':6, '2':10,'1':1, 'B':7, 'F':1 }
   };
 
-  // Teren: 0 = ziemia/trawa, 1 = woda (blokada), 2 = skały (blokada), 3 = most (przejście!)
   const MAPS = {
     classic: {
       id: 'classic', name: 'Klasyczne Jeziora (10×10)', size: 10, setupRows: 4, armySize: 40,
@@ -496,7 +495,7 @@
   const canvas = document.getElementById('stratego-canvas');
   const ctx = canvas.getContext('2d');
   const LOGICAL_SIZE = 720;
-  const BOARD_PAD = 26; // margines na oznaczenia kolumn A-J i wierszy 1-10 (nic nie jest ucięte w rogach!)
+  const BOARD_PAD = 26;
 
   function setupHiDPICanvas() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -506,7 +505,7 @@
   }
   setupHiDPICanvas();
 
-  let visualMode = localStorage.getItem('stratego_vmode') || 'pawns'; // 'pawns' | 'tactical'
+  let visualMode = localStorage.getItem('stratego_vmode') || 'pawns';
   let activeEra = localStorage.getItem('stratego_era') || 'fantasy';
   let animSpeed = 'normal';
 
@@ -525,11 +524,11 @@
   let isAnimating = false;
   let lastAnimatedSeq = 0;
   let botTimer = null;
+  let lastBotWatchdogCheck = 0;
   let scoreRecorded = false;
   let tutIdx = -1;
 
-  // Stan aktywnej animacji na Canvasie 2D
-  let activeAnim = null; // { unitId, drawUnit, x, y, scale, beaconCell, revealOverrideId }
+  let activeAnim = null;
   let particles = [];
 
   function esc(s) {
@@ -564,7 +563,6 @@
   function setAnimSpeed(v) { animSpeed = v; }
   function speedMult() { return animSpeed === 'slow' ? 1.55 : (animSpeed === 'fast' ? 0.58 : 1.0); }
 
-  // Geometria kratek na Canvasie 720x720 (z obrotem o 180° dla Czerwonego gracza w Online)
   function cellMetrics() {
     const N = currentMapCfg().size;
     const inner = LOGICAL_SIZE - BOARD_PAD * 2;
@@ -597,7 +595,7 @@
   }
 
   // =========================================================
-  // RYSOWANIE PLANSZY, POSTACI (NORLAND / PRISON ARCHITECT) ORAZ ŻETONÓW (CIVILIZATION)
+  // RYSOWANIE PLANSZY, POSTACI I ŻETONÓW
   // =========================================================
   function drawBoardAndUnits(now) {
     ctx.clearRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
@@ -605,7 +603,6 @@
     const cfg = currentMapCfg();
     const { N, cell, pad } = cellMetrics();
 
-    // Ramka zewnętrzna ze współrzędnymi taktycznymi A-J i 1-10
     ctx.fillStyle = '#0b111d';
     ctx.fillRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
 
@@ -625,7 +622,6 @@
       ctx.fillText(String(rowNum), LOGICAL_SIZE - pad * 0.5, y);
     }
 
-    // Rysowanie pól terenu (naturalna trawa z delikatną siatką taktyczną, woda z falami i brzegiem, mosty, skały)
     for (let r = 0; r < N; r++) {
       for (let c = 0; c < N; c++) {
         const { cx, cy } = boardToPixelCenter(r, c);
@@ -633,12 +629,10 @@
         const y0 = cy - cell / 2;
         const t = cfg.terrainFn(r, c);
 
-        // Delikatne zróżnicowanie odcienia murawy (nie ostra szachownica!)
         ctx.fillStyle = ((r + c) % 2 === 0) ? era.grassA : era.grassB;
         ctx.fillRect(x0, y0, cell, cell);
 
         if (t === 1 || t === 3) {
-          // Brzeg piaszczysty i tafla wody
           ctx.fillStyle = era.sand;
           ctx.fillRect(x0, y0, cell, cell);
           ctx.fillStyle = era.water;
@@ -646,7 +640,6 @@
           ctx.roundRect(x0 + 2, y0 + 2, cell - 4, cell - 4, 6);
           ctx.fill();
 
-          // Animowane zmarszczki na wodzie
           const waveOff = Math.sin(now * 0.0025 + r * 2 + c) * 4;
           ctx.strokeStyle = 'rgba(186, 230, 253, 0.24)';
           ctx.lineWidth = 1.6;
@@ -657,7 +650,6 @@
         }
 
         if (t === 3) {
-          // Drewniano-kamienny most nad rzeką
           ctx.fillStyle = '#784b2a';
           ctx.fillRect(x0 + cell * 0.14, y0, cell * 0.72, cell);
           ctx.strokeStyle = '#3e2311';
@@ -666,12 +658,10 @@
             const py = y0 + (cell / 5) * p;
             ctx.beginPath(); ctx.moveTo(x0 + cell * 0.15, py); ctx.lineTo(x0 + cell * 0.85, py); ctx.stroke();
           }
-          // Kamienne balustrady mostu po bokach
           ctx.fillStyle = '#94a3b8';
           ctx.fillRect(x0 + cell * 0.1, y0, cell * 0.07, cell);
           ctx.fillRect(x0 + cell * 0.83, y0, cell * 0.07, cell);
         } else if (t === 2) {
-          // Rysowane głazy górskie z grubym konturem
           ctx.save();
           ctx.fillStyle = '#475569';
           ctx.strokeStyle = '#0f172a';
@@ -694,12 +684,10 @@
           ctx.restore();
         }
 
-        // Subtelna siatka taktyczna
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
         ctx.lineWidth = 1;
         ctx.strokeRect(x0, y0, cell, cell);
 
-        // Strefa własnego rozstawienia w fazie setup
         if (G && G.phase === 'setup' && !G.ready[mySide] && isMySetupRow(r)) {
           ctx.strokeStyle = 'rgba(56, 189, 248, 0.32)';
           ctx.lineWidth = 1.5;
@@ -710,7 +698,6 @@
 
     if (!G) return;
 
-    // Ślad ostatniego ruchu (strzałka wektora + ramki)
     if (G.lastMove) {
       const pF = boardToPixelCenter(G.lastMove.from.r, G.lastMove.from.c);
       const pT = boardToPixelCenter(G.lastMove.to.r, G.lastMove.to.c);
@@ -730,7 +717,6 @@
       ctx.restore();
     }
 
-    // Pulsujący pierścień ostrzegawczy przed ruchem wroga
     if (activeAnim && activeAnim.beaconCell) {
       const pB = boardToPixelCenter(activeAnim.beaconCell.r, activeAnim.beaconCell.c);
       const pulse = 0.36 + Math.sin(now * 0.018) * 0.08;
@@ -743,7 +729,6 @@
       ctx.restore();
     }
 
-    // Podświetlenie zaznaczonej jednostki i jej legalnych ruchów
     if (selectedCell) {
       const pS = boardToPixelCenter(selectedCell.r, selectedCell.c);
       drawCellHighlightBox(pS.cx, pS.cy, cell, '#fbbf24', 3.2);
@@ -765,7 +750,6 @@
       }
     }
 
-    // Rysowanie wszystkich jednostek stacjonarnych (pomijając tę, która aktualnie leci w animacji)
     const revealAll = (G.phase === 'finished');
     for (let r = 0; r < N; r++) {
       for (let c = 0; c < N; c++) {
@@ -779,7 +763,6 @@
       }
     }
 
-    // Rysowanie jednostki będącej w trakcie płynnego marszu / zamachu na wierzchu!
     if (activeAnim && activeAnim.drawUnit) {
       ctx.save();
       ctx.translate(activeAnim.x, activeAnim.y);
@@ -788,7 +771,6 @@
       ctx.restore();
     }
 
-    // Odłamki po walce
     for (let i = particles.length - 1; i >= 0; i--) {
       const pt = particles[i];
       ctx.fillStyle = pt.color;
@@ -817,7 +799,6 @@
     }
   }
 
-  // --- TRYB 1: TAKTYCZNE ŻETONY W STYLU CIVILIZATION IV / V (MAKSYMALNA CZYTELNOŚĆ Z GÓRY) ---
   function drawCivTacticalToken(unit, cx, cy, cell, isVisible, isMemoryEnemy) {
     const era = eraObj();
     const isBlue = unit.side === 'blue';
@@ -826,13 +807,11 @@
     const R = cell * 0.39;
 
     ctx.save();
-    // Miękki cień żetonu
     ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
     ctx.beginPath();
     ctx.arc(cx, cy + 3, R, 0, Math.PI * 2);
     ctx.fill();
 
-    // Tarcza kołowa z gradientem frakcji
     const g = ctx.createRadialGradient(cx - R * 0.25, cy - R * 0.25, R * 0.1, cx, cy, R);
     g.addColorStop(0, lightCol);
     g.addColorStop(1, mainCol);
@@ -841,13 +820,11 @@
     ctx.arc(cx, cy, R, 0, Math.PI * 2);
     ctx.fill();
 
-    // Pierścień zewnętrzny (złoty, jeśli to odkryty oddział wroga!)
     ctx.lineWidth = isMemoryEnemy ? 3.5 : 2.2;
     ctx.strokeStyle = isMemoryEnemy ? '#fbbf24' : '#f8fafc';
     ctx.stroke();
 
     if (!isVisible) {
-      // Zakryty żeton wroga
       ctx.fillStyle = 'rgba(15, 23, 42, 0.38)';
       ctx.beginPath();
       ctx.arc(cx, cy, R * 0.65, 0, Math.PI * 2);
@@ -863,13 +840,11 @@
     }
 
     const def = UNIT_DEFS[unit.rank];
-    // Symbol roli w górnej części żetonu
     ctx.font = `${Math.round(cell * 0.3)}px sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(def.icon, cx, cy - cell * 0.08);
 
-    // Wyraźny stopień na ciemnej belce u dołu żetonu
     ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
     ctx.beginPath();
     ctx.roundRect(cx - R * 0.82, cy + cell * 0.08, R * 1.64, cell * 0.24, 6);
@@ -882,26 +857,23 @@
     ctx.restore();
   }
 
-  // --- TRYB 2: POSTACIE W STYLU NORLAND / PRISON ARCHITECT (GRUBY KONTUR, WYRAŹNE NAKRYCIA GŁOWY I BROŃ) ---
   function drawNorlandCharacterPawn(unit, cx, cy, cell, isVisible, isMemoryEnemy) {
     const era = eraObj();
     const isBlue = unit.side === 'blue';
     const coat = isBlue ? era.blueMain : era.redMain;
     const trim = isBlue ? era.blueLight : era.redLight;
-    const s = cell / 64; // współczynnik skali dla bazowego rysunku 64x64 wewnątrz kratki!
+    const s = cell / 64;
 
     ctx.save();
     ctx.translate(cx, cy);
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
 
-    // Miękki owalny cień pod pionkiem (zostawia spory zapas wewnątrz pola — zero wychodzenia poza kratkę!)
     ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
     ctx.beginPath();
     ctx.ellipse(0, 20 * s, 18 * s, 7 * s, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Złota aureola pod stopami rozpoznanego wroga
     if (isMemoryEnemy) {
       ctx.strokeStyle = '#fbbf24';
       ctx.lineWidth = 2.6 * s;
@@ -910,13 +882,11 @@
       ctx.stroke();
     }
 
-    // 1. ZAKRYTY WRÓG: Tajemniczy gwardzista w płaszczu i kapturze ze znakiem "?"
     if (!isVisible) {
       ctx.fillStyle = coat;
       ctx.strokeStyle = '#090d16';
       ctx.lineWidth = 3 * s;
 
-      // Korpus płaszcza (styl piona Prison Architect)
       ctx.beginPath();
       ctx.moveTo(-16 * s, 19 * s);
       ctx.quadraticCurveTo(-18 * s, -4 * s, -10 * s, -10 * s);
@@ -925,7 +895,6 @@
       ctx.closePath();
       ctx.fill(); ctx.stroke();
 
-      // Cień kaptura na twarzy i świecące oczy
       ctx.fillStyle = '#0f172a';
       ctx.beginPath();
       ctx.arc(0, -9 * s, 8.5 * s, 0, Math.PI * 2);
@@ -940,15 +909,11 @@
       return;
     }
 
-    // 2. FLAGA / SZTANDAR [F]
     if (unit.rank === 'F') {
-      // Podstawa sztandaru
       ctx.fillStyle = '#475569'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 2.8 * s;
       ctx.beginPath(); ctx.roundRect(-13 * s, 12 * s, 26 * s, 8 * s, 3 * s); ctx.fill(); ctx.stroke();
-      // Maszt
       ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3.6 * s;
       ctx.beginPath(); ctx.moveTo(-8 * s, 14 * s); ctx.lineTo(-8 * s, -23 * s); ctx.stroke();
-      // Powiewająca chorągiew
       ctx.fillStyle = coat; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5 * s;
       ctx.beginPath();
       ctx.moveTo(-6 * s, -21 * s);
@@ -964,30 +929,25 @@
       return;
     }
 
-    // 3. BOMBA / BECZKA PROCHU / MINA [B]
     if (unit.rank === 'B') {
       if (activeEra === 'napoleon') {
-        // Beczka prochu
         ctx.fillStyle = '#92400e'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 2.8 * s;
         ctx.beginPath(); ctx.roundRect(-13 * s, -8 * s, 26 * s, 27 * s, 7 * s); ctx.fill(); ctx.stroke();
         ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2.5 * s;
         ctx.beginPath(); ctx.moveTo(-12 * s, -1 * s); ctx.lineTo(12 * s, -1 * s); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(-12 * s, 11 * s); ctx.lineTo(12 * s, 11 * s); ctx.stroke();
       } else if (activeEra === 'ww2' || activeEra === 'scifi') {
-        // Mina talerzowa / plazmowa z diodą
         ctx.fillStyle = activeEra === 'scifi' ? '#0f172a' : '#3f4a3c';
         ctx.strokeStyle = '#090d16'; ctx.lineWidth = 2.8 * s;
         ctx.beginPath(); ctx.ellipse(0, 8 * s, 17 * s, 11 * s, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#ef4444';
         ctx.beginPath(); ctx.arc(0, 6 * s, 5.5 * s, 0, Math.PI * 2); ctx.fill();
       } else {
-        // Klasyczna czarna bomba z kolcami i płonącym lontem
         ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 3 * s;
         ctx.beginPath(); ctx.arc(0, 6 * s, 14 * s, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.2 * s;
         ctx.beginPath(); ctx.moveTo(6 * s, -6 * s); ctx.quadraticCurveTo(13 * s, -15 * s, 17 * s, -13 * s); ctx.stroke();
       }
-      // Płonąca iskra
       ctx.fillStyle = '#f97316';
       ctx.beginPath(); ctx.arc(activeEra === 'ww2' || activeEra === 'scifi' ? 0 : 16 * s, activeEra === 'ww2' || activeEra === 'scifi' ? 6 * s : -14 * s, 4.5 * s, 0, Math.PI * 2); ctx.fill();
 
@@ -996,12 +956,10 @@
       return;
     }
 
-    // 4. LUDZIK W STYLU NORLAND / PRISON ARCHITECT (POPIERSIE BEZ NÓG + GŁOWA + NAKRYCIE + BROŃ)
     const rNum = Number(unit.rank) || 4;
     ctx.strokeStyle = '#090d16';
     ctx.lineWidth = 2.8 * s;
 
-    // Peleryna królewska/oficerska dla rang 8-10
     if (rNum >= 8) {
       ctx.fillStyle = rNum === 10 ? '#eab308' : trim;
       ctx.beginPath();
@@ -1009,13 +967,11 @@
       ctx.fill(); ctx.stroke();
     }
 
-    // Tułów (zaokrąglony trapez „fasolka” z Norland / Prison Architect)
     ctx.fillStyle = unit.rank === '1' ? '#1e293b' : coat;
     ctx.beginPath();
     ctx.roundRect(-14 * s, -3 * s, 28 * s, 22 * s, [11 * s, 11 * s, 6 * s, 6 * s]);
     ctx.fill(); ctx.stroke();
 
-    // Pas / szarfa i złote epolety dla starszych stopni
     ctx.fillStyle = '#0f172a';
     ctx.fillRect(-13 * s, 10 * s, 26 * s, 3.5 * s);
     if (rNum >= 7) {
@@ -1024,14 +980,12 @@
       ctx.beginPath(); ctx.arc(13 * s, 0, 4 * s, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
 
-    // Głowa postaci + oczy
     ctx.fillStyle = era.skin;
     ctx.beginPath();
     ctx.arc(0, -10 * s, 10 * s, 0, Math.PI * 2);
     ctx.fill(); ctx.stroke();
 
     if (activeEra === 'scifi') {
-      // Świecący wizjer cybernetyczny zamiast oczu
       ctx.fillStyle = isBlue ? '#38bdf8' : '#fb7185';
       ctx.fillRect(-6 * s, -12 * s, 12 * s, 3.5 * s);
     } else {
@@ -1042,7 +996,6 @@
       ctx.fill();
     }
 
-    // Broda krasnoluda dla Sapera [3] w Fantasy
     if (activeEra === 'fantasy' && unit.rank === '3') {
       ctx.fillStyle = '#d97706';
       ctx.beginPath();
@@ -1050,9 +1003,7 @@
       ctx.closePath(); ctx.fill(); ctx.stroke();
     }
 
-    // Nakrycie głowy zależne od rangi i epoki
     if (unit.rank === '10') {
-      // Złota korona (Fantasy) / Bikorn z pióropuszem (Napoleon) / Czapka marszałkowska
       ctx.fillStyle = activeEra === 'napoleon' ? '#0f172a' : '#fbbf24';
       ctx.beginPath();
       if (activeEra === 'napoleon') {
@@ -1064,46 +1015,36 @@
       }
       ctx.fill(); ctx.stroke();
     } else if (unit.rank === '1') {
-      // Czarna fedora / kaptur Szpiega
       ctx.fillStyle = '#0f172a';
       ctx.beginPath();
       ctx.ellipse(0, -17 * s, 14 * s, 3.5 * s, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.beginPath(); ctx.roundRect(-8 * s, -25 * s, 16 * s, 8 * s, 3 * s); ctx.fill(); ctx.stroke();
     } else if (activeEra === 'ww2') {
-      // Stalowy hełm wojskowy M1
       ctx.fillStyle = '#4d5e42';
       ctx.beginPath(); ctx.arc(0, -13 * s, 11.5 * s, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
     } else if (activeEra === 'napoleon' && rNum >= 5) {
-      // Wysoki czako / bermyca napoleońska
       ctx.fillStyle = '#1e293b';
       ctx.beginPath(); ctx.roundRect(-9 * s, -26 * s, 18 * s, 12 * s, 2 * s); ctx.fill(); ctx.stroke();
     } else if (rNum >= 4 || unit.rank === '3') {
-      // Hełm rycerski / krasnoludzki
       ctx.fillStyle = unit.rank === '3' ? '#fbbf24' : '#94a3b8';
       ctx.beginPath(); ctx.arc(0, -13 * s, 11 * s, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
     }
 
-    // Czytelny atrybut / broń z boku dłoni ludzika
     if (unit.rank === '2') {
-      // Łuk Zwiadowcy / Lornetka
       ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3 * s;
       ctx.beginPath(); ctx.arc(15 * s, 3 * s, 11 * s, -Math.PI * 0.45, Math.PI * 0.45); ctx.stroke();
     } else if (unit.rank === '3') {
-      // Kilof / Klucz saperski z dynamitem
       ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 2 * s;
       ctx.beginPath(); ctx.roundRect(12 * s, 2 * s, 7 * s, 12 * s, 2 * s); ctx.fill(); ctx.stroke();
     } else if (unit.rank === '1') {
-      // Sztylet Szpiega
       ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.8 * s;
       ctx.beginPath(); ctx.moveTo(15 * s, 11 * s); ctx.lineTo(20 * s, -3 * s); ctx.stroke();
     } else {
-      // Pionowy miecz / karabin oficerski
       ctx.strokeStyle = rNum >= 9 ? '#fde047' : '#e2e8f0';
       ctx.lineWidth = 3.2 * s;
       ctx.beginPath(); ctx.moveTo(17 * s, 15 * s); ctx.lineTo(17 * s, -12 * s); ctx.stroke();
     }
 
-    // Mała, super-ostra pigułka ze stopniem w lewym dolnym rogu pola (nigdy nie zasłania twarzy postaci!)
     drawCornerRankPill(unit.rank, s, isMemoryEnemy);
     ctx.restore();
   }
@@ -1124,7 +1065,7 @@
     ctx.fillText(String(rankText), -16.5 * s, 18 * s);
   }
 
-  // Pętla animacyjna 60 FPS
+  // Pętla animacyjna 60 FPS + watchdog tury bota
   let lastFrame = performance.now();
   function frameLoop(now) {
     const dt = Math.min(0.05, (now - lastFrame) / 1000);
@@ -1138,12 +1079,24 @@
       if (p.life <= 0) particles.splice(i, 1);
     }
 
+    if (
+      now - lastBotWatchdogCheck > 400 &&
+      matchMode === 'bot' &&
+      G &&
+      G.phase === 'playing' &&
+      G.turn === 'red' &&
+      !isAnimating &&
+      botTimer === null
+    ) {
+      lastBotWatchdogCheck = now;
+      scheduleBotIfNeeded();
+    }
+
     drawBoardAndUnits(now);
     requestAnimationFrame(frameLoop);
   }
   requestAnimationFrame(frameLoop);
 
-  // Kliknięcia na Canvasie 2D
   canvas.addEventListener('pointerdown', (ev) => {
     if (isAnimating || !G) return;
     const rect = canvas.getBoundingClientRect();
@@ -1153,9 +1106,6 @@
     if (cell) onCellClick(cell.r, cell.c);
   });
 
-  // =========================================================
-  // ANIMACJA RUCHU I UDERZENIA (ZAMACH + ODRZUT + ISKRY)
-  // =========================================================
   function sleep(ms) { return new Promise(res => setTimeout(res, ms)); }
 
   function spawnHitSparks(px, py, side) {
@@ -1208,13 +1158,11 @@
     const pFrom = boardToPixelCenter(evObj.from.r, evObj.from.c);
     const pTo = boardToPixelCenter(evObj.to.r, evObj.to.c);
 
-    // 1. Sygnał przed ruchem wroga
     if (evObj.attUnit.side !== mySide) {
       activeAnim = { beaconCell: evObj.from };
       await sleep(420 * mult);
     }
 
-    // 2. Płynny marsz po polach
     const stopRatio = evObj.defUnit ? 0.65 : 1.0;
     const destX = pFrom.cx + (pTo.cx - pFrom.cx) * stopRatio;
     const destY = pFrom.cy + (pTo.cy - pFrom.cy) * stopRatio;
@@ -1233,6 +1181,7 @@
     const t0 = performance.now();
     await new Promise(resolve => {
       function step(now) {
+        if (!activeAnim) { resolve(); return; }
         const t = Math.min(1, (now - t0) / moveMs);
         const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
         activeAnim.x = pFrom.cx + (destX - pFrom.cx) * ease;
@@ -1243,17 +1192,16 @@
       requestAnimationFrame(step);
     });
 
-    // 3. Uderzenie i odsłonięcie obu postaci przy ataku!
-    if (evObj.defUnit) {
+    if (evObj.defUnit && activeAnim) {
       activeAnim.revealMoving = true;
       activeAnim.revealOverrideId = evObj.defUnit.id;
       showClashPopup(evObj.attUnit, evObj.defUnit, evObj.shortResult);
 
-      // Zamach i pchnięcie w cel (lunge)
       const lungeMs = 210 * mult;
       const tL = performance.now();
       await new Promise(resolve => {
         function lunge(now) {
+          if (!activeAnim) { resolve(); return; }
           const t = Math.min(1, (now - tL) / lungeMs);
           const bump = Math.sin(t * Math.PI);
           activeAnim.x = destX + (pTo.cx - destX) * bump * 0.85;
@@ -1273,9 +1221,6 @@
     activeAnim = null;
   }
 
-  // =========================================================
-  // LOGIKA GRY, FORMACJE, BOT ORAZ ONLINE SUPABASE
-  // =========================================================
   function buildFormationForMap(mapCfg, preset = 'corner') {
     const counts = ARMY_COUNTS[mapCfg.armySize];
     const pool = [];
@@ -1397,7 +1342,7 @@
   }
 
   function startLocalBotMatch() {
-    if (botTimer) clearTimeout(botTimer);
+    if (botTimer) { clearTimeout(botTimer); botTimer = null; }
     matchMode = 'bot';
     isHost = true;
     mySide = 'blue';
@@ -1514,9 +1459,13 @@
           lastAnimatedSeq = incoming.moveSeq || 0;
 
           if (shouldAnim && G) {
-            isAnimating = true;
-            await playMoveAndClashAnim(incoming.lastEvent);
-            isAnimating = false;
+            try {
+              isAnimating = true;
+              await playMoveAndClashAnim(incoming.lastEvent);
+            } finally {
+              isAnimating = false;
+              activeAnim = null;
+            }
           }
           G = incoming;
           switchView('view-game');
@@ -1688,9 +1637,13 @@
       shortResult
     };
 
-    isAnimating = true;
-    await playMoveAndClashAnim(evObj);
-    isAnimating = false;
+    try {
+      isAnimating = true;
+      await playMoveAndClashAnim(evObj);
+    } finally {
+      isAnimating = false;
+      activeAnim = null;
+    }
 
     att.moved = true;
     if (dist > 1) att.revealed = true;
@@ -1800,7 +1753,6 @@
     }
   }
 
-  // --- AI BOTA ---
   function scheduleBotIfNeeded() {
     if (botTimer) { clearTimeout(botTimer); botTimer = null; }
     if (matchMode !== 'bot' || !G || G.phase !== 'playing' || G.turn !== 'red' || isAnimating) return;
@@ -1808,7 +1760,8 @@
   }
 
   function runBotMove() {
-    if (!G || G.phase !== 'playing' || G.turn !== 'red' || isAnimating) return;
+    botTimer = null;
+    if (matchMode !== 'bot' || !G || G.phase !== 'playing' || G.turn !== 'red' || isAnimating) return;
     const cfg = currentMapCfg();
     const N = cfg.size;
 
@@ -1860,7 +1813,9 @@
 
     allMoves.sort((a, b) => b.score - a.score);
     const pick = allMoves[0];
-    executeMoveWithAnimation(pick.fromR, pick.fromC, pick.toR, pick.toC);
+    executeMoveWithAnimation(pick.fromR, pick.fromC, pick.toR, pick.toC).catch(() => {
+      scheduleBotIfNeeded();
+    });
   }
 
   async function requestRematch() {
@@ -1969,7 +1924,6 @@
       .join('');
   }
 
-  // SAMOUCZEK I ZASADY
   function toggleRules(show) { document.getElementById('rules-modal').classList.toggle('show', !!show); }
   function startTutorial() { tutIdx = 0; renderTut(); }
   function stepTut(d) {
@@ -1995,7 +1949,6 @@
     document.getElementById(s.target)?.classList.add('tut-hi');
   }
 
-  // AUTORYZACJA I MOSTEK ZAPISU DLA ANDREW HUBA
   (async function initAuth() {
     const { data: { session } } = await dbClient.auth.getSession();
     if (session && session.user) {
@@ -2024,12 +1977,13 @@
     },
     restore: function (_, data) {
       if (!data || !data.G) return false;
-      if (botTimer) clearTimeout(botTimer);
+      if (botTimer) { clearTimeout(botTimer); botTimer = null; }
       matchMode = 'bot';
       isHost = true;
       mySide = 'blue';
       selectedCell = null;
       activeAnim = null;
+      isAnimating = false;
       G = JSON.parse(JSON.stringify(data.G));
       selectedMapId = G.mapId || 'classic';
       switchView('view-game');
