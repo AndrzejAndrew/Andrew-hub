@@ -1278,6 +1278,7 @@ async function initHub() {
   if (gameIframe) {
     gameIframe.addEventListener('load', () => {
       syncIframeTheme();
+      installIframeFullscreenEscHook();
       installIframeStateBridge();
       tryRestoreIframeGameStateOnLoad();
       startContinuousAutoSaveLoop();
@@ -1288,8 +1289,57 @@ async function initHub() {
     captureIframeGameState({ force: true, flushNow: true });
   });
 
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && appLayout?.classList.contains('fullscreen-mode')) {
+      e.preventDefault();
+      appLayout.classList.remove('fullscreen-mode');
+    }
+  });
+
   await Promise.all([loadGames(), loadNews()]);
   attachSpotlightEffect();
+  handleUrlInviteOnBoot();
+}
+
+function installIframeFullscreenEscHook() {
+  try {
+    const iDoc = gameIframe?.contentDocument;
+    if (!iDoc || iDoc.__hubEscBound) return;
+    iDoc.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && appLayout?.classList.contains('fullscreen-mode')) {
+        e.preventDefault();
+        appLayout.classList.remove('fullscreen-mode');
+      }
+    });
+    iDoc.__hubEscBound = true;
+  } catch (_) {}
+}
+
+function handleUrlInviteOnBoot() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const targetGameParam = (params.get('game') || '').trim().toLowerCase();
+    const roomParam = (params.get('room') || '').trim().toUpperCase();
+    if (!targetGameParam && !roomParam) return;
+
+    const targetId = targetGameParam || 'kalambury';
+    const found = loadedGamesCache.find(g => {
+      const nid = normalizeGameId(g.id, g.url);
+      return nid === targetId || String(g.id || '').toLowerCase() === targetId;
+    });
+
+    // Wyczyść parametry z paska adresu, aby F5 wracało później normalnie do Huba
+    const cleanUrl = window.location.pathname + (window.location.hash || '');
+    window.history.replaceState({}, document.title, cleanUrl);
+
+    if (found) {
+      if (roomParam) pendingJoinRoomCode = roomParam;
+      const isExt = Boolean(found.newTab || found.mode === 'newtab' || /^https?:\/\//i.test(found.url));
+      launchGame(found.title, found.url, found.mode || 'sidebar', isExt, found.id);
+    }
+  } catch (err) {
+    console.warn('Błąd odczytu linku zaproszenia:', err);
+  }
 }
 
 function ensureViewModeButtonInTopbar() {
@@ -2234,12 +2284,14 @@ function launchGame(title, url, mode = 'sidebar', newTab = false, explicitGameId
   currentActivityStatus = `W grze: ${title}`;
 
   ensureRunnerRoomBar();
-  gameIframe.src = url;
-  syncMyPresenceTrack();
+  ensureFullscreenExitButton();
 
+  let targetSrc = url;
   if (pendingJoinRoomCode) {
     const codeToJoin = pendingJoinRoomCode;
     pendingJoinRoomCode = '';
+    const sep = url.includes('?') ? '&' : '?';
+    targetSrc = `${url}${sep}room=${encodeURIComponent(codeToJoin)}`;
 
     gameIframe.addEventListener('load', () => {
       try {
@@ -2248,9 +2300,12 @@ function launchGame(title, url, mode = 'sidebar', newTab = false, explicitGameId
 
       setTimeout(() => {
         triggerAutoJoinInIframe(codeToJoin);
-      }, 450);
+      }, 500);
     }, { once: true });
   }
+
+  gameIframe.src = targetSrc;
+  syncMyPresenceTrack();
 
   if (mode === 'fullscreen') {
     appLayout.classList.add('fullscreen-mode');
@@ -2312,7 +2367,25 @@ function closeGame() {
   syncMyPresenceTrack();
 }
 
+function ensureFullscreenExitButton() {
+  const runner = document.getElementById('game-runner');
+  if (!runner || document.getElementById('btn-exit-fullscreen')) return;
+
+  const btn = document.createElement('button');
+  btn.id = 'btn-exit-fullscreen';
+  btn.type = 'button';
+  btn.className = 'floating-return-btn';
+  btn.style.left = '152px';
+  btn.title = 'Przywróć pasek boczny i górny Huba bez zamykania gry (klawisz Esc)';
+  btn.textContent = '🗗 Wyjdź z pełnego ekranu (Esc)';
+  btn.addEventListener('click', () => {
+    appLayout.classList.remove('fullscreen-mode');
+  });
+  runner.appendChild(btn);
+}
+
 function toggleFullscreenMode() {
+  ensureFullscreenExitButton();
   appLayout.classList.toggle('fullscreen-mode');
 }
 
@@ -2506,23 +2579,44 @@ window.saveGameScore = async function(gameId, mode, result, score, meta = {}) {
     const nick = window.currentPlayerNick || await loadOrCreatePlayerProfile(session);
     const normalizedId = normalizeGameId(gameId);
 
+    // Normalizacja mode ('online' | 'bot' | 'solo') oraz result ('win' | 'loss' | 'draw') pod ograniczenia CHECK w tabeli game_results
+    const rawMode = String(mode || 'solo').toLowerCase();
+    let safeMode = 'solo';
+    if (rawMode === 'online' || rawMode.includes('multi') || rawMode.includes('pvp')) {
+      safeMode = 'online';
+    } else if (rawMode === 'bot' || rawMode.includes('bot')) {
+      safeMode = 'bot';
+    }
+
+    const rawResult = String(result || 'draw').toLowerCase();
+    let safeResult = 'draw';
+    if (rawResult === 'win') safeResult = 'win';
+    else if (rawResult === 'loss') safeResult = 'loss';
+
+    const enrichedMeta = {
+      ...(meta && typeof meta === 'object' ? meta : {}),
+      ...(rawMode !== safeMode ? { sub_mode: mode } : {}),
+      ...(rawResult !== safeResult ? { raw_result: result } : {})
+    };
+
     const { error } = await window.dbClient.from('game_results').insert([{
       user_id: session.user.id,
       nick,
       game_id: normalizedId,
-      mode,
-      result,
+      mode: safeMode,
+      result: safeResult,
       score: Math.max(0, Math.round(Number(score) || 0)),
-      meta
+      meta: enrichedMeta
     }]);
 
     if (error) {
-      console.warn('Błąd zapisu wyniku:', error.message);
+      console.error('Błąd zapisu wyniku do game_results:', error);
+      showHubToast(`⚠️ Nie udało się zapisać wyniku w rankingu (${escapeHtmlHub(normalizedId)}): ${escapeHtmlHub(error.message)}`, 7000);
       return { ok: false, error: error.message };
     }
     return { ok: true };
   } catch (err) {
-    console.warn('Wyjątek zapisu wyniku:', err);
+    console.error('Wyjątek zapisu wyniku:', err);
     return { ok: false };
   }
 };
