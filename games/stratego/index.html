@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Stratego — Stół Bitewny // Andrew Hub</title>
+  <title>Stratego // Andrew Hub</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <style>
     :root {
       --bg: #070b12;
@@ -23,14 +22,14 @@
       margin: 0; padding: 14px; background: var(--bg); color: var(--text);
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
     }
-    .wrap { max-width: 1320px; margin: 0 auto; }
+    .wrap { max-width: 1280px; margin: 0 auto; }
 
     .topbar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
       background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 11px 16px;
       margin-bottom: 12px;
     }
-    h1 { margin: 0; font-size: 1.28rem; }
+    h1 { margin: 0; font-size: 1.26rem; }
     .sub { color: var(--muted); font-size: 0.81rem; }
 
     .view-section { display: none; }
@@ -61,11 +60,14 @@
     }
     .btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(56,189,248,0.16); }
     .btn:disabled { opacity: 0.36; cursor: not-allowed; }
-    .btn.sm { padding: 5px 9px; font-size: 0.76rem; }
+    .btn.sm { padding: 5px 10px; font-size: 0.76rem; }
     .btn.full { width: 100%; padding: 11px; font-size: 0.94rem; }
     .btn.gold { background: rgba(251,191,36,0.18); border-color: rgba(251,191,36,0.5); color: var(--gold); }
     .btn.ok { background: rgba(52,211,153,0.18); border-color: rgba(52,211,153,0.5); color: var(--ok); }
     .btn.warn { background: rgba(251,113,133,0.16); border-color: rgba(251,113,133,0.45); color: #fecdd3; }
+    .btn.active-toggle {
+      background: rgba(56,189,248,0.24); border-color: var(--accent); color: #bae6fd;
+    }
 
     /* SAMOUCZEK */
     .tutorial-bar {
@@ -80,12 +82,12 @@
       border-radius: 14px;
     }
 
-    /* POWIĘKSZONY STÓŁ PLANSZOWY (740px!) + SZTAB BOCZNY */
+    /* UKŁAD POLA BITWY */
     .battle-layout {
-      display: grid; grid-template-columns: minmax(340px, 740px) minmax(300px, 1fr);
-      gap: 16px; align-items: start;
+      display: grid; grid-template-columns: minmax(320px, 680px) minmax(300px, 1fr);
+      gap: 16px; align-items: start; justify-content: center;
     }
-    @media (max-width: 1040px) { .battle-layout { grid-template-columns: 1fr; } }
+    @media (max-width: 980px) { .battle-layout { grid-template-columns: 1fr; } }
 
     .board-frame {
       background: var(--panel); border: 1px solid var(--border);
@@ -93,23 +95,36 @@
     }
     .stage-toolbar {
       display: flex; justify-content: space-between; align-items: center;
-      gap: 8px; flex-wrap: wrap; margin-bottom: 9px;
+      gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
     }
-    .stage-3d {
+    .seg-inline {
+      display: inline-flex; background: rgba(0,0,0,0.4); border: 1px solid var(--border);
+      border-radius: 10px; padding: 3px; gap: 3px;
+    }
+    .seg-inline button {
+      background: transparent; border: none; color: var(--muted);
+      padding: 5px 10px; border-radius: 7px; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+    }
+    .seg-inline button.active {
+      background: rgba(56,189,248,0.24); color: #e0f2fe;
+      box-shadow: inset 0 0 0 1px rgba(56,189,248,0.5);
+    }
+
+    .canvas-stage {
       position: relative; width: 100%; aspect-ratio: 1 / 1;
-      border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.15);
-      background: #0c121e; cursor: pointer;
+      border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.14);
+      background: #132217;
     }
-    .stage-3d canvas {
-      width: 100% !important; height: 100% !important; display: block;
+    canvas#stratego-canvas {
+      width: 100%; height: 100%; display: block; cursor: pointer;
     }
 
     .clash-popup {
-      position: absolute; left: 50%; top: 16px; transform: translateX(-50%) scale(0.92);
+      position: absolute; left: 50%; top: 14px; transform: translateX(-50%) scale(0.92);
       background: rgba(11, 17, 30, 0.96); border: 2px solid var(--gold);
-      border-radius: 14px; padding: 12px 18px; text-align: center;
+      border-radius: 14px; padding: 11px 18px; text-align: center;
       box-shadow: 0 14px 36px rgba(0,0,0,0.85); z-index: 10;
-      opacity: 0; pointer-events: none; transition: all 0.18s ease; min-width: 280px;
+      opacity: 0; pointer-events: none; transition: all 0.18s ease; min-width: 270px;
     }
     .clash-popup.show { opacity: 1; transform: translateX(-50%) scale(1); }
 
@@ -162,12 +177,12 @@
 <div class="wrap">
   <div class="topbar">
     <div>
-      <h1>🎖️ Stratego — Stół Figurkowy</h1>
-      <div class="sub" id="auth-status">Kamienna szachownica • Rzeźbione figurki w 4 epokach • 5 Map Taktycznych</div>
+      <h1>🎖️ Stratego — Bitwa Ukrytych Armii</h1>
+      <div class="sub" id="auth-status">Postacie (styl Norland / Prison Architect) + Mapa Taktyczna (styl Civilization) • 4 Epoki • 5 Map</div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button class="btn gold" onclick="startTutorial()">📘 Samouczek</button>
-      <button class="btn" onclick="toggleRules(true)">❓ Zasady i porady taktyczne</button>
+      <button class="btn" onclick="toggleRules(true)">❓ Zasady i porady</button>
       <button class="btn" id="btn-leave" style="display:none;" onclick="leaveToMenu()">← Menu główne</button>
     </div>
   </div>
@@ -191,33 +206,33 @@
       <div class="panel">
         <h2 style="margin-top:0;color:var(--ok);">🤖 Kampania z Botem</h2>
         <div class="input-group">
-          <label for="menu-skin-select">Styl figurek i stołu (można też zmieniać w trakcie bitwy!)</label>
-          <select id="menu-skin-select" class="input-control" onchange="changeSkinTheme(this.value)">
-            <option value="fantasy" selected>♟️ Magiczne Szachy / Fantasy (Kamień, Krasnoludy i Elfy)</option>
-            <option value="napoleon">🦅 Wojny Napoleońskie (Bikorny, Gwardia i Beczki Prochu)</option>
-            <option value="ww2">🪖 II Wojna Światowa (Hełmy M1, Komandosi i Miny)</option>
-            <option value="scifi">🚀 Sci-Fi / Mechy (Pancerze wspomagane i Rdzenie)</option>
+          <label for="menu-skin-select">Epoka / Skórka armii (możesz przełączać też w trakcie bitwy)</label>
+          <select id="menu-skin-select" class="input-control" onchange="changeEra(this.value)">
+            <option value="fantasy" selected>⚔️ Średniowiecze / Fantasy (Królowie, Rycerze, Krasnoludy)</option>
+            <option value="napoleon">🦅 Wojny Napoleońskie (Bikorny, Grenadierzy, Beczki prochu)</option>
+            <option value="ww2">🪖 II Wojna Światowa (Hełmy M1, Oficerowie, Miny talerzowe)</option>
+            <option value="scifi">🚀 Sci-Fi / Cyber (Mechy, Drony zwiadu, Miny plazmowe)</option>
           </select>
         </div>
         <div class="input-group">
-          <label for="bot-map">Mapa Taktyczna i rozmiar armii</label>
+          <label for="bot-map">Mapa Taktyczna i wielkość armii</label>
           <select id="bot-map" class="input-control">
-            <option value="classic" selected>1. Klasyczne Jeziora (10×10 • 40 figurek)</option>
-            <option value="river">2. Dolina Rzeczna — 3 Kamienne Mosty (10×10 • 40 figurek)</option>
-            <option value="pass">3. Górska Twierdza — Skały (10×10 • 40 figurek)</option>
-            <option value="skirmish">4. Szybka Potyczka (8×8 • 24 figurki)</option>
-            <option value="archipelago">5. Wielka Kampania — Archipelag (12×12 • 48 figurek)</option>
+            <option value="classic" selected>1. Klasyczne Jeziora (10×10 • 40 jednostek)</option>
+            <option value="river">2. Dolina Rzeczna — 3 Mosty (10×10 • 40 jednostek)</option>
+            <option value="pass">3. Górska Przełęcz — Skały (10×10 • 40 jednostek)</option>
+            <option value="skirmish">4. Szybka Potyczka (8×8 • 24 jednostki)</option>
+            <option value="archipelago">5. Wielka Kampania — Archipelag (12×12 • 48 jednostek)</option>
           </select>
         </div>
         <div class="input-group">
           <label for="bot-diff">Zmysł taktyczny Bota</label>
           <select id="bot-diff" class="input-control">
             <option value="1">1. Kadet (spokojne tempo nauki)</option>
-            <option value="2" selected>2. Pułkownik (pamięta odkryte posągi, posyła Saperów na miny)</option>
-            <option value="3">3. Wielki Mistrz (agresywne skrzydła i zasadzki)</option>
+            <option value="2" selected>2. Pułkownik (pamięta odkryte jednostki, posyła Saperów na bomby)</option>
+            <option value="3">3. Marszałek Polny (agresywne skrzydła i zasadzki)</option>
           </select>
         </div>
-        <button class="btn ok full" onclick="startLocalBotMatch()">Rozstaw figurki na stole i graj</button>
+        <button class="btn ok full" onclick="startLocalBotMatch()">Rozstaw armię i graj z Botem</button>
       </div>
 
       <div class="panel">
@@ -229,14 +244,14 @@
         <div class="input-group">
           <label for="online-map">Mapa bitwy (wybiera Host)</label>
           <select id="online-map" class="input-control">
-            <option value="classic" selected>Klasyczne Jeziora (10×10 • 40 figurek)</option>
-            <option value="river">Dolina Rzeczna — 3 Mosty (10×10 • 40 figurek)</option>
-            <option value="pass">Górska Twierdza (10×10 • 40 figurek)</option>
-            <option value="skirmish">Szybka Potyczka (8×8 • 24 figurki)</option>
-            <option value="archipelago">Wielka Kampania (12×12 • 48 figurek)</option>
+            <option value="classic" selected>Klasyczne Jeziora (10×10 • 40 jednostek)</option>
+            <option value="river">Dolina Rzeczna — 3 Mosty (10×10 • 40 jednostek)</option>
+            <option value="pass">Górska Przełęcz (10×10 • 40 jednostek)</option>
+            <option value="skirmish">Szybka Potyczka (8×8 • 24 jednostki)</option>
+            <option value="archipelago">Wielka Kampania (12×12 • 48 jednostek)</option>
           </select>
         </div>
-        <button class="btn ok full" style="margin-bottom:12px;" onclick="createOnlineRoom()">Utwórz stół Online (Niebiescy)</button>
+        <button class="btn ok full" style="margin-bottom:12px;" onclick="createOnlineRoom()">Utwórz pokój Online (Niebiescy)</button>
         <div style="display:flex;gap:8px;">
           <input type="text" id="join-code" class="input-control" maxlength="5" placeholder="KOD POKOJU" style="text-transform:uppercase;text-align:center;font-weight:800;letter-spacing:2px;">
           <button class="btn" onclick="joinOnlineRoom()">Dołącz (Czerwoni)</button>
@@ -255,31 +270,35 @@
     </div>
   </div>
 
-  <!-- WIDOK 3: DUŻY KAMIENNY STÓŁ PLANSZOWY -->
+  <!-- WIDOK 3: PLANSZA BITWY 2D HD -->
   <div id="view-game" class="view-section">
     <div class="battle-layout">
       <div class="board-frame" id="zone-board">
-        <div class="stage-toolbar">
-          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-            <button class="btn sm" id="btn-cam-view" onclick="toggleCameraAngle()">🎥 Kamera: Stół 3D</button>
-            <select id="game-skin-select" class="input-control" style="width:auto;padding:4px 9px;font-size:0.78rem;" onchange="changeSkinTheme(this.value)" title="Zmień epokę i wygląd figurek w locie!">
-              <option value="fantasy">♟️ Fantasy / Magiczne Szachy</option>
-              <option value="napoleon">🦅 Wojny Napoleońskie</option>
-              <option value="ww2">🪖 II Wojna Światowa</option>
-              <option value="scifi">🚀 Sci-Fi / Mechy</option>
-            </select>
+        <div class="stage-toolbar" id="zone-view-controls">
+          <div class="seg-inline" title="Przełącz między ilustrowanymi postaciami a schematycznymi żetonami taktycznymi jak w Cywilizacji">
+            <button type="button" id="vmode-pawns" class="active" onclick="setVisualMode('pawns')">🧍 Postacie (Norland)</button>
+            <button type="button" id="vmode-tactical" onclick="setVisualMode('tactical')">🛡️ Taktyczny (Civ)</button>
           </div>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <span class="sub">Tempo wroga:</span>
-            <select class="input-control" style="width:auto;padding:4px 8px;font-size:0.78rem;" onchange="setAnimSpeed(this.value)">
-              <option value="slow">Powolne</option>
+
+          <select id="game-skin-select" class="input-control" style="width:auto;padding:5px 9px;font-size:0.77rem;" onchange="changeEra(this.value)">
+            <option value="fantasy">⚔️ Fantasy / Średniowiecze</option>
+            <option value="napoleon">🦅 Wojny Napoleońskie</option>
+            <option value="ww2">🪖 II Wojna Światowa</option>
+            <option value="scifi">🚀 Sci-Fi / Mechy</option>
+          </select>
+
+          <div style="display:flex;align-items:center;gap:5px;">
+            <span class="sub" style="font-size:0.75rem;">Tempo:</span>
+            <select class="input-control" style="width:auto;padding:5px 8px;font-size:0.76rem;" onchange="setAnimSpeed(this.value)">
+              <option value="slow">Wolne</option>
               <option value="normal" selected>Normalne</option>
               <option value="fast">Szybkie</option>
             </select>
           </div>
         </div>
 
-        <div class="stage-3d" id="stratego-3d-stage">
+        <div class="canvas-stage">
+          <canvas id="stratego-canvas" width="720" height="720"></canvas>
           <div class="clash-popup" id="clash-popup"></div>
         </div>
       </div>
@@ -288,14 +307,14 @@
         <div class="turn-banner" id="zone-turn">
           <div>
             <div style="font-weight:800;font-size:0.98rem;" id="lbl-turn-title">Faza rozstawiania armii</div>
-            <div class="sub" id="lbl-turn-sub">Kliknij dwie własne figurki, aby zamienić je miejscami.</div>
+            <div class="sub" id="lbl-turn-sub">Kliknij dwa własne oddziały, aby zamienić je polami.</div>
           </div>
           <span class="btn sm" style="cursor:default;pointer-events:none;" id="lbl-my-army">🛡️ Niebiescy</span>
         </div>
 
         <div class="panel" id="zone-setup">
           <div style="font-weight:700;font-size:0.88rem;margin-bottom:8px;color:var(--gold);">
-            📐 Szybkie formacje na szachownicy:
+            📐 Szybkie doktryny rozstawienia:
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
             <button class="btn sm" onclick="applyPresetFormation('corner')">🏰 Twierdza Narożna</button>
@@ -303,19 +322,19 @@
             <button class="btn sm" onclick="applyPresetFormation('blitz')">⚔️ Szpica Szturmowa</button>
           </div>
           <div class="sub" style="margin-bottom:10px;line-height:1.45;">
-            Kliknij dowolne dwie własne figurki na podświetlonych dolnych płytach, aby ręcznie zamienić je pozycjami.
+            Kliknij dowolne dwie swoje jednostki w podświetlonych dolnych rzędach, aby ręcznie przestawić armię.
           </div>
           <button class="btn ok full" id="btn-ready" onclick="confirmArmySetup()">⚔️ Rozpocznij bitwę!</button>
         </div>
 
         <div class="clash-box" id="zone-clash">
           <strong>⚔️ Meldunek z frontu:</strong>
-          <div id="clash-text" style="margin-top:3px;">Rozstaw swoje posągi i ukryj Sztandar przed zwiadem wroga.</div>
+          <div id="clash-text" style="margin-top:3px;">Rozstaw swoje oddziały i ukryj Flagę przed zwiadem wroga.</div>
         </div>
 
         <div class="panel" id="zone-intel">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <strong style="font-size:0.88rem;">🕵️ Wywiad — ocalałe figury wroga</strong>
+            <strong style="font-size:0.88rem;">🕵️ Wywiad — pozostałe siły wroga</strong>
             <span class="sub" id="intel-total">40 / 40</span>
           </div>
           <div class="roster-grid" id="intel-grid"></div>
@@ -333,58 +352,1624 @@
   </div>
 </div>
 
-<!-- MODAL ZASAD I PORAD TAKTYCZNYCH -->
+<!-- MODAL ZASAD I PORAD -->
 <div class="backdrop" id="rules-modal" onclick="if(event.target===this)toggleRules(false)">
   <div class="modal">
-    <h3 style="margin-top:0;color:var(--gold);">🎖️ Stratego — Spis zasad, rangi figurek i porady sztabowe</h3>
+    <h3 style="margin-top:0;color:var(--gold);">🎖️ Stratego — Kompletny spis zasad i porady taktyczne</h3>
     <p class="sub" style="color:#cbd5e1;font-size:0.85rem;line-height:1.5;">
-      Na kamiennej szachownicy stają naprzeciw siebie dwie armie ukrytych posągów. Niezależnie od wybranej skórki (<em>Magiczne Szachy Fantasy, Wojny Napoleońskie, II Wojna Światowa, Sci-Fi</em>), rangi <code>1–10</code>, <code>B</code> oraz <code>F</code> działają według identycznych, klasycznych reguł Stratego!
+      Dwie armie stają naprzeciw siebie z ukrytymi stopniami. Wygrywasz, gdy <strong>zdobędziesz Flagę [F] przeciwnika</strong> albo wyeliminujesz wszystkie jego ruchome jednostki.
     </p>
 
-    <h4>1. Hierarchia figurek i zdolności specjalne</h4>
+    <h4>1. Jednostki, rangi i wyjątki bojowe</h4>
     <table class="rules-tbl">
-      <thead><tr><th>Ranga</th><th>Rola na planszy (Fantasy / Historia)</th><th>Zasady walki i ruchu</th></tr></thead>
+      <thead><tr><th>Ranga</th><th>Jednostka</th><th>Zasady ruchu i walki</th></tr></thead>
       <tbody>
-        <tr><td><strong>10</strong></td><td>👑 Król / Marszałek</td><td>Najpotężniejsza figura na stole. <strong>Jedyny słaby punkt:</strong> ginie, gdy jako pierwszy zaatakuje go <em>Szpieg / Skrytobójca [1]</em>!</td></tr>
-        <tr><td><strong>9</strong></td><td>⭐ Arcymag / Generał</td><td>Druga siła armii — niszczy rangi 1–8 (w tym Szpiega również w obronie).</td></tr>
-        <tr><td><strong>8–4</strong></td><td>⚔️ Paladyni i Oficerowie</td><td>Kolejno: Pułkownik [8], Major [7], Kapitan [6], Porucznik [5], Sierżant [4]. Wyższa liczba zawsze roztrzaskuje niższą.</td></tr>
-        <tr><td><strong>3</strong></td><td>🧨 Krasnolud Saper (z kilofem)</td><td><strong>Jedyna figurka potrafiąca rozbroić Bombę / Runę Wybuchu [B]!</strong> Chroń Saperów na końcowy szturm.</td></tr>
-        <tr><td><strong>2</strong></td><td>🏹 Elfi Łucznik / Zwiadowca</td><td><strong>Porusza się o dowolną liczbę pustych płyt</strong> w pionie lub poziomie (jak wieża szachowa, także przez mosty!) i może od razu uderzyć.</td></tr>
-        <tr><td><strong>1</strong></td><td>🕵️ Skrytobójca / Szpieg</td><td>W obronie przegrywa z każdym, ale <strong>gdy sam zaatakuje Marszałka [10] — roztrzaskuje go!</strong></td></tr>
-        <tr><td><strong>B</strong></td><td>💣 Runa Wybuchu / Beczka Prochu / Mina</td><td><strong>Nieruchoma.</strong> Roztrzaskuje każdego atakującego oprócz Sapera [3].</td></tr>
-        <tr><td><strong>F</strong></td><td>🚩 Święty Sztandar / Flaga</td><td><strong>Nieruchoma.</strong> Zdobycie jej kończy partię natychmiastowym zwycięstwem!</td></tr>
+        <tr><td><strong>10</strong></td><td>👑 Marszałek / Król</td><td>Najsilniejsza figura w grze. <strong>Ginie jednak, gdy pierwszy zaatakuje go Szpieg [1]!</strong></td></tr>
+        <tr><td><strong>9</strong></td><td>⭐ Generał / Arcymag</td><td>Druga siła armii — bije rangi 1–8 (w tym Szpiega w każdej sytuacji).</td></tr>
+        <tr><td><strong>8–4</strong></td><td>⚔️ Oficerowie (8 → 4)</td><td>Pułkownik [8], Major [7], Kapitan [6], Porucznik [5], Sierżant [4]. Wyższa liczba zawsze pokonuje niższą; równe rangi eliminują się nawzajem.</td></tr>
+        <tr><td><strong>3</strong></td><td>🧨 Saper (Miner)</td><td><strong>Jedyna jednostka rozbrajająca Bomby [B]!</strong> Nie trać wszystkich Saperów na początku bitwy.</td></tr>
+        <tr><td><strong>2</strong></td><td>🏹 Zwiadowca (Scout)</td><td><strong>Porusza się o dowolną liczbę pustych pól</strong> w pionie lub poziomie (także przez mosty!) i może w tym samym ruchu zaatakować.</td></tr>
+        <tr><td><strong>1</strong></td><td>🕵️ Szpieg (Spy)</td><td>W obronie ginie od każdego, ale <strong>gdy sam atakuje Marszałka [10] — eliminuje go!</strong></td></tr>
+        <tr><td><strong>B</strong></td><td>💣 Bomba / Mina</td><td><strong>Nieruchoma.</strong> Wysadza każdego atakującego żołnierza oprócz Sapera [3].</td></tr>
+        <tr><td><strong>F</strong></td><td>🚩 Flaga / Sztandar</td><td><strong>Nieruchoma.</strong> Jej zdobycie natychmiast kończy partię zwycięstwem!</td></tr>
       </tbody>
     </table>
 
-    <h4>2. Kamienne Szachy i pamięć wywiadu</h4>
+    <h4>2. Dwa tryby widoku: Postacie (Norland) vs Taktyczny (Civilization)</h4>
     <ul>
-      <li><strong>Zakapturzone posągi wroga:</strong> nieodkryte jednostki przeciwnika stoją pod postacią zakapturzonych kamiennych strażników ze znakiem <code>?</code>. W momencie starcia kamienna zasłona opada, a przegrana figura roztrzaskuje się w odłamki!</li>
-      <li><strong>Złota podstawka rozpoznania:</strong> jeśli wrogi posąg przeżyje walkę (lub wykona wielopolowy bieg jako Zwiadowca [2]), jego prawdziwa rzeźba i złoty medalion rangi pozostają już na stałe widoczne na planszy!</li>
+      <li><strong>🧍 Postacie (Norland / Prison Architect):</strong> rysowane postacie z wyraźnym czarnym konturem, nakryciami głowy i bronią dopasowaną do wybranej epoki (Fantasy, Napoleon, II WŚ, Sci-Fi) oraz plakietką rangi w rogu pola.</li>
+      <li><strong>🛡️ Taktyczny (Civilization):</strong> czysty, schematyczny widok strategiczny z dużymi tarczami ikon i numerami rang dla błyskawicznej oceny sytuacji na froncie.</li>
+      <li><strong>Rozpoznane jednostki wroga (👁️ złota obwódka):</strong> gdy wrogi oddział przeżyje walkę lub przebiegnie wiele pól jako Zwiadowca [2], jego prawdziwa ranga zostaje na stałe odkryta na planszy.</li>
     </ul>
 
-    <h4>3. Porady taktyczne</h4>
+    <h4>3. Sprawdzone porady taktyczne</h4>
     <ul>
-      <li><strong>Zmyłka z pustym bunkrem:</strong> otocz jeden róg dwoma Bombami ze zwykłym Sierżantem [4] w środku, a prawdziwy Sztandar [F] postaw w drugim skrzydle.</li>
-      <li><strong>Eskorta Skrytobójcy [1]:</strong> trzymaj Skrytobójcę tuż za swoim Generałem [9]. Gdy wrogi Marszałek [10] rozbije Ci Generała, w kolejnym ruchu odbijesz go Skrytobójcą!</li>
+      <li><strong>Fałszywa Twierdza:</strong> otocz jeden róg dwiema Bombami ze zwykłym Sierżantem [4] w środku, a prawdziwą Flagę [F] schowaj za pojedynczą Bombą kilka kolumn dalej.</li>
+      <li><strong>Para Generał [9] + Szpieg [1]:</strong> trzymaj Szpiega tuż za swoim Generałem. Jeśli wrogi Marszałek [10] zbije Ci Generała, w następnej turze Twój Szpieg natychmiast zdejmie Marszałka!</li>
     </ul>
     <div style="text-align:right;margin-top:12px;">
-      <button class="btn ok" onclick="toggleRules(false)">Rozumiem, do stołu!</button>
+      <button class="btn ok" onclick="toggleRules(false)">Rozumiem, do boju!</button>
     </div>
   </div>
 </div>
 
-<script src="./models.js"></script>
-<script src="./game.js"></script>
 <script>
+  const SUPABASE_URL = 'https://wtgibsqcxwkylhsfidgy.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_Xa3OHOsKSa0_ZTJiHRY45A_fpUfBgpp';
+  const dbClient = (window.parent && window.parent.dbClient) || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  const UNIT_DEFS = {
+    '10': { rank: '10', num: 10, name: 'Marszałek', short: 'MAR', icon: '👑', movable: true },
+    '9':  { rank: '9',  num: 9,  name: 'Generał',   short: 'GEN', icon: '⭐', movable: true },
+    '8':  { rank: '8',  num: 8,  name: 'Pułkownik', short: 'PŁK', icon: '🎖️', movable: true },
+    '7':  { rank: '7',  num: 7,  name: 'Major',     short: 'MJR', icon: '⚔️', movable: true },
+    '6':  { rank: '6',  num: 6,  name: 'Kapitan',   short: 'KPT', icon: '🛡️', movable: true },
+    '5':  { rank: '5',  num: 5,  name: 'Porucznik', short: 'POR', icon: '🗡️', movable: true },
+    '4':  { rank: '4',  num: 4,  name: 'Sierżant',  short: 'SIER',icon: '🪖', movable: true },
+    '3':  { rank: '3',  num: 3,  name: 'Saper',     short: 'SAP', icon: '🧨', movable: true },
+    '2':  { rank: '2',  num: 2,  name: 'Zwiadowca', short: 'ZWD', icon: '🏹', movable: true },
+    '1':  { rank: '1',  num: 1,  name: 'Szpieg',    short: 'SZP', icon: '🕵️', movable: true },
+    'B':  { rank: 'B',  num: 0,  name: 'Bomba',     short: 'BOM', icon: '💣', movable: false },
+    'F':  { rank: 'F',  num: -1, name: 'Flaga',     short: 'FLG', icon: '🚩', movable: false }
+  };
+  const ROSTER_ORDER = ['10','9','8','7','6','5','4','3','2','1','B','F'];
+
+  const ERA_THEMES = {
+    fantasy: {
+      grassA: '#234229', grassB: '#1e3a24', water: '#134e6f', sand: '#6b5b45',
+      blueMain: '#2563eb', blueLight: '#60a5fa', redMain: '#dc2626', redLight: '#f87171',
+      skin: '#f5d0a9',
+      names: { '10':'Król', '9':'Arcymag', '8':'Paladyn', '7':'Czempion', '6':'Rycerz', '5':'Halabardnik', '4':'Strażnik', '3':'Krasnolud Saper', '2':'Elfi Zwiadowca', '1':'Skrytobójca', 'B':'Runa Wybuchu', 'F':'Sztandar' }
+    },
+    napoleon: {
+      grassA: '#2b4528', grassB: '#253d22', water: '#164e63', sand: '#78664c',
+      blueMain: '#1d4ed8', blueLight: '#93c5fd', redMain: '#b91c1c', redLight: '#fca5a5',
+      skin: '#f5d0a9',
+      names: { '10':'Marszałek', '9':'Generał', '8':'Pułkownik', '7':'Major Kirasjer', '6':'Kapitan Gwardii', '5':'Porucznik', '4':'Fizylier', '3':'Saper Gwardii', '2':'Huzar Zwiadu', '1':'Szpieg', 'B':'Beczka Prochu', 'F':'Orzeł Cesarski' }
+    },
+    ww2: {
+      grassA: '#2c3e28', grassB: '#263622', water: '#1e3a5f', sand: '#686254',
+      blueMain: '#2563eb', blueLight: '#60a5fa', redMain: '#b91c1c', redLight: '#f87171',
+      skin: '#f3cba5',
+      names: { '10':'Marszałek Polny', '9':'Generał', '8':'Pułkownik', '7':'Major', '6':'Kapitan', '5':'Porucznik', '4':'Sierżant', '3':'Saper Minowy', '2':'Zwiadowca', '1':'Agent OSS', 'B':'Mina Talerzowa', 'F':'Sztab Polowy' }
+    },
+    scifi: {
+      grassA: '#132232', grassB: '#0f1c2a', water: '#083344', sand: '#334155',
+      blueMain: '#0284c7', blueLight: '#38bdf8', redMain: '#e11d48', redLight: '#fb7185',
+      skin: '#cbd5e1',
+      names: { '10':'Tytan Alfa', '9':'Egzomech', '8':'Komandor', '7':'Szturmowiec', '6':'Centurion', '5':'Operator', '4':'Gwardzista', '3':'Inżynier Saper', '2':'Dron Zwiadu', '1':'Cyber-Szpieg', 'B':'Mina Plazmowa', 'F':'Rdzeń Bazy' }
+    }
+  };
+
+  const ARMY_COUNTS = {
+    40: { '10':1, '9':1, '8':2, '7':3, '6':4, '5':4, '4':4, '3':5, '2':8, '1':1, 'B':6, 'F':1 },
+    24: { '10':1, '9':1, '8':1, '7':2, '6':2, '5':2, '4':2, '3':4, '2':4, '1':1, 'B':3, 'F':1 },
+    48: { '10':1, '9':1, '8':2, '7':4, '6':5, '5':5, '4':5, '3':6, '2':10,'1':1, 'B':7, 'F':1 }
+  };
+
+  // Teren: 0 = ziemia/trawa, 1 = woda (blokada), 2 = skały (blokada), 3 = most (przejście!)
+  const MAPS = {
+    classic: {
+      id: 'classic', name: 'Klasyczne Jeziora (10×10)', size: 10, setupRows: 4, armySize: 40,
+      terrainFn: (r, c) => ((r === 4 || r === 5) && (c === 2 || c === 3 || c === 6 || c === 7)) ? 1 : 0
+    },
+    river: {
+      id: 'river', name: 'Dolina Rzeczna — 3 Mosty (10×10)', size: 10, setupRows: 4, armySize: 40,
+      terrainFn: (r, c) => {
+        if (r === 4 || r === 5) return (c === 1 || c === 4 || c === 5 || c === 8) ? 3 : 1;
+        return 0;
+      }
+    },
+    pass: {
+      id: 'pass', name: 'Górska Przełęcz (10×10)', size: 10, setupRows: 4, armySize: 40,
+      terrainFn: (r, c) => {
+        if ((r === 4 || r === 5) && (c === 3 || c === 4 || c === 6)) return 2;
+        if (r === 4 && c === 1) return 2;
+        if (r === 5 && c === 8) return 2;
+        return 0;
+      }
+    },
+    skirmish: {
+      id: 'skirmish', name: 'Szybka Potyczka (8×8 • 24 jedn.)', size: 8, setupRows: 3, armySize: 24,
+      terrainFn: (r, c) => ((r === 3 || r === 4) && (c === 2 || c === 5)) ? 1 : 0
+    },
+    archipelago: {
+      id: 'archipelago', name: 'Wielka Kampania (12×12 • 48 jedn.)', size: 12, setupRows: 4, armySize: 48,
+      terrainFn: (r, c) => {
+        if ((r === 5 || r === 6) && (c === 2 || c === 3 || c === 8 || c === 9)) return 1;
+        if ((r === 5 || r === 6) && (c === 4 || c === 7)) return 3;
+        if ((r === 5 && c === 5) || (r === 6 && c === 6)) return 2;
+        return 0;
+      }
+    }
+  };
+
   const TUT_STEPS = [
-    { target: 'zone-board', title: 'Krok 1/5 — Kamienna Szachownica i 4 Epoki Figurek', text: 'Powiększony stół ma wyraźne płyty kamienne i rzeźbione figurki na podstawkach. Nad planszą możesz w każdej chwili przełączać epokę: Magiczne Szachy Fantasy, Wojny Napoleońskie, II Wojnę Światową lub Sci-Fi!' },
-    { target: 'zone-board', title: 'Krok 2/5 — Zakapturzone Posągi i Odłamki Bitewne', text: 'Twoje figurki pokazują pełną rzeźbę (łuki, kilofy, miecze) i medalion z rangą u podstawy. Wrogowie są zakryci kamiennym płaszczem ze znakiem „?”, dopóki nie zderzą się w walce!' },
-    { target: 'zone-setup', title: 'Krok 3/5 — Rozstawienie armii przed bitwą', text: 'Wybierz jedną z gotowych doktryn albo klikaj dowolne dwie własne figurki na podświetlonych dolnych polach, aby ręcznie zamienić je miejscami i ukryć Sztandar [F].' },
-    { target: 'zone-intel', title: 'Krok 4/5 — Szpieg [1], Zwiadowca [2] i Saper [3]', text: 'Łucznik/Zwiadowca [2] przeskakuje wiele pustych pól w linii prostej. Saper z kilofem [3] rozbraja Bomby [B]. Skrytobójca [1] niszczy Marszałka [10], gdy sam na niego uderzy!' },
-    { target: 'zone-turn', title: 'Krok 5/5 — Tempo wroga i Zapis gry', text: 'Nad planszą ustawisz szybkość animacji przeciwnika oraz kamerę (Stół 3D lub Z góry). Kampanię z botem możesz zapisać w dowolnym momencie na pasku Huba!' }
+    { target: 'zone-view-controls', title: 'Krok 1/5 — Dwa tryby widoku: Postacie (Norland) vs Taktyczny (Civ)', text: 'Nad planszą możesz jednym kliknięciem przełączać widok między rysowanymi postaciami (w stylu Norland / Prison Architect) a czystymi żetonami taktycznymi jak w Cywilizacji, oraz zmieniać epoki!' },
+    { target: 'zone-board', title: 'Krok 2/5 — Pełna widoczność planszy i teren', text: 'Cała mapa (wraz z rogami i indeksami A–J) zawsze mieści się w kadrze. Woda i skały blokują ruch, natomiast drewniano-kamienne mosty pozwalają przeprawić armię.' },
+    { target: 'zone-setup', title: 'Krok 3/5 — Rozstawienie armii', text: 'Wybierz gotową formację (np. Fałszywa Flaga) albo kliknij dowolne dwie własne jednostki na podświetlonych dolnych rzędach, aby zamienić je miejscami.' },
+    { target: 'zone-intel', title: 'Krok 4/5 — Szpieg [1], Zwiadowca [2] i Saper [3]', text: 'Zwiadowca [2] biega o wiele pustych pól w linii prostej. Saper [3] jako jedyny rozbraja Bomby [B]. Szpieg [1] pokonuje Marszałka [10], gdy sam go zaatakuje!' },
+    { target: 'zone-turn', title: 'Krok 5/5 — Czytelne animacje starć i zapis gry', text: 'Przed ruchem wroga jego pole pulsuje na złoto, postać płynnie maszeruje i wykonuje zamach przy ataku. Kampanię z botem możesz w każdej chwili zapisać przyciskiem Huba!' }
   ];
+
+  // --- CANVAS 2D HD ---
+  const canvas = document.getElementById('stratego-canvas');
+  const ctx = canvas.getContext('2d');
+  const LOGICAL_SIZE = 720;
+  const BOARD_PAD = 26; // margines na oznaczenia kolumn A-J i wierszy 1-10 (nic nie jest ucięte w rogach!)
+
+  function setupHiDPICanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = LOGICAL_SIZE * dpr;
+    canvas.height = LOGICAL_SIZE * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  setupHiDPICanvas();
+
+  let visualMode = localStorage.getItem('stratego_vmode') || 'pawns'; // 'pawns' | 'tactical'
+  let activeEra = localStorage.getItem('stratego_era') || 'fantasy';
+  let animSpeed = 'normal';
+
+  let currentUser = null;
+  let myNick = 'Dowódca';
+  let matchMode = 'bot';
+  let botDiff = 2;
+  let selectedMapId = 'classic';
+  let mySide = 'blue';
+  let roomRow = null;
+  let roomChannel = null;
+  let isHost = true;
+
+  let G = null;
+  let selectedCell = null;
+  let isAnimating = false;
+  let lastAnimatedSeq = 0;
+  let botTimer = null;
+  let scoreRecorded = false;
   let tutIdx = -1;
 
+  // Stan aktywnej animacji na Canvasie 2D
+  let activeAnim = null; // { unitId, drawUnit, x, y, scale, beaconCell, revealOverrideId }
+  let particles = [];
+
+  function esc(s) {
+    return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function currentMapCfg() { return MAPS[G?.mapId || selectedMapId] || MAPS.classic; }
+  function eraObj() { return ERA_THEMES[activeEra] || ERA_THEMES.fantasy; }
+  function unitTitle(rk) { return eraObj().names[rk] || UNIT_DEFS[rk].name; }
+  function isBlocked(cfg, r, c) { const t = cfg.terrainFn(r, c); return t === 1 || t === 2; }
+
+  function setVisualMode(m) {
+    visualMode = m === 'tactical' ? 'tactical' : 'pawns';
+    localStorage.setItem('stratego_vmode', visualMode);
+    document.getElementById('vmode-pawns').classList.toggle('active', visualMode === 'pawns');
+    document.getElementById('vmode-tactical').classList.toggle('active', visualMode === 'tactical');
+  }
+  setVisualMode(visualMode);
+
+  function changeEra(eraId) {
+    if (!ERA_THEMES[eraId]) return;
+    activeEra = eraId;
+    localStorage.setItem('stratego_era', eraId);
+    const s1 = document.getElementById('menu-skin-select');
+    const s2 = document.getElementById('game-skin-select');
+    if (s1 && s1.value !== eraId) s1.value = eraId;
+    if (s2 && s2.value !== eraId) s2.value = eraId;
+    if (G) renderHudPanels();
+  }
+  changeEra(activeEra);
+
+  function setAnimSpeed(v) { animSpeed = v; }
+  function speedMult() { return animSpeed === 'slow' ? 1.55 : (animSpeed === 'fast' ? 0.58 : 1.0); }
+
+  // Geometria kratek na Canvasie 720x720 (z obrotem o 180° dla Czerwonego gracza w Online)
+  function cellMetrics() {
+    const N = currentMapCfg().size;
+    const inner = LOGICAL_SIZE - BOARD_PAD * 2;
+    const cell = inner / N;
+    return { N, cell, pad: BOARD_PAD };
+  }
+
+  function boardToPixelCenter(r, c) {
+    const { N, cell, pad } = cellMetrics();
+    const flip = (mySide === 'red');
+    const vr = flip ? (N - 1 - r) : r;
+    const vc = flip ? (N - 1 - c) : c;
+    return {
+      cx: pad + (vc + 0.5) * cell,
+      cy: pad + (vr + 0.5) * cell,
+      cell
+    };
+  }
+
+  function pixelToBoardCell(px, py) {
+    const { N, cell, pad } = cellMetrics();
+    const vc = Math.floor((px - pad) / cell);
+    const vr = Math.floor((py - pad) / cell);
+    if (vc < 0 || vc >= N || vr < 0 || vr >= N) return null;
+    const flip = (mySide === 'red');
+    return {
+      r: flip ? (N - 1 - vr) : vr,
+      c: flip ? (N - 1 - vc) : vc
+    };
+  }
+
+  // =========================================================
+  // RYSOWANIE PLANSZY, POSTACI (NORLAND / PRISON ARCHITECT) ORAZ ŻETONÓW (CIVILIZATION)
+  // =========================================================
+  function drawBoardAndUnits(now) {
+    ctx.clearRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
+    const era = eraObj();
+    const cfg = currentMapCfg();
+    const { N, cell, pad } = cellMetrics();
+
+    // Ramka zewnętrzna ze współrzędnymi taktycznymi A-J i 1-10
+    ctx.fillStyle = '#0b111d';
+    ctx.fillRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
+
+    ctx.fillStyle = '#64748b';
+    ctx.font = '700 11px Inter, system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const letters = 'ABCDEFGHIJKL';
+    for (let i = 0; i < N; i++) {
+      const x = pad + (i + 0.5) * cell;
+      const y = pad + (i + 0.5) * cell;
+      const colChar = letters[mySide === 'red' ? (N - 1 - i) : i];
+      const rowNum = mySide === 'red' ? (i + 1) : (N - i);
+      ctx.fillText(colChar, x, pad * 0.5);
+      ctx.fillText(colChar, x, LOGICAL_SIZE - pad * 0.5);
+      ctx.fillText(String(rowNum), pad * 0.5, y);
+      ctx.fillText(String(rowNum), LOGICAL_SIZE - pad * 0.5, y);
+    }
+
+    // Rysowanie pól terenu (naturalna trawa z delikatną siatką taktyczną, woda z falami i brzegiem, mosty, skały)
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const { cx, cy } = boardToPixelCenter(r, c);
+        const x0 = cx - cell / 2;
+        const y0 = cy - cell / 2;
+        const t = cfg.terrainFn(r, c);
+
+        // Delikatne zróżnicowanie odcienia murawy (nie ostra szachownica!)
+        ctx.fillStyle = ((r + c) % 2 === 0) ? era.grassA : era.grassB;
+        ctx.fillRect(x0, y0, cell, cell);
+
+        if (t === 1 || t === 3) {
+          // Brzeg piaszczysty i tafla wody
+          ctx.fillStyle = era.sand;
+          ctx.fillRect(x0, y0, cell, cell);
+          ctx.fillStyle = era.water;
+          ctx.beginPath();
+          ctx.roundRect(x0 + 2, y0 + 2, cell - 4, cell - 4, 6);
+          ctx.fill();
+
+          // Animowane zmarszczki na wodzie
+          const waveOff = Math.sin(now * 0.0025 + r * 2 + c) * 4;
+          ctx.strokeStyle = 'rgba(186, 230, 253, 0.24)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(x0 + 11 + waveOff, cy - 5); ctx.lineTo(cx + 8 + waveOff, cy - 5);
+          ctx.moveTo(cx - 8 - waveOff, cy + 7); ctx.lineTo(x0 + cell - 11 - waveOff, cy + 7);
+          ctx.stroke();
+        }
+
+        if (t === 3) {
+          // Drewniano-kamienny most nad rzeką
+          ctx.fillStyle = '#784b2a';
+          ctx.fillRect(x0 + cell * 0.14, y0, cell * 0.72, cell);
+          ctx.strokeStyle = '#3e2311';
+          ctx.lineWidth = 1.5;
+          for (let p = 1; p <= 4; p++) {
+            const py = y0 + (cell / 5) * p;
+            ctx.beginPath(); ctx.moveTo(x0 + cell * 0.15, py); ctx.lineTo(x0 + cell * 0.85, py); ctx.stroke();
+          }
+          // Kamienne balustrady mostu po bokach
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillRect(x0 + cell * 0.1, y0, cell * 0.07, cell);
+          ctx.fillRect(x0 + cell * 0.83, y0, cell * 0.07, cell);
+        } else if (t === 2) {
+          // Rysowane głazy górskie z grubym konturem
+          ctx.save();
+          ctx.fillStyle = '#475569';
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(cx - cell * 0.34, cy + cell * 0.26);
+          ctx.lineTo(cx - cell * 0.16, cy - cell * 0.28);
+          ctx.lineTo(cx + cell * 0.08, cy - cell * 0.32);
+          ctx.lineTo(cx + cell * 0.34, cy + cell * 0.24);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = '#94a3b8';
+          ctx.beginPath();
+          ctx.moveTo(cx - cell * 0.16, cy - cell * 0.28);
+          ctx.lineTo(cx + cell * 0.08, cy - cell * 0.32);
+          ctx.lineTo(cx + cell * 0.04, cy - cell * 0.08);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Subtelna siatka taktyczna
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x0, y0, cell, cell);
+
+        // Strefa własnego rozstawienia w fazie setup
+        if (G && G.phase === 'setup' && !G.ready[mySide] && isMySetupRow(r)) {
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.32)';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(x0 + 2, y0 + 2, cell - 4, cell - 4);
+        }
+      }
+    }
+
+    if (!G) return;
+
+    // Ślad ostatniego ruchu (strzałka wektora + ramki)
+    if (G.lastMove) {
+      const pF = boardToPixelCenter(G.lastMove.from.r, G.lastMove.from.c);
+      const pT = boardToPixelCenter(G.lastMove.to.r, G.lastMove.to.c);
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+      ctx.lineWidth = 4;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(pF.cx, pF.cy);
+      ctx.lineTo(pT.cx, pT.cy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      drawCellHighlightBox(pF.cx, pF.cy, cell, '#38bdf8', 2);
+      drawCellHighlightBox(pT.cx, pT.cy, cell, '#fbbf24', 2.5);
+      ctx.restore();
+    }
+
+    // Pulsujący pierścień ostrzegawczy przed ruchem wroga
+    if (activeAnim && activeAnim.beaconCell) {
+      const pB = boardToPixelCenter(activeAnim.beaconCell.r, activeAnim.beaconCell.c);
+      const pulse = 0.36 + Math.sin(now * 0.018) * 0.08;
+      ctx.save();
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(pB.cx, pB.cy, cell * pulse, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Podświetlenie zaznaczonej jednostki i jej legalnych ruchów
+    if (selectedCell) {
+      const pS = boardToPixelCenter(selectedCell.r, selectedCell.c);
+      drawCellHighlightBox(pS.cx, pS.cy, cell, '#fbbf24', 3.2);
+
+      if (G.phase === 'playing' && G.turn === mySide) {
+        for (const t of getLegalTargets(G.board, selectedCell.r, selectedCell.c, mySide)) {
+          const pL = boardToPixelCenter(t.r, t.c);
+          if (t.attack) {
+            drawCellHighlightBox(pL.cx, pL.cy, cell, '#fb7185', 3.2);
+            ctx.fillStyle = 'rgba(244, 63, 94, 0.22)';
+            ctx.fillRect(pL.cx - cell / 2 + 2, pL.cy - cell / 2 + 2, cell - 4, cell - 4);
+          } else {
+            ctx.fillStyle = 'rgba(52, 211, 153, 0.85)';
+            ctx.beginPath();
+            ctx.arc(pL.cx, pL.cy, cell * 0.14, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+    }
+
+    // Rysowanie wszystkich jednostek stacjonarnych (pomijając tę, która aktualnie leci w animacji)
+    const revealAll = (G.phase === 'finished');
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const u = G.board[r][c];
+        if (!u) continue;
+        if (activeAnim && activeAnim.unitId === u.id) continue;
+
+        const { cx, cy } = boardToPixelCenter(r, c);
+        const forceRev = revealAll || (activeAnim && activeAnim.revealOverrideId === u.id);
+        drawUnitAt(u, cx, cy, cell, forceRev);
+      }
+    }
+
+    // Rysowanie jednostki będącej w trakcie płynnego marszu / zamachu na wierzchu!
+    if (activeAnim && activeAnim.drawUnit) {
+      ctx.save();
+      ctx.translate(activeAnim.x, activeAnim.y);
+      ctx.scale(activeAnim.scale || 1, activeAnim.scale || 1);
+      drawUnitAt(activeAnim.drawUnit, 0, 0, cell, !!activeAnim.revealMoving);
+      ctx.restore();
+    }
+
+    // Odłamki po walce
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const pt = particles[i];
+      ctx.fillStyle = pt.color;
+      ctx.globalAlpha = Math.max(0, pt.life);
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function drawCellHighlightBox(cx, cy, cell, color, lw) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lw;
+    ctx.strokeRect(cx - cell / 2 + 2.5, cy - cell / 2 + 2.5, cell - 5, cell - 5);
+  }
+
+  function drawUnitAt(unit, cx, cy, cell, forceReveal = false) {
+    const isVisible = (unit.side === mySide) || forceReveal || !!unit.revealed;
+    const isMemoryEnemy = (unit.side !== mySide) && !forceReveal && !!unit.revealed;
+
+    if (visualMode === 'tactical') {
+      drawCivTacticalToken(unit, cx, cy, cell, isVisible, isMemoryEnemy);
+    } else {
+      drawNorlandCharacterPawn(unit, cx, cy, cell, isVisible, isMemoryEnemy);
+    }
+  }
+
+  // --- TRYB 1: TAKTYCZNE ŻETONY W STYLU CIVILIZATION IV / V (MAKSYMALNA CZYTELNOŚĆ Z GÓRY) ---
+  function drawCivTacticalToken(unit, cx, cy, cell, isVisible, isMemoryEnemy) {
+    const era = eraObj();
+    const isBlue = unit.side === 'blue';
+    const mainCol = isBlue ? era.blueMain : era.redMain;
+    const lightCol = isBlue ? era.blueLight : era.redLight;
+    const R = cell * 0.39;
+
+    ctx.save();
+    // Miękki cień żetonu
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+    ctx.beginPath();
+    ctx.arc(cx, cy + 3, R, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Tarcza kołowa z gradientem frakcji
+    const g = ctx.createRadialGradient(cx - R * 0.25, cy - R * 0.25, R * 0.1, cx, cy, R);
+    g.addColorStop(0, lightCol);
+    g.addColorStop(1, mainCol);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Pierścień zewnętrzny (złoty, jeśli to odkryty oddział wroga!)
+    ctx.lineWidth = isMemoryEnemy ? 3.5 : 2.2;
+    ctx.strokeStyle = isMemoryEnemy ? '#fbbf24' : '#f8fafc';
+    ctx.stroke();
+
+    if (!isVisible) {
+      // Zakryty żeton wroga
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.38)';
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * 0.65, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#fde68a';
+      ctx.font = `900 ${Math.round(cell * 0.34)}px Inter, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('?', cx, cy + 1);
+      ctx.restore();
+      return;
+    }
+
+    const def = UNIT_DEFS[unit.rank];
+    // Symbol roli w górnej części żetonu
+    ctx.font = `${Math.round(cell * 0.3)}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(def.icon, cx, cy - cell * 0.08);
+
+    // Wyraźny stopień na ciemnej belce u dołu żetonu
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+    ctx.beginPath();
+    ctx.roundRect(cx - R * 0.82, cy + cell * 0.08, R * 1.64, cell * 0.24, 6);
+    ctx.fill();
+
+    ctx.fillStyle = '#fde047';
+    ctx.font = `900 ${Math.round(cell * 0.2)}px Inter, system-ui, sans-serif`;
+    ctx.fillText(`${unit.rank} ${def.short}`, cx, cy + cell * 0.205);
+
+    ctx.restore();
+  }
+
+  // --- TRYB 2: POSTACIE W STYLU NORLAND / PRISON ARCHITECT (GRUBY KONTUR, WYRAŹNE NAKRYCIA GŁOWY I BROŃ) ---
+  function drawNorlandCharacterPawn(unit, cx, cy, cell, isVisible, isMemoryEnemy) {
+    const era = eraObj();
+    const isBlue = unit.side === 'blue';
+    const coat = isBlue ? era.blueMain : era.redMain;
+    const trim = isBlue ? era.blueLight : era.redLight;
+    const s = cell / 64; // współczynnik skali dla bazowego rysunku 64x64 wewnątrz kratki!
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
+    // Miękki owalny cień pod pionkiem (zostawia spory zapas wewnątrz pola — zero wychodzenia poza kratkę!)
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+    ctx.beginPath();
+    ctx.ellipse(0, 20 * s, 18 * s, 7 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Złota aureola pod stopami rozpoznanego wroga
+    if (isMemoryEnemy) {
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2.6 * s;
+      ctx.beginPath();
+      ctx.ellipse(0, 19 * s, 21 * s, 9 * s, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // 1. ZAKRYTY WRÓG: Tajemniczy gwardzista w płaszczu i kapturze ze znakiem "?"
+    if (!isVisible) {
+      ctx.fillStyle = coat;
+      ctx.strokeStyle = '#090d16';
+      ctx.lineWidth = 3 * s;
+
+      // Korpus płaszcza (styl piona Prison Architect)
+      ctx.beginPath();
+      ctx.moveTo(-16 * s, 19 * s);
+      ctx.quadraticCurveTo(-18 * s, -4 * s, -10 * s, -10 * s);
+      ctx.quadraticCurveTo(0, -26 * s, 10 * s, -10 * s);
+      ctx.quadraticCurveTo(18 * s, -4 * s, 16 * s, 19 * s);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Cień kaptura na twarzy i świecące oczy
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(0, -9 * s, 8.5 * s, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#fde047';
+      ctx.font = `900 ${Math.round(18 * s)}px Inter, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('?', 0, 9 * s);
+      ctx.restore();
+      return;
+    }
+
+    // 2. FLAGA / SZTANDAR [F]
+    if (unit.rank === 'F') {
+      // Podstawa sztandaru
+      ctx.fillStyle = '#475569'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 2.8 * s;
+      ctx.beginPath(); ctx.roundRect(-13 * s, 12 * s, 26 * s, 8 * s, 3 * s); ctx.fill(); ctx.stroke();
+      // Maszt
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3.6 * s;
+      ctx.beginPath(); ctx.moveTo(-8 * s, 14 * s); ctx.lineTo(-8 * s, -23 * s); ctx.stroke();
+      // Powiewająca chorągiew
+      ctx.fillStyle = coat; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5 * s;
+      ctx.beginPath();
+      ctx.moveTo(-6 * s, -21 * s);
+      ctx.lineTo(18 * s, -15 * s);
+      ctx.lineTo(12 * s, -6 * s);
+      ctx.lineTo(19 * s, 2 * s);
+      ctx.lineTo(-6 * s, 2 * s);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      drawCornerRankPill(unit.rank, s, isMemoryEnemy);
+      ctx.restore();
+      return;
+    }
+
+    // 3. BOMBA / BECZKA PROCHU / MINA [B]
+    if (unit.rank === 'B') {
+      if (activeEra === 'napoleon') {
+        // Beczka prochu
+        ctx.fillStyle = '#92400e'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 2.8 * s;
+        ctx.beginPath(); ctx.roundRect(-13 * s, -8 * s, 26 * s, 27 * s, 7 * s); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2.5 * s;
+        ctx.beginPath(); ctx.moveTo(-12 * s, -1 * s); ctx.lineTo(12 * s, -1 * s); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-12 * s, 11 * s); ctx.lineTo(12 * s, 11 * s); ctx.stroke();
+      } else if (activeEra === 'ww2' || activeEra === 'scifi') {
+        // Mina talerzowa / plazmowa z diodą
+        ctx.fillStyle = activeEra === 'scifi' ? '#0f172a' : '#3f4a3c';
+        ctx.strokeStyle = '#090d16'; ctx.lineWidth = 2.8 * s;
+        ctx.beginPath(); ctx.ellipse(0, 8 * s, 17 * s, 11 * s, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath(); ctx.arc(0, 6 * s, 5.5 * s, 0, Math.PI * 2); ctx.fill();
+      } else {
+        // Klasyczna czarna bomba z kolcami i płonącym lontem
+        ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 3 * s;
+        ctx.beginPath(); ctx.arc(0, 6 * s, 14 * s, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.2 * s;
+        ctx.beginPath(); ctx.moveTo(6 * s, -6 * s); ctx.quadraticCurveTo(13 * s, -15 * s, 17 * s, -13 * s); ctx.stroke();
+      }
+      // Płonąca iskra
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath(); ctx.arc(activeEra === 'ww2' || activeEra === 'scifi' ? 0 : 16 * s, activeEra === 'ww2' || activeEra === 'scifi' ? 6 * s : -14 * s, 4.5 * s, 0, Math.PI * 2); ctx.fill();
+
+      drawCornerRankPill('B', s, isMemoryEnemy);
+      ctx.restore();
+      return;
+    }
+
+    // 4. LUDZIK W STYLU NORLAND / PRISON ARCHITECT (POPIERSIE BEZ NÓG + GŁOWA + NAKRYCIE + BROŃ)
+    const rNum = Number(unit.rank) || 4;
+    ctx.strokeStyle = '#090d16';
+    ctx.lineWidth = 2.8 * s;
+
+    // Peleryna królewska/oficerska dla rang 8-10
+    if (rNum >= 8) {
+      ctx.fillStyle = rNum === 10 ? '#eab308' : trim;
+      ctx.beginPath();
+      ctx.ellipse(0, 8 * s, 19 * s, 13 * s, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    }
+
+    // Tułów (zaokrąglony trapez „fasolka” z Norland / Prison Architect)
+    ctx.fillStyle = unit.rank === '1' ? '#1e293b' : coat;
+    ctx.beginPath();
+    ctx.roundRect(-14 * s, -3 * s, 28 * s, 22 * s, [11 * s, 11 * s, 6 * s, 6 * s]);
+    ctx.fill(); ctx.stroke();
+
+    // Pas / szarfa i złote epolety dla starszych stopni
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(-13 * s, 10 * s, 26 * s, 3.5 * s);
+    if (rNum >= 7) {
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath(); ctx.arc(-13 * s, 0, 4 * s, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(13 * s, 0, 4 * s, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+
+    // Głowa postaci + oczy
+    ctx.fillStyle = era.skin;
+    ctx.beginPath();
+    ctx.arc(0, -10 * s, 10 * s, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    if (activeEra === 'scifi') {
+      // Świecący wizjer cybernetyczny zamiast oczu
+      ctx.fillStyle = isBlue ? '#38bdf8' : '#fb7185';
+      ctx.fillRect(-6 * s, -12 * s, 12 * s, 3.5 * s);
+    } else {
+      ctx.fillStyle = '#090d16';
+      ctx.beginPath();
+      ctx.arc(-3.5 * s, -10 * s, 1.4 * s, 0, Math.PI * 2);
+      ctx.arc(3.5 * s, -10 * s, 1.4 * s, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Broda krasnoluda dla Sapera [3] w Fantasy
+    if (activeEra === 'fantasy' && unit.rank === '3') {
+      ctx.fillStyle = '#d97706';
+      ctx.beginPath();
+      ctx.moveTo(-7 * s, -6 * s); ctx.lineTo(0, 5 * s); ctx.lineTo(7 * s, -6 * s);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+
+    // Nakrycie głowy zależne od rangi i epoki
+    if (unit.rank === '10') {
+      // Złota korona (Fantasy) / Bikorn z pióropuszem (Napoleon) / Czapka marszałkowska
+      ctx.fillStyle = activeEra === 'napoleon' ? '#0f172a' : '#fbbf24';
+      ctx.beginPath();
+      if (activeEra === 'napoleon') {
+        ctx.moveTo(-16 * s, -14 * s); ctx.quadraticCurveTo(0, -28 * s, 16 * s, -14 * s); ctx.closePath();
+      } else {
+        ctx.moveTo(-10 * s, -16 * s); ctx.lineTo(-11 * s, -26 * s); ctx.lineTo(-4 * s, -20 * s);
+        ctx.lineTo(0, -27 * s); ctx.lineTo(4 * s, -20 * s); ctx.lineTo(11 * s, -26 * s); ctx.lineTo(10 * s, -16 * s);
+        ctx.closePath();
+      }
+      ctx.fill(); ctx.stroke();
+    } else if (unit.rank === '1') {
+      // Czarna fedora / kaptur Szpiega
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.ellipse(0, -17 * s, 14 * s, 3.5 * s, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(-8 * s, -25 * s, 16 * s, 8 * s, 3 * s); ctx.fill(); ctx.stroke();
+    } else if (activeEra === 'ww2') {
+      // Stalowy hełm wojskowy M1
+      ctx.fillStyle = '#4d5e42';
+      ctx.beginPath(); ctx.arc(0, -13 * s, 11.5 * s, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (activeEra === 'napoleon' && rNum >= 5) {
+      // Wysoki czako / bermyca napoleońska
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath(); ctx.roundRect(-9 * s, -26 * s, 18 * s, 12 * s, 2 * s); ctx.fill(); ctx.stroke();
+    } else if (rNum >= 4 || unit.rank === '3') {
+      // Hełm rycerski / krasnoludzki
+      ctx.fillStyle = unit.rank === '3' ? '#fbbf24' : '#94a3b8';
+      ctx.beginPath(); ctx.arc(0, -13 * s, 11 * s, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+
+    // Czytelny atrybut / broń z boku dłoni ludzika
+    if (unit.rank === '2') {
+      // Łuk Zwiadowcy / Lornetka
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3 * s;
+      ctx.beginPath(); ctx.arc(15 * s, 3 * s, 11 * s, -Math.PI * 0.45, Math.PI * 0.45); ctx.stroke();
+    } else if (unit.rank === '3') {
+      // Kilof / Klucz saperski z dynamitem
+      ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 2 * s;
+      ctx.beginPath(); ctx.roundRect(12 * s, 2 * s, 7 * s, 12 * s, 2 * s); ctx.fill(); ctx.stroke();
+    } else if (unit.rank === '1') {
+      // Sztylet Szpiega
+      ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.8 * s;
+      ctx.beginPath(); ctx.moveTo(15 * s, 11 * s); ctx.lineTo(20 * s, -3 * s); ctx.stroke();
+    } else {
+      // Pionowy miecz / karabin oficerski
+      ctx.strokeStyle = rNum >= 9 ? '#fde047' : '#e2e8f0';
+      ctx.lineWidth = 3.2 * s;
+      ctx.beginPath(); ctx.moveTo(17 * s, 15 * s); ctx.lineTo(17 * s, -12 * s); ctx.stroke();
+    }
+
+    // Mała, super-ostra pigułka ze stopniem w lewym dolnym rogu pola (nigdy nie zasłania twarzy postaci!)
+    drawCornerRankPill(unit.rank, s, isMemoryEnemy);
+    ctx.restore();
+  }
+
+  function drawCornerRankPill(rankText, s, isMemoryEnemy) {
+    ctx.fillStyle = '#090d16';
+    ctx.strokeStyle = isMemoryEnemy ? '#fbbf24' : '#cbd5e1';
+    ctx.lineWidth = 2 * s;
+    ctx.beginPath();
+    ctx.roundRect(-27 * s, 9 * s, 21 * s, 17 * s, 5 * s);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#fde047';
+    ctx.font = `900 ${Math.round(11.5 * s)}px Inter, system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(rankText), -16.5 * s, 18 * s);
+  }
+
+  // Pętla animacyjna 60 FPS
+  let lastFrame = performance.now();
+  function frameLoop(now) {
+    const dt = Math.min(0.05, (now - lastFrame) / 1000);
+    lastFrame = now;
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.life -= dt * 1.4;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+
+    drawBoardAndUnits(now);
+    requestAnimationFrame(frameLoop);
+  }
+  requestAnimationFrame(frameLoop);
+
+  // Kliknięcia na Canvasie 2D
+  canvas.addEventListener('pointerdown', (ev) => {
+    if (isAnimating || !G) return;
+    const rect = canvas.getBoundingClientRect();
+    const px = ((ev.clientX - rect.left) / rect.width) * LOGICAL_SIZE;
+    const py = ((ev.clientY - rect.top) / rect.height) * LOGICAL_SIZE;
+    const cell = pixelToBoardCell(px, py);
+    if (cell) onCellClick(cell.r, cell.c);
+  });
+
+  // =========================================================
+  // ANIMACJA RUCHU I UDERZENIA (ZAMACH + ODRZUT + ISKRY)
+  // =========================================================
+  function sleep(ms) { return new Promise(res => setTimeout(res, ms)); }
+
+  function spawnHitSparks(px, py, side) {
+    const col = side === 'blue' ? '#60a5fa' : '#f87171';
+    for (let i = 0; i < 18; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = 35 + Math.random() * 110;
+      particles.push({
+        x: px, y: py,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp,
+        r: 2.5 + Math.random() * 3.5,
+        color: i % 2 === 0 ? '#fde047' : col,
+        life: 0.9
+      });
+    }
+  }
+
+  function showClashPopup(attUnit, defUnit, resultLabel) {
+    const el = document.getElementById('clash-popup');
+    const aDef = UNIT_DEFS[attUnit.rank];
+    const dDef = UNIT_DEFS[defUnit.rank];
+    const aCol = attUnit.side === 'blue' ? '#60a5fa' : '#f87171';
+    const dCol = defUnit.side === 'blue' ? '#60a5fa' : '#f87171';
+
+    el.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:center;gap:14px;">
+        <div style="text-align:center;">
+          <div style="font-size:1.4rem;">${aDef.icon}</div>
+          <strong style="color:${aCol};font-size:0.85rem;">${esc(unitTitle(attUnit.rank))} [${attUnit.rank}]</strong>
+        </div>
+        <div style="font-size:1.15rem;font-weight:900;color:#fbbf24;">⚔️ VS</div>
+        <div style="text-align:center;">
+          <div style="font-size:1.4rem;">${dDef.icon}</div>
+          <strong style="color:${dCol};font-size:0.85rem;">${esc(unitTitle(defUnit.rank))} [${defUnit.rank}]</strong>
+        </div>
+      </div>
+      <div style="margin-top:5px;font-size:0.82rem;color:#fde68a;font-weight:700;">${esc(resultLabel)}</div>
+    `;
+    el.classList.add('show');
+  }
+
+  function hideClashPopup() {
+    document.getElementById('clash-popup')?.classList.remove('show');
+  }
+
+  async function playMoveAndClashAnim(evObj) {
+    if (!evObj) return;
+    const mult = speedMult();
+    const pFrom = boardToPixelCenter(evObj.from.r, evObj.from.c);
+    const pTo = boardToPixelCenter(evObj.to.r, evObj.to.c);
+
+    // 1. Sygnał przed ruchem wroga
+    if (evObj.attUnit.side !== mySide) {
+      activeAnim = { beaconCell: evObj.from };
+      await sleep(420 * mult);
+    }
+
+    // 2. Płynny marsz po polach
+    const stopRatio = evObj.defUnit ? 0.65 : 1.0;
+    const destX = pFrom.cx + (pTo.cx - pFrom.cx) * stopRatio;
+    const destY = pFrom.cy + (pTo.cy - pFrom.cy) * stopRatio;
+    const distPx = Math.hypot(pTo.cx - pFrom.cx, pTo.cy - pFrom.cy);
+    const moveMs = Math.min(950, (360 + distPx * 1.1) * mult);
+
+    activeAnim = {
+      unitId: evObj.attUnit.id,
+      drawUnit: evObj.attUnit,
+      x: pFrom.cx,
+      y: pFrom.cy,
+      scale: 1.08,
+      revealMoving: false
+    };
+
+    const t0 = performance.now();
+    await new Promise(resolve => {
+      function step(now) {
+        const t = Math.min(1, (now - t0) / moveMs);
+        const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        activeAnim.x = pFrom.cx + (destX - pFrom.cx) * ease;
+        activeAnim.y = pFrom.cy + (destY - pFrom.cy) * ease - Math.sin(t * Math.PI) * 8;
+        if (t < 1) requestAnimationFrame(step);
+        else resolve();
+      }
+      requestAnimationFrame(step);
+    });
+
+    // 3. Uderzenie i odsłonięcie obu postaci przy ataku!
+    if (evObj.defUnit) {
+      activeAnim.revealMoving = true;
+      activeAnim.revealOverrideId = evObj.defUnit.id;
+      showClashPopup(evObj.attUnit, evObj.defUnit, evObj.shortResult);
+
+      // Zamach i pchnięcie w cel (lunge)
+      const lungeMs = 210 * mult;
+      const tL = performance.now();
+      await new Promise(resolve => {
+        function lunge(now) {
+          const t = Math.min(1, (now - tL) / lungeMs);
+          const bump = Math.sin(t * Math.PI);
+          activeAnim.x = destX + (pTo.cx - destX) * bump * 0.85;
+          activeAnim.y = destY + (pTo.cy - destY) * bump * 0.85;
+          activeAnim.scale = 1.08 + bump * 0.16;
+          if (t < 1) requestAnimationFrame(lunge);
+          else resolve();
+        }
+        requestAnimationFrame(lunge);
+      });
+
+      spawnHitSparks(pTo.cx, pTo.cy, evObj.outcome === 'attacker' ? evObj.defUnit.side : evObj.attUnit.side);
+      await sleep(980 * mult);
+      hideClashPopup();
+    }
+
+    activeAnim = null;
+  }
+
+  // =========================================================
+  // LOGIKA GRY, FORMACJE, BOT ORAZ ONLINE SUPABASE
+  // =========================================================
+  function buildFormationForMap(mapCfg, preset = 'corner') {
+    const counts = ARMY_COUNTS[mapCfg.armySize];
+    const pool = [];
+    for (const rk of ROSTER_ORDER) {
+      for (let i = 0; i < (counts[rk] || 0); i++) pool.push(rk);
+    }
+
+    const R = mapCfg.setupRows;
+    const C = mapCfg.size;
+    const grid = Array.from({ length: R }, () => Array(C).fill(null));
+    const take = (rk) => {
+      const idx = pool.indexOf(rk);
+      return idx !== -1 ? pool.splice(idx, 1)[0] : null;
+    };
+
+    const mirror = Math.random() < 0.5;
+    const col = (c) => mirror ? (C - 1 - c) : c;
+    const back = R - 1;
+
+    if (preset === 'corner') {
+      grid[back][col(0)] = take('F');
+      grid[back][col(1)] = take('B');
+      grid[back - 1][col(0)] = take('B');
+      if (counts.B >= 4) grid[back - 1][col(1)] = take('B');
+      grid[back][col(Math.min(C - 1, 3))] = take('3');
+      grid[back][col(Math.min(C - 1, 5))] = take('3');
+      grid[1][col(2)] = take('10');
+      grid[1][col(C - 3)] = take('9');
+      grid[2 % R][col(C - 3)] = take('1');
+    } else if (preset === 'decoy') {
+      grid[back][col(C - 1)] = take('4');
+      grid[back][col(C - 2)] = take('B');
+      grid[back - 1][col(C - 1)] = take('B');
+      const fCol = Math.min(C - 3, 2);
+      grid[back][col(fCol)] = take('F');
+      grid[back][col(fCol - 1)] = take('B');
+      if (pool.includes('B')) grid[back][col(fCol + 1)] = take('B');
+      grid[1][col(Math.floor(C / 2))] = take('10');
+      grid[back][col(Math.floor(C / 2))] = take('1');
+      grid[1][col(C - 2)] = take('9');
+    } else {
+      const mid = Math.floor(C / 2);
+      grid[back][col(mid)] = take('F');
+      grid[back][col(mid - 1)] = take('B');
+      grid[back][col(mid + 1)] = take('B');
+      if (pool.includes('B')) grid[back - 1][col(mid)] = take('B');
+      grid[0][col(1)] = take('10');
+      grid[0][col(C - 2)] = take('9');
+      grid[1][col(C - 2)] = take('1');
+    }
+
+    pool.sort(() => Math.random() - 0.5);
+    for (let c = 0; c < C; c++) {
+      if (!grid[0][c] && pool.includes('2') && Math.random() < 0.45) grid[0][c] = take('2');
+    }
+    for (let r = 0; r < R; r++) {
+      for (let c = 0; c < C; c++) {
+        if (!grid[r][c]) grid[r][c] = pool.pop();
+      }
+    }
+    return grid;
+  }
+
+  function placeArmyOnBoard(board, mapCfg, side, preset) {
+    const N = mapCfg.size;
+    const R = mapCfg.setupRows;
+    for (let localR = 0; localR < R; localR++) {
+      const br = side === 'blue' ? (N - R + localR) : (R - 1 - localR);
+      for (let c = 0; c < N; c++) board[br][c] = null;
+    }
+
+    const rows = buildFormationForMap(mapCfg, preset);
+    let uid = side === 'blue' ? 1000 : 2000;
+    for (let localR = 0; localR < R; localR++) {
+      for (let c = 0; c < N; c++) {
+        const boardR = side === 'blue' ? (N - R + localR) : (R - 1 - localR);
+        const boardC = side === 'blue' ? c : (N - 1 - c);
+        board[boardR][boardC] = {
+          id: uid++,
+          side,
+          rank: rows[localR][c],
+          revealed: false,
+          moved: false
+        };
+      }
+    }
+  }
+
+  function createInitialGameState(mapId, blueName, redName, isBotGame, diff) {
+    const cfg = MAPS[mapId] || MAPS.classic;
+    const board = Array.from({ length: cfg.size }, () => Array(cfg.size).fill(null));
+    placeArmyOnBoard(board, cfg, 'blue', 'corner');
+    const presets = ['corner', 'decoy', 'blitz'];
+    placeArmyOnBoard(board, cfg, 'red', presets[Math.floor(Math.random() * presets.length)]);
+
+    return {
+      mapId: cfg.id,
+      phase: 'setup',
+      turn: 'blue',
+      turnCount: 1,
+      moveSeq: 0,
+      lastEvent: null,
+      botDiff: diff || 2,
+      names: { blue: blueName, red: redName },
+      ready: { blue: false, red: !!isBotGame },
+      board,
+      lastMove: null,
+      lastClashText: `Mapa: ${cfg.name}. Rozstaw swoje ${cfg.armySize} jednostek i rozpocznij bitwę!`,
+      logs: [`Pole bitwy: ${cfg.name} (${cfg.armySize} jednostek na stronę).`],
+      winner: null,
+      winReason: ''
+    };
+  }
+
+  function switchView(id) {
+    document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active-view'));
+    document.getElementById(id).classList.add('active-view');
+    document.getElementById('btn-leave').style.display = id === 'view-menu' ? 'none' : 'inline-block';
+  }
+
+  function startLocalBotMatch() {
+    if (botTimer) clearTimeout(botTimer);
+    matchMode = 'bot';
+    isHost = true;
+    mySide = 'blue';
+    scoreRecorded = false;
+    selectedCell = null;
+    lastAnimatedSeq = 0;
+
+    botDiff = parseInt(document.getElementById('bot-diff').value, 10) || 2;
+    selectedMapId = document.getElementById('bot-map').value || 'classic';
+
+    G = createInitialGameState(selectedMapId, myNick || 'Ty', 'Armia Czerwona (Bot)', true, botDiff);
+    switchView('view-game');
+    renderHudPanels();
+  }
+
+  async function createOnlineRoom() {
+    if (!currentUser) return alert('Zaloguj się w Andrew-hub, aby utworzyć pokój Online.');
+    myNick = (document.getElementById('online-nick').value || myNick).trim().slice(0, 22) || 'Niebieski';
+    selectedMapId = document.getElementById('online-map').value || 'classic';
+    const code = Math.random().toString(36).substring(2, 7).toUpperCase();
+
+    const { data, error } = await dbClient
+      .from('card_rooms')
+      .insert([{
+        game_type: 'stratego',
+        room_code: code,
+        host_id: currentUser.id,
+        status: 'waiting',
+        max_players: 2,
+        players: [{ side: 'blue', userId: currentUser.id, name: myNick, mapId: selectedMapId }],
+        state: { mapId: selectedMapId }
+      }])
+      .select()
+      .single();
+
+    if (error) return alert('Błąd tworzenia pokoju: ' + error.message);
+
+    matchMode = 'online';
+    isHost = true;
+    mySide = 'blue';
+    roomRow = data;
+    document.getElementById('wait-code').textContent = code;
+    document.getElementById('wait-info').textContent =
+      `Mapa: ${MAPS[selectedMapId].name} • Niebiescy: ${myNick} • Czekanie na Czerwonych...`;
+    switchView('view-waiting');
+    subscribeRoom(data.id);
+  }
+
+  async function joinOnlineRoom() {
+    if (!currentUser) return alert('Zaloguj się w Andrew-hub, aby dołączyć do pokoju.');
+    const code = document.getElementById('join-code').value.trim().toUpperCase();
+    if (!code) return alert('Podaj 5-znakowy kod pokoju.');
+    myNick = (document.getElementById('online-nick').value || myNick).trim().slice(0, 22) || 'Czerwony';
+
+    const { data: room, error } = await dbClient
+      .from('card_rooms')
+      .select('*')
+      .eq('room_code', code)
+      .eq('game_type', 'stratego')
+      .single();
+
+    if (error || !room) return alert('Nie znaleziono pokoju Stratego o tym kodzie.');
+
+    let pls = Array.isArray(room.players) ? [...room.players] : [];
+    const me = pls.find(p => p.userId === currentUser.id);
+    const chosenMap = room.state?.mapId || pls[0]?.mapId || 'classic';
+
+    if (me) {
+      mySide = me.side;
+      roomRow = room;
+    } else {
+      if (pls.length >= 2) return alert('Ten pokój jest już pełny.');
+      mySide = 'red';
+      pls.push({ side: 'red', userId: currentUser.id, name: myNick });
+      const initState = createInitialGameState(chosenMap, pls[0].name, myNick, false, 2);
+
+      const { data: updated, error: uErr } = await dbClient
+        .from('card_rooms')
+        .update({ players: pls, status: 'playing', state: initState, updated_at: new Date().toISOString() })
+        .eq('id', room.id)
+        .select()
+        .single();
+
+      if (uErr) return alert('Błąd dołączania: ' + uErr.message);
+      roomRow = updated;
+    }
+
+    matchMode = 'online';
+    isHost = (roomRow.host_id === currentUser.id);
+    scoreRecorded = false;
+    selectedCell = null;
+    subscribeRoom(room.id);
+
+    if (roomRow.status !== 'waiting' && roomRow.state?.board) {
+      G = roomRow.state;
+      lastAnimatedSeq = G.moveSeq || 0;
+      switchView('view-game');
+      renderHudPanels();
+    } else {
+      switchView('view-waiting');
+    }
+  }
+
+  function subscribeRoom(id) {
+    if (roomChannel) dbClient.removeChannel(roomChannel);
+    roomChannel = dbClient.channel('stratego2d-room-' + id)
+      .on('postgres_changes', {
+        event: 'UPDATE', schema: 'public', table: 'card_rooms', filter: `id=eq.${id}`
+      }, async (payload) => {
+        roomRow = payload.new;
+        if (roomRow.status !== 'waiting' && roomRow.state?.board) {
+          const incoming = roomRow.state;
+          const shouldAnim = incoming.lastEvent && incoming.moveSeq > lastAnimatedSeq && incoming.lastEvent.attUnit.side !== mySide;
+          lastAnimatedSeq = incoming.moveSeq || 0;
+
+          if (shouldAnim && G) {
+            isAnimating = true;
+            await playMoveAndClashAnim(incoming.lastEvent);
+            isAnimating = false;
+          }
+          G = incoming;
+          switchView('view-game');
+          renderHudPanels();
+          checkEndAndRecordScore();
+        }
+      })
+      .subscribe();
+  }
+
+  async function pushState() {
+    if (matchMode === 'online' && roomRow) {
+      await dbClient.from('card_rooms').update({
+        state: G,
+        status: G.phase === 'finished' ? 'finished' : 'playing',
+        updated_at: new Date().toISOString()
+      }).eq('id', roomRow.id);
+    } else {
+      renderHudPanels();
+      checkEndAndRecordScore();
+      scheduleBotIfNeeded();
+    }
+  }
+
+  function leaveToMenu() {
+    if (botTimer) { clearTimeout(botTimer); botTimer = null; }
+    if (roomChannel) { dbClient.removeChannel(roomChannel); roomChannel = null; }
+    hideClashPopup();
+    roomRow = null;
+    G = null;
+    selectedCell = null;
+    activeAnim = null;
+    isAnimating = false;
+    switchView('view-menu');
+  }
+
+  function isMySetupRow(r) {
+    const cfg = currentMapCfg();
+    return mySide === 'blue' ? (r >= cfg.size - cfg.setupRows) : (r < cfg.setupRows);
+  }
+
+  async function applyPresetFormation(preset) {
+    if (!G || G.phase !== 'setup' || G.ready[mySide] || isAnimating) return;
+    if (matchMode === 'online' && roomRow) {
+      const { data: fresh } = await dbClient.from('card_rooms').select('state').eq('id', roomRow.id).single();
+      if (fresh?.state?.board) G = fresh.state;
+    }
+    placeArmyOnBoard(G.board, currentMapCfg(), mySide, preset);
+    selectedCell = null;
+    if (matchMode === 'online') await pushState();
+  }
+
+  async function confirmArmySetup() {
+    if (!G || G.phase !== 'setup' || G.ready[mySide]) return;
+    selectedCell = null;
+    const cfg = currentMapCfg();
+
+    if (matchMode === 'online' && roomRow) {
+      const { data: fresh } = await dbClient.from('card_rooms').select('state').eq('id', roomRow.id).single();
+      if (fresh?.state?.board) {
+        for (let r = 0; r < cfg.size; r++) {
+          if (!isMySetupRow(r)) G.board[r] = fresh.state.board[r];
+        }
+        G.ready = fresh.state.ready || { blue: false, red: false };
+      }
+    }
+
+    G.ready[mySide] = true;
+    if (G.ready.blue && G.ready.red) {
+      G.phase = 'playing';
+      G.turn = 'blue';
+      G.lastClashText = '🎺 Obie armie zajęły pozycje! Niebiescy wykonują pierwszy ruch.';
+      addLog('Bitwa rozpoczęta! Pierwszy rozkaz należy do Niebieskich.');
+    } else {
+      G.lastClashText = 'Twoja armia jest gotowa. Oczekiwanie na drugiego dowódcę...';
+    }
+    await pushState();
+  }
+
+  function getLegalTargets(board, r, c, side) {
+    const cfg = currentMapCfg();
+    const N = cfg.size;
+    const unit = board[r]?.[c];
+    if (!unit || unit.side !== side || !UNIT_DEFS[unit.rank].movable) return [];
+
+    const targets = [];
+    const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+
+    if (unit.rank === '2') {
+      for (const [dr, dc] of dirs) {
+        let nr = r + dr, nc = c + dc;
+        while (nr >= 0 && nr < N && nc >= 0 && nc < N && !isBlocked(cfg, nr, nc)) {
+          const occ = board[nr][nc];
+          if (!occ) targets.push({ r: nr, c: nc, attack: false });
+          else {
+            if (occ.side !== side) targets.push({ r: nr, c: nc, attack: true });
+            break;
+          }
+          nr += dr; nc += dc;
+        }
+      }
+    } else {
+      for (const [dr, dc] of dirs) {
+        const nr = r + dr, nc = c + dc;
+        if (nr < 0 || nr >= N || nc < 0 || nc >= N || isBlocked(cfg, nr, nc)) continue;
+        const occ = board[nr][nc];
+        if (!occ) targets.push({ r: nr, c: nc, attack: false });
+        else if (occ.side !== side) targets.push({ r: nr, c: nc, attack: true });
+      }
+    }
+    return targets;
+  }
+
+  function hasAnyLegalMove(board, side) {
+    const N = currentMapCfg().size;
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        if (board[r][c]?.side === side && getLegalTargets(board, r, c, side).length > 0) return true;
+      }
+    }
+    return false;
+  }
+
+  function resolveCombatOutcome(attRank, defRank) {
+    if (defRank === 'F') return 'flag';
+    if (defRank === 'B') return attRank === '3' ? 'attacker' : 'defender';
+    if (attRank === '1' && defRank === '10') return 'attacker';
+    const aNum = UNIT_DEFS[attRank].num;
+    const dNum = UNIT_DEFS[defRank].num;
+    if (aNum > dNum) return 'attacker';
+    if (aNum < dNum) return 'defender';
+    return 'both_die';
+  }
+
+  async function executeMoveWithAnimation(fromR, fromC, toR, toC) {
+    if (isAnimating || !G) return;
+    const att = G.board[fromR][fromC];
+    if (!att) return;
+    const def = G.board[toR][toC];
+    const dist = Math.abs(toR - fromR) + Math.abs(toC - fromC);
+
+    selectedCell = null;
+
+    let outcome = null;
+    let shortResult = '';
+    if (def) {
+      outcome = resolveCombatOutcome(att.rank, def.rank);
+      const aT = unitTitle(att.rank), dT = unitTitle(def.rank);
+      if (outcome === 'flag') shortResult = `🚩 ZDOBYTO FLAGĘ WROGA!`;
+      else if (outcome === 'attacker') {
+        shortResult = (att.rank === '1' && def.rank === '10')
+          ? `🕵️ Zasadzka! ${aT} eliminuje ${dT}!`
+          : (def.rank === 'B' ? `🧨 ${aT} rozbroił ładunek!` : `Zwycięża ${aT} [${att.rank}]!`);
+      } else if (outcome === 'defender') {
+        shortResult = def.rank === 'B'
+          ? `💥 Eksplozja! ${aT} zniszczony!`
+          : `Atak odparty — wygrywa ${dT} [${def.rank}]!`;
+      } else {
+        shortResult = `⚖️ Równe rangi [${att.rank}] — obustronna eliminacja!`;
+      }
+    }
+
+    const evObj = {
+      from: { r: fromR, c: fromC },
+      to: { r: toR, c: toC },
+      attUnit: JSON.parse(JSON.stringify(att)),
+      defUnit: def ? JSON.parse(JSON.stringify(def)) : null,
+      outcome,
+      shortResult
+    };
+
+    isAnimating = true;
+    await playMoveAndClashAnim(evObj);
+    isAnimating = false;
+
+    att.moved = true;
+    if (dist > 1) att.revealed = true;
+
+    G.board[fromR][fromC] = null;
+    G.lastMove = { from: { r: fromR, c: fromC }, to: { r: toR, c: toC } };
+    G.moveSeq = (G.moveSeq || 0) + 1;
+    lastAnimatedSeq = G.moveSeq;
+    G.lastEvent = evObj;
+
+    const sideLabel = att.side === 'blue' ? 'Niebieski' : 'Czerwony';
+    const enemySide = att.side === 'blue' ? 'red' : 'blue';
+
+    if (!def) {
+      G.board[toR][toC] = att;
+      G.lastClashText = dist > 1
+        ? `🏹 ${sideLabel} ${unitTitle('2')} [2] przebiegł ${dist} pola.`
+        : `${sideLabel} oddział przemieścił się na sąsiednie pole.`;
+    } else {
+      const aT = unitTitle(att.rank), dT = unitTitle(def.rank);
+      if (outcome === 'flag') {
+        G.board[toR][toC] = att;
+        G.phase = 'finished';
+        G.winner = att.side;
+        G.winReason = 'Zdobyto Flagę przeciwnika!';
+        const msg = `🚩 ${sideLabel} ${aT} [${att.rank}] zdobywa FLAGĘ wroga!`;
+        G.lastClashText = msg;
+        addLog(msg);
+        await pushState();
+        return;
+      }
+      if (outcome === 'attacker') {
+        att.revealed = true;
+        G.board[toR][toC] = att;
+        const msg = `⚔️ ${aT} [${att.rank}] pokonuje: ${dT} [${def.rank}]!`;
+        G.lastClashText = msg;
+        addLog(msg);
+      } else if (outcome === 'defender') {
+        def.revealed = true;
+        G.board[toR][toC] = def;
+        const msg = def.rank === 'B'
+          ? `💥 ${aT} [${att.rank}] wpadł na ładunek wybuchowy [B]!`
+          : `🛡️ ${dT} [${def.rank}] odpiera atak (${aT} [${att.rank}]).`;
+        G.lastClashText = msg;
+        addLog(msg);
+      } else {
+        G.board[toR][toC] = null;
+        const msg = `⚖️ Obustronna strata na randze [${att.rank}] (${aT}).`;
+        G.lastClashText = msg;
+        addLog(msg);
+      }
+    }
+
+    if (!hasAnyLegalMove(G.board, enemySide)) {
+      G.phase = 'finished';
+      G.winner = att.side;
+      G.winReason = 'Przeciwnik nie posiada już zdolnych do ruchu jednostek!';
+      addLog(`🏆 Koniec bitwy! ${G.winReason}`);
+    } else {
+      G.turn = enemySide;
+      G.turnCount++;
+    }
+
+    await pushState();
+  }
+
+  function addLog(txt) {
+    G.logs.unshift(`[T${G.turnCount}] ${txt}`);
+    G.logs = G.logs.slice(0, 40);
+  }
+
+  async function onCellClick(r, c) {
+    const cfg = currentMapCfg();
+    if (!G || isBlocked(cfg, r, c)) return;
+
+    if (G.phase === 'setup') {
+      if (G.ready[mySide] || !isMySetupRow(r)) return;
+      if (!selectedCell) {
+        selectedCell = { r, c };
+      } else if (selectedCell.r === r && selectedCell.c === c) {
+        selectedCell = null;
+      } else {
+        const tmp = G.board[selectedCell.r][selectedCell.c];
+        G.board[selectedCell.r][selectedCell.c] = G.board[r][c];
+        G.board[r][c] = tmp;
+        selectedCell = null;
+      }
+      return;
+    }
+
+    if (G.phase !== 'playing' || G.turn !== mySide) return;
+
+    if (selectedCell) {
+      const legal = getLegalTargets(G.board, selectedCell.r, selectedCell.c, mySide);
+      const hit = legal.find(t => t.r === r && t.c === c);
+      if (hit) {
+        await executeMoveWithAnimation(selectedCell.r, selectedCell.c, r, c);
+        return;
+      }
+    }
+
+    const clicked = G.board[r][c];
+    if (clicked && clicked.side === mySide && UNIT_DEFS[clicked.rank].movable) {
+      selectedCell = (selectedCell && selectedCell.r === r && selectedCell.c === c) ? null : { r, c };
+    } else {
+      selectedCell = null;
+    }
+  }
+
+  // --- AI BOTA ---
+  function scheduleBotIfNeeded() {
+    if (botTimer) { clearTimeout(botTimer); botTimer = null; }
+    if (matchMode !== 'bot' || !G || G.phase !== 'playing' || G.turn !== 'red' || isAnimating) return;
+    botTimer = setTimeout(runBotMove, Math.round(580 * speedMult()));
+  }
+
+  function runBotMove() {
+    if (!G || G.phase !== 'playing' || G.turn !== 'red' || isAnimating) return;
+    const cfg = currentMapCfg();
+    const N = cfg.size;
+
+    const allMoves = [];
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const u = G.board[r][c];
+        if (!u || u.side !== 'red' || !UNIT_DEFS[u.rank].movable) continue;
+        for (const t of getLegalTargets(G.board, r, c, 'red')) {
+          allMoves.push({ fromR: r, fromC: c, toR: t.r, toC: t.c, attack: t.attack, unit: u });
+        }
+      }
+    }
+    if (!allMoves.length) return;
+
+    for (const m of allMoves) {
+      let sc = (m.toR - m.fromR) * 14 + Math.random() * (G.botDiff === 1 ? 45 : 15);
+      const uRank = m.unit.rank;
+      const uNum = UNIT_DEFS[uRank].num;
+
+      if (!m.attack) {
+        if (uRank === '2') sc += 10;
+        if (uRank === '3' && G.turnCount < 22) sc -= 12;
+        sc += m.toR * 2.5;
+      } else {
+        const target = G.board[m.toR][m.toC];
+        if (target.revealed && G.botDiff >= 2) {
+          const out = resolveCombatOutcome(uRank, target.rank);
+          if (out === 'attacker') sc += 250 + UNIT_DEFS[target.rank].num * 18;
+          else if (out === 'both_die') sc += (uNum <= 6 ? 45 : -40);
+          else sc -= 360;
+        } else {
+          const suspicious = !target.moved && m.toR >= N - 2;
+          if (suspicious && G.botDiff >= 2) {
+            if (uRank === '3') sc += 190;
+            else if (uRank === '2') sc += 55;
+            else if (uNum >= 8) sc -= 145;
+            else sc += 25;
+          } else {
+            if (['2', '4', '5'].includes(uRank)) sc += 70;
+            else if (uRank === '1') sc -= 95;
+            else if (uRank === '3') sc += 14;
+            else sc += 50;
+          }
+        }
+      }
+      m.score = sc;
+    }
+
+    allMoves.sort((a, b) => b.score - a.score);
+    const pick = allMoves[0];
+    executeMoveWithAnimation(pick.fromR, pick.fromC, pick.toR, pick.toC);
+  }
+
+  async function requestRematch() {
+    if (!G || (matchMode === 'online' && !isHost)) return;
+    scoreRecorded = false;
+    selectedCell = null;
+    G = createInitialGameState(G.mapId || 'classic', G.names.blue, G.names.red, matchMode === 'bot', G.botDiff);
+    await pushState();
+  }
+
+  function checkEndAndRecordScore() {
+    if (!G || G.phase !== 'finished' || scoreRecorded) return;
+    scoreRecorded = true;
+    if (window.parent && typeof window.parent.saveGameScore === 'function') {
+      const won = G.winner === mySide;
+      const N = currentMapCfg().size;
+      let survivors = 0;
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+        if (G.board[r][c]?.side === mySide) survivors++;
+      }
+      const pts = won ? (150 + survivors * 5) : Math.max(15, survivors * 2);
+      window.parent.saveGameScore('stratego', matchMode, won ? 'win' : 'loss', pts, {
+        map: G.mapId,
+        turns: G.turnCount,
+        survivors,
+        reason: G.winReason
+      });
+    }
+  }
+
+  function renderHudPanels() {
+    if (!G) return;
+    const cfg = currentMapCfg();
+    const counts = ARMY_COUNTS[cfg.armySize];
+    const enemySide = mySide === 'blue' ? 'red' : 'blue';
+
+    document.getElementById('lbl-my-army').textContent = mySide === 'blue'
+      ? `🛡️ Niebiescy (${G.names.blue})`
+      : `⚔️ Czerwoni (${G.names.red})`;
+
+    const setupPanel = document.getElementById('zone-setup');
+    const rematchBtn = document.getElementById('btn-rematch');
+
+    if (G.phase === 'setup') {
+      setupPanel.style.display = 'block';
+      rematchBtn.style.display = 'none';
+      const amReady = G.ready[mySide];
+      document.getElementById('lbl-turn-title').textContent = amReady
+        ? '⏳ Oczekiwanie na przeciwnika...'
+        : `📐 Rozstawianie armii (${cfg.name})`;
+      document.getElementById('lbl-turn-sub').textContent = amReady
+        ? 'Twoje oddziały stoją na pozycjach.'
+        : `Kliknij dwie swoje jednostki w ${cfg.setupRows} dolnych rzędach, aby zamienić je miejscami.`;
+      document.getElementById('btn-ready').disabled = amReady;
+      document.getElementById('btn-ready').textContent = amReady
+        ? '✓ Oczekiwanie na rywala...'
+        : '⚔️ Rozpocznij bitwę!';
+    } else if (G.phase === 'playing') {
+      setupPanel.style.display = 'none';
+      rematchBtn.style.display = 'none';
+      const myTurn = G.turn === mySide;
+      document.getElementById('lbl-turn-title').innerHTML = myTurn
+        ? `<span style="color:var(--ok);">👉 Twój rozkaz (Tura #${G.turnCount})</span>`
+        : `<span style="color:var(--gold);">⏳ Ruch wroga: ${esc(G.names[G.turn])}</span>`;
+      document.getElementById('lbl-turn-sub').textContent = myTurn
+        ? 'Kliknij swoją jednostkę, a potem zielony punkt ruchu lub czerwoną ramkę ataku.'
+        : 'Obserwuj manewr przeciwnika na mapie...';
+    } else {
+      setupPanel.style.display = 'none';
+      rematchBtn.style.display = (matchMode === 'bot' || isHost) ? 'inline-block' : 'none';
+      const won = G.winner === mySide;
+      document.getElementById('lbl-turn-title').innerHTML = won
+        ? `<span style="color:var(--gold);">🏆 ZWYCIĘSTWO!</span>`
+        : `<span style="color:var(--warn);">❌ PORAŻKA</span>`;
+      document.getElementById('lbl-turn-sub').textContent = G.winReason;
+    }
+
+    document.getElementById('clash-text').textContent = G.lastClashText || '';
+
+    const enemyCounts = Object.fromEntries(ROSTER_ORDER.map(rk => [rk, 0]));
+    let enemySum = 0;
+    for (let r = 0; r < cfg.size; r++) {
+      for (let c = 0; c < cfg.size; c++) {
+        const u = G.board[r][c];
+        if (u && u.side === enemySide) {
+          enemyCounts[u.rank]++;
+          enemySum++;
+        }
+      }
+    }
+    document.getElementById('intel-total').textContent = `${enemySum} / ${cfg.armySize} w polu`;
+    document.getElementById('intel-grid').innerHTML = ROSTER_ORDER.map(rk => {
+      const d = UNIT_DEFS[rk];
+      const rem = enemyCounts[rk];
+      const maxC = counts[rk] || 0;
+      const tName = unitTitle(rk);
+      return `
+        <div class="roster-chip ${rem === 0 ? 'wiped' : ''}" title="${esc(tName)}">
+          <span>${d.icon} <strong>${rk}</strong> ${esc(tName.split(' ')[0])}</span>
+          <strong>${rem}/${maxC}</strong>
+        </div>`;
+    }).join('');
+
+    document.getElementById('battle-log').innerHTML = G.logs
+      .map(l => `<div class="log-row">${esc(l)}</div>`)
+      .join('');
+  }
+
+  // SAMOUCZEK I ZASADY
   function toggleRules(show) { document.getElementById('rules-modal').classList.toggle('show', !!show); }
   function startTutorial() { tutIdx = 0; renderTut(); }
   function stepTut(d) {
@@ -397,7 +1982,7 @@
     tutIdx = -1;
     document.getElementById('tut-bar').classList.remove('show');
     document.querySelectorAll('.tut-hi').forEach(e => e.classList.remove('tut-hi'));
-    localStorage.setItem('stratego_tabletop_tut_seen', '1');
+    localStorage.setItem('stratego_2dhd_tut_seen', '1');
   }
   function renderTut() {
     const s = TUT_STEPS[tutIdx];
@@ -410,7 +1995,51 @@
     document.getElementById(s.target)?.classList.add('tut-hi');
   }
 
-  if (!localStorage.getItem('stratego_tabletop_tut_seen')) startTutorial();
+  // AUTORYZACJA I MOSTEK ZAPISU DLA ANDREW HUBA
+  (async function initAuth() {
+    const { data: { session } } = await dbClient.auth.getSession();
+    if (session && session.user) {
+      currentUser = session.user;
+      const pNick = window.parent?.currentPlayerNick;
+      const fallback = (currentUser.email || 'Dowodca').split('@')[0];
+      myNick = (pNick && pNick !== 'Gracz') ? String(pNick).trim().slice(0, 22) : (fallback.charAt(0).toUpperCase() + fallback.slice(1));
+      document.getElementById('online-nick').value = myNick;
+      document.getElementById('auth-status').textContent = `Dowódca: ${myNick} • Tryb Postaci (Norland) + Tryb Taktyczny (Civ)`;
+    } else {
+      document.getElementById('online-nick').value = 'Dowódca';
+      document.getElementById('auth-status').textContent = 'Tryb lokalny • Zaloguj się w Hubie, aby grać Online';
+    }
+  })();
+
+  window.__hubBridge = {
+    read: function () {
+      if (!G || matchMode !== 'bot') return null;
+      const cfg = MAPS[G.mapId] || MAPS.classic;
+      return {
+        finished: G.phase === 'finished',
+        active: G.phase !== 'finished' && (G.turnCount > 1 || G.phase === 'playing'),
+        summary: `${cfg.name.split(' ')[0]} • Tura #${G.turnCount}`,
+        payload: { G }
+      };
+    },
+    restore: function (_, data) {
+      if (!data || !data.G) return false;
+      if (botTimer) clearTimeout(botTimer);
+      matchMode = 'bot';
+      isHost = true;
+      mySide = 'blue';
+      selectedCell = null;
+      activeAnim = null;
+      G = JSON.parse(JSON.stringify(data.G));
+      selectedMapId = G.mapId || 'classic';
+      switchView('view-game');
+      renderHudPanels();
+      scheduleBotIfNeeded();
+      return true;
+    }
+  };
+
+  if (!localStorage.getItem('stratego_2dhd_tut_seen')) startTutorial();
 </script>
 </body>
 </html>
