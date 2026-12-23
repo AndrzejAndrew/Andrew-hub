@@ -1,13 +1,29 @@
 {
-  "updated_at": "22.12.2026 20:30",
+  "updated_at": "23.12.2026 14:12",
   "security": [
     {
-      "title": "Cyberatak na KIR: wyciek danych osobowych, numerów PESEL i dokumentów tożsamości. Komunikat instytucji - Gazeta Prawna",
-      "link": "https://news.google.com/rss/articles/CBMi-AFBVV95cUxNQ0p4dUJqLWdBOU81eWdFdV9ZVFFEaVdrem9FNVBmLWpqbmdqY3M2Tm1Ib0s3eFNfTVNiMkRSMENMTUdpSnA0eVktbG5VN3dZMTB2WDNwYjVQUmRzYXU0ekNOQjVMaG1lUWdXWVFvWjd3WVhQd0Y2ZkRTXzd6blhESnNfbWI4NkFVb0RjTHJrZnhsUUJBZEUyMnpKVXo2YWV1MXp1NFVTNDJTOWtJX2Fjb3p1NElNOHdCbURWLWxDMW1Id3FuRlNtMUdxTFhzMWtIcndhTzJRTU9LWlpFdU9VelRxUHhjNVhoa2hPcnVYSy00SHdVOHlaRw?oc=5",
-      "source": "Gazeta Prawna",
+      "title": "Cyberatak na Axpo. Grupa potwierdziła wyciek danych klientów i pracowników - XYZ",
+      "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOeU5kUm1GZWo5Z0tINWNxOHhKQTJ2THdnLW80Sk81U0RQQVpoTFNLeHJnQ0NHUThrTlE5dV9vLTlTNlBCQ29yaUlRXzEtZFY4THFLdVppZ1QwR2VCTC1NVHQ0Wk1Qd3lYNDdnYUJwNTVTRU4wbEl5b0NDdHVVOFF6MDd6V244ZUhBZElPanVKNGRDTU5VUFlWSkN5WDFuWjM5OVU1Q25nMA?oc=5",
+      "source": "XYZ",
       "badge": "sec",
-      "date": "22.12.2026, 13:58",
-      "timestamp": 1797947934.0
+      "date": "23.12.2026, 13:45",
+      "timestamp": 1798033556.0
+    },
+    {
+      "title": "Wyciek danych klientów Renault - CyberDefence24",
+      "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxOSGEyVTRUV0JaeWVhcjF0bHdHbXN4Q3hCanpoN3hQRkZyTFdCejdoZXZxdU5rZEc3QzRzcGEyRXgxd1ZnNDRPSjFWQ1ZrcTZzT0NVc29Pb0pCQVNiOGVEdlktQXhrWGUtNVJsQlBQdThrbVczU2JrbS05eXowM0ViTWVOWVctdU9rMzFqWmJaNXFnRjVSa2c?oc=5",
+      "source": "CyberDefence24",
+      "badge": "sec",
+      "date": "23.12.2026, 05:48",
+      "timestamp": 1798004901.0
+    },
+    {
+      "title": "13-letnia krytyczna podatność w OpenWrt – można bez uwierzytelnienia wykonywać polecenia w OS jako root. Jest działający exploit.",
+      "link": "https://sekurak.pl/13letnia-krytyczna-podatnosc-w-openwrt-mozna-bez-uwierzytelnienia-wykonywac-polecenia-w-os-jako-root-jest-dzialajacy-exploit/",
+      "source": "Sekurak",
+      "badge": "sec",
+      "date": "22.12.2026, 20:36",
+      "timestamp": 1797971815.0
     },
     {
       "title": "Czy AI coś przed nami ukrywa?",
@@ -18,12 +34,12 @@
       "timestamp": 1797935520.0
     },
     {
-      "title": "Zhakowano Krajową Izbę Rozliczeniową. Wyciekły dane klientów, w tym dowodów osobistych - CyberDefence24",
-      "link": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxOZzR1QWtQRE4xWWRXQVdEV293Z09KdHk4d1ViQ0NFVHdldXpFekZpeUhJVWdvcWxBVWdwUXQyRExpU3BiOUZnTng5Q3lGWGtfMks2LWJ0RGJVVktiNVpZVV9rVGc1SlMyS2pNbnMxb2F4VE1PazJrUU02aHZLQ3lLWS13d1hWTWlNZ1VBX2gtdzNEaTl5dmYwUmdyWWR0QlAxeDVySTA4M0dFQTREOG5fWE80NGdrUFhpZ2VjTEhVdnlzbjFuZTVpZDQ2WEhTYnRrcjJVMnlaQ1laTW9ZMFE?oc=5",
-      "source": "CyberDefence24",
+      "title": "Kolejny cyberatak na polską firmę. Wyciek wrażliwych danych klientów - wnp.pl",
+      "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOamZ2TE1aWXg0ODNWeWl2b19aVGs4YnZLUDVHbnNxWWpDX1ZiOThRLXF0TmFJdThVVWtiM1NadjNqeEpIdnRjOVhJSHVOS3EzZi1XS1VOeHdkWTVhZDNILXd1NzVlVlc5S3NyRjFZbTV6MnBvT1JfVjdSRHR1Ni12TU0yVkNINU1hQ3FUY2tvbjJheG55MVhYemlXN3JETk5aQVNlUXJ3VQ?oc=5",
+      "source": "wnp.pl",
       "badge": "sec",
-      "date": "22.12.2026, 08:48",
-      "timestamp": 1797929328.0
+      "date": "22.12.2026, 10:18",
+      "timestamp": 1797934680.0
     },
     {
       "title": "Incydent bezpieczeństwa w Krajowej Izbie Rozliczeniowej (KIR). Wyciek danych osobowych w tym numerów dokumentów tożsamości.",
@@ -32,40 +48,48 @@
       "badge": "sec",
       "date": "22.12.2026, 08:10",
       "timestamp": 1797927038.0
-    },
-    {
-      "title": "Wyciekły dane klientów sieci Ikea - TVN24",
-      "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxOU3V5NFJqcFFNQ3ExblgwbXFidW1SMzBlWjJXQ215LXNzclZTVGV1T3NSa3pKWjQwa3JDM0hFWHk5YnRsWVN6M2V4b005TjRmT1VXRVdfLW8yejVMRUpIbkRyT2FHaWpjdTlNNUtrcTg5aUlxQVNuUnF3YkpzSUlwamxQbw?oc=5",
-      "source": "TVN24",
-      "badge": "sec",
-      "date": "22.12.2026, 05:33",
-      "timestamp": 1797917624.0
-    },
-    {
-      "title": "Twoja infrastruktura zdradza więcej niż myślisz – sprawdź ją (za darmo!) zanim zrobią to inni",
-      "link": "https://sekurak.pl/twoja-infrastruktura-zdradza-wiecej-niz-myslisz-sprawdz-ja-za-darmo-zanim-zrobia-to-inni/",
-      "source": "Sekurak",
-      "badge": "sec",
-      "date": "21.12.2026, 15:18",
-      "timestamp": 1797866284.0
     }
   ],
   "it_games": [
     {
-      "title": "3R Games S.A.: Premiera płatnego dodatku „Deadly Crawlspace” do gry „Cave Crave” na platformach Meta Quest i Steam - Bankier.pl",
-      "link": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxOUFZXdV9XM2tXQ01MSFJtNjFVVHRzT0FWMHZxUlp4NGZ6NWlZT1VUeVpSclhaSzE4M0tKUVFiZ0tjZHY4TVc2R2JVeGlKMVdidTVqaEtwTXJ2M0JudC1TTU16WDk5ZEQ0bUY1aG1kbC1lMWF5YXhGSkw5ZnRpV2pJVjlIMU5uMENGdlRocWJGUWp2QWxTNzM5WW5MY0JJYVpuOW9VZW5Gd2VxM3JMZjlkbnJkRHlmMlRHU0hpREFkeGdGUHdsbHAtQXRiNC1wRXQ4Ni1ZMGRObXYxRHE5TElyZ2lPUTVWUDNn?oc=5",
-      "source": "Bankier.pl",
+      "title": "AI wkroczyła w świąteczną tradycję. Klienci nie kryją rozczarowania - Rzeczpospolita",
+      "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPb3FfREs2Ui1uRGpDaUx0N0pRWGdIVXVEaU5jMUY4SS1ZWWRPMXZCNEpSQkItQVZleWtqZ3JIeFdVc0x0cXkweUo0RkUwbkIwbWxaOHpFSUdSbVhxdThlUlBsY0tnRU1VUFBqYnFmNkEwQVc3QjBYNDRFYUxWRjUxRDlnZ2d0MUVXQTBsdzRYaUxzam9xQ0JmbWl1WnducV9hTkJnQjdaWThxNHpTQ2c?oc=5",
+      "source": "Rzeczpospolita",
       "badge": "sec",
-      "date": "22.12.2026, 20:12",
-      "timestamp": 1797970320.0
+      "date": "23.12.2026, 13:33",
+      "timestamp": 1798032799.0
     },
     {
-      "title": "Technologiczny boom amortyzuje gospodarcze wstrząsy - Gazeta Prawna",
-      "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPdko3XzBtWHFOeVFqRHVDUlltZTdQaFVhVTFuT1piRkx3MDRGUWlwNG1MUXFaWjZjMS1rME5ZbU04a1hiNHF0MkJLb2FGaDVoSHRfQ3BNeWtoYXBiNDgtTWtSYVhWWnFqWDZnd295RmRtUHVDVmpaVm82TGxIZDlCWXlVcm1Xam9rWDNXQU9MMGhsQlBYelA3MmhMOEZIWXIwak51ZkJ3?oc=5",
-      "source": "Gazeta Prawna",
+      "title": "Sztuczna inteligencja ma przywrócić lekarzom czas dla pacjentów. Naukowcy wskazują pięć zasad - Alert Medyczny",
+      "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxOQWExc3JTdDJzZkhhSHJVSHRsdEE3clExWmkwMm1rUTBvQ0Z6WFVpRms0bms3ekNEaGw1WllJUTZ4NzE0cmNIQ1JfZWs1VGpYQmlzbVJVOG9faDhhYkxZYkdoTVh5RHprOG9JdEUxVDR2VE9FUVlSVlZPSVhibldhcWd1bkdMM0dnNElzYmpscUhuSGNtZVRlSXBYTEgtMlZ2MW1WMlJ4Rzh5QmlVeHNfYVRZNW5ERnNveXc?oc=5",
+      "source": "Alert Medyczny",
       "badge": "sec",
-      "date": "22.12.2026, 19:59",
-      "timestamp": 1797969599.0
+      "date": "23.12.2026, 11:41",
+      "timestamp": 1798026060.0
+    },
+    {
+      "title": "MS: Sztuczna inteligencja w wymiarze sprawiedliwości (komunikat) - wnp.pl",
+      "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOX0F2MEpZM1R5cTN3bmNJV01MUVppbmgzWFhMVlBabjExbXBZWHF2cGt6RGk1TjdVV2VvbjFZeGloYWZ2V3p5V01Hd19HbXJONDhrWU56RUpBa2ZvUlpEWjBvWmtFV1BWX3ozWHl5QTJUOVA1TlZieU5HSGNQMDJBRFNZOFNCT0RXT0NmcFFYRFdubHVhVE50Y3RIRVgta0dx?oc=5",
+      "source": "wnp.pl",
+      "badge": "sec",
+      "date": "23.12.2026, 10:12",
+      "timestamp": 1798020720.0
+    },
+    {
+      "title": "Świat szykuje się na paraliż AI. \"Czas, żeby choć trochę spanikować\" - Wiadomości Onet",
+      "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOcmZmdDFudS1CUjZXMnVrcF9paFFJLWYwbENtd1FCSDc3QzFXZkp0TWVQYlVUQ1dRT0dtR00xTUJieU8wTkFENEw2YUFscDF1bExqcnBOX1dCeEhWSEN4TlF0dV9LbXkwaWJZSmJGUTgzREp1TDdvSm1jODBBRnZuOUtPbGt2Z2RHbFp6MEtlZUwzQUt6d21tVjBwM0w0Qzc1aVFxOEJpX05VODBrMXc?oc=5",
+      "source": "Wiadomości Onet",
+      "badge": "sec",
+      "date": "23.12.2026, 09:30",
+      "timestamp": 1798018220.0
+    },
+    {
+      "title": "\"Financial Times\": Sztuczna inteligencja może sabotować pracę swoich twórców. Niepokojące wyniki badań - TVP Info",
+      "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxPUUZRTjVuTG1nVVZyTGdKTnl3QTRwQ3hNTEJJWE1kdHZYa1ZreVZVeDhxc3UwbjB5NmotQTMxNkNRT1BwNk9HSGlYd1VaUU9zQ2dxS2FhZGFEem4zOWFYLVZ2VDFRT3pMY09TSEF5M015bWpvZWxYWld5eHVtbV83STFRZml2RkZfYTRwOG5SVWItYW40SEFvUVZ3MTJwZ3FBRTRzOTN2Rlgyblp3b2tOSXRIcF9rbG5UV1pBWktwYjRLSGx4ajUw?oc=5",
+      "source": "TVP Info",
+      "badge": "sec",
+      "date": "23.12.2026, 02:52",
+      "timestamp": 1797994320.0
     },
     {
       "title": "Marrakesz – premiera gry od wydawnictwa Lucrum Games! - Planszowe Newsy",
@@ -76,47 +100,39 @@
       "timestamp": 1797962558.0
     },
     {
-      "title": "Diablo 5 nadchodzi. Zebraliśmy wszystko, co wiemy o kolejnej wielkiej odsłonie kultowej sagi - Interia Gry",
-      "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPTk8wRUs1WC1jQnhDN184d1FmZjJPd0NRQU5YMDgzS3hDZkNCYWZIZVhhUXJyZWV6N211VkU0VUpwRnk2ZXhfWkw5UkJhNU9BV2prNG5wRWQtUjdsT3oxQWVNbXlYTmlLTUhrY2h6S29fVlo5QTZkVnlsYzUtQmdaR3RIYzhNcU5hUUZPejdIVFNleWtjWGdnWlRzZ2xMcVU5X2R4eUMxX3FGcjkteHR5aQ?oc=5",
-      "source": "Interia Gry",
+      "title": "Samodoskonaląca się AI już w 2027? Wyciekły wewnętrzne plany Anthropic - Bankier.pl",
+      "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNZlJ6UkJ6cTRwNUpUVEpfTmlFaVFrZm1DQ2xZcjVTQUx3bGo2MU1hUDBfZjVoTGt5a2tiRlJwUnBwOVNLMVhfcU1SRDFxZTBqcUlDMzBPSzhPeVptUUM4VUNybXBKSW1NbUgxWDdyZVJtWlVDaGw0ZmpVQ2doN21oaXdVZ0tkMnNSWVRBQ0NkbW1CQWZjXzZkaGpWZlFpYWZDaXd2SDZPeXJnVUdwcFpobWpreW9Wdw?oc=5",
+      "source": "Bankier.pl",
       "badge": "sec",
-      "date": "22.12.2026, 13:39",
-      "timestamp": 1797946789.0
+      "date": "22.12.2026, 12:00",
+      "timestamp": 1797940800.0
     },
     {
-      "title": "Cyberprzestępcy wykorzystują przedświąteczny pośpiech. Sztuczna inteligencja zwiększa skalę zagrożeń - Portal spożywczy",
-      "link": "https://news.google.com/rss/articles/CBMi-AFBVV95cUxQaHJSX1prZ2tBaGhDYlJCNnctT1JGa2tLZHozbHhKaXZlZXo1UU9iN19zZ2E0bDZCc3hWNmQ1NTFOTWIxMTBidFlBZHh3YXEweXk4akZLSFpNZGY3cDUxM3VGY2N3dUNUaTFwYnZxdUo0OThjRkF2YXVNUXR5QlE3am55Ump0Rm5qRV9ZLVhUd2t0QXZTZW5KTGxIbkpQXzdnUHRXSHhYLVFxYTBHN1cyLXNBdml2WG9ZTndXTTM0dlN2ZGNWZ0pVWjJaczhCRWVUdDNPLVlFVmtpSTRwdkc4OXYwMmZlU3c0OG0ydnZwNE1RempfQ2V2Zg?oc=5",
-      "source": "Portal spożywczy",
-      "badge": "sec",
-      "date": "22.12.2026, 12:59",
-      "timestamp": 1797944340.0
-    },
-    {
-      "title": "Nowa gra Rockstar Games zdetronizuje GTA 6. Premiera ma nastąpić bardzo szybko - PPE",
-      "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNc0JHWW5rcEFmcEtPLW9PdXNMeFNFdzc4a3hHa25EM21adHVPeXMxNkluWUNfYTVKZW5yMmo1ZEdXdVB4MG9sZGV3aEh6MnI5ekhqbHFEam03NE9renNFYlFSbGplVzc2alF2a3Z1SXdkdV85QjZzUGpabVZxeWVFUWtHaVNjQ2FCV3ZxTzRxSFk2eGpWWFNud0dwd3FuOE5hbmpyQXdnTElOSW1ERkFyOVZsQQ?oc=5",
+      "title": "Tak powinno wyglądać Expeditions! Mocarna premiera nowej off-roadowej gry - PPE",
+      "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxON2MwQzFZQzJTeXZNOTBiYWtNckw4LUJBbmhyVGtxUmxrTWhOdDVRd01IdlFGYnZnX01NWmFJcmZSXzRpc3FwSlJ1R2pBNTRDUjB0NzJodUpmbHNyR0dsX2FYOUZ3ZEZSNkJGaUQ3bW1YYVg3dzdoRXBWaXdpMjB4NGVKM08yVGp4Q1VWUXJ3YmJjVmZLVGdXS2RLeUJIOU1tTVhSNmdDSmFyWVZ2?oc=5",
       "source": "PPE",
       "badge": "sec",
-      "date": "22.12.2026, 08:26",
-      "timestamp": 1797928004.0
-    },
-    {
-      "title": "Nadchodzi era technofeudalizmu? Sztuczna inteligencja zmienia układ sił - Radio Wnet",
-      "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxOcGNSLWhxOGtXWFNJQ3ZlVDNnVThjaEdVbVl5bWNibUFmMWpfQzVKZWxzcXhJYlhYR29pdnNJNDgyQ0ptcUpmWXFwNnBaTkg5ZHhaRFVQczdZdXd6cVdRaHFMaXZOMjVDSng5bW1lUVN0RF9hdW9yQ2duMkFadEtqRm5tWm9DbU5hWi1aUURsQmx5RXlKOWNtdW43SDZiQQ?oc=5",
-      "source": "Radio Wnet",
-      "badge": "sec",
-      "date": "22.12.2026, 08:08",
-      "timestamp": 1797926936.0
-    },
-    {
-      "title": "Fala cyberataków na polskie instytucje. \"Sztuczna inteligencja zmienia zasady gry\" - TOK FM",
-      "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQLWMwV19vWDhnTmw4ZWdCTjZ1cmVVYm5zOFpTS2lrZW95ZTZtQVhQOEJzalNLWE1PczZ2Szczd21OVU54REhJcUtWT2JCVlpReFZUcEo1RGpnNFZ1TW5uVEl3X2lrUlNvbnFiSXY2MnFsNVYxRmdOdy1ac0FLN1ZPUlA1TzF1SkNTMmhTUFhRb2x3V2U5N3pVRXlWWUJlSVdnUlEzdHhpdVJ6TVN1dWc?oc=5",
-      "source": "TOK FM",
-      "badge": "sec",
-      "date": "22.12.2026, 08:03",
-      "timestamp": 1797926626.0
+      "date": "20.12.2026, 11:03",
+      "timestamp": 1797764582.0
     }
   ],
   "leclerc": [
+    {
+      "title": "Wesołych Świąt życzy zarząd E. Leclerc w Ostrołęce - Moja Ostrołęka",
+      "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxPYTRUQ1hXbzd1WkRHMDMyZFpfQmNfT0lMTXpyYThZVnk3TDdqcDExMmp2bENzVGswMTlaWkpCbHBaUS1TRWhsTmdlNnBXVEtHUkZyWmZQTmVmVmxjSjNnMU9jd3FVSTE1ZFFlU2xIcVFJblF2eE1xb0tkVHZUdTRwSWdqVW5wdGd6TXRTN0dOZERXbW1u?oc=5",
+      "source": "Moja Ostrołęka",
+      "badge": "sec",
+      "date": "23.12.2026, 08:15",
+      "timestamp": 1798013743.0
+    },
+    {
+      "title": "Promocja na kawę w E.Leclerc. Jacobs, Lavazza i MK Café dużo taniej - Biznes Wprost",
+      "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPZS1VS2ZxTS12M3hibUNJRHRoNF9hd01UNmxTNjhFMWtkdDVVazhtVWZod0oxd2c2WF9hTGs0d2YzRHlkS3NWZTUtM2VwbEN1VTNVejNiaDNlYjM0azFRSFNnQXE5T3h2R0UyV1ZvbTdSdVJZbW00WGJnTTlpcTJ2ZS1lVUFxVFlnSi0xTE9Wd3JSYWxmMHZYYlMxb3pNcXl0dlVZTzUtVk1jWDZUYjU1eEZsQTRPLWvSAasBQVVfeXFMTm5Bak1zVDgtR0dqQ3lKdHBGd0ZncTRvazZWYjVlM1NjYkhSNml5dUtLWE41ZGs4SUdVaVREYy02d0hSTlRRRHh5cTQ4NnB0YmFadkw1S1pqdHlCQldSbEhNM2tjRlBRZmYyUDBTbm9Kc2I0WE43T2RuY2NZLVhTc2tfdXpURWlfcEVrd01OcHllVzlNeTMyNVlGUllOeUh1MXpkSjYwcFZnVk8w?oc=5",
+      "source": "Biznes Wprost",
+      "badge": "sec",
+      "date": "23.12.2026, 04:48",
+      "timestamp": 1798001280.0
+    },
     {
       "title": "E. Leclerc - roztocze.net",
       "link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE00ZWgxZnhadmMtUnNnT1J0RU5FMTZYMFFURUhKcndzOWE1a3ZzcFBDamNRRVhZWjB6eGxMd005V1pnNnJJZGVNLThNWHAtVmNwc21iMjdVUkwyX1VPYldlNG9VUUpzUDd5?oc=5",
@@ -148,22 +164,6 @@
       "badge": "sec",
       "date": "15.12.2026, 07:25",
       "timestamp": 1797319500.0
-    },
-    {
-      "title": "Pachnąca Choinka w prezencie! 11. edycja akcji E.Leclerc Ostrołęka - Moja Ostrołęka",
-      "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNeG5TV1FvNzJ3c1hYWEtGQ1dDUEFmZ0VoRjZyLUJ1WkdVSUdyZmdrT0s2N2p0S3Flakw0cGtWc1A4aDQwUmU0cDZlRDhvdGMzOVV2WGNJVVZWMzRxZkxjYS1nM3VQU2hjZkZMbkt4LW1abnJaRWF3WjRoWEhXQlM2QVBIc25qU01UbVFDZHhMR1VxQ1JFZ3NwVXdjeV9nNEE?oc=5",
-      "source": "Moja Ostrołęka",
-      "badge": "sec",
-      "date": "15.12.2026, 07:12",
-      "timestamp": 1797318720.0
-    },
-    {
-      "title": "Świąteczna akcja E.Leclerc. Bombki od 1,99 zł, nietypowe ozdoby i gotowe prezenty - Portal spożywczy",
-      "link": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxQQnNtX19TQ0NIZHY0Wkkyd21md1BRTVRDOG52OEtZWmxMRllNTHRMZ3IzRVRIcE9fbkdUbjAtVEVNcHg4Y2VkQkNxY0JBbUlFQWZtR0dma1dnVENHM2VOUmlqeG1nQVRrSWtDZDhBYnNkSmpaWEV0YW93NkVTMHZZVHFFNlhocG56WlB1eG0wdXNHNjFUUnctUlBlcVZJejdtODdNOVduVHh1RlowY2U4NEJLVks5c2xSZTdmRDY2emN3YWg4b3N6Nk1GTUhHTi0xejV0ZlUxRQ?oc=5",
-      "source": "Portal spożywczy",
-      "badge": "sec",
-      "date": "15.12.2026, 06:30",
-      "timestamp": 1797316200.0
     }
   ]
 }
