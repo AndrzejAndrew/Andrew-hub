@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Highway Pursuit // Andrew Hub</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #060912;
+      --panel: rgba(12, 18, 30, 0.94);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --gold: #fbbf24;
+      --ok: #34d399;
+      --warn: #fb7185;
+      --pink: #f472b6;
+    }
+    * { box-sizing: border-box; user-select: none; }
+    body {
+      margin: 0; padding: 14px; background: var(--bg); color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; }
+
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 11px 16px;
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0; font-size: 1.28rem; }
+    .sub { color: var(--muted); font-size: 0.8rem; }
+
+    .mode-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 9px 13px;
+      margin-bottom: 10px;
+    }
+    .seg {
+      display: inline-flex; flex-wrap: wrap; gap: 4px; background: rgba(0,0,0,0.35);
+      padding: 4px; border-radius: 10px; border: 1px solid var(--border);
+    }
+    .seg-btn {
+      background: transparent; border: none; color: var(--muted);
+      padding: 6px 12px; border-radius: 7px; cursor: pointer; font-weight: 600; font-size: 0.8rem;
+    }
+    .seg-btn:hover { color: var(--text); }
+    .seg-btn.active {
+      background: rgba(56,189,248,0.22); color: #bae6fd;
+      box-shadow: inset 0 0 0 1px rgba(56,189,248,0.48);
+    }
+
+    .btn {
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.16);
+      color: var(--text); padding: 7px 12px; border-radius: 9px; cursor: pointer;
+      font-weight: 600; font-size: 0.8rem; transition: all 0.12s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(56,189,248,0.15); }
+    .btn:disabled { opacity: 0.36; cursor: not-allowed; }
+    .btn.sm { padding: 5px 9px; font-size: 0.76rem; }
+    .btn.gold { background: rgba(251,191,36,0.18); border-color: rgba(251,191,36,0.5); color: var(--gold); }
+    .btn.ok { background: rgba(52,211,153,0.18); border-color: rgba(52,211,153,0.5); color: var(--ok); }
+    .btn.warn { background: rgba(251,113,133,0.16); border-color: rgba(251,113,133,0.45); color: #fecdd3; }
+
+    /* SAMOUCZEK */
+    .tutorial-bar {
+      display: none; margin-bottom: 10px; padding: 11px 15px; border-radius: 13px;
+      background: linear-gradient(90deg, rgba(251,191,36,0.18), rgba(56,189,248,0.12));
+      border: 1px solid rgba(251,191,36,0.55); align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .tutorial-bar.show { display: flex; }
+    .tut-hi {
+      outline: 2px solid var(--gold) !important;
+      box-shadow: 0 0 0 4px rgba(251,191,36,0.24) !important;
+      border-radius: 14px;
+    }
+
+    /* UKŁAD KOKPITU I DROGI */
+    .arena {
+      display: grid; grid-template-columns: minmax(300px, 480px) 250px;
+      gap: 14px; justify-content: center; align-items: start;
+    }
+    @media (max-width: 780px) {
+      .arena { grid-template-columns: 1fr; justify-items: center; }
+      .cockpit { width: 100%; max-width: 480px; }
+    }
+
+    .road-frame {
+      position: relative; padding: 10px; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 18px;
+      box-shadow: 0 18px 42px rgba(0,0,0,0.62);
+    }
+    canvas#road-canvas {
+      display: block; width: 460px; height: 560px; max-width: 100%; height: auto;
+      border-radius: 11px; border: 1px solid rgba(56,189,248,0.24);
+      background: #0b111e;
+    }
+
+    .overlay {
+      position: absolute; inset: 10px; border-radius: 11px;
+      background: rgba(5, 8, 16, 0.86); backdrop-filter: blur(4px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 22px; gap: 10px;
+    }
+    .overlay.hidden { display: none; }
+    .overlay h2 { margin: 0; font-size: 1.45rem; color: #fff; }
+    .overlay p { margin: 0; font-size: 0.86rem; color: var(--muted); line-height: 1.5; }
+
+    .cockpit {
+      display: flex; flex-direction: column; gap: 11px;
+    }
+    .panel {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 15px;
+      padding: 13px; box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+    }
+    .stat-label {
+      font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--muted); font-weight: 700; display: block; margin-bottom: 4px;
+    }
+    .stat-val { font-size: 1.32rem; font-weight: 800; color: var(--ok); }
+    .stat-val.gold { color: var(--gold); }
+    .stat-val.cyan { color: var(--accent); }
+    .stat-val.pink { color: var(--pink); }
+
+    .bar-track {
+      width: 100%; height: 10px; background: rgba(255,255,255,0.08);
+      border-radius: 99px; overflow: hidden; margin-top: 5px;
+    }
+    .bar-fill {
+      height: 100%; width: 100%; background: linear-gradient(90deg, #34d399, #38bdf8);
+      transition: width 0.12s;
+    }
+    .bar-fill.low { background: linear-gradient(90deg, #f43f5e, #fb923c); }
+
+    .gadget-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 7px 9px; border-radius: 9px; background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08); margin-top: 6px; font-size: 0.81rem;
+    }
+
+    /* PRZYCISKI DOTYKOWE NA DOLE */
+    .touch-pad {
+      display: flex; justify-content: center; gap: 7px; flex-wrap: wrap; margin-top: 12px;
+    }
+    .touch-pad .btn { min-width: 58px; padding: 10px 12px; font-size: 0.92rem; }
+
+    .backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(2,6,14,0.84);
+      z-index: 60; align-items: center; justify-content: center; padding: 16px;
+    }
+    .backdrop.show { display: flex; }
+    .modal {
+      background: #0d1624; border: 1px solid var(--border); border-radius: 16px;
+      max-width: 640px; width: 100%; padding: 20px; max-height: 88vh; overflow-y: auto;
+    }
+    .modal h4 { margin: 14px 0 6px; color: var(--accent); }
+    .modal ul { margin: 4px 0; padding-left: 18px; line-height: 1.56; color: #cbd5e1; font-size: 0.86rem; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <h1>🏎️ Highway Pursuit</h1>
+      <div class="sub">Płynny pościg 60 FPS • Działka, Plamy oleju, Nitro & Ciężarówki HQ • Styl Modern lub Retro LCD</div>
+    </div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;">
+      <button class="btn" id="btn-pause" onclick="togglePause()">⏸ Pauza (P)</button>
+      <button class="btn" id="btn-sound" onclick="toggleSound()">🔊 Dźwięk</button>
+      <button class="btn gold" onclick="startTutorial()">📘 Samouczek</button>
+      <button class="btn" onclick="toggleRules(true)">❓ Zasady</button>
+      <button class="btn ok" onclick="startGame()">↻ Nowy pościg</button>
+    </div>
+  </div>
+
+  <!-- WYBÓR TRYBU -->
+  <div class="mode-bar" id="zone-modes">
+    <div class="seg">
+      <button class="seg-btn active" id="m-pursuit" onclick="selectMode('pursuit')">🚓 Pościg (Pełen arsenał)</button>
+      <button class="seg-btn" id="m-pacifist" onclick="selectMode('pacifist')">⚡ Czysty Unik (Bez broni • ×2 pkt)</button>
+      <button class="seg-btn" id="m-lcd" onclick="selectMode('lcd')">📟 Styl Retro LCD (Konsolka 9999-in-1)</button>
+    </div>
+    <span class="sub" id="biome-label">Trasa: Nocna Autostrada</span>
+  </div>
+
+  <!-- SAMOUCZEK -->
+  <div class="tutorial-bar" id="tut-bar">
+    <div>
+      <strong id="tut-title">Samouczek</strong>
+      <div class="sub" id="tut-text" style="color:#e2e8f0;margin-top:2px;"></div>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button class="btn sm" onclick="stepTut(-1)">←</button>
+      <button class="btn sm ok" id="tut-next" onclick="stepTut(1)">Dalej →</button>
+      <button class="btn sm" onclick="closeTut()">Zamknij</button>
+    </div>
+  </div>
+
+  <!-- ARENA: DROGA + KOKPIT -->
+  <div class="arena">
+    <div class="road-frame" id="zone-road">
+      <canvas id="road-canvas" width="460" height="560"></canvas>
+      <div class="overlay" id="overlay">
+        <h2 id="ov-title">Highway Pursuit</h2>
+        <p id="ov-desc">
+          WASD / Strzałki: Płynny skręt i gaz/hamulec<br>
+          Spacja: Działka • X: Plama oleju • C: Zasłona dymna + Nitro<br>
+          Nie strzelaj do aut cywilnych — niszcz pościg i dokuj w zielonych ciężarówkach HQ!
+        </p>
+        <button class="btn ok" style="padding:10px 20px;font-size:0.95rem;" id="ov-btn" onclick="onOverlayBtn()">▶ Odpal silnik</button>
+      </div>
+    </div>
+
+    <!-- KOKPIT BOCZNY -->
+    <div class="cockpit">
+      <div class="panel" id="zone-telemetry">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <div>
+            <span class="stat-label">Wynik</span>
+            <div class="stat-val" id="hud-score">0</div>
+          </div>
+          <div style="text-align:right;">
+            <span class="stat-label">Rekord</span>
+            <div class="stat-val gold" id="hud-best">0</div>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;margin-top:10px;">
+          <div>
+            <span class="stat-label">Prędkość</span>
+            <div class="stat-val cyan" id="hud-speed">180 km/h</div>
+          </div>
+          <div style="text-align:right;">
+            <span class="stat-label">Dystans / Obława</span>
+            <div class="stat-val pink" id="hud-dist">0.0 km • ★1</div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <div style="display:flex;justify-content:space-between;font-size:0.76rem;font-weight:700;">
+            <span>🛡️ PANCERZ POJAZDU</span>
+            <span id="hud-hp-txt">100%</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" id="hud-hp-bar"></div></div>
+        </div>
+        <div id="civ-penalty-msg" style="display:none;margin-top:8px;font-size:0.76rem;color:var(--warn);font-weight:700;">
+          ⚠️ KARA ZA CYWILA: punkty wstrzymane!
+        </div>
+      </div>
+
+      <div class="panel" id="zone-gadgets">
+        <span class="stat-label">Uzbrojenie szpiegowskie</span>
+        <div class="gadget-row">
+          <span>🔫 Działka (Spacja)</span>
+          <strong id="gad-guns" style="color:var(--ok);">GOTOWE</strong>
+        </div>
+        <div class="gadget-row">
+          <span>🛢️ Plama oleju (X)</span>
+          <strong id="gad-oil" style="color:var(--gold);">3 szt.</strong>
+        </div>
+        <div class="gadget-row">
+          <span>💨 Dym + Nitro (C)</span>
+          <strong id="gad-smoke" style="color:var(--accent);">2 szt.</strong>
+        </div>
+        <div class="sub" style="margin-top:8px;font-size:0.75rem;line-height:1.45;">
+          🚚 Wjedź od tyłu na rampę zielonej ciężarówki <strong>HQ</strong>, aby naprawić pancerz i uzupełnić olej oraz nitro!
+        </div>
+      </div>
+
+      <div class="panel">
+        <span class="stat-label">Legenda na drodze</span>
+        <div class="sub" style="font-size:0.76rem;line-height:1.6;">
+          🚓 <strong>Radiowóz:</strong> spycha na pobocze<br>
+          🚐 <strong>Pancerne SWAT:</strong> odporne z przodu (użyj oleju lub serii)<br>
+          🚁 <strong>Śmigłowiec:</strong> zrzuca ładunki w czerwone znaczniki<br>
+          🚗 <strong>Cywile:</strong> mijaj o włos (+50 pkt), nie strzelaj!
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRZYCISKI DOTYKOWE -->
+  <div class="touch-pad">
+    <button class="btn" id="t-left">◀ Lewo</button>
+    <button class="btn" id="t-up">▲ Gaz</button>
+    <button class="btn" id="t-down">▼ Hamulec</button>
+    <button class="btn" id="t-right">Prawo ▶</button>
+    <button class="btn warn" id="t-fire">🔫 Ogień</button>
+    <button class="btn gold" onclick="dropOil()">🛢️ Olej</button>
+    <button class="btn ok" onclick="triggerSmokeNitro()">💨 Nitro</button>
+  </div>
+</div>
+
+<!-- MODAL ZASAD -->
+<div class="backdrop" id="rules-modal" onclick="if(event.target===this)toggleRules(false)">
+  <div class="modal">
+    <h3 style="margin-top:0;color:var(--gold);">🏎️ Highway Pursuit — Zasady i taktyka pościgu</h3>
+    <h4>1. Sterowanie i fizyka</h4>
+    <ul>
+      <li><strong>Płynna jazda:</strong> <code>← / →</code> (lub <code>A / D</code>) płynnie zmieniają tor jazdy, a <code>↑ / ↓</code> (<code>W / S</code>) regulują prędkość od 110 do 310 km/h.</li>
+      <li><strong>Pobocze i barierki:</strong> zjechanie poza asfalt spowalnia auto i stopniowo uszkadza zawieszenie! Droga zakręca i zmienia szerokość wraz z kolejnymi strefami (Autostrada → Kanion → Zimowa Przełęcz).</li>
+    </ul>
+    <h4>2. Cywile kontra Pościg</h4>
+    <ul>
+      <li><strong>Ochrona cywilów:</strong> białe, żółte i niebieskie auta bez kogutów to cywile. Mijanie ich o milimetry przy dużej prędkości daje premię <strong>Near Miss (+50 pkt)</strong>, ale <strong>trafienie cywila z działek zamraża zdobywanie punktów na 4 sekundy</strong>!</li>
+      <li><strong>Jednostki pościgowe:</strong> radiowozy z migającymi kogutami próbują Cię taranować z boku (+150 pkt za zniszczenie). Czarne opancerzone furgony SWAT wytrzymują wiele strzałów, ale natychmiast wypadają z trasy na <strong>plamie oleju (X)</strong> (+280 pkt).</li>
+      <li><strong>Śmigłowiec (od 3★ obławy):</strong> oznacza na asfalcie czerwone okręgi ostrzału — omiń je lub odpal <strong>Zasłonę dymną z Nitro (C)</strong>, aby zgubić celownik.</li>
+    </ul>
+    <h4>3. Ciężarówka Zaopatrzeniowa (HQ VAN)</h4>
+    <ul>
+      <li>Wypatruj dużej zielonej ciężarówki z napisem <strong>HQ</strong> i wysuniętą z tyłu rampą. Wjechanie centralnie w jej tylną rampę naprawia <strong>+35% pancerza</strong> oraz doładowuje zapas oleju i dymu!</li>
+    </ul>
+    <div style="text-align:right;margin-top:12px;">
+      <button class="btn ok" onclick="toggleRules(false)">Rozumiem, ruszamy!</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const canvas = document.getElementById('road-canvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+
+  const TUT_STEPS = [
+    { target: 'zone-modes', title: 'Krok 1/5 — 3 tryby jazdy (w tym Retro LCD!)', text: 'Zagraj w pełny Pościg z uzbrojeniem, Czysty Unik z podwójnym mnożnikiem za mijanie aut albo przełącz grafikę na klasyczną konsolkę Retro LCD.' },
+    { target: 'zone-road', title: 'Krok 2/5 — Płynna nawigacja i zakręty', text: 'Auto porusza się płynnie w 60 FPS. Trzymaj się asfaltu na łukach i mijaj cywilów o włos (Near Miss), ale nigdy do nich nie strzelaj!' },
+    { target: 'zone-gadgets', title: 'Krok 3/5 — Działka (Spacja), Olej (X) i Dym/Nitro (C)', text: 'Radiowozy przed sobą koś działkami, a pancerne furgony goniące Cię z tyłu załatwiaj plamą oleju (X) lub oślepiaj zasłoną dymną z dopalaczem (C).' },
+    { target: 'zone-road', title: 'Krok 4/5 — Zielona ciężarówka HQ', text: 'Gdy pojawi się zielony furgon HQ z otwartą tylną rampą, najedź na nią od tyłu — naprawisz pancerz i uzupełnisz gadżety w biegu!' },
+    { target: 'zone-telemetry', title: 'Krok 5/5 — Obława, pancerz i zapis sesji', text: 'Z każdym kilometrem rośnie poziom obławy (★1–★5), aż do pojawienia się śmigłowca. Możesz w każdej chwili zapisać pościg przyciskiem Huba!' }
+  ];
+
+  const BIOMES = [
+    { name: 'Nocna Autostrada', grass: '#0a1f17', shoulder: '#1e293b', road: '#151c28', line: '#e2e8f0', grip: 1.0 },
+    { name: 'Czerwony Kanion',  grass: '#2b140e', shoulder: '#451a03', road: '#1c1917', line: '#fbbf24', grip: 0.92 },
+    { name: 'Zimowa Przełęcz',  grass: '#1e293b', shoulder: '#94a3b8', road: '#0f172a', line: '#38bdf8', grip: 0.82 }
+  ];
+
+  let gameMode = 'pursuit'; // 'pursuit' | 'pacifist' | 'lcd'
+  let running = false;
+  let paused = false;
+  let gameOver = false;
+  let scoreSaved = false;
+  let rafId = null;
+  let lastTs = 0;
+
+  let soundOn = true;
+  let audioCtx = null;
+  let tutIdx = -1;
+
+  let keys = { left: false, right: false, up: false, down: false, fire: false };
+
+  // STAN POŚCIGU
+  let S = null;
+
+  function makeInitialState() {
+    return {
+      score: 0,
+      distKm: 0,
+      scrollPx: 0,
+      wanted: 1,
+      civFreezeTimer: 0,
+      hqSpawnTimer: 16,
+      heliTimer: 8,
+      spawnTimer: 0.4,
+      curvePhase: 0,
+      curveAmp: 0,
+      curveTargetAmp: 45,
+      roadHalfW: 138,
+      player: {
+        x: W / 2,
+        y: H - 102,
+        vx: 0,
+        speed: 260, // px/s
+        w: 30,
+        h: 54,
+        hp: 100,
+        tilt: 0,
+        invuln: 0,
+        fireCd: 0,
+        oilAmmo: 3,
+        smokeAmmo: 2,
+        nitroTimer: 0,
+        smokeTimer: 0
+      },
+      traffic: [],      // auta cywilne, policja, swat, hq
+      bullets: [],
+      hazards: [],      // plamy oleju, chmury dymu, celowniki śmigłowca
+      particles: [],
+      floats: []        // latające napisy +150, NEAR MISS itp.
+    };
+  }
+
+  function bestKey() { return `andrew_hub_highway_best_${gameMode}`; }
+  function getBest() { return Number(localStorage.getItem(bestKey()) || 0); }
+
+  function beep(freq = 400, dur = 0.06, type = 'sawtooth', vol = 0.035) {
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = type; o.frequency.value = freq;
+      const now = audioCtx.currentTime;
+      g.gain.setValueAtTime(vol, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(now); o.stop(now + dur + 0.01);
+    } catch (_) {}
+  }
+
+  function toggleSound() {
+    soundOn = !soundOn;
+    document.getElementById('btn-sound').textContent = soundOn ? '🔊 Dźwięk' : '🔇 Cisza';
+  }
+
+  function selectMode(m) {
+    gameMode = m;
+    ['pursuit', 'pacifist', 'lcd'].forEach(k => {
+      document.getElementById(`m-${k}`).classList.toggle('active', k === m);
+    });
+    startGame();
+  }
+
+  // GEOMETRIA WIJĄCEJ SIĘ DROGI W DANYM PUNKCIE Y EKRANU
+  function roadCenterAtY(y) {
+    const worldY = S.scrollPx + (H - y);
+    return W / 2 + Math.sin(worldY * 0.0022) * S.curveAmp + Math.cos(worldY * 0.0011) * (S.curveAmp * 0.45);
+  }
+
+  function currentBiome() {
+    const idx = Math.floor(S.distKm / 3.5) % BIOMES.length;
+    return BIOMES[idx];
+  }
+
+  function startGame() {
+    if (rafId) cancelAnimationFrame(rafId);
+    S = makeInitialState();
+    if (gameMode === 'pacifist') {
+      S.player.oilAmmo = 0;
+      S.player.smokeAmmo = 2;
+    }
+    running = true;
+    paused = false;
+    gameOver = false;
+    scoreSaved = false;
+
+    document.getElementById('btn-pause').textContent = '⏸ Pauza (P)';
+    document.getElementById('overlay').classList.add('hidden');
+    updateHud();
+    lastTs = performance.now();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function togglePause() {
+    if (!running || gameOver) return;
+    paused = !paused;
+    document.getElementById('btn-pause').textContent = paused ? '▶ Wznów (P)' : '⏸ Pauza (P)';
+    const ov = document.getElementById('overlay');
+    if (paused) {
+      document.getElementById('ov-title').textContent = '⏸ Pauza na trasie';
+      document.getElementById('ov-desc').textContent = 'Pościg wstrzymany — możesz zapisać stan gry w Hubie lub wrócić za kierownicę.';
+      document.getElementById('ov-btn').textContent = '▶ Kontynuuj jazdę';
+      ov.classList.remove('hidden');
+    } else {
+      ov.classList.add('hidden');
+      lastTs = performance.now();
+      rafId = requestAnimationFrame(loop);
+    }
+  }
+
+  function onOverlayBtn() {
+    if (running && paused) togglePause();
+    else startGame();
+  }
+
+  function dropOil() {
+    if (!running || paused || !S || gameMode === 'pacifist') return;
+    if (S.player.oilAmmo <= 0) return;
+    S.player.oilAmmo--;
+    S.hazards.push({
+      kind: 'oil',
+      x: S.player.x,
+      y: S.player.y + 34,
+      r: 20,
+      ttl: 7
+    });
+    beep(190, 0.1, 'sine', 0.045);
+    updateHud();
+  }
+
+  function triggerSmokeNitro() {
+    if (!running || paused || !S) return;
+    if (S.player.smokeAmmo <= 0 || S.player.nitroTimer > 0) return;
+    S.player.smokeAmmo--;
+    S.player.nitroTimer = 2.6;
+    S.player.smokeTimer = 3.2;
+    beep(620, 0.18, 'triangle', 0.05);
+    addFloat(S.player.x, S.player.y - 24, '💨 NITRO + DYM!', '#38bdf8');
+    updateHud();
+  }
+
+  function addFloat(x, y, text, color = '#fbbf24') {
+    S.floats.push({ x, y, text, color, life: 1.0 });
+  }
+
+  function spawnExplosion(x, y, color = '#fb923c', cnt = 14) {
+    for (let i = 0; i < cnt; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = 40 + Math.random() * 150;
+      S.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.45 + Math.random() * 0.25, color });
+    }
+  }
+
+  function spawnVehicle() {
+    const p = S.player;
+    const roll = Math.random();
+    const policeChance = Math.min(0.58, 0.22 + S.wanted * 0.07);
+
+    // Radiowozy mogą też nadjeżdżać szybko od dołu ekranu (pościg z tyłu!)
+    if (gameMode !== 'pacifist' && roll < policeChance) {
+      const isSwat = S.wanted >= 2 && Math.random() < 0.32;
+      const fromBehind = Math.random() < 0.42;
+      const spawnY = fromBehind ? H + 55 : -65;
+      const rc = roadCenterAtY(Math.max(0, Math.min(H, spawnY)));
+      const laneOff = (Math.random() - 0.5) * (S.roadHalfW * 1.35);
+
+      S.traffic.push({
+        kind: isSwat ? 'swat' : 'police',
+        x: rc + laneOff,
+        y: spawnY,
+        w: isSwat ? 34 : 30,
+        h: isSwat ? 60 : 54,
+        speed: fromBehind ? p.speed + 95 : p.speed - 45,
+        hp: isSwat ? 4 : 2,
+        color: isSwat ? '#1e293b' : '#2563eb',
+        spinTimer: 0,
+        angle: 0,
+        nearMissed: true
+      });
+      return;
+    }
+
+    // Cywil (osobówka lub wolniejszy van)
+    const isTruck = Math.random() < 0.26;
+    const spawnY = -75;
+    const rc = roadCenterAtY(0);
+    const laneIndex = [-0.62, -0.2, 0.22, 0.62][Math.floor(Math.random() * 4)];
+    const colors = ['#e2e8f0', '#fbbf24', '#38bdf8', '#a78bfa', '#cbd5e1'];
+
+    S.traffic.push({
+      kind: 'civilian',
+      x: rc + laneIndex * S.roadHalfW,
+      y: spawnY,
+      w: isTruck ? 34 : 29,
+      h: isTruck ? 68 : 50,
+      speed: isTruck ? 125 + Math.random() * 35 : 155 + Math.random() * 55,
+      hp: isTruck ? 3 : 1,
+      laneRel: laneIndex,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      spinTimer: 0,
+      angle: 0,
+      nearMissed: false
+    });
+  }
+
+  function spawnHqTruck() {
+    const rc = roadCenterAtY(0);
+    S.traffic.push({
+      kind: 'hq',
+      x: rc + S.roadHalfW * 0.45,
+      y: -95,
+      w: 40,
+      h: 82,
+      speed: 155,
+      hp: 99,
+      laneRel: 0.45,
+      color: '#10b981',
+      spinTimer: 0,
+      angle: 0,
+      docked: false,
+      nearMissed: true
+    });
+    addFloat(W / 2, 95, '🚚 CIĘŻARÓWKA HQ NA TRASIE!', '#34d399');
+    beep(740, 0.14, 'sine', 0.045);
+  }
+
+  function addPoints(pts) {
+    if (S.civFreezeTimer > 0) return;
+    const mult = gameMode === 'pacifist' ? 2 : 1;
+    S.score += Math.round(pts * mult);
+  }
+
+  function rectsCollide(a, b) {
+    return Math.abs(a.x - b.x) * 2 < (a.w + b.w - 4) && Math.abs(a.y - b.y) * 2 < (a.h + b.h - 6);
+  }
+
+  function update(dt) {
+    const p = S.player;
+    const biome = currentBiome();
+
+    if (S.civFreezeTimer > 0) S.civFreezeTimer = Math.max(0, S.civFreezeTimer - dt);
+    if (p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
+    if (p.fireCd > 0) p.fireCd = Math.max(0, p.fireCd - dt);
+    if (p.nitroTimer > 0) p.nitroTimer = Math.max(0, p.nitroTimer - dt);
+    if (p.smokeTimer > 0) {
+      p.smokeTimer = Math.max(0, p.smokeTimer - dt);
+      if (Math.random() < 0.55) {
+        S.hazards.push({ kind: 'smoke', x: p.x + (Math.random() - 0.5) * 18, y: p.y + 32, r: 26 + Math.random() * 12, ttl: 1.4 });
+      }
+    }
+
+    // Prędkość i skręcanie z bezwładnością
+    const maxSpd = p.nitroTimer > 0 ? 460 : 355;
+    const minSpd = 145;
+    if (p.nitroTimer > 0) {
+      p.speed += (450 - p.speed) * 5 * dt;
+    } else if (keys.up) {
+      p.speed = Math.min(maxSpd, p.speed + 190 * dt);
+    } else if (keys.down) {
+      p.speed = Math.max(minSpd, p.speed - 250 * dt);
+    } else {
+      // Powrót do prędkości przelotowej ~255
+      p.speed += (255 - p.speed) * 1.6 * dt;
+    }
+
+    const steerForce = 760 * biome.grip;
+    if (keys.left) p.vx -= steerForce * dt;
+    if (keys.right) p.vx += steerForce * dt;
+    p.vx *= Math.pow(0.0018, dt); // tłumienie boczne
+    p.x += p.vx * dt;
+    p.tilt = Math.max(-0.22, Math.min(0.22, p.vx / 900));
+
+    // Przewijanie drogi i geometria zakrętów
+    const scrollDelta = p.speed * dt;
+    S.scrollPx += scrollDelta;
+    S.distKm += scrollDelta / 4200;
+    S.wanted = Math.min(5, 1 + Math.floor(S.distKm / 1.8));
+    addPoints(scrollDelta * 0.08);
+
+    // Płynna zmiana amplitudy zakrętów i szerokości trasy
+    S.curveAmp += (S.curveTargetAmp - S.curveAmp) * 0.35 * dt;
+    if (Math.random() < 0.3 * dt) {
+      S.curveTargetAmp = (Math.random() - 0.5) * 135;
+    }
+    const targetHalfW = Math.max(108, 140 - S.wanted * 5);
+    S.roadHalfW += (targetHalfW - S.roadHalfW) * 0.5 * dt;
+
+    // Sprawdzenie wyjazdu na pobocze
+    const rcPlayer = roadCenterAtY(p.y);
+    const offRoadDist = Math.abs(p.x - rcPlayer) - S.roadHalfW;
+    if (offRoadDist > 0) {
+      p.speed = Math.max(120, p.speed - 240 * dt);
+      p.hp -= (11 + offRoadDist * 0.35) * dt;
+      if (Math.random() < 0.4) {
+        S.particles.push({ x: p.x, y: p.y + 22, vx: (Math.random() - 0.5) * 60, vy: 90, life: 0.25, color: '#94a3b8' });
+      }
+      // Odbicie od zewnętrznej bandy ekranu
+      const maxEdge = S.roadHalfW + 34;
+      if (p.x < rcPlayer - maxEdge) { p.x = rcPlayer - maxEdge; p.vx = 90; }
+      if (p.x > rcPlayer + maxEdge) { p.x = rcPlayer + maxEdge; p.vx = -90; }
+    }
+
+    // Strzelanie z działek
+    if (keys.fire && p.fireCd <= 0 && gameMode !== 'pacifist') {
+      p.fireCd = 0.13;
+      S.bullets.push(
+        { x: p.x - 9, y: p.y - 26, vy: -560 },
+        { x: p.x + 9, y: p.y - 26, vy: -560 }
+      );
+      beep(680, 0.035, 'square', 0.025);
+    }
+
+    // Spawnowanie ruchu, ciężarówki HQ oraz nalotów śmigłowca
+    S.spawnTimer -= dt;
+    if (S.spawnTimer <= 0) {
+      spawnVehicle();
+      const density = gameMode === 'pacifist' ? 0.52 : 0.72;
+      S.spawnTimer = Math.max(0.28, density - S.wanted * 0.06);
+    }
+
+    if (gameMode !== 'pacifist') {
+      S.hqSpawnTimer -= dt;
+      if (S.hqSpawnTimer <= 0) {
+        S.hqSpawnTimer = 24 + Math.random() * 8;
+        spawnHqTruck();
+      }
+    }
+
+    // Śmigłowiec pościgowy od 3★ obławy
+    if (gameMode !== 'pacifist' && S.wanted >= 3 && p.smokeTimer <= 0) {
+      S.heliTimer -= dt;
+      if (S.heliTimer <= 0) {
+        S.heliTimer = Math.max(2.4, 5.2 - S.wanted * 0.5);
+        const dropY = p.y - 165;
+        const rcDrop = roadCenterAtY(dropY);
+        S.hazards.push({
+          kind: 'bomb_target',
+          x: Math.max(rcDrop - S.roadHalfW + 24, Math.min(rcDrop + S.roadHalfW - 24, p.x + (Math.random() - 0.5) * 44)),
+          y: dropY,
+          r: 24,
+          fuse: 1.05,
+          ttl: 1.3
+        });
+        beep(310, 0.07, 'triangle', 0.03);
+      }
+    }
+
+    // Pociski gracza
+    for (let i = S.bullets.length - 1; i >= 0; i--) {
+      const b = S.bullets[i];
+      b.y += b.vy * dt;
+      if (b.y < -20) { S.bullets.splice(i, 1); continue; }
+
+      let hit = false;
+      for (let j = S.traffic.length - 1; j >= 0; j--) {
+        const v = S.traffic[j];
+        if (v.kind === 'hq') continue;
+        if (Math.abs(b.x - v.x) < v.w / 2 + 4 && Math.abs(b.y - v.y) < v.h / 2 + 4) {
+          hit = true;
+          v.hp--;
+          S.particles.push({ x: b.x, y: b.y, vx: (Math.random() - 0.5) * 90, vy: -40, life: 0.2, color: '#fbbf24' });
+          if (v.hp <= 0) {
+            destroyVehicle(j, true);
+          } else {
+            beep(280, 0.03, 'square', 0.02);
+          }
+          break;
+        }
+      }
+      if (hit) S.bullets.splice(i, 1);
+    }
+
+    // Zagrożenia na drodze (plamy oleju, dym, bomby śmigłowca)
+    for (let i = S.hazards.length - 1; i >= 0; i--) {
+      const h = S.hazards[i];
+      h.ttl -= dt;
+      if (h.kind === 'oil' || h.kind === 'smoke') {
+        h.y += p.speed * dt;
+      } else if (h.kind === 'bomb_target') {
+        h.y += (p.speed * 0.35) * dt;
+        h.fuse -= dt;
+        if (h.fuse <= 0 && !h.exploded) {
+          h.exploded = true;
+          spawnExplosion(h.x, h.y, '#f43f5e', 18);
+          beep(130, 0.2, 'sawtooth', 0.06);
+          if (Math.hypot(p.x - h.x, p.y - h.y) < h.r + 22 && p.invuln <= 0) {
+            p.hp -= 26;
+            p.invuln = 0.6;
+            addFloat(p.x, p.y - 20, '💥 NALOT -26%', '#fb7185');
+          }
+        }
+      }
+      if (h.ttl <= 0 || h.y > H + 80) S.hazards.splice(i, 1);
+    }
+
+    // Ruch pojazdów i sztuczna inteligencja pościgu
+    for (let i = S.traffic.length - 1; i >= 0; i--) {
+      const v = S.traffic[i];
+      const relVy = p.speed - v.speed;
+      v.y += relVy * dt;
+
+      const rcV = roadCenterAtY(Math.max(0, Math.min(H, v.y)));
+
+      if (v.spinTimer > 0) {
+        v.spinTimer -= dt;
+        v.angle += 11 * dt;
+        v.x += (v.x >= rcV ? 1 : -1) * 190 * dt;
+        if (v.spinTimer <= 0 || Math.abs(v.x - rcV) > S.roadHalfW + 16) {
+          destroyVehicle(i, false, true);
+          continue;
+        }
+      } else if (v.kind === 'civilian' || v.kind === 'hq') {
+        // Cywile i ciężarówka HQ trzymają się swojego pasa wzdłuż zakrętów
+        const targetX = rcV + (v.laneRel || 0) * S.roadHalfW;
+        v.x += (targetX - v.x) * 4.5 * dt;
+      } else {
+        // Radiowóz / SWAT dopasowuje prędkość i spycha gracza
+        if (p.smokeTimer > 0 && v.y > p.y) {
+          v.speed = Math.max(130, v.speed - 140 * dt);
+        } else {
+          const desiredSpd = v.y > p.y + 18 ? p.speed + 75 : (v.y < p.y - 25 ? p.speed - 45 : p.speed);
+          v.speed += (desiredSpd - v.speed) * 2.4 * dt;
+          const dirX = Math.sign(p.x - v.x);
+          v.x += dirX * (v.kind === 'swat' ? 88 : 112) * dt;
+        }
+      }
+
+      // Wpadnięcie wroga na plamę oleju lub w chmurę dymu
+      if (v.spinTimer <= 0 && (v.kind === 'police' || v.kind === 'swat')) {
+        for (const h of S.hazards) {
+          if (h.kind === 'oil' && Math.hypot(v.x - h.x, v.y - h.y) < h.r + 16) {
+            v.spinTimer = 0.75;
+            beep(260, 0.14, 'sawtooth', 0.04);
+            break;
+          }
+        }
+      }
+
+      // Dokowanie od tyłu w zielonej ciężarówce HQ
+      if (v.kind === 'hq' && !v.docked) {
+        const atRamp = Math.abs(p.x - v.x) < 24 && p.y > v.y + 22 && p.y < v.y + 68;
+        if (atRamp) {
+          v.docked = true;
+          p.hp = Math.min(100, p.hp + 35);
+          if (gameMode !== 'pacifist') p.oilAmmo = Math.min(5, p.oilAmmo + 2);
+          p.smokeAmmo = Math.min(4, p.smokeAmmo + 1);
+          addPoints(250);
+          addFloat(p.x, p.y - 28, '🔧 NAPRAWA + DOŁADOWANIE!', '#34d399');
+          beep(880, 0.18, 'triangle', 0.055);
+          continue;
+        }
+      }
+
+      // Premia Near Miss za minięcie cywila o włos
+      if (v.kind === 'civilian' && !v.nearMissed && v.y > p.y + 15) {
+        if (Math.abs(v.x - p.x) < 48 && p.speed > 230) {
+          v.nearMissed = true;
+          addPoints(50);
+          addFloat(p.x, p.y - 18, '⚡ O WŁOS +50', '#7dd3fc');
+        }
+      }
+
+      // Zderzenie z graczem
+      if (v.kind !== 'hq' && rectsCollide(p, v)) {
+        const dx = p.x - v.x;
+        p.vx += (dx >= 0 ? 1 : -1) * 260;
+        v.x -= (dx >= 0 ? 1 : -1) * 10;
+        if (p.invuln <= 0) {
+          const dmg = v.kind === 'swat' ? 22 : (v.kind === 'police' ? 14 : 18);
+          p.hp -= dmg;
+          p.invuln = 0.42;
+          spawnExplosion((p.x + v.x) / 2, (p.y + v.y) / 2, '#fbbf24', 8);
+          beep(155, 0.12, 'sawtooth', 0.05);
+        }
+      }
+
+      if (v.y > H + 150 || v.y < -180) {
+        S.traffic.splice(i, 1);
+      }
+    }
+
+    // Cząsteczki i napisy
+    for (let i = S.particles.length - 1; i >= 0; i--) {
+      const pt = S.particles[i];
+      pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
+      if (pt.life <= 0) S.particles.splice(i, 1);
+    }
+    for (let i = S.floats.length - 1; i >= 0; i--) {
+      const fl = S.floats[i];
+      fl.y -= 38 * dt; fl.life -= dt;
+      if (fl.life <= 0) S.floats.splice(i, 1);
+    }
+
+    if (p.hp <= 0) {
+      p.hp = 0;
+      finishPursuit();
+    }
+  }
+
+  function destroyVehicle(idx, byGun, byOil = false) {
+    const v = S.traffic[idx];
+    if (!v) return;
+    spawnExplosion(v.x, v.y, v.kind === 'civilian' ? '#94a3b8' : '#fb923c', 16);
+    beep(140, 0.16, 'sawtooth', 0.055);
+
+    if (v.kind === 'civilian' && byGun) {
+      S.civFreezeTimer = 4.0;
+      addFloat(v.x, v.y, '⚠️ TRAFIONO CYWILA! (0 PKT 4s)', '#fb7185');
+    } else if (v.kind === 'police') {
+      const pts = byOil ? 220 : 150;
+      addPoints(pts);
+      addFloat(v.x, v.y, `+${pts}`, '#fbbf24');
+    } else if (v.kind === 'swat') {
+      const pts = byOil ? 340 : 280;
+      addPoints(pts);
+      addFloat(v.x, v.y, `💥 SWAT +${pts}`, '#34d399');
+    }
+    S.traffic.splice(idx, 1);
+  }
+
+  async function finishPursuit() {
+    running = false;
+    paused = false;
+    gameOver = true;
+    if (rafId) cancelAnimationFrame(rafId);
+
+    const finalScore = Math.round(S.score);
+    if (finalScore > getBest()) localStorage.setItem(bestKey(), String(finalScore));
+    updateHud();
+    drawScene();
+
+    document.getElementById('ov-title').textContent = `💥 Wóz zniszczony — ${finalScore.toLocaleString('pl-PL')} pkt`;
+    document.getElementById('ov-desc').textContent =
+      `Przejechano ${S.distKm.toFixed(1)} km przy poziomie obławy ★${S.wanted}.`;
+    document.getElementById('ov-btn').textContent = '↻ Nowy pościg';
+    document.getElementById('overlay').classList.remove('hidden');
+
+    if (!scoreSaved && finalScore > 0 && window.parent && typeof window.parent.saveGameScore === 'function') {
+      scoreSaved = true;
+      await window.parent.saveGameScore('highway', gameMode, S.distKm >= 3.0 ? 'win' : 'finish', finalScore, {
+        km: Number(S.distKm.toFixed(2)),
+        wanted: S.wanted,
+        mode: gameMode
+      });
+    }
+  }
+
+  // RYSOWANIE SCENY (NOWOCZESNE + TRYB RETRO LCD)
+  function drawCarSprite(x, y, w, h, color, kind, tilt = 0, spinAngle = 0, lcd = false) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(spinAngle || tilt);
+
+    if (lcd) {
+      ctx.fillStyle = '#1f2918';
+      ctx.fillRect(-w / 2, -h / 2, w, h);
+      ctx.clearRect(-w / 2 + 5, -h / 2 + 8, w - 10, 11);
+      if (kind === 'police' || kind === 'swat') {
+        ctx.fillStyle = '#1f2918';
+        ctx.fillRect(-7, -3, 14, 6);
+      }
+      ctx.restore();
+      return;
+    }
+
+    // Koła
+    ctx.fillStyle = '#020617';
+    ctx.fillRect(-w / 2 - 2, -h / 2 + 7, 4, 11);
+    ctx.fillRect(w / 2 - 2, -h / 2 + 7, 4, 11);
+    ctx.fillRect(-w / 2 - 2, h / 2 - 18, 4, 11);
+    ctx.fillRect(w / 2 - 2, h / 2 - 18, 4, 11);
+
+    // Rampa ciężarówki HQ
+    if (kind === 'hq') {
+      ctx.fillStyle = 'rgba(52, 211, 153, 0.38)';
+      ctx.fillRect(-w / 2 + 3, h / 2 - 2, w - 6, 22);
+      ctx.strokeStyle = '#34d399';
+      ctx.strokeRect(-w / 2 + 3, h / 2 - 2, w - 6, 22);
+    }
+
+    // Nadwozie
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.roundRect(-w / 2, -h / 2, w, h, 7);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // Szyba przednia i tylna
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(-w / 2 + 4, -h / 2 + 10, w - 8, 12);
+    ctx.fillRect(-w / 2 + 5, h / 2 - 15, w - 10, 8);
+
+    // Koguty policyjne lub oznaczenie HQ
+    if (kind === 'police' || kind === 'swat') {
+      const flash = Math.floor(performance.now() / 110) % 2 === 0;
+      ctx.fillStyle = flash ? '#ef4444' : '#3b82f6';
+      ctx.fillRect(-9, -2, 9, 5);
+      ctx.fillStyle = flash ? '#3b82f6' : '#ef4444';
+      ctx.fillRect(0, -2, 9, 5);
+    } else if (kind === 'hq') {
+      ctx.fillStyle = '#022c22';
+      ctx.font = 'bold 11px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('HQ', 0, 5);
+    } else if (kind === 'player') {
+      // Światła przednie + płomień Nitro
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(-w / 2 + 3, -h / 2, 6, 3);
+      ctx.fillRect(w / 2 - 9, -h / 2, 6, 3);
+      if (S.player.nitroTimer > 0) {
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.moveTo(-6, h / 2); ctx.lineTo(6, h / 2); ctx.lineTo(0, h / 2 + 18 + Math.random() * 10);
+        ctx.closePath(); ctx.fill();
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function drawScene() {
+    if (!S) return;
+    const lcd = gameMode === 'lcd';
+    const biome = currentBiome();
+
+    ctx.fillStyle = lcd ? '#8b9c74' : biome.grass;
+    ctx.fillRect(0, 0, W, H);
+
+    // Rysowanie wijącej się wstęgi asfaltu w paskach co 8 px wysokości
+    const stepY = 8;
+    for (let y = 0; y < H; y += stepY) {
+      const rc = roadCenterAtY(y);
+      const worldY = S.scrollPx + (H - y);
+      const curbAlt = Math.floor(worldY / 28) % 2 === 0;
+
+      if (lcd) {
+        ctx.fillStyle = '#7d8e66';
+        ctx.fillRect(rc - S.roadHalfW, y, S.roadHalfW * 2, stepY + 1);
+        if (curbAlt) {
+          ctx.fillStyle = '#1f2918';
+          ctx.fillRect(rc - S.roadHalfW - 6, y, 5, stepY);
+          ctx.fillRect(rc + S.roadHalfW + 1, y, 5, stepY);
+        }
+      } else {
+        // Pobocze / krawężniki
+        ctx.fillStyle = curbAlt ? biome.shoulder : '#cbd5e1';
+        ctx.fillRect(rc - S.roadHalfW - 9, y, 9, stepY + 1);
+        ctx.fillRect(rc + S.roadHalfW, y, 9, stepY + 1);
+
+        // Asfalt
+        ctx.fillStyle = biome.road;
+        ctx.fillRect(rc - S.roadHalfW, y, S.roadHalfW * 2, stepY + 1);
+      }
+
+      // Przerywane linie pasów ruchu
+      if (Math.floor(worldY / 38) % 2 === 0) {
+        ctx.fillStyle = lcd ? '#1f2918' : biome.line;
+        ctx.globalAlpha = lcd ? 0.55 : 0.4;
+        ctx.fillRect(rc - S.roadHalfW / 3 - 1.5, y, 3, stepY);
+        ctx.fillRect(rc + S.roadHalfW / 3 - 1.5, y, 3, stepY);
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    // Plamy oleju i celowniki śmigłowca na asfalcie
+    for (const h of S.hazards) {
+      if (h.kind === 'oil') {
+        ctx.fillStyle = lcd ? '#1f2918' : '#020617';
+        ctx.beginPath();
+        ctx.ellipse(h.x, h.y, h.r, h.r * 0.68, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (h.kind === 'bomb_target' && !h.exploded) {
+        ctx.strokeStyle = lcd ? '#1f2918' : '#f43f5e';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(h.x, h.y, h.r * (0.6 + h.fuse * 0.4), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(h.x - 10, h.y); ctx.lineTo(h.x + 10, h.y);
+        ctx.moveTo(h.x, h.y - 10); ctx.lineTo(h.x, h.y + 10);
+        ctx.stroke();
+      }
+    }
+
+    // Ruch uliczny i pościg
+    for (const v of S.traffic) {
+      drawCarSprite(v.x, v.y, v.w, v.h, v.color, v.kind, 0, v.angle, lcd);
+    }
+
+    // Pojazd gracza
+    const p = S.player;
+    if (!(p.invuln > 0 && Math.floor(p.invuln * 18) % 2 === 0)) {
+      drawCarSprite(p.x, p.y, p.w, p.h, '#10b981', 'player', p.tilt, 0, lcd);
+    }
+
+    // Pociski
+    ctx.fillStyle = lcd ? '#1f2918' : '#fde047';
+    for (const b of S.bullets) {
+      ctx.fillRect(b.x - 1.5, b.y - 7, 3, 13);
+    }
+
+    // Chmury dymu (nad autami)
+    for (const h of S.hazards) {
+      if (h.kind === 'smoke') {
+        ctx.fillStyle = lcd ? 'rgba(31,41,24,0.35)' : `rgba(203, 213, 225, ${Math.min(0.65, h.ttl * 0.45)})`;
+        ctx.beginPath();
+        ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Cząsteczki i napisy
+    for (const pt of S.particles) {
+      ctx.fillStyle = lcd ? '#1f2918' : pt.color;
+      ctx.fillRect(pt.x - 2, pt.y - 2, 4, 4);
+    }
+    for (const fl of S.floats) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, fl.life);
+      ctx.fillStyle = lcd ? '#1f2918' : fl.color;
+      ctx.font = 'bold 13px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(fl.text, fl.x, fl.y);
+      ctx.restore();
+    }
+  }
+
+  function updateHud() {
+    if (!S) return;
+    const p = S.player;
+    const sc = Math.round(S.score);
+    document.getElementById('hud-score').textContent = sc.toLocaleString('pl-PL');
+    document.getElementById('hud-best').textContent = Math.max(sc, getBest()).toLocaleString('pl-PL');
+    document.getElementById('hud-speed').textContent = `${Math.round(p.speed * 0.72)} km/h`;
+    document.getElementById('hud-dist').textContent = `${S.distKm.toFixed(1)} km • ${'★'.repeat(S.wanted)}`;
+    document.getElementById('biome-label').textContent = `Trasa: ${currentBiome().name}`;
+
+    const hpPct = Math.max(0, Math.round(p.hp));
+    document.getElementById('hud-hp-txt').textContent = `${hpPct}%`;
+    const bar = document.getElementById('hud-hp-bar');
+    bar.style.width = `${hpPct}%`;
+    bar.classList.toggle('low', hpPct <= 35);
+
+    document.getElementById('civ-penalty-msg').style.display = S.civFreezeTimer > 0 ? 'block' : 'none';
+
+    document.getElementById('gad-guns').textContent = gameMode === 'pacifist' ? 'WYŁĄCZONE' : 'AKTYWNE';
+    document.getElementById('gad-oil').textContent = gameMode === 'pacifist' ? '—' : `${p.oilAmmo} szt.`;
+    document.getElementById('gad-smoke').textContent = `${p.smokeAmmo} szt.`;
+  }
+
+  function loop(now) {
+    if (!running || paused) return;
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+    lastTs = now;
+
+    update(dt);
+    if (!gameOver) {
+      updateHud();
+      drawScene();
+      rafId = requestAnimationFrame(loop);
+    }
+  }
+
+  // SAMOUCZEK I ZASADY
+  function toggleRules(show) { document.getElementById('rules-modal').classList.toggle('show', !!show); }
+  function startTutorial() { tutIdx = 0; renderTut(); }
+  function stepTut(d) {
+    tutIdx += d;
+    if (tutIdx >= TUT_STEPS.length) { closeTut(); return; }
+    if (tutIdx < 0) tutIdx = 0;
+    renderTut();
+  }
+  function closeTut() {
+    tutIdx = -1;
+    document.getElementById('tut-bar').classList.remove('show');
+    document.querySelectorAll('.tut-hi').forEach(e => e.classList.remove('tut-hi'));
+    localStorage.setItem('highway_tut_seen', '1');
+  }
+  function renderTut() {
+    const s = TUT_STEPS[tutIdx];
+    if (!s) return;
+    document.getElementById('tut-bar').classList.add('show');
+    document.getElementById('tut-title').textContent = s.title;
+    document.getElementById('tut-text').textContent = s.text;
+    document.getElementById('tut-next').textContent = tutIdx === TUT_STEPS.length - 1 ? 'Zakończ ✓' : 'Dalej →';
+    document.querySelectorAll('.tut-hi').forEach(e => e.classList.remove('tut-hi'));
+    document.getElementById(s.target)?.classList.add('tut-hi');
+  }
+
+  // KLAWIATURA I DOTYK
+  document.addEventListener('keydown', e => {
+    const k = e.key.toLowerCase();
+    if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' '].includes(k)) e.preventDefault();
+    if (k === 'p') { togglePause(); return; }
+    if (k === 'arrowleft' || k === 'a') keys.left = true;
+    else if (k === 'arrowright' || k === 'd') keys.right = true;
+    else if (k === 'arrowup' || k === 'w') keys.up = true;
+    else if (k === 'arrowdown' || k === 's') keys.down = true;
+    else if (k === ' ') keys.fire = true;
+    else if (k === 'x' || k === 'shift') dropOil();
+    else if (k === 'c' || k === 'e') triggerSmokeNitro();
+    else if (k === 'enter' && !running) onOverlayBtn();
+  });
+
+  document.addEventListener('keyup', e => {
+    const k = e.key.toLowerCase();
+    if (k === 'arrowleft' || k === 'a') keys.left = false;
+    else if (k === 'arrowright' || k === 'd') keys.right = false;
+    else if (k === 'arrowup' || k === 'w') keys.up = false;
+    else if (k === 'arrowdown' || k === 's') keys.down = false;
+    else if (k === ' ') keys.fire = false;
+  });
+
+  function bindTouchHold(id, prop) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('pointerdown', () => { keys[prop] = true; });
+    el.addEventListener('pointerup', () => { keys[prop] = false; });
+    el.addEventListener('pointerleave', () => { keys[prop] = false; });
+  }
+  bindTouchHold('t-left', 'left');
+  bindTouchHold('t-right', 'right');
+  bindTouchHold('t-up', 'up');
+  bindTouchHold('t-down', 'down');
+  bindTouchHold('t-fire', 'fire');
+
+  // MOSTEK ZAPISU DLA ANDREW HUBA
+  window.__hubBridge = {
+    read: function() {
+      if (!S) return null;
+      return {
+        finished: gameOver,
+        active: running && S.distKm > 0.1,
+        summary: `${S.distKm.toFixed(1)} km • ${Math.round(S.score)} pkt • ★${S.wanted}`,
+        payload: { gameMode, S }
+      };
+    },
+    restore: function(_, data) {
+      if (!data || !data.S) return false;
+      if (rafId) cancelAnimationFrame(rafId);
+      gameMode = data.gameMode || 'pursuit';
+      ['pursuit', 'pacifist', 'lcd'].forEach(k => {
+        document.getElementById(`m-${k}`)?.classList.toggle('active', k === gameMode);
+      });
+      S = JSON.parse(JSON.stringify(data.S));
+      running = true;
+      gameOver = false;
+      paused = true;
+      document.getElementById('btn-pause').textContent = '▶ Wznów (P)';
+      document.getElementById('ov-title').textContent = '💾 Pościg wczytany (Pauza)';
+      document.getElementById('ov-desc').textContent =
+        `Dystans: ${S.distKm.toFixed(1)} km • Pancerz: ${Math.round(S.player.hp)}%. Kliknij poniżej lub naciśnij P, aby jechać dalej!`;
+      document.getElementById('ov-btn').textContent = '▶ Kontynuuj jazdę';
+      document.getElementById('overlay').classList.remove('hidden');
+      updateHud();
+      drawScene();
+      return true;
+    }
+  };
+
+  S = makeInitialState();
+  updateHud();
+  drawScene();
+  if (!localStorage.getItem('highway_tut_seen')) startTutorial();
+</script>
+</body>
+</html>
