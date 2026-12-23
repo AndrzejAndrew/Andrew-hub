@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Stratego 3D // Andrew Hub</title>
+  <title>Stratego — Stół Bitewny // Andrew Hub</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <style>
@@ -23,7 +23,7 @@
       margin: 0; padding: 14px; background: var(--bg); color: var(--text);
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
     }
-    .wrap { max-width: 1200px; margin: 0 auto; }
+    .wrap { max-width: 1320px; margin: 0 auto; }
 
     .topbar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
@@ -41,13 +41,13 @@
     }
     .panel {
       background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
-      padding: 18px; box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+      padding: 16px; box-shadow: 0 12px 32px rgba(0,0,0,0.5);
     }
     .input-group { margin-bottom: 12px; }
     .input-group label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; }
     .input-control {
       width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border);
-      background: rgba(0,0,0,0.45); color: var(--text); font-size: 0.9rem; outline: none;
+      background: rgba(0,0,0,0.45); color: var(--text); font-size: 0.88rem; outline: none;
     }
     .code-display {
       font-size: 2.2rem; font-weight: 800; letter-spacing: 5px; color: var(--ok);
@@ -61,7 +61,7 @@
     }
     .btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(56,189,248,0.16); }
     .btn:disabled { opacity: 0.36; cursor: not-allowed; }
-    .btn.sm { padding: 5px 9px; font-size: 0.75rem; }
+    .btn.sm { padding: 5px 9px; font-size: 0.76rem; }
     .btn.full { width: 100%; padding: 11px; font-size: 0.94rem; }
     .btn.gold { background: rgba(251,191,36,0.18); border-color: rgba(251,191,36,0.5); color: var(--gold); }
     .btn.ok { background: rgba(52,211,153,0.18); border-color: rgba(52,211,153,0.5); color: var(--ok); }
@@ -80,43 +80,40 @@
       border-radius: 14px;
     }
 
-    /* UKŁAD STOŁU 3D */
+    /* POWIĘKSZONY STÓŁ PLANSZOWY (740px!) + SZTAB BOCZNY */
     .battle-layout {
-      display: grid; grid-template-columns: minmax(320px, 585px) 1fr;
+      display: grid; grid-template-columns: minmax(340px, 740px) minmax(300px, 1fr);
       gap: 16px; align-items: start;
     }
-    @media (max-width: 920px) { .battle-layout { grid-template-columns: 1fr; } }
+    @media (max-width: 1040px) { .battle-layout { grid-template-columns: 1fr; } }
 
     .board-frame {
       background: var(--panel); border: 1px solid var(--border);
-      border-radius: 18px; padding: 12px; box-shadow: 0 16px 40px rgba(0,0,0,0.6);
+      border-radius: 18px; padding: 12px; box-shadow: 0 16px 40px rgba(0,0,0,0.65);
     }
     .stage-toolbar {
       display: flex; justify-content: space-between; align-items: center;
-      gap: 8px; flex-wrap: wrap; margin-bottom: 8px;
+      gap: 8px; flex-wrap: wrap; margin-bottom: 9px;
     }
     .stage-3d {
       position: relative; width: 100%; aspect-ratio: 1 / 1;
-      border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.14);
-      background: #08101d; cursor: pointer;
+      border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.15);
+      background: #0c121e; cursor: pointer;
     }
     .stage-3d canvas {
       width: 100% !important; height: 100% !important; display: block;
     }
 
-    /* WYSKAKUJĄCA KARTA POJEDYNKU NA STOLE */
     .clash-popup {
       position: absolute; left: 50%; top: 16px; transform: translateX(-50%) scale(0.92);
-      background: rgba(11, 17, 30, 0.95); border: 2px solid var(--gold);
+      background: rgba(11, 17, 30, 0.96); border: 2px solid var(--gold);
       border-radius: 14px; padding: 12px 18px; text-align: center;
-      box-shadow: 0 14px 36px rgba(0,0,0,0.8); z-index: 10;
-      opacity: 0; pointer-events: none; transition: all 0.18s ease; min-width: 270px;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.85); z-index: 10;
+      opacity: 0; pointer-events: none; transition: all 0.18s ease; min-width: 280px;
     }
-    .clash-popup.show {
-      opacity: 1; transform: translateX(-50%) scale(1);
-    }
+    .clash-popup.show { opacity: 1; transform: translateX(-50%) scale(1); }
 
-    .side-stack { display: flex; flex-direction: column; gap: 12px; }
+    .side-stack { display: flex; flex-direction: column; gap: 11px; }
     .turn-banner {
       display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
       padding: 12px 15px; border-radius: 14px; background: var(--panel); border: 1px solid var(--border);
@@ -127,18 +124,17 @@
       border: 1px solid rgba(251,191,36,0.4); font-size: 0.84rem; line-height: 1.45;
     }
     .roster-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; font-size: 0.76rem;
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; font-size: 0.76rem;
     }
-    @media (max-width: 520px) { .roster-grid { grid-template-columns: repeat(2, 1fr); } }
     .roster-chip {
-      padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,0.04);
+      padding: 6px 9px; border-radius: 8px; background: rgba(255,255,255,0.04);
       border: 1px solid rgba(255,255,255,0.08);
       display: flex; justify-content: space-between; align-items: center;
     }
-    .roster-chip.wiped { opacity: 0.38; text-decoration: line-through; }
+    .roster-chip.wiped { opacity: 0.35; text-decoration: line-through; }
 
     .battle-log {
-      max-height: 150px; overflow-y: auto; font-size: 0.79rem; color: #cbd5e1;
+      max-height: 165px; overflow-y: auto; font-size: 0.79rem; color: #cbd5e1;
       display: flex; flex-direction: column; gap: 4px;
     }
     .log-row {
@@ -166,8 +162,8 @@
 <div class="wrap">
   <div class="topbar">
     <div>
-      <h1>🎖️ Stratego 3D — Bitwa Ukrytych Armii</h1>
-      <div class="sub" id="auth-status">Figurki 3D • Płynne animacje ruchów i pojedynków • 5 Map Taktycznych</div>
+      <h1>🎖️ Stratego — Stół Figurkowy</h1>
+      <div class="sub" id="auth-status">Kamienna szachownica • Rzeźbione figurki w 4 epokach • 5 Map Taktycznych</div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button class="btn gold" onclick="startTutorial()">📘 Samouczek</button>
@@ -179,7 +175,7 @@
   <!-- SAMOUCZEK -->
   <div class="tutorial-bar" id="tut-bar">
     <div>
-      <strong id="tut-title">Samouczek Stratego 3D</strong>
+      <strong id="tut-title">Samouczek Stratego</strong>
       <div class="sub" id="tut-text" style="color:#e2e8f0;margin-top:2px;"></div>
     </div>
     <div style="display:flex;gap:6px;">
@@ -189,30 +185,39 @@
     </div>
   </div>
 
-  <!-- WIDOK 1: MENU WYBORU MAPY I TRYBU -->
+  <!-- WIDOK 1: MENU -->
   <div id="view-menu" class="view-section active-view">
     <div class="grid-2">
       <div class="panel">
         <h2 style="margin-top:0;color:var(--ok);">🤖 Kampania z Botem</h2>
         <div class="input-group">
-          <label for="bot-map">Wybierz Mapę Taktyczną i rozmiar armii</label>
+          <label for="menu-skin-select">Styl figurek i stołu (można też zmieniać w trakcie bitwy!)</label>
+          <select id="menu-skin-select" class="input-control" onchange="changeSkinTheme(this.value)">
+            <option value="fantasy" selected>♟️ Magiczne Szachy / Fantasy (Kamień, Krasnoludy i Elfy)</option>
+            <option value="napoleon">🦅 Wojny Napoleońskie (Bikorny, Gwardia i Beczki Prochu)</option>
+            <option value="ww2">🪖 II Wojna Światowa (Hełmy M1, Komandosi i Miny)</option>
+            <option value="scifi">🚀 Sci-Fi / Mechy (Pancerze wspomagane i Rdzenie)</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label for="bot-map">Mapa Taktyczna i rozmiar armii</label>
           <select id="bot-map" class="input-control">
-            <option value="classic" selected>1. Klasyczne Jeziora (10×10 • 40 pionków)</option>
-            <option value="river">2. Dolina Rzeczna — 3 Mosty (10×10 • 40 pionków)</option>
-            <option value="pass">3. Górska Twierdza — Skały (10×10 • 40 pionków)</option>
-            <option value="skirmish">4. Szybka Potyczka (8×8 • 24 pionki)</option>
-            <option value="archipelago">5. Wielka Kampania — Archipelag (12×12 • 48 pionków)</option>
+            <option value="classic" selected>1. Klasyczne Jeziora (10×10 • 40 figurek)</option>
+            <option value="river">2. Dolina Rzeczna — 3 Kamienne Mosty (10×10 • 40 figurek)</option>
+            <option value="pass">3. Górska Twierdza — Skały (10×10 • 40 figurek)</option>
+            <option value="skirmish">4. Szybka Potyczka (8×8 • 24 figurki)</option>
+            <option value="archipelago">5. Wielka Kampania — Archipelag (12×12 • 48 figurek)</option>
           </select>
         </div>
         <div class="input-group">
           <label for="bot-diff">Zmysł taktyczny Bota</label>
           <select id="bot-diff" class="input-control">
-            <option value="1">1. Kadet (ostrożny, dobre tempo nauki)</option>
-            <option value="2" selected>2. Pułkownik (pamięta odkryte rangi, posyła Saperów na bomby)</option>
-            <option value="3">3. Marszałek Polny (agresywny zwiad i zasadzki)</option>
+            <option value="1">1. Kadet (spokojne tempo nauki)</option>
+            <option value="2" selected>2. Pułkownik (pamięta odkryte posągi, posyła Saperów na miny)</option>
+            <option value="3">3. Wielki Mistrz (agresywne skrzydła i zasadzki)</option>
           </select>
         </div>
-        <button class="btn ok full" onclick="startLocalBotMatch()">Rozstaw figurki 3D i graj z Botem</button>
+        <button class="btn ok full" onclick="startLocalBotMatch()">Rozstaw figurki na stole i graj</button>
       </div>
 
       <div class="panel">
@@ -224,14 +229,14 @@
         <div class="input-group">
           <label for="online-map">Mapa bitwy (wybiera Host)</label>
           <select id="online-map" class="input-control">
-            <option value="classic" selected>Klasyczne Jeziora (10×10 • 40 pionków)</option>
-            <option value="river">Dolina Rzeczna — 3 Mosty (10×10 • 40 pionków)</option>
-            <option value="pass">Górska Twierdza (10×10 • 40 pionków)</option>
-            <option value="skirmish">Szybka Potyczka (8×8 • 24 pionki)</option>
-            <option value="archipelago">Wielka Kampania (12×12 • 48 pionków)</option>
+            <option value="classic" selected>Klasyczne Jeziora (10×10 • 40 figurek)</option>
+            <option value="river">Dolina Rzeczna — 3 Mosty (10×10 • 40 figurek)</option>
+            <option value="pass">Górska Twierdza (10×10 • 40 figurek)</option>
+            <option value="skirmish">Szybka Potyczka (8×8 • 24 figurki)</option>
+            <option value="archipelago">Wielka Kampania (12×12 • 48 figurek)</option>
           </select>
         </div>
-        <button class="btn ok full" style="margin-bottom:12px;" onclick="createOnlineRoom()">Utwórz sztab Online (Niebiescy)</button>
+        <button class="btn ok full" style="margin-bottom:12px;" onclick="createOnlineRoom()">Utwórz stół Online (Niebiescy)</button>
         <div style="display:flex;gap:8px;">
           <input type="text" id="join-code" class="input-control" maxlength="5" placeholder="KOD POKOJU" style="text-transform:uppercase;text-align:center;font-weight:800;letter-spacing:2px;">
           <button class="btn" onclick="joinOnlineRoom()">Dołącz (Czerwoni)</button>
@@ -250,16 +255,24 @@
     </div>
   </div>
 
-  <!-- WIDOK 3: STÓŁ TAKTYCZNY 3D -->
+  <!-- WIDOK 3: DUŻY KAMIENNY STÓŁ PLANSZOWY -->
   <div id="view-game" class="view-section">
     <div class="battle-layout">
       <div class="board-frame" id="zone-board">
         <div class="stage-toolbar">
-          <button class="btn sm" id="btn-cam-view" onclick="toggleCameraAngle()">🎥 Widok: 3D Sztabowy</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <button class="btn sm" id="btn-cam-view" onclick="toggleCameraAngle()">🎥 Kamera: Stół 3D</button>
+            <select id="game-skin-select" class="input-control" style="width:auto;padding:4px 9px;font-size:0.78rem;" onchange="changeSkinTheme(this.value)" title="Zmień epokę i wygląd figurek w locie!">
+              <option value="fantasy">♟️ Fantasy / Magiczne Szachy</option>
+              <option value="napoleon">🦅 Wojny Napoleońskie</option>
+              <option value="ww2">🪖 II Wojna Światowa</option>
+              <option value="scifi">🚀 Sci-Fi / Mechy</option>
+            </select>
+          </div>
           <div style="display:flex;align-items:center;gap:6px;">
-            <span class="sub">Tempo ruchu wroga:</span>
+            <span class="sub">Tempo wroga:</span>
             <select class="input-control" style="width:auto;padding:4px 8px;font-size:0.78rem;" onchange="setAnimSpeed(this.value)">
-              <option value="slow">Powolne (dokładne)</option>
+              <option value="slow">Powolne</option>
               <option value="normal" selected>Normalne</option>
               <option value="fast">Szybkie</option>
             </select>
@@ -282,7 +295,7 @@
 
         <div class="panel" id="zone-setup">
           <div style="font-weight:700;font-size:0.88rem;margin-bottom:8px;color:var(--gold);">
-            📐 Szybkie doktryny rozstawienia:
+            📐 Szybkie formacje na szachownicy:
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
             <button class="btn sm" onclick="applyPresetFormation('corner')">🏰 Twierdza Narożna</button>
@@ -290,19 +303,19 @@
             <button class="btn sm" onclick="applyPresetFormation('blitz')">⚔️ Szpica Szturmowa</button>
           </div>
           <div class="sub" style="margin-bottom:10px;line-height:1.45;">
-            Kliknij dowolne dwie własne figurki 3D na podświetlonych dolnych rzędach, aby ręcznie przestawić oddziały.
+            Kliknij dowolne dwie własne figurki na podświetlonych dolnych płytach, aby ręcznie zamienić je pozycjami.
           </div>
-          <button class="btn ok full" id="btn-ready" onclick="confirmArmySetup()">⚔️ Armia rozstawiona — Rozpocznij bitwę!</button>
+          <button class="btn ok full" id="btn-ready" onclick="confirmArmySetup()">⚔️ Rozpocznij bitwę!</button>
         </div>
 
         <div class="clash-box" id="zone-clash">
           <strong>⚔️ Meldunek z frontu:</strong>
-          <div id="clash-text" style="margin-top:3px;">Rozstaw swoje oddziały i ukryj Flagę przed zwiadem wroga.</div>
+          <div id="clash-text" style="margin-top:3px;">Rozstaw swoje posągi i ukryj Sztandar przed zwiadem wroga.</div>
         </div>
 
         <div class="panel" id="zone-intel">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <strong style="font-size:0.88rem;">🕵️ Wywiad — pozostałe oddziały wroga</strong>
+            <strong style="font-size:0.88rem;">🕵️ Wywiad — ocalałe figury wroga</strong>
             <span class="sub" id="intel-total">40 / 40</span>
           </div>
           <div class="roster-grid" id="intel-grid"></div>
@@ -310,7 +323,7 @@
 
         <div class="panel">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-            <strong style="font-size:0.86rem;">📖 Dziennik sztabowy</strong>
+            <strong style="font-size:0.86rem;">📖 Kronika bitwy</strong>
             <button class="btn sm ok" id="btn-rematch" style="display:none;" onclick="requestRematch()">🔄 Nowa bitwa</button>
           </div>
           <div class="battle-log" id="battle-log"></div>
@@ -323,41 +336,39 @@
 <!-- MODAL ZASAD I PORAD TAKTYCZNYCH -->
 <div class="backdrop" id="rules-modal" onclick="if(event.target===this)toggleRules(false)">
   <div class="modal">
-    <h3 style="margin-top:0;color:var(--gold);">🎖️ Stratego 3D — Kompletny spis zasad, jednostki i porady</h3>
+    <h3 style="margin-top:0;color:var(--gold);">🎖️ Stratego — Spis zasad, rangi figurek i porady sztabowe</h3>
     <p class="sub" style="color:#cbd5e1;font-size:0.85rem;line-height:1.5;">
-      Obie armie stają naprzeciw siebie z ukrytymi stopniami. Wygrywasz, gdy <strong>zdobędziesz Flagę wroga</strong> lub pozbawisz go wszystkich ruchomych oddziałów.
+      Na kamiennej szachownicy stają naprzeciw siebie dwie armie ukrytych posągów. Niezależnie od wybranej skórki (<em>Magiczne Szachy Fantasy, Wojny Napoleońskie, II Wojna Światowa, Sci-Fi</em>), rangi <code>1–10</code>, <code>B</code> oraz <code>F</code> działają według identycznych, klasycznych reguł Stratego!
     </p>
 
-    <h4>1. Skład armii i specjalne zdolności</h4>
+    <h4>1. Hierarchia figurek i zdolności specjalne</h4>
     <table class="rules-tbl">
-      <thead><tr><th>Ranga</th><th>Jednostka (Model 3D)</th><th>Zdolności w polu</th></tr></thead>
+      <thead><tr><th>Ranga</th><th>Rola na planszy (Fantasy / Historia)</th><th>Zasady walki i ruchu</th></tr></thead>
       <tbody>
-        <tr><td><strong>10</strong></td><td>👑 Marszałek (Korona i buława)</td><td>Najsilniejszy żołnierz. <strong>Ginie jednak, gdy pierwszy zaatakuje go Szpieg (1)!</strong></td></tr>
-        <tr><td><strong>9</strong></td><td>⭐ Generał (Gwiazda)</td><td>Druga siła armii — bije rangi 1–8 (w tym Szpiega w każdej sytuacji).</td></tr>
-        <tr><td><strong>8–4</strong></td><td>🎖️ Oficerowie (Pułkownik → Sierżant)</td><td>Trzon uderzeniowy: Pułkownik (8), Major (7), Kapitan (6), Porucznik (5), Sierżant (4).</td></tr>
-        <tr><td><strong>3</strong></td><td>🧨 Saper (Złoty hełm i dynamit)</td><td><strong>Jedyna jednostka rozbrajająca Bomby (B)!</strong> Chroń Saperów na szturm finałowy.</td></tr>
-        <tr><td><strong>2</strong></td><td>🔭 Zwiadowca (Lornetka)</td><td><strong>Biega o dowolną liczbę wolnych pól</strong> w linii prostej (także przez mosty!) i może od razu atakować.</td></tr>
-        <tr><td><strong>1</strong></td><td>🕵️ Szpieg (Czarna fedora)</td><td>W obronie ginie od każdego, ale <strong>atakując jako pierwszy Marszałka (10) — eliminuje go!</strong></td></tr>
-        <tr><td><strong>B</strong></td><td>💣 Bomba (Mina kolczasta)</td><td><strong>Nieruchoma.</strong> Wysadza każdego atakującego z wyjątkiem Sapera (3).</td></tr>
-        <tr><td><strong>F</strong></td><td>🚩 Flaga (Sztandar)</td><td><strong>Nieruchoma.</strong> Jej zdobycie oznacza natychmiastowy triumf!</td></tr>
+        <tr><td><strong>10</strong></td><td>👑 Król / Marszałek</td><td>Najpotężniejsza figura na stole. <strong>Jedyny słaby punkt:</strong> ginie, gdy jako pierwszy zaatakuje go <em>Szpieg / Skrytobójca [1]</em>!</td></tr>
+        <tr><td><strong>9</strong></td><td>⭐ Arcymag / Generał</td><td>Druga siła armii — niszczy rangi 1–8 (w tym Szpiega również w obronie).</td></tr>
+        <tr><td><strong>8–4</strong></td><td>⚔️ Paladyni i Oficerowie</td><td>Kolejno: Pułkownik [8], Major [7], Kapitan [6], Porucznik [5], Sierżant [4]. Wyższa liczba zawsze roztrzaskuje niższą.</td></tr>
+        <tr><td><strong>3</strong></td><td>🧨 Krasnolud Saper (z kilofem)</td><td><strong>Jedyna figurka potrafiąca rozbroić Bombę / Runę Wybuchu [B]!</strong> Chroń Saperów na końcowy szturm.</td></tr>
+        <tr><td><strong>2</strong></td><td>🏹 Elfi Łucznik / Zwiadowca</td><td><strong>Porusza się o dowolną liczbę pustych płyt</strong> w pionie lub poziomie (jak wieża szachowa, także przez mosty!) i może od razu uderzyć.</td></tr>
+        <tr><td><strong>1</strong></td><td>🕵️ Skrytobójca / Szpieg</td><td>W obronie przegrywa z każdym, ale <strong>gdy sam zaatakuje Marszałka [10] — roztrzaskuje go!</strong></td></tr>
+        <tr><td><strong>B</strong></td><td>💣 Runa Wybuchu / Beczka Prochu / Mina</td><td><strong>Nieruchoma.</strong> Roztrzaskuje każdego atakującego oprócz Sapera [3].</td></tr>
+        <tr><td><strong>F</strong></td><td>🚩 Święty Sztandar / Flaga</td><td><strong>Nieruchoma.</strong> Zdobycie jej kończy partię natychmiastowym zwycięstwem!</td></tr>
       </tbody>
     </table>
 
-    <h4>2. Mapy, animacje starć i pamięć wywiadu</h4>
+    <h4>2. Kamienne Szachy i pamięć wywiadu</h4>
     <ul>
-      <li><strong>Teren:</strong> Woda (jeziora i rzeki) oraz Górskie Skały są nieprzekraczalne. <strong>Kamienne Mosty</strong> (na mapach <em>Dolina Rzeczna</em> i <em>Archipelag</em>) pozwalają przejść nad wodą i stanowią kluczowe punkty obronne!</li>
-      <li><strong>Czytelny ruch wroga:</strong> przed ruchem przeciwnika pod jego wieżyczką pulsuje złoty pierścień, figurka przesuwa się płynnie po planszy ze złotym śladem, a podczas walki obraca się o 180° i wyświetla kartę pojedynku. Tempo animacji możesz regulować nad planszą.</li>
-      <li><strong>Złoty pierścień pamięci:</strong> wroga wieżyczka, która przeżyła walkę lub wykonała długi bieg Zwiadowcy, zachowuje na plecach <strong>ujawnioną tarczę ze złotą obwódką (👁️)</strong>.</li>
+      <li><strong>Zakapturzone posągi wroga:</strong> nieodkryte jednostki przeciwnika stoją pod postacią zakapturzonych kamiennych strażników ze znakiem <code>?</code>. W momencie starcia kamienna zasłona opada, a przegrana figura roztrzaskuje się w odłamki!</li>
+      <li><strong>Złota podstawka rozpoznania:</strong> jeśli wrogi posąg przeżyje walkę (lub wykona wielopolowy bieg jako Zwiadowca [2]), jego prawdziwa rzeźba i złoty medalion rangi pozostają już na stałe widoczne na planszy!</li>
     </ul>
 
-    <h4>3. Sprawdzone porady taktyczne</h4>
+    <h4>3. Porady taktyczne</h4>
     <ul>
-      <li><strong>Fałszywy bunkier:</strong> zaminuj jeden róg z Sierżantem w środku, a prawdziwą Flagę postaw niepozornie za pojedynczą Bombą kilka pól obok.</li>
-      <li><strong>Blokada mostów:</strong> na mapie <em>Dolina Rzeczna</em> ustaw Pułkownika lub Majora tuż za mostem — zmusisz wroga do zdradzenia jego Marszałka lub Generała przy forsowaniu przeprawy, gdzie będzie już czekał Twój Szpieg (1)!</li>
-      <li><strong>Rezerwa Saperów:</strong> nigdy nie wysyłaj wszystkich Saperów (3) w pierwszej fali — zachowaj co najmniej dwóch w ostatnim rzędzie na rozbrojenie twierdzy wokół Flagi.</li>
+      <li><strong>Zmyłka z pustym bunkrem:</strong> otocz jeden róg dwoma Bombami ze zwykłym Sierżantem [4] w środku, a prawdziwy Sztandar [F] postaw w drugim skrzydle.</li>
+      <li><strong>Eskorta Skrytobójcy [1]:</strong> trzymaj Skrytobójcę tuż za swoim Generałem [9]. Gdy wrogi Marszałek [10] rozbije Ci Generała, w kolejnym ruchu odbijesz go Skrytobójcą!</li>
     </ul>
     <div style="text-align:right;margin-top:12px;">
-      <button class="btn ok" onclick="toggleRules(false)">Rozumiem, na stanowiska!</button>
+      <button class="btn ok" onclick="toggleRules(false)">Rozumiem, do stołu!</button>
     </div>
   </div>
 </div>
@@ -366,12 +377,11 @@
 <script src="./game.js"></script>
 <script>
   const TUT_STEPS = [
-    { target: 'zone-board', title: 'Krok 1/6 — Stół 3D, Kamera i Tempo Ruchu', text: ' Twoje jednostki mają własne rzeźbione figurki 3D i tarcze rangowe, a wrogie stoją odwrócone tyłem. Nad planszą możesz przełączyć kamerę 3D/2D oraz tempo animacji wroga!' },
-    { target: 'zone-setup', title: 'Krok 2/6 — Doktryny rozstawienia i 5 Map', text: 'W Menu wybierasz mapę (Jeziora, Mosty nad Rzeką, Góry, 8×8 lub 12×12). Przed bitwą użyj gotowej formacji albo kliknij dwie swoje figurki, aby zamienić je miejscami.' },
-    { target: 'zone-board', title: 'Krok 3/6 — Animowane starcia i pamięć wywiadu', text: 'Gdy wróg rusza, najpierw zapala się pod nim złoty pierścień, potem figurka maszeruje, a w walce obraca się przodem i pokazuje kartę pojedynku! Odkryty wróg zachowuje złotą tarczę 👁️.' },
-    { target: 'zone-board', title: 'Krok 4/6 — Trójkąt specjalny: Szpieg (1), Zwiadowca (2), Saper (3)', text: 'Zwiadowca (2) biega po prostych o wiele pól. Saper (3) jako jedyny rozbraja kolczaste Bomby (B). Szpieg (1) w czarnym kapeluszu zabija Marszałka (10), gdy sam go zaatakuje!' },
-    { target: 'zone-intel', title: 'Krok 5/6 — Tabela wywiadu', text: 'Tutaj sprawdzisz, ile dokładnie figur każdego stopnia zostało jeszcze w armii przeciwnika.' },
-    { target: 'zone-turn', title: 'Krok 6/6 — Zapis kampanii i Online', text: 'Kliknij „Rozpocznij bitwę!”, aby wydać pierwszy rozkaz. Kampanię z botem możesz zapisać w dowolnej chwili przyciskiem 💾 na pasku Huba!' }
+    { target: 'zone-board', title: 'Krok 1/5 — Kamienna Szachownica i 4 Epoki Figurek', text: 'Powiększony stół ma wyraźne płyty kamienne i rzeźbione figurki na podstawkach. Nad planszą możesz w każdej chwili przełączać epokę: Magiczne Szachy Fantasy, Wojny Napoleońskie, II Wojnę Światową lub Sci-Fi!' },
+    { target: 'zone-board', title: 'Krok 2/5 — Zakapturzone Posągi i Odłamki Bitewne', text: 'Twoje figurki pokazują pełną rzeźbę (łuki, kilofy, miecze) i medalion z rangą u podstawy. Wrogowie są zakryci kamiennym płaszczem ze znakiem „?”, dopóki nie zderzą się w walce!' },
+    { target: 'zone-setup', title: 'Krok 3/5 — Rozstawienie armii przed bitwą', text: 'Wybierz jedną z gotowych doktryn albo klikaj dowolne dwie własne figurki na podświetlonych dolnych polach, aby ręcznie zamienić je miejscami i ukryć Sztandar [F].' },
+    { target: 'zone-intel', title: 'Krok 4/5 — Szpieg [1], Zwiadowca [2] i Saper [3]', text: 'Łucznik/Zwiadowca [2] przeskakuje wiele pustych pól w linii prostej. Saper z kilofem [3] rozbraja Bomby [B]. Skrytobójca [1] niszczy Marszałka [10], gdy sam na niego uderzy!' },
+    { target: 'zone-turn', title: 'Krok 5/5 — Tempo wroga i Zapis gry', text: 'Nad planszą ustawisz szybkość animacji przeciwnika oraz kamerę (Stół 3D lub Z góry). Kampanię z botem możesz zapisać w dowolnym momencie na pasku Huba!' }
   ];
   let tutIdx = -1;
 
@@ -387,7 +397,7 @@
     tutIdx = -1;
     document.getElementById('tut-bar').classList.remove('show');
     document.querySelectorAll('.tut-hi').forEach(e => e.classList.remove('tut-hi'));
-    localStorage.setItem('stratego3d_tut_seen', '1');
+    localStorage.setItem('stratego_tabletop_tut_seen', '1');
   }
   function renderTut() {
     const s = TUT_STEPS[tutIdx];
@@ -400,7 +410,7 @@
     document.getElementById(s.target)?.classList.add('tut-hi');
   }
 
-  if (!localStorage.getItem('stratego3d_tut_seen')) startTutorial();
+  if (!localStorage.getItem('stratego_tabletop_tut_seen')) startTutorial();
 </script>
 </body>
 </html>
