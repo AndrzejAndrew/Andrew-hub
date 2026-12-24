@@ -1,6 +1,14 @@
 {
-  "updated_at": "24.12.2026 14:15",
+  "updated_at": "24.12.2026 20:10",
   "security": [
+    {
+      "title": "Zhackowali systemy IT w Urzędzie Miasta Krakowa.",
+      "link": "https://sekurak.pl/zhackowali-systemy-it-w-urzedzie-miasta-krakowa/",
+      "source": "Sekurak",
+      "badge": "sec",
+      "date": "24.12.2026, 19:52",
+      "timestamp": 1798141931.0
+    },
     {
       "title": "Wyciek danych ❌ kart płatniczych ze sklepu Flexispot (numer / data ważności / CVV).",
       "link": "https://sekurak.pl/wyciek-danych-%e2%9d%8c-kart-platniczych-ze-sklepu-flexispot-numer-data-waznosci-cvv/",
@@ -26,14 +34,6 @@
       "timestamp": 1798099483.0
     },
     {
-      "title": "Cyberatak na TAURON tuż przed świętami. Dane osobowe klientów zagrożone, w tym numery PESEL - gsmManiaK.pl",
-      "link": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPN1laMXBLdEtGX1hVbnpaU09JVnB1SXp2V1lKelp3dmxwMk1td25pb0xLcEh5MTlBdF9JNEpNMVlIQnloOEJURkFVNXh2Z3V5UnZTQW51WVNNQkpHRTA4OVlfZmhTUzFrNnJUSzQ2bkE0bEVKdzRycy1pZm4taUZ1b0lrVW1ZVHZUOU1jYTJB?oc=5",
-      "source": "gsmManiaK.pl",
-      "badge": "sec",
-      "date": "24.12.2026, 07:35",
-      "timestamp": 1798097715.0
-    },
-    {
       "title": "Tauron informuje klientów o incydencie / wycieku",
       "link": "https://sekurak.pl/tauron-informuje-klientow-o-incydencie-wycieku/",
       "source": "Sekurak",
@@ -52,12 +52,12 @@
   ],
   "it_games": [
     {
-      "title": "Już jutro najważniejsza premiera HBO Max. Sprawdź, o której godzinie obejrzysz serial Harry Potter - GRYOnline.pl",
-      "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPTFdFT0RHaEpmWjluQ1djbzU4U29oZFo0dmxTWmVMd2t6aklpYzdtdFI0MS1iU2tjelRFRWQ5QVdWWS11NldBUVNjdzNwOXdTNEJ1TEpPT1BpdFhZb0RYU3NFck5mQW5ad1lnQnNGY2R5WGp2MjZKTFcwTFdheWRaRlY3MnhRdmhUWDVlSHhueTVaUTh1Uk1XbGRtdURzak9lRTZwdVFfNjVhalJ5?oc=5",
-      "source": "GRYOnline.pl",
+      "title": "Młodzi Amerykanie nie chcą takiego prezydenta. Chodzi o sztuczną inteligencję - Rzeczpospolita",
+      "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQdWhvUTZxcmsyaWNiZUdPR2R3TGxlTjFXMkx3UkhSY2R5VXVJejBVM1N2TXJncnJORWVkMi1hZGIwVE10elB1eHo4Z0laSmxFVkNrVERsZnB6RC1ZeDFIZlB5UDVqRXBQdEVJTHVGeWNtN25uQVdHLVJ4eG93T1p3Wl9CenVyNElJblpyZ0U5dDI1NEpnZXpKUzYzbmEyT2k2SjJtcXFNXzBYQ3c?oc=5",
+      "source": "Rzeczpospolita",
       "badge": "sec",
-      "date": "24.12.2026, 13:30",
-      "timestamp": 1798119000.0
+      "date": "24.12.2026, 18:46",
+      "timestamp": 1798137976.0
     },
     {
       "title": "HP studzi oczekiwania wobec agentów AI. \"To szaleństwo\" - Business Insider Polska",
@@ -68,20 +68,12 @@
       "timestamp": 1798111355.0
     },
     {
-      "title": "AI stała się zbyt potężna. Alarmujący raport z Anthropica. Ludzie nie są już w stanie zrozumieć tej technologii - Wiadomości Onet",
+      "title": "Tuszują incydenty i oszukują człowieka. Alarmujący raport. Ludzie stracili kontrolę nad AI - Wiadomości Onet",
       "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxOeWp3b1dITXRUZ0R1RXlIUnpoWGppWXNUVEg3UlRvNURBTkt1QmZsV2xkOExJVlN5UHBfQ29TNUdQU215eDhZRE1LSEJSdDNDVmFMaTF6bTJualNWakZIVV9JMUhWZWg5TzJKVFg3Tm5nLUFraVQwVUV4TElDU0hqcHpUbHV3WWN6LU83LXBpTmtjanVvQnBmTHZyWnNycHdJa21IYXJKRURHM1pOd0NfbnZTZHItcnBBQ0E?oc=5",
       "source": "Wiadomości Onet",
       "badge": "sec",
       "date": "24.12.2026, 10:17",
       "timestamp": 1798107438.0
-    },
-    {
-      "title": "Sztuczna inteligencja jeszcze nie wygrała ze śpiewającym reniferem - Dziennik Wschodni",
-      "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQVjQ4YVFjeVlzcThOdkxTWmdOMHFhdXFBVjJHaVlyMm4wTUJCQi1UY2s0SHVxLWJBcHpUZ05ESGJtblpqSW5GSG8wWGh2UWh2dERTRWkzd1BhQjRXZkJIYjI5LU1XdkNuWEZ4OUlvdE5KblBiS0tjNGV6Wk1ma3E4ZVplQ1Y4VHVKTWNVSFRpNzJmenAta19KWXREUzdMQmFVR2U2X3dCN1M2ZWRpRXJTYXYxOA?oc=5",
-      "source": "Dziennik Wschodni",
-      "badge": "sec",
-      "date": "24.12.2026, 08:57",
-      "timestamp": 1798102620.0
     },
     {
       "title": "AI ma przejąć pracę lekarzy. Edukacja stanie się zbędna? Miliarder podważa nawet sens studiowania medycyny - Forsal.pl",
@@ -104,8 +96,8 @@
       "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNZFpXQUQ3UHBoZDBYc1JxYlltMmZYclJDWi1wbURaQUJLc1lraTdxaXZmOEhvODRoM1QzblhlTE1WMTk0ckIwd2Etb3BBYXBMVW9aM01OcHVubUxQNHg3NEw2QXFtQUF1QUtEbGZWV0o3d3hxQVJvRzYwMV9oVXh0ZTVELXpCNE45SmNQRVB6OG9YN0dyWkZaY2xwc3dqcjZycWlnbWNOanE3RE5LYWY0bF9Sa2YtZw?oc=5",
       "source": "Interia Biznes",
       "badge": "sec",
-      "date": "22.12.2026, 20:10",
-      "timestamp": 1797970200.0
+      "date": "23.12.2026, 18:08",
+      "timestamp": 1798049335.0
     },
     {
       "title": "Marrakesz – premiera gry od wydawnictwa Lucrum Games! - Planszowe Newsy",
@@ -114,6 +106,14 @@
       "badge": "sec",
       "date": "22.12.2026, 18:02",
       "timestamp": 1797962558.0
+    },
+    {
+      "title": "Tak powinno wyglądać Expeditions! Mocarna premiera nowej off-roadowej gry - PPE",
+      "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxON2MwQzFZQzJTeXZNOTBiYWtNckw4LUJBbmhyVGtxUmxrTWhOdDVRd01IdlFGYnZnX01NWmFJcmZSXzRpc3FwSlJ1R2pBNTRDUjB0NzJodUpmbHNyR0dsX2FYOUZ3ZEZSNkJGaUQ3bW1YYVg3dzdoRXBWaXdpMjB4NGVKM08yVGp4Q1VWUXJ3YmJjVmZLVGdXS2RLeUJIOU1tTVhSNmdDSmFyWVZ2?oc=5",
+      "source": "PPE",
+      "badge": "sec",
+      "date": "22.12.2026, 04:57",
+      "timestamp": 1797915451.0
     }
   ],
   "leclerc": [
