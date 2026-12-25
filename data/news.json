@@ -1,6 +1,38 @@
 {
-  "updated_at": "24.12.2026 20:10",
+  "updated_at": "25.12.2026 14:11",
   "security": [
+    {
+      "title": "Wyciek danych księży i wiernych. Hakerzy żądają okupu w bitcoinach - Polskie Radio 24",
+      "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQZ2ppRHY5cHZsUldJM3RQUGdLZnpQXzFYSmRKbzNpTXBhUFgwUGZLUEpsZ0lSNW1sSUdZcjh4YXc2Qk1mdGZDZXVlOXpnNXpJRU9mZVJKZ3pOUDJMN2FYckl6ZmRLV3JGalpPTGJEak9UNFNlU1hjbENrY3lRTFpUNjd3a0swU0hoYmlZajJiS2NtOHhyUklwNUppM182OE0?oc=5",
+      "source": "Polskie Radio 24",
+      "badge": "sec",
+      "date": "25.12.2026, 11:41",
+      "timestamp": 1798198914.0
+    },
+    {
+      "title": "Śledztwo po cyberataku na Autopay. Urząd uspokaja - TVN24",
+      "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPMHdzR2JSaWZhT2g3dEQtRHBZeUVCUjdXNUNRMGVfcFhsc2xMVEhIUGJBZWpIai0zYmU4OWY3VGctMkZtRWd0NVdDbUlCZ1BBcTIxYUNvX3d4d05yVjVXVFo2WDRLTm5IQlptYjl5MVBfNlktYXlPSG4ySFFBQ2hXdVRQMlJlRlZfMVE3Z0NyWFY3ZXFxYUxpTzczcXE0M3VzQkd2S0RpeFZkU2p5aVNiSw?oc=5",
+      "source": "TVN24",
+      "badge": "sec",
+      "date": "25.12.2026, 11:37",
+      "timestamp": 1798198632.0
+    },
+    {
+      "title": "Kraj uwielbiany przez Polaków ofiarą cyberataku. Wyciek danych 860 tys. podróżnych - Business Insider Polska",
+      "link": "https://news.google.com/rss/articles/CBMiygFBVV95cUxPRjJhd0hmOXdxTmstZ1U5dXJEelpnVTVvR3VkOEZab0dlME1RTUd5akQzRlh0eE9wWE5oOW1BN05ucU5icHFsSFdIMDRub3daVmpTUXh6UGw3VVVTczY1dG5jUVFrWDFBNERwcElEQ2k2SXBULXZIQ01BdVRyV2ZlNmtnOTJ4bzc0WmdFYkNCVTV2MmdaOFRaYVV6YU55MGMyaWJtNGlOMXF3MWU4dmM3ZUtzendfM3JhLXZibmlnS1YyQm1lb0R2Qnl3?oc=5",
+      "source": "Business Insider Polska",
+      "badge": "sec",
+      "date": "25.12.2026, 08:36",
+      "timestamp": 1798187777.0
+    },
+    {
+      "title": "Cyberbezpieczeństwo w internecie według raportu Banku Pekao",
+      "link": "https://sekurak.pl/cyberbezpieczenstwo-w-internecie-wedlug-raportu-banku-pekao/",
+      "source": "Sekurak",
+      "badge": "sec",
+      "date": "24.12.2026, 20:34",
+      "timestamp": 1798144466.0
+    },
     {
       "title": "Zhackowali systemy IT w Urzędzie Miasta Krakowa.",
       "link": "https://sekurak.pl/zhackowali-systemy-it-w-urzedzie-miasta-krakowa/",
@@ -16,48 +48,24 @@
       "badge": "sec",
       "date": "24.12.2026, 13:25",
       "timestamp": 1798118724.0
-    },
-    {
-      "title": "Wyciek danych klientów Pyszne.pl. Zamawiałeś jedzenie? Uważaj na te wiadomości - Spider's Web",
-      "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBqSDZYTWUtTUJtdUd3VDYxVTBJT0toQ2NvalNSOGJzd0llaWZMVGFaSnNYbkJ6ZHdKM185dGZacl8wMHVlSjBIN0Z0Z2xLVFgydzY5N0lzSks3MUFtVXB5UWNWaHliZU1zcVNSMl95eFlxQXhuS0E?oc=5",
-      "source": "Spider's Web",
-      "badge": "sec",
-      "date": "24.12.2026, 10:47",
-      "timestamp": 1798109220.0
-    },
-    {
-      "title": "Wielki wyciek danych. Tauron pisze do klientów, co może się stać - Money.pl",
-      "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxQRVliTFN2MUU0UTFlOWU1WHBjMlp6SEdDNW5qVFk0NzdtbjFSbXdKRTU5VFUwbXF3djFtRWpHR3pmUUdqWUh2cUZ5blkxZ2ZxamdoUW1tQ0FXdTNnMV9DaG1hb2lTX0FmLUVKQnJvR1Ftb2Jkcm8xYk9zbkZsdG9Pd2xWX0lLdDk2QnlxNTRubnplaTZFT0l5cHItLW5PVUp5dnJkeG1QMXlFR2JNWGxqVUgwTjJqYlUz?oc=5",
-      "source": "Money.pl",
-      "badge": "sec",
-      "date": "24.12.2026, 08:04",
-      "timestamp": 1798099483.0
-    },
-    {
-      "title": "Tauron informuje klientów o incydencie / wycieku",
-      "link": "https://sekurak.pl/tauron-informuje-klientow-o-incydencie-wycieku/",
-      "source": "Sekurak",
-      "badge": "sec",
-      "date": "23.12.2026, 20:37",
-      "timestamp": 1798058277.0
-    },
-    {
-      "title": "Pyszne.PL informuje o incydencie bezpieczeństwa / wycieku.",
-      "link": "https://sekurak.pl/pyszne-pl-informuje-o-incydencie-bezpieczenstwa-wycieku/",
-      "source": "Sekurak",
-      "badge": "sec",
-      "date": "23.12.2026, 20:08",
-      "timestamp": 1798056515.0
     }
   ],
   "it_games": [
     {
-      "title": "Młodzi Amerykanie nie chcą takiego prezydenta. Chodzi o sztuczną inteligencję - Rzeczpospolita",
-      "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQdWhvUTZxcmsyaWNiZUdPR2R3TGxlTjFXMkx3UkhSY2R5VXVJejBVM1N2TXJncnJORWVkMi1hZGIwVE10elB1eHo4Z0laSmxFVkNrVERsZnB6RC1ZeDFIZlB5UDVqRXBQdEVJTHVGeWNtN25uQVdHLVJ4eG93T1p3Wl9CenVyNElJblpyZ0U5dDI1NEpnZXpKUzYzbmEyT2k2SjJtcXFNXzBYQ3c?oc=5",
-      "source": "Rzeczpospolita",
+      "title": "Banki pod presją cyberataków. Sztuczna inteligencja zmienia reguły gry - Filary Biznesu",
+      "link": "https://news.google.com/rss/articles/CBMiywFBVV95cUxNZjQ2X2xVejJPVjZaMENQOU5ySEhTMXBFdGxnZEJRRWs0QVYyRmhTbFE4OGozY2JhcGVudW9xMUdaeW16VHdqUl9MZEVJbFpRYTREUHJtRnFpMG9OWUZCTXdyUnZuYWloWXl5R0paQ1JCa1R5R3F0cmxVOGVjTnA5d3ZXUVlOSjlWcWxyZzgxZWc2dXItUkVxNjdhUjFNdk5udklhaXdOT1doVWhlZlc5MEdFLTVVNkRHRlg0NTlhTlprYzhQN3B4aDVkZw?oc=5",
+      "source": "Filary Biznesu",
       "badge": "sec",
-      "date": "24.12.2026, 18:46",
-      "timestamp": 1798137976.0
+      "date": "25.12.2026, 13:00",
+      "timestamp": 1798203600.0
+    },
+    {
+      "title": "Sztuczna inteligencja wymknęła się spod kontroli. Raport ujawnia szczegóły - Wiadomości Onet",
+      "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPSDFkblhGbTNrT0FlZ2pmVWpyQm1lT0xQeVoySS02T1U5WDlQLURTMmdydVBVekZzTnFITWI5VzE2emloYWVxeTQwckRvc1dmT2t5SS1kbXFiX2xWcWw0clhycklyLWkwSmNNVmQxblIybF9zNjFLbEplZ2Z1b3dPNGVtNGtzM2NQR29JY2VFb05GSV9BZU1QMjIyTHRSblhfSmlBVlNnN29ZQQ?oc=5",
+      "source": "Wiadomości Onet",
+      "badge": "sec",
+      "date": "25.12.2026, 02:29",
+      "timestamp": 1798165756.0
     },
     {
       "title": "HP studzi oczekiwania wobec agentów AI. \"To szaleństwo\" - Business Insider Polska",
@@ -66,14 +74,6 @@
       "badge": "sec",
       "date": "24.12.2026, 11:22",
       "timestamp": 1798111355.0
-    },
-    {
-      "title": "Tuszują incydenty i oszukują człowieka. Alarmujący raport. Ludzie stracili kontrolę nad AI - Wiadomości Onet",
-      "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxOeWp3b1dITXRUZ0R1RXlIUnpoWGppWXNUVEg3UlRvNURBTkt1QmZsV2xkOExJVlN5UHBfQ29TNUdQU215eDhZRE1LSEJSdDNDVmFMaTF6bTJualNWakZIVV9JMUhWZWg5TzJKVFg3Tm5nLUFraVQwVUV4TElDU0hqcHpUbHV3WWN6LU83LXBpTmtjanVvQnBmTHZyWnNycHdJa21IYXJKRURHM1pOd0NfbnZTZHItcnBBQ0E?oc=5",
-      "source": "Wiadomości Onet",
-      "badge": "sec",
-      "date": "24.12.2026, 10:17",
-      "timestamp": 1798107438.0
     },
     {
       "title": "AI ma przejąć pracę lekarzy. Edukacja stanie się zbędna? Miliarder podważa nawet sens studiowania medycyny - Forsal.pl",
@@ -100,20 +100,20 @@
       "timestamp": 1798049335.0
     },
     {
+      "title": "Tak powinno wyglądać Expeditions! Mocarna premiera nowej off-roadowej gry - PPE",
+      "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxON2MwQzFZQzJTeXZNOTBiYWtNckw4LUJBbmhyVGtxUmxrTWhOdDVRd01IdlFGYnZnX01NWmFJcmZSXzRpc3FwSlJ1R2pBNTRDUjB0NzJodUpmbHNyR0dsX2FYOUZ3ZEZSNkJGaUQ3bW1YYVg3dzdoRXBWaXdpMjB4NGVKM08yVGp4Q1VWUXJ3YmJjVmZLVGdXS2RLeUJIOU1tTVhSNmdDSmFyWVZ2?oc=5",
+      "source": "PPE",
+      "badge": "sec",
+      "date": "23.12.2026, 06:03",
+      "timestamp": 1798005788.0
+    },
+    {
       "title": "Marrakesz – premiera gry od wydawnictwa Lucrum Games! - Planszowe Newsy",
       "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPemtvS19DODZYNElWakVwMEV6UGpRMlRvSWlSMFp2aTNqakVJTFJpRFJNOVNhb1BETWIwdTgwY3dRb3ZkNTY2RDZzaHYtMEhPZ3dCZFh0TXFoNUlIQUd6eC1MYVVrOG5PUnVHV3MycDQzWmZ3ZE12Ujl4c3dmRll2RUlXVk9qbUczb0pqdjA3UFBBRUZXeFE?oc=5",
       "source": "Planszowe Newsy",
       "badge": "sec",
       "date": "22.12.2026, 18:02",
       "timestamp": 1797962558.0
-    },
-    {
-      "title": "Tak powinno wyglądać Expeditions! Mocarna premiera nowej off-roadowej gry - PPE",
-      "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxON2MwQzFZQzJTeXZNOTBiYWtNckw4LUJBbmhyVGtxUmxrTWhOdDVRd01IdlFGYnZnX01NWmFJcmZSXzRpc3FwSlJ1R2pBNTRDUjB0NzJodUpmbHNyR0dsX2FYOUZ3ZEZSNkJGaUQ3bW1YYVg3dzdoRXBWaXdpMjB4NGVKM08yVGp4Q1VWUXJ3YmJjVmZLVGdXS2RLeUJIOU1tTVhSNmdDSmFyWVZ2?oc=5",
-      "source": "PPE",
-      "badge": "sec",
-      "date": "22.12.2026, 04:57",
-      "timestamp": 1797915451.0
     }
   ],
   "leclerc": [
@@ -150,20 +150,20 @@
       "timestamp": 1797847657.0
     },
     {
-      "title": "Gdzie oglądać Radomka Radom - Sokół Mogilno na żywo? Transmisja TV i online (18.12.2026) - Mecze24.pl",
-      "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNUnRwdTRmTUljaFBpY3p2MVVZV0RfNkx5WTVoTXhPclRaUjRxeWxIMlVJYzRjTU1MRUNsLWZHUnFJTGs0NkN2cTNKXzZ5V1FXUy1ESWtpOUVkZUdRVlpjN09hdWEyRzFZN2VYMnpERFZDbUlGbDFGNE81REdpLVJwX1NubnplX1lIYklGblNmalJnUE9FM2hmaXlyTDFDeGQ3?oc=5",
-      "source": "Mecze24.pl",
-      "badge": "sec",
-      "date": "18.12.2026, 10:51",
-      "timestamp": 1797591104.0
-    },
-    {
       "title": "E.Leclerc obniża ceny AGD. Sprzęty Tefal z dodatkowym zwrotem pieniędzy - Biznes Wprost",
       "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOM1VvdFEzVUFnVXF1amZURzdBY012bThpUUQtcVZzYUhpOThSckFKSEYtTHVENElpRTVpNGFSVV9qaTVKWjRldkRkUjB6aW1JV0hWVHM3U056MHpCQ1Y1LTVleGhhQS1TUVliNzNKTTdqa3JPSUZwNUlYM2ZqcE5SV1hxN2RnMmR2Sy0zY05qUFRuMjdCTDVpTnNka1NtZmJxRk5JTWg5bUlUNDFqUXVFZ3Yzbl9hbTRxeS1YclFR0gGyAUFVX3lxTE9JTjdhZUJ1OTFjcE5xNXYyVWNrMG5hVnJHeTFlc0tvb0hUVHd4V2FzZ1pMWU4ycktib1RvSE85MFFZV2ZfbGxjbktBelU1d0FoTExoVDhITnBRdU9lNDVRbjl5TTBNWHBaS0lsUDlFMEc0Y1JiMUp3bjBrT1JXNkhfTFMydWFsVDJIeWR0N3ZhU05QMkN0VHYxVlU3dGtsVjNwU2V5b0swY01EZW1ZWFFjOEE?oc=5",
       "source": "Biznes Wprost",
       "badge": "sec",
       "date": "15.12.2026, 07:25",
       "timestamp": 1797319500.0
+    },
+    {
+      "title": "MKS Kalisz - E.Leclerc Radomka Radom gdzie oglądać mecz? Transmisja TV i online (22.11.2026) - Mecze24.pl",
+      "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNRExVdW5zMk5zaGVfLUtZaHh6WUQzeURpMUVZaWxQR3FGWlpWSjlSR2x5QnVFMmk5b2RCWjczdUJKT1NZMy1fejRCbDNMeXI0Unc1akRPMjU3WVFhOU1LZEY1VmVOdmstdmxRUzJPVm96WkxtcjZnMVRrVFdSVGxlbTlSakxQY1ZVT1ZzenhVUjZLWGRhbmF2Qmx3a3BZeDVDLXhDOXA3MFZyc3V1US1WdUNndXQ?oc=5",
+      "source": "Mecze24.pl",
+      "badge": "sec",
+      "date": "22.11.2026, 08:00",
+      "timestamp": 1795334400.0
     }
   ]
 }
