@@ -1,5 +1,5 @@
 {
-  "updated_at": "26.12.2026 13:37",
+  "updated_at": "26.12.2026 19:01",
   "security": [
     {
       "title": "Ktoś wrzucił backdoora do jednego z pakietów w Debianie (pakiet: anacron). Na szczęście zaktualizowany pakiet wylądował tylko w testowych wersjach dystrybucji.",
@@ -52,6 +52,22 @@
   ],
   "it_games": [
     {
+      "title": "Profesor Atila Soares odtworzył oblicze Marii Magdaleny. Efekt zaskakuje - Onet",
+      "link": "https://news.google.com/rss/articles/CBMiywFBVV95cUxNWUQzNi1ob2pVZHJQM2pOTUpnNTF0eTcwUzByYWlKVnlPeEJIOC1ndnFPWGpScTQtdDZOVjlYRnktbFQyNkF3UGFMSTA0bzAxRXBDOXJ2TWRnM0hTNUFoZnR0bUlHalNLUWJnOVRoVmk5SXdBWWdYZDNoNlNrSE93ZTVvcGg0TG9vU3YxOUN6b25YbjNWZUFQVXJTRV9ITTVnMUNERXpzdTE1VG1BQjVwcm5iQjdydFpQejRReTlYS01Nd3U5WmdYUGRUNA?oc=5",
+      "source": "Onet",
+      "badge": "sec",
+      "date": "26.12.2026, 17:30",
+      "timestamp": 1798306200.0
+    },
+    {
+      "title": "Humanistyka, czyli ogień, którego nie zastąpi sztuczna inteligencja. Profesor Tadeusz Sławek - Uniwersytet Łódzki",
+      "link": "https://news.google.com/rss/articles/CBMizwFBVV95cUxOT1gzYjVjVXVya3JCTUFMamJJTFRmRkNwNGUta0k0YzAxVTlrdnMxWDdrSWxUSnEwTTltdVhrLVMyamlaaXBLWEdQUUtSR1VqdHc0SUd6MjdkS3M5R2pVd0hLdUFTMTllVXZsRXJWUkFhMXA5WDBydHRMZ1d2QmNnYjB6RlNtbGEyc2lJQTVxZWdTdnVQM3NXOVRBd183dHRpelVNazU2R2RIQ0lzRFFTZmlZc0FfU1NpMnlDcGd1VmpoREszVzNiY2lkY2hSbEU?oc=5",
+      "source": "Uniwersytet Łódzki",
+      "badge": "sec",
+      "date": "26.12.2026, 13:57",
+      "timestamp": 1798293459.0
+    },
+    {
       "title": "Co czeka firmy w 2027 roku? Sztuczna inteligencja dokłada im problemów - Spider's Web",
       "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOQVd1b3pmRWNLS1VlUENWWVFNcUg3eGZ1amJzRzB1THFla25lalRQUXk4RlFob25tZTduMTNmajBVejFfaWJsaDBpSDNWcVdGYnZ6ajVSS0hPaEJ1eHZtTVJ2OGs2aW5zMFV5X1Y0Qzk2VnZ3VV9xZWxNVXFzZ002bjdjRlRWT2ZYdXJYcXNKT29oQnVTY05mdVZ4Q3UzOTU3?oc=5",
       "source": "Spider's Web",
@@ -68,28 +84,12 @@
       "timestamp": 1798283700.0
     },
     {
-      "title": "Sztuczna inteligencja zaczyna fałszować dorobek światowej nauki - Wszystko co najważniejsze",
-      "link": "https://news.google.com/rss/articles/CBMifkFVX3lxTE4zVEl2YkdWamxZNTBvYXVRWWVQOV9WVVF2bUlGUGNqX0dpZWRFQWxwWVZrVjl5TjMzdnF3V2ZzMS05TUFsdUZhai1FdUhmYUk3NWNNRlI3TW1oN2hVcXAtNE1GazF3b2wweDFLOU1EdmFwOVdqRFgzN3pLSGpTZw?oc=5",
-      "source": "Wszystko co najważniejsze",
-      "badge": "sec",
-      "date": "26.12.2026, 08:32",
-      "timestamp": 1798273956.0
-    },
-    {
       "title": "Tych 4 zawodów AI nie zastąpi. Bill Gates ujawnia powody - Business Insider Polska",
       "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxON0RIekZKU2dOMnZqbldTNmdpMHBCQTFZaktPNnRrbk1OTFFNTmxSemV6cV9NWE9rZnV3ZWxMU1pzUlZ6NHNuU25SeFhONURKOGF0bXZ0Y1I0LVlaTDR5VExkNFV1REhPZVRXVHBzMHdjeVhBN1pNaVVjS1RnQXlWbUUtMjNHQkhTNE5uTXNTWGxwajJWN2ZTMHNSR0Rsb0VwNGc?oc=5",
       "source": "Business Insider Polska",
       "badge": "sec",
       "date": "26.12.2026, 06:00",
       "timestamp": 1798264800.0
-    },
-    {
-      "title": "Powiedziała chatbotowi, że ma 10 lat. Gdy przestała odpisywać, sam się do niej odezwał - Zero.pl",
-      "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxORi1LUWVUejhVaGpEUHQxMGtBc3hlU2tNOExrQ25pQnBmaFlKNVJJTEFDYXVyZzIzaklFaDFSeTBmdnd1alBXaFFUSkNqWlZpZmtRRHY1dmFHTXN4Z1kyWWR5Ny1FNnRZaGtXbE42X1pOMGNTSFQ3eEZIbE1SYXpKbkFoV1lROG8wY2Utb1dyVnNLNmREOWNuaFNBcHdIcjdFazR5a1dtR3RxWGFoNDVHOE5iV21qeVE?oc=5",
-      "source": "Zero.pl",
-      "badge": "sec",
-      "date": "26.12.2026, 05:06",
-      "timestamp": 1798261594.0
     },
     {
       "title": "Tak powinno wyglądać Expeditions! Mocarna premiera nowej off-roadowej gry - PPE",
