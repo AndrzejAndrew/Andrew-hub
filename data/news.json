@@ -1,13 +1,29 @@
 {
-  "updated_at": "25.12.2026 20:02",
+  "updated_at": "26.12.2026 13:37",
   "security": [
     {
-      "title": "Wyciek danych księży i wiernych. Hakerzy żądają okupu w bitcoinach - Polskie Radio 24",
-      "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQZ2ppRHY5cHZsUldJM3RQUGdLZnpQXzFYSmRKbzNpTXBhUFgwUGZLUEpsZ0lSNW1sSUdZcjh4YXc2Qk1mdGZDZXVlOXpnNXpJRU9mZVJKZ3pOUDJMN2FYckl6ZmRLV3JGalpPTGJEak9UNFNlU1hjbENrY3lRTFpUNjd3a0swU0hoYmlZajJiS2NtOHhyUklwNUppM182OE0?oc=5",
-      "source": "Polskie Radio 24",
+      "title": "Ktoś wrzucił backdoora do jednego z pakietów w Debianie (pakiet: anacron). Na szczęście zaktualizowany pakiet wylądował tylko w testowych wersjach dystrybucji.",
+      "link": "https://sekurak.pl/ktos-wrzucil-backdoora-do-jednego-z-pakietow-w-debianie-pakiet-anacron-na-szczescie-zaktualizowany-pakiet-wyladowal-tylko-w-testowych-wersjach-dystrybucji/",
+      "source": "Sekurak",
       "badge": "sec",
-      "date": "25.12.2026, 11:41",
-      "timestamp": 1798198914.0
+      "date": "26.12.2026, 10:02",
+      "timestamp": 1798279372.0
+    },
+    {
+      "title": "Pokazali pełne, bezprzewodowe przejęcie iPhone (przez AirDrop).",
+      "link": "https://sekurak.pl/pokazali-pelne-bezprzewodowe-przejecie-iphone-przez-airdrop/",
+      "source": "Sekurak",
+      "badge": "sec",
+      "date": "26.12.2026, 09:22",
+      "timestamp": 1798276962.0
+    },
+    {
+      "title": "Fala wycieków danych w Polsce. Można ubiegać się o odszkodowanie - Interia Biznes",
+      "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPZy1lYUxlVENwd015YWtjVWNCRFpaUlZUOXlBanFRbXRFNUhIVXVXZ0VOVkUxcXJwZzlrZlM2QmZmQmVNR2xGTjFZc2lPR3BOQWpRblAzZURRcjFsdnhSU2Vpa002MWs5LXU5R0dvcEwwVjdYVDdjVWV3M3pob1REZUpuTUhTY2ZuM1V0UjhWRThqYjZmaE03YTdtLW1FdzdqRl93WEtoM3ExWG5GYk5jSnFn?oc=5",
+      "source": "Interia Biznes",
+      "badge": "sec",
+      "date": "26.12.2026, 05:20",
+      "timestamp": 1798262404.0
     },
     {
       "title": "Śledztwo po cyberataku na Autopay. Urząd uspokaja - TVN24",
@@ -32,64 +48,56 @@
       "badge": "sec",
       "date": "24.12.2026, 20:34",
       "timestamp": 1798144466.0
-    },
-    {
-      "title": "Zhackowali systemy IT w Urzędzie Miasta Krakowa.",
-      "link": "https://sekurak.pl/zhackowali-systemy-it-w-urzedzie-miasta-krakowa/",
-      "source": "Sekurak",
-      "badge": "sec",
-      "date": "24.12.2026, 19:52",
-      "timestamp": 1798141931.0
-    },
-    {
-      "title": "Wyciek danych ❌ kart płatniczych ze sklepu Flexispot (numer / data ważności / CVV).",
-      "link": "https://sekurak.pl/wyciek-danych-%e2%9d%8c-kart-platniczych-ze-sklepu-flexispot-numer-data-waznosci-cvv/",
-      "source": "Sekurak",
-      "badge": "sec",
-      "date": "24.12.2026, 13:25",
-      "timestamp": 1798118724.0
     }
   ],
   "it_games": [
     {
-      "title": "Meta łączy osobiste agenty AI. Mogę się komunikować i współdziałać. Ale jest problem - Rzeczpospolita",
-      "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQYmx6d0dtZkM4d2dNUTVRMk1Ka0JzY0kxcGpfRmVVQXdvQVFsOWVITXRuSk9YV0tNRi1ZZFMwUVpKY1FyVDZDbTFXVVJJWUQxSTYxLUxmaGI0WjljMEpfRTh3NkkxOVBfZTFGM05QNlZTNzJlUktGZ0Y1eXJGTmJYRVFSZGVUTGpzWFA3VG51X2FwYkFvRnlhc1JsbmtVbGZybzZFMC1Bbw?oc=5",
-      "source": "Rzeczpospolita",
+      "title": "Co czeka firmy w 2027 roku? Sztuczna inteligencja dokłada im problemów - Spider's Web",
+      "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOQVd1b3pmRWNLS1VlUENWWVFNcUg3eGZ1amJzRzB1THFla25lalRQUXk4RlFob25tZTduMTNmajBVejFfaWJsaDBpSDNWcVdGYnZ6ajVSS0hPaEJ1eHZtTVJ2OGs2aW5zMFV5X1Y0Qzk2VnZ3VV9xZWxNVXFzZ002bjdjRlRWT2ZYdXJYcXNKT29oQnVTY05mdVZ4Q3UzOTU3?oc=5",
+      "source": "Spider's Web",
       "badge": "sec",
-      "date": "25.12.2026, 16:51",
-      "timestamp": 1798217460.0
+      "date": "26.12.2026, 12:35",
+      "timestamp": 1798288500.0
     },
     {
-      "title": "Nie tylko USA i sztuczna inteligencja. Japonia, Wielka Brytania, banki i sektor zdrowia wracają do gry - FXMAG",
-      "link": "https://news.google.com/rss/articles/CBMixgFBVV95cUxOSjJTTE45QTRtQS1MS1dfWFpwZ2VKa3FmYVVxVEp5VGI2ak5xRmFIMXdqMVBPbHJLcXlGWVJkaXp6YWpncVZmSzl3OE9FdjQxWUZpLVlUQUxTTTZScDlaT1p0a2hhalBiOWpGUnFHdG9sZUttMWNsWnhYUVFrUlR6aDBycVM4d21lcVczVHdnT1lJc2FraGZpUkdWR3EtWS1JU3R1eHFFR19KZ09aWVVleF9WUmJZMnhieGpwZlVDR1FmUDhhTWc?oc=5",
-      "source": "FXMAG",
+      "title": "Likwidują tysiące kierunków studiów. Chiny wolą AI od ludzi - TVP Info",
+      "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNQW5zVVNzZjJqazNYRGxBTS1KLVZiTEFWYmpRX1dBSXA2SFBxdnR4TE5mOWQ0QXpFUEQtVUd3bU5LQ1J6VTF3MjZ0WndfclRZRlJ0RUM0R0kyWXc3VWZDdDltSFRlVDNRMkFleEF5U01Ud3ByZGFYamxsMnJSZHRqbUhKc19CY0VGZEc5OWtSN2poWV9xZ2sweEtvc3JTQXRmQ2JZNjc5bVoya05tWlBQblJuMEs5QQ?oc=5",
+      "source": "TVP Info",
       "badge": "sec",
-      "date": "25.12.2026, 16:03",
-      "timestamp": 1798214580.0
+      "date": "26.12.2026, 11:15",
+      "timestamp": 1798283700.0
     },
     {
-      "title": "AI uderza w rynki i politykę. Czy grozi nam korekta i chaos? - Business Insider Polska",
-      "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPa0tyRnRjZGhuX2dJMjRhcE1TQ0xyUkQxM0JabG9LRVh3RGpqSzVEVmtyVWpmd1BlcVc2WWdxSUZia29ZdWNuX1o1SXUxUTFyVkcxRl8wSENjMGRZUG1ETFNLckNXdXFoUzdydENHc0xqLXZWSTJrTjlDTFQzbnBTU0ZYS1dHaVE2VldpSG9iOWNmc1I3eExmZ09DNG10OU4zYjJjMkhGOF83OEtnQWZsc3pTMk5NTFRYMzB4MQ?oc=5",
+      "title": "Sztuczna inteligencja zaczyna fałszować dorobek światowej nauki - Wszystko co najważniejsze",
+      "link": "https://news.google.com/rss/articles/CBMifkFVX3lxTE4zVEl2YkdWamxZNTBvYXVRWWVQOV9WVVF2bUlGUGNqX0dpZWRFQWxwWVZrVjl5TjMzdnF3V2ZzMS05TUFsdUZhai1FdUhmYUk3NWNNRlI3TW1oN2hVcXAtNE1GazF3b2wweDFLOU1EdmFwOVdqRFgzN3pLSGpTZw?oc=5",
+      "source": "Wszystko co najważniejsze",
+      "badge": "sec",
+      "date": "26.12.2026, 08:32",
+      "timestamp": 1798273956.0
+    },
+    {
+      "title": "Tych 4 zawodów AI nie zastąpi. Bill Gates ujawnia powody - Business Insider Polska",
+      "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxON0RIekZKU2dOMnZqbldTNmdpMHBCQTFZaktPNnRrbk1OTFFNTmxSemV6cV9NWE9rZnV3ZWxMU1pzUlZ6NHNuU25SeFhONURKOGF0bXZ0Y1I0LVlaTDR5VExkNFV1REhPZVRXVHBzMHdjeVhBN1pNaVVjS1RnQXlWbUUtMjNHQkhTNE5uTXNTWGxwajJWN2ZTMHNSR0Rsb0VwNGc?oc=5",
       "source": "Business Insider Polska",
       "badge": "sec",
-      "date": "25.12.2026, 15:29",
-      "timestamp": 1798212559.0
+      "date": "26.12.2026, 06:00",
+      "timestamp": 1798264800.0
     },
     {
-      "title": "Banki pod presją cyberataków. Sztuczna inteligencja zmienia reguły gry - Filary Biznesu",
-      "link": "https://news.google.com/rss/articles/CBMiywFBVV95cUxNZjQ2X2xVejJPVjZaMENQOU5ySEhTMXBFdGxnZEJRRWs0QVYyRmhTbFE4OGozY2JhcGVudW9xMUdaeW16VHdqUl9MZEVJbFpRYTREUHJtRnFpMG9OWUZCTXdyUnZuYWloWXl5R0paQ1JCa1R5R3F0cmxVOGVjTnA5d3ZXUVlOSjlWcWxyZzgxZWc2dXItUkVxNjdhUjFNdk5udklhaXdOT1doVWhlZlc5MEdFLTVVNkRHRlg0NTlhTlprYzhQN3B4aDVkZw?oc=5",
-      "source": "Filary Biznesu",
+      "title": "Powiedziała chatbotowi, że ma 10 lat. Gdy przestała odpisywać, sam się do niej odezwał - Zero.pl",
+      "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxORi1LUWVUejhVaGpEUHQxMGtBc3hlU2tNOExrQ25pQnBmaFlKNVJJTEFDYXVyZzIzaklFaDFSeTBmdnd1alBXaFFUSkNqWlZpZmtRRHY1dmFHTXN4Z1kyWWR5Ny1FNnRZaGtXbE42X1pOMGNTSFQ3eEZIbE1SYXpKbkFoV1lROG8wY2Utb1dyVnNLNmREOWNuaFNBcHdIcjdFazR5a1dtR3RxWGFoNDVHOE5iV21qeVE?oc=5",
+      "source": "Zero.pl",
       "badge": "sec",
-      "date": "25.12.2026, 13:00",
-      "timestamp": 1798203600.0
+      "date": "26.12.2026, 05:06",
+      "timestamp": 1798261594.0
     },
     {
-      "title": "AI ma przejąć pracę lekarzy. Edukacja stanie się zbędna? Miliarder podważa nawet sens studiowania medycyny - Forsal.pl",
-      "link": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxPWnU5X3RncEdwTDJyTmp0X0tONmM0QWI2dlJaSmg1bVBMQURUZlJybDFMNkNPSDV6S3BjYXk3dEVpd3BGMFZVaWUwdTB5THRjazJNakttV0NwN0c3V0pfTGZzY19MNTFaVWNpWGUydVpPVXA1T0RLSUo2alJUMnZjLVdpVGt2VHBFUU5HQ09PaS14OEhhNVJFdHFGdHRxeWxJWjZFSHFvOXBxT2htZ2JIejFGY04wdDkxMUpWTHh0UnN5RGN5aVRFUGVrT2tkamt6VWNrZlprQ3Qyak5WSjFfWHNHRTFHUER5d3NsUEc4bjR6VVNEc0E?oc=5",
-      "source": "Forsal.pl",
+      "title": "Tak powinno wyglądać Expeditions! Mocarna premiera nowej off-roadowej gry - PPE",
+      "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxON2MwQzFZQzJTeXZNOTBiYWtNckw4LUJBbmhyVGtxUmxrTWhOdDVRd01IdlFGYnZnX01NWmFJcmZSXzRpc3FwSlJ1R2pBNTRDUjB0NzJodUpmbHNyR0dsX2FYOUZ3ZEZSNkJGaUQ3bW1YYVg3dzdoRXBWaXdpMjB4NGVKM08yVGp4Q1VWUXJ3YmJjVmZLVGdXS2RLeUJIOU1tTVhSNmdDSmFyWVZ2?oc=5",
+      "source": "PPE",
       "badge": "sec",
-      "date": "24.12.2026, 08:16",
-      "timestamp": 1798100166.0
+      "date": "24.12.2026, 12:18",
+      "timestamp": 1798114733.0
     },
     {
       "title": "Sztuczna inteligencja przyspiesza. Wkrótce będzie uczyła się od siebie - Interia Biznes",
@@ -98,14 +106,6 @@
       "badge": "sec",
       "date": "23.12.2026, 18:08",
       "timestamp": 1798049335.0
-    },
-    {
-      "title": "Tak powinno wyglądać Expeditions! Mocarna premiera nowej off-roadowej gry - PPE",
-      "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxON2MwQzFZQzJTeXZNOTBiYWtNckw4LUJBbmhyVGtxUmxrTWhOdDVRd01IdlFGYnZnX01NWmFJcmZSXzRpc3FwSlJ1R2pBNTRDUjB0NzJodUpmbHNyR0dsX2FYOUZ3ZEZSNkJGaUQ3bW1YYVg3dzdoRXBWaXdpMjB4NGVKM08yVGp4Q1VWUXJ3YmJjVmZLVGdXS2RLeUJIOU1tTVhSNmdDSmFyWVZ2?oc=5",
-      "source": "PPE",
-      "badge": "sec",
-      "date": "23.12.2026, 06:03",
-      "timestamp": 1798005788.0
     },
     {
       "title": "Marrakesz – premiera gry od wydawnictwa Lucrum Games! - Planszowe Newsy",
