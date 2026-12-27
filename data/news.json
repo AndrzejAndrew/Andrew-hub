@@ -1,13 +1,21 @@
 {
-  "updated_at": "27.12.2026 13:50",
+  "updated_at": "27.12.2026 19:01",
   "security": [
     {
-      "title": "Wyciekły nawet kody CVV. Właściciel Przelewy24 potwierdził cyberatak - ITHardware",
-      "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxOVzhROWpSeUJLejRiUDBxSFpiVFRCVXNfNFE4blZEYjFQdm9rOTU5YzVmOHNMQ0JLZi04dmY1Wms1cldRSTlwZjdETE9XaFlGSDBhdEdORFBDeWIyb2RsTkFoWnFnWklESU9yQmZxMWFkWUY5eWw3WFl0Umt5aGozU1FUblpRbTZBT0JoaXJFcnlhanM?oc=5",
-      "source": "ITHardware",
+      "title": "Cyberatak za cyberatakiem, wyciek za wyciekiem. Teraz przyznał się gigant telekomunikacyjny - Rzeczpospolita",
+      "link": "https://news.google.com/rss/articles/CBMixgFBVV95cUxOTTZoeHViNHp6VmpnRlVLdnhzMjNmY1hvdEQ4R1JqWV9ybHMyQWVWUVpnT2toSDhpeFFIUTVUUXN2eFFxcEdHelpmbms5Z3VBeDVfdExHV0gyLW5QVHZMNlZkUFc0M1ZBN0NKaWQzLTRsb1pPZTZGUFRwWnR3R25xQ01tR0tQOGRfNE1jQ3BNV1VmM201NjFfVHFHci1QenFIZ19RN1RlcEh1bVdnNzhDSHhGNGtBVGR1U0pGenB2TVMwRTFTOFE?oc=5",
+      "source": "Rzeczpospolita",
       "badge": "sec",
-      "date": "27.12.2026, 06:01",
-      "timestamp": 1798351290.0
+      "date": "27.12.2026, 17:29",
+      "timestamp": 1798392540.0
+    },
+    {
+      "title": "Nexi: wyciek danych kart z 42 tys. transakcji, w tym kodów CVV. Co z Przelewy24 i PeP? - Computerworld.pl",
+      "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxOZEVjaXhQQ1N5OEhjZXdxT1V2V21UQ2xaWEJGcjdIaXV6bmJqRC1XaWVQRDBOUEFNdWlZM21vT0tQc0tsa3F0R2s5OXM4bHhpX3dTMlFFZTFWS2hnRkVBRWQ0a3pkUjZDeW5lTU0tNFVOMTNYODFqa2d3MWxMckNsTVpSYVZNZ3IzZW1nTVZJRHlzeV9yOUJiLXRXc2N0TTNoLUpZY0JqNnBYOFF4TEhPZG52S29QSzBZV3lValNpNU5feHdGcDJEbFlOXzFEQQ?oc=5",
+      "source": "Computerworld.pl",
+      "badge": "sec",
+      "date": "27.12.2026, 08:00",
+      "timestamp": 1798358410.0
     },
     {
       "title": "Ktoś wrzucił backdoora do jednego z pakietów w Debianie (pakiet: anacron). Na szczęście zaktualizowany pakiet wylądował tylko w testowych wersjach dystrybucji.",
@@ -40,17 +48,17 @@
       "badge": "sec",
       "date": "25.12.2026, 08:36",
       "timestamp": 1798187777.0
-    },
-    {
-      "title": "Cyberbezpieczeństwo w internecie według raportu Banku Pekao",
-      "link": "https://sekurak.pl/cyberbezpieczenstwo-w-internecie-wedlug-raportu-banku-pekao/",
-      "source": "Sekurak",
-      "badge": "sec",
-      "date": "24.12.2026, 20:34",
-      "timestamp": 1798144466.0
     }
   ],
   "it_games": [
+    {
+      "title": "A.I. SZTUCZNA INTELIGENCJA. Baśń w płaszczyku SCI-FI - Film.org.pl",
+      "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOMWZPNFdfNUJ0RFpKMGNJVGpORjlwV2xybkh4X2JrQW5wYVVGeC1ReHFTQU1RZkI0bldKWGdPLUJ4SG1GRjJOQzF6bElXaGE5WnluRGYtU0lNLUFub08xR3h6RTA4ZnpaMFBoamhnMno1dXlKSXhVN2h2bHRHa1ZCYnM0OWxETzJEQWg1OW1hSzFrSHd2TFhaNGxrT3pYX0hJY25zRzh2Z0JUQUxJRHc?oc=5",
+      "source": "Film.org.pl",
+      "badge": "sec",
+      "date": "27.12.2026, 18:58",
+      "timestamp": 1798397909.0
+    },
     {
       "title": "Nowa gra Rockstar Games zdetronizuje GTA 6. Premiera ma nastąpić bardzo szybko - PPE",
       "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNc0JHWW5rcEFmcEtPLW9PdXNMeFNFdzc4a3hHa25EM21adHVPeXMxNkluWUNfYTVKZW5yMmo1ZEdXdVB4MG9sZGV3aEh6MnI5ekhqbHFEam03NE9renNFYlFSbGplVzc2alF2a3Z1SXdkdV85QjZzUGpabVZxeWVFUWtHaVNjQ2FCV3ZxTzRxSFk2eGpWWFNud0dwd3FuOE5hbmpyQXdnTElOSW1ERkFyOVZsQQ?oc=5",
@@ -58,6 +66,14 @@
       "badge": "sec",
       "date": "27.12.2026, 11:05",
       "timestamp": 1798369547.0
+    },
+    {
+      "title": "Sztuczna inteligencja pomaga identyfikować piłkarskie talenty - TVP Wrocław",
+      "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxONDhlTzhkSlRMVVNuRVdjZzBSaWZNQ0RtT2VIYkpwanJiNzFpbG5FVGVpb0R3bWVxcEZ3N1ZkWTgxR1M1X2htRXJnZXNZZnA0ZTZ2MVRQcS1JS0tqelFxUWRpdnU3OFZ5TFFBa2RBSmY4YTdSdVNycS1zN0IxTmFwaDVUTktpX3VKc3pMeUFHenkwQkFvWlVzZg?oc=5",
+      "source": "TVP Wrocław",
+      "badge": "sec",
+      "date": "27.12.2026, 09:53",
+      "timestamp": 1798365225.0
     },
     {
       "title": "Jak sztuczna inteligencja może zmienić japońską gospodarkę [Kazuo UEDA] - Wszystko co najważniejsze",
@@ -68,14 +84,6 @@
       "timestamp": 1798363677.0
     },
     {
-      "title": "Sztuczna inteligencja skróci awarie prądu o 40 proc. Raport EY pokazuje potencjał - Bankier.pl",
-      "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxOQVZncFBMTTFpOFBDLXJIQmYtWXdfOXpnVEVHeDBpZGU1MVFtU2VKNnBnVEVEN1RsMnJuUXdJRXpub2hkazVPZmVSWEpBU3lLYmJneGRyZVNKdmxoSUpSaEl4ZDBKZTBpQWVsdDFqRFAzd08xV1RDUWlweTdLWlNOMU81U0FmOExPRkdENWZ4czF6OE9NLUFYZmxpWDJ4QXpPUUZXN0N2Y3ZHbHVXMXhIRXBnZGhGMzljNmcwejNJU1ZrWFc3?oc=5",
-      "source": "Bankier.pl",
-      "badge": "sec",
-      "date": "27.12.2026, 09:00",
-      "timestamp": 1798362000.0
-    },
-    {
       "title": "\"Nie zlecajcie AI pisania e-maili\". Ekspert mówi, co to robi z mózgiem - Business Insider Polska",
       "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQVWpMZlZpR3B4S2JONzdPN3FqUGV0VkliUXYxNVY0cmRvb3o3Tzc2V0VKTDgxTE5qZEVQVnA0TThIUGNvMmhScTdSSVNqLXROU2oxNjltODYxYmJ6MGNaWGowR3prUFlqYzlWeXFSSnUxdkJUNUxOVlp0MkNmSndNTjVDNGZTUXVKd2xVSkVFTUlMbTFKWUd4anVOaE5RYWRKTXprNWJ5VVhmU00?oc=5",
       "source": "Business Insider Polska",
@@ -84,12 +92,12 @@
       "timestamp": 1798358573.0
     },
     {
-      "title": "Sztuczna inteligencja napędza rozwój atomu. Amerykanie rozważają budowę kolejnych 24 reaktorów - GlobEnergia",
-      "link": "https://news.google.com/rss/articles/CBMib0FVX3lxTFA3d2NGSE9FSkhQREZxZ0F1cFBQTE1Cd1JfYzVRUjdTd0VTNngtVEhTSGRPTGktSTVEdFdVaExxdVFWT005YThLWGNWY0NXX2ljaGV4NDM3LVNBSGNkb2x4NXdKRXBJYXBkZXV6ZkVrYw?oc=5",
-      "source": "GlobEnergia",
+      "title": "„Najpełniejsze dane w historii”. OpenAI ujawnia wreszcie koszty pracy AI - Bankier.pl",
+      "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOWU1jaXM1YTIxTmhrRHVDOUU2Y21BN1ZUX1dQMnRPcXZCMFAxWkxNWUN2ZHdGc1o3WlpjbXFzb0g3MDExU1ItY2w1Rnl0SGdWMjlEaE92bWtqV1ZJM0g4aTFDOC1rbEFqazdxMDV1MlQ2SG93Vk1wek9reWdNdC1IRGxud25qcUE3b2tURER6QWhNRDZaZVNFRWIzdUdfSWdoX29BcHN5RUU1TGlQZnRvYUhvYnBFUQ?oc=5",
+      "source": "Bankier.pl",
       "badge": "sec",
-      "date": "27.12.2026, 06:43",
-      "timestamp": 1798353780.0
+      "date": "27.12.2026, 07:00",
+      "timestamp": 1798354800.0
     },
     {
       "title": "Stankiewicz: Od przejęcia władzy Tusk popełnił kilka kardynalnych błędów - Newsweek",
@@ -100,20 +108,12 @@
       "timestamp": 1798350300.0
     },
     {
-      "title": "Premiera serialu \"Harry Potter\" zdominowała HBO. Lepiej wypadł tylko finał \"Gry o tron\" - IGN Polska",
-      "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQdU1Ec2x0WmgtVnd6VFdhUUd3dGp3RXdkLVl0UW1DcW5nbzZNUmlsaW9iWDJGaTJ1MGdqc0REQnp4ZTQwS2JTY05qYTJjWWRRQm5kR21BNjJhbmJxaExMNjg4TmxVUlNiWHFmQzA1dmtEMkR2SncweVJDVlItdmx3c0VydXhHUGRKelNDbVFmZk1LelBObGNzT2tWLXVyVVFHeGF6UVJDZjNxaWN5TFE?oc=5",
-      "source": "IGN Polska",
+      "title": "Sztuczna inteligencja przyspiesza. Wkrótce będzie uczyła się od siebie - Interia Biznes",
+      "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNZFpXQUQ3UHBoZDBYc1JxYlltMmZYclJDWi1wbURaQUJLc1lraTdxaXZmOEhvODRoM1QzblhlTE1WMTk0ckIwd2Etb3BBYXBMVW9aM01OcHVubUxQNHg3NEw2QXFtQUF1QUtEbGZWV0o3d3hxQVJvRzYwMV9oVXh0ZTVELXpCNE45SmNQRVB6OG9YN0dyWkZaY2xwc3dqcjZycWlnbWNOanE3RE5LYWY0bF9Sa2YtZw?oc=5",
+      "source": "Interia Biznes",
       "badge": "sec",
-      "date": "26.12.2026, 20:03",
-      "timestamp": 1798315431.0
-    },
-    {
-      "title": "Profesor Atila Soares odtworzył oblicze Marii Magdaleny. Efekt zaskakuje - Onet",
-      "link": "https://news.google.com/rss/articles/CBMiywFBVV95cUxNWUQzNi1ob2pVZHJQM2pOTUpnNTF0eTcwUzByYWlKVnlPeEJIOC1ndnFPWGpScTQtdDZOVjlYRnktbFQyNkF3UGFMSTA0bzAxRXBDOXJ2TWRnM0hTNUFoZnR0bUlHalNLUWJnOVRoVmk5SXdBWWdYZDNoNlNrSE93ZTVvcGg0TG9vU3YxOUN6b25YbjNWZUFQVXJTRV9ITTVnMUNERXpzdTE1VG1BQjVwcm5iQjdydFpQejRReTlYS01Nd3U5WmdYUGRUNA?oc=5",
-      "source": "Onet",
-      "badge": "sec",
-      "date": "26.12.2026, 17:30",
-      "timestamp": 1798306200.0
+      "date": "23.12.2026, 18:08",
+      "timestamp": 1798049335.0
     }
   ],
   "leclerc": [
