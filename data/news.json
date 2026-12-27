@@ -1,6 +1,14 @@
 {
-  "updated_at": "26.12.2026 19:01",
+  "updated_at": "27.12.2026 13:50",
   "security": [
+    {
+      "title": "Wyciekły nawet kody CVV. Właściciel Przelewy24 potwierdził cyberatak - ITHardware",
+      "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxOVzhROWpSeUJLejRiUDBxSFpiVFRCVXNfNFE4blZEYjFQdm9rOTU5YzVmOHNMQ0JLZi04dmY1Wms1cldRSTlwZjdETE9XaFlGSDBhdEdORFBDeWIyb2RsTkFoWnFnWklESU9yQmZxMWFkWUY5eWw3WFl0Umt5aGozU1FUblpRbTZBT0JoaXJFcnlhanM?oc=5",
+      "source": "ITHardware",
+      "badge": "sec",
+      "date": "27.12.2026, 06:01",
+      "timestamp": 1798351290.0
+    },
     {
       "title": "Ktoś wrzucił backdoora do jednego z pakietów w Debianie (pakiet: anacron). Na szczęście zaktualizowany pakiet wylądował tylko w testowych wersjach dystrybucji.",
       "link": "https://sekurak.pl/ktos-wrzucil-backdoora-do-jednego-z-pakietow-w-debianie-pakiet-anacron-na-szczescie-zaktualizowany-pakiet-wyladowal-tylko-w-testowych-wersjach-dystrybucji/",
@@ -16,14 +24,6 @@
       "badge": "sec",
       "date": "26.12.2026, 09:22",
       "timestamp": 1798276962.0
-    },
-    {
-      "title": "Fala wycieków danych w Polsce. Można ubiegać się o odszkodowanie - Interia Biznes",
-      "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPZy1lYUxlVENwd015YWtjVWNCRFpaUlZUOXlBanFRbXRFNUhIVXVXZ0VOVkUxcXJwZzlrZlM2QmZmQmVNR2xGTjFZc2lPR3BOQWpRblAzZURRcjFsdnhSU2Vpa002MWs5LXU5R0dvcEwwVjdYVDdjVWV3M3pob1REZUpuTUhTY2ZuM1V0UjhWRThqYjZmaE03YTdtLW1FdzdqRl93WEtoM3ExWG5GYk5jSnFn?oc=5",
-      "source": "Interia Biznes",
-      "badge": "sec",
-      "date": "26.12.2026, 05:20",
-      "timestamp": 1798262404.0
     },
     {
       "title": "Śledztwo po cyberataku na Autopay. Urząd uspokaja - TVN24",
@@ -52,68 +52,68 @@
   ],
   "it_games": [
     {
+      "title": "Nowa gra Rockstar Games zdetronizuje GTA 6. Premiera ma nastąpić bardzo szybko - PPE",
+      "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNc0JHWW5rcEFmcEtPLW9PdXNMeFNFdzc4a3hHa25EM21adHVPeXMxNkluWUNfYTVKZW5yMmo1ZEdXdVB4MG9sZGV3aEh6MnI5ekhqbHFEam03NE9renNFYlFSbGplVzc2alF2a3Z1SXdkdV85QjZzUGpabVZxeWVFUWtHaVNjQ2FCV3ZxTzRxSFk2eGpWWFNud0dwd3FuOE5hbmpyQXdnTElOSW1ERkFyOVZsQQ?oc=5",
+      "source": "PPE",
+      "badge": "sec",
+      "date": "27.12.2026, 11:05",
+      "timestamp": 1798369547.0
+    },
+    {
+      "title": "Jak sztuczna inteligencja może zmienić japońską gospodarkę [Kazuo UEDA] - Wszystko co najważniejsze",
+      "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxOcC1JQmFERU5zS2QzSGg5aGFXVWxScl9FUm5wbU5tTWlzZW1icUFWMDhpWENVczNYM255ME9LMXVBaGdmSHc1Y1FxYU0yQ2kxcXAzUGpuNUJqdnFnTmxpY2hZTmtXQW9lRXg4Q3hnSUtvaERtMWZYN0JrSlpDSWZjLVo5UnRua2pqR3YwdlJJVWlNc1B2SnF2NGdFQQ?oc=5",
+      "source": "Wszystko co najważniejsze",
+      "badge": "sec",
+      "date": "27.12.2026, 09:27",
+      "timestamp": 1798363677.0
+    },
+    {
+      "title": "Sztuczna inteligencja skróci awarie prądu o 40 proc. Raport EY pokazuje potencjał - Bankier.pl",
+      "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxOQVZncFBMTTFpOFBDLXJIQmYtWXdfOXpnVEVHeDBpZGU1MVFtU2VKNnBnVEVEN1RsMnJuUXdJRXpub2hkazVPZmVSWEpBU3lLYmJneGRyZVNKdmxoSUpSaEl4ZDBKZTBpQWVsdDFqRFAzd08xV1RDUWlweTdLWlNOMU81U0FmOExPRkdENWZ4czF6OE9NLUFYZmxpWDJ4QXpPUUZXN0N2Y3ZHbHVXMXhIRXBnZGhGMzljNmcwejNJU1ZrWFc3?oc=5",
+      "source": "Bankier.pl",
+      "badge": "sec",
+      "date": "27.12.2026, 09:00",
+      "timestamp": 1798362000.0
+    },
+    {
+      "title": "\"Nie zlecajcie AI pisania e-maili\". Ekspert mówi, co to robi z mózgiem - Business Insider Polska",
+      "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQVWpMZlZpR3B4S2JONzdPN3FqUGV0VkliUXYxNVY0cmRvb3o3Tzc2V0VKTDgxTE5qZEVQVnA0TThIUGNvMmhScTdSSVNqLXROU2oxNjltODYxYmJ6MGNaWGowR3prUFlqYzlWeXFSSnUxdkJUNUxOVlp0MkNmSndNTjVDNGZTUXVKd2xVSkVFTUlMbTFKWUd4anVOaE5RYWRKTXprNWJ5VVhmU00?oc=5",
+      "source": "Business Insider Polska",
+      "badge": "sec",
+      "date": "27.12.2026, 08:02",
+      "timestamp": 1798358573.0
+    },
+    {
+      "title": "Sztuczna inteligencja napędza rozwój atomu. Amerykanie rozważają budowę kolejnych 24 reaktorów - GlobEnergia",
+      "link": "https://news.google.com/rss/articles/CBMib0FVX3lxTFA3d2NGSE9FSkhQREZxZ0F1cFBQTE1Cd1JfYzVRUjdTd0VTNngtVEhTSGRPTGktSTVEdFdVaExxdVFWT005YThLWGNWY0NXX2ljaGV4NDM3LVNBSGNkb2x4NXdKRXBJYXBkZXV6ZkVrYw?oc=5",
+      "source": "GlobEnergia",
+      "badge": "sec",
+      "date": "27.12.2026, 06:43",
+      "timestamp": 1798353780.0
+    },
+    {
+      "title": "Stankiewicz: Od przejęcia władzy Tusk popełnił kilka kardynalnych błędów - Newsweek",
+      "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPNmpMREJVcHpjNTVEZ3FjWlA4a3piZ2hCaE9TQ3pFN0F6eEtpSmxiSXdaY1plZjFJT2oyY19NdlJUZ1lZeld2Z3Nyam1xWHlGZlZtZ2hMTGVkeTRrbHlObXFlMHAwemFOeExjRUdnc3JKWlA4cGR6TW1tYVgwcFkxeG5jY1NFTTdYYTIyX3BYeGJ6N0pFUE95dGtHaHVGVGFmdGNXV1hKYUtmRGxlbXc?oc=5",
+      "source": "Newsweek",
+      "badge": "sec",
+      "date": "27.12.2026, 05:45",
+      "timestamp": 1798350300.0
+    },
+    {
+      "title": "Premiera serialu \"Harry Potter\" zdominowała HBO. Lepiej wypadł tylko finał \"Gry o tron\" - IGN Polska",
+      "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQdU1Ec2x0WmgtVnd6VFdhUUd3dGp3RXdkLVl0UW1DcW5nbzZNUmlsaW9iWDJGaTJ1MGdqc0REQnp4ZTQwS2JTY05qYTJjWWRRQm5kR21BNjJhbmJxaExMNjg4TmxVUlNiWHFmQzA1dmtEMkR2SncweVJDVlItdmx3c0VydXhHUGRKelNDbVFmZk1LelBObGNzT2tWLXVyVVFHeGF6UVJDZjNxaWN5TFE?oc=5",
+      "source": "IGN Polska",
+      "badge": "sec",
+      "date": "26.12.2026, 20:03",
+      "timestamp": 1798315431.0
+    },
+    {
       "title": "Profesor Atila Soares odtworzył oblicze Marii Magdaleny. Efekt zaskakuje - Onet",
       "link": "https://news.google.com/rss/articles/CBMiywFBVV95cUxNWUQzNi1ob2pVZHJQM2pOTUpnNTF0eTcwUzByYWlKVnlPeEJIOC1ndnFPWGpScTQtdDZOVjlYRnktbFQyNkF3UGFMSTA0bzAxRXBDOXJ2TWRnM0hTNUFoZnR0bUlHalNLUWJnOVRoVmk5SXdBWWdYZDNoNlNrSE93ZTVvcGg0TG9vU3YxOUN6b25YbjNWZUFQVXJTRV9ITTVnMUNERXpzdTE1VG1BQjVwcm5iQjdydFpQejRReTlYS01Nd3U5WmdYUGRUNA?oc=5",
       "source": "Onet",
       "badge": "sec",
       "date": "26.12.2026, 17:30",
       "timestamp": 1798306200.0
-    },
-    {
-      "title": "Humanistyka, czyli ogień, którego nie zastąpi sztuczna inteligencja. Profesor Tadeusz Sławek - Uniwersytet Łódzki",
-      "link": "https://news.google.com/rss/articles/CBMizwFBVV95cUxOT1gzYjVjVXVya3JCTUFMamJJTFRmRkNwNGUta0k0YzAxVTlrdnMxWDdrSWxUSnEwTTltdVhrLVMyamlaaXBLWEdQUUtSR1VqdHc0SUd6MjdkS3M5R2pVd0hLdUFTMTllVXZsRXJWUkFhMXA5WDBydHRMZ1d2QmNnYjB6RlNtbGEyc2lJQTVxZWdTdnVQM3NXOVRBd183dHRpelVNazU2R2RIQ0lzRFFTZmlZc0FfU1NpMnlDcGd1VmpoREszVzNiY2lkY2hSbEU?oc=5",
-      "source": "Uniwersytet Łódzki",
-      "badge": "sec",
-      "date": "26.12.2026, 13:57",
-      "timestamp": 1798293459.0
-    },
-    {
-      "title": "Co czeka firmy w 2027 roku? Sztuczna inteligencja dokłada im problemów - Spider's Web",
-      "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOQVd1b3pmRWNLS1VlUENWWVFNcUg3eGZ1amJzRzB1THFla25lalRQUXk4RlFob25tZTduMTNmajBVejFfaWJsaDBpSDNWcVdGYnZ6ajVSS0hPaEJ1eHZtTVJ2OGs2aW5zMFV5X1Y0Qzk2VnZ3VV9xZWxNVXFzZ002bjdjRlRWT2ZYdXJYcXNKT29oQnVTY05mdVZ4Q3UzOTU3?oc=5",
-      "source": "Spider's Web",
-      "badge": "sec",
-      "date": "26.12.2026, 12:35",
-      "timestamp": 1798288500.0
-    },
-    {
-      "title": "Likwidują tysiące kierunków studiów. Chiny wolą AI od ludzi - TVP Info",
-      "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNQW5zVVNzZjJqazNYRGxBTS1KLVZiTEFWYmpRX1dBSXA2SFBxdnR4TE5mOWQ0QXpFUEQtVUd3bU5LQ1J6VTF3MjZ0WndfclRZRlJ0RUM0R0kyWXc3VWZDdDltSFRlVDNRMkFleEF5U01Ud3ByZGFYamxsMnJSZHRqbUhKc19CY0VGZEc5OWtSN2poWV9xZ2sweEtvc3JTQXRmQ2JZNjc5bVoya05tWlBQblJuMEs5QQ?oc=5",
-      "source": "TVP Info",
-      "badge": "sec",
-      "date": "26.12.2026, 11:15",
-      "timestamp": 1798283700.0
-    },
-    {
-      "title": "Tych 4 zawodów AI nie zastąpi. Bill Gates ujawnia powody - Business Insider Polska",
-      "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxON0RIekZKU2dOMnZqbldTNmdpMHBCQTFZaktPNnRrbk1OTFFNTmxSemV6cV9NWE9rZnV3ZWxMU1pzUlZ6NHNuU25SeFhONURKOGF0bXZ0Y1I0LVlaTDR5VExkNFV1REhPZVRXVHBzMHdjeVhBN1pNaVVjS1RnQXlWbUUtMjNHQkhTNE5uTXNTWGxwajJWN2ZTMHNSR0Rsb0VwNGc?oc=5",
-      "source": "Business Insider Polska",
-      "badge": "sec",
-      "date": "26.12.2026, 06:00",
-      "timestamp": 1798264800.0
-    },
-    {
-      "title": "Tak powinno wyglądać Expeditions! Mocarna premiera nowej off-roadowej gry - PPE",
-      "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxON2MwQzFZQzJTeXZNOTBiYWtNckw4LUJBbmhyVGtxUmxrTWhOdDVRd01IdlFGYnZnX01NWmFJcmZSXzRpc3FwSlJ1R2pBNTRDUjB0NzJodUpmbHNyR0dsX2FYOUZ3ZEZSNkJGaUQ3bW1YYVg3dzdoRXBWaXdpMjB4NGVKM08yVGp4Q1VWUXJ3YmJjVmZLVGdXS2RLeUJIOU1tTVhSNmdDSmFyWVZ2?oc=5",
-      "source": "PPE",
-      "badge": "sec",
-      "date": "24.12.2026, 12:18",
-      "timestamp": 1798114733.0
-    },
-    {
-      "title": "Sztuczna inteligencja przyspiesza. Wkrótce będzie uczyła się od siebie - Interia Biznes",
-      "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNZFpXQUQ3UHBoZDBYc1JxYlltMmZYclJDWi1wbURaQUJLc1lraTdxaXZmOEhvODRoM1QzblhlTE1WMTk0ckIwd2Etb3BBYXBMVW9aM01OcHVubUxQNHg3NEw2QXFtQUF1QUtEbGZWV0o3d3hxQVJvRzYwMV9oVXh0ZTVELXpCNE45SmNQRVB6OG9YN0dyWkZaY2xwc3dqcjZycWlnbWNOanE3RE5LYWY0bF9Sa2YtZw?oc=5",
-      "source": "Interia Biznes",
-      "badge": "sec",
-      "date": "23.12.2026, 18:08",
-      "timestamp": 1798049335.0
-    },
-    {
-      "title": "Marrakesz – premiera gry od wydawnictwa Lucrum Games! - Planszowe Newsy",
-      "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPemtvS19DODZYNElWakVwMEV6UGpRMlRvSWlSMFp2aTNqakVJTFJpRFJNOVNhb1BETWIwdTgwY3dRb3ZkNTY2RDZzaHYtMEhPZ3dCZFh0TXFoNUlIQUd6eC1MYVVrOG5PUnVHV3MycDQzWmZ3ZE12Ujl4c3dmRll2RUlXVk9qbUczb0pqdjA3UFBBRUZXeFE?oc=5",
-      "source": "Planszowe Newsy",
-      "badge": "sec",
-      "date": "22.12.2026, 18:02",
-      "timestamp": 1797962558.0
     }
   ],
   "leclerc": [
