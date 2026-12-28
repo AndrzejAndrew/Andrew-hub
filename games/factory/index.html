@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Schematic Factory 2.0</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🏭</text></svg>" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- GÓRNY PASEK ZASOBÓW, BILANSU MOCY MW I SZYBKICH AKCJI -->
+  <header id="topbar" class="topbar panel">
+    <div class="res-group">
+      <div class="res-pill" title="Materia konstrukcyjna (budowa podstawowych maszyn i taśm)">
+        <span>🧱</span><strong id="resMatter">250</strong><small id="rateMatter">+0/min</small>
+      </div>
+      <div class="res-pill res-science" title="Punkty Badań (odblokowują technologie w Laboratorium)">
+        <span>⚙️</span><strong id="resScience">0</strong><small id="rateScience">+0/min</small>
+      </div>
+      <div class="res-pill res-steel" title="Stal Konstrukcyjna z Kuźni 2x2 (pomosty, magazyny, Arka)">
+        <span>🔩</span><strong id="resSteel">0</strong>
+      </div>
+      <div class="res-pill res-cells" title="Ogniwa Kwantowe z Kuźni 2x2 (Reaktor Skokowy Arki)">
+        <span>🔋</span><strong id="resCells">0</strong>
+      </div>
+      <div class="res-pill res-cores" id="prestigePill" style="display:none;" title="Rdzenie Kwantowe ze Skoków Międzyplanetarnych (+25% prędkości i zysków za każdy)">
+        <span>🌌</span><strong id="resCores">0</strong>
+      </div>
+    </div>
+
+    <div class="power-widget" id="powerWidget" title="Bilans Sieci Energetycznej (maszyny połączone Słupami i Elektrowniami)">
+      <div class="power-top">
+        <span>⚡ Sieć: <strong id="powerText">0 / 0 MW</strong></span>
+        <span id="powerEffBadge" class="eff-ok">100%</span>
+      </div>
+      <div class="power-bar">
+        <div id="powerBarFill" class="power-fill"></div>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button type="button" id="btnOpenLab" class="btn btn-accent">🔬 Badania <kbd>T</kbd></button>
+      <button type="button" id="btnOpenWiki" class="btn">📚 Encyklopedia</button>
+      <button type="button" id="btnAudioToggle" class="btn btn-icon" title="Włącz / wyłącz dźwięki fabryki">🔊</button>
+      <button type="button" id="btnCenterHub" class="btn btn-icon" title="Wyśrodkuj kamerę na Rdzeniu Bazy [Spacja]">🎯</button>
+      <button type="button" id="btnNewMap" class="btn btn-icon" title="Nowa losowa mapa (zachowuje zbadane technologie)">🎲</button>
+      <button type="button" id="btnResetSave" class="btn btn-danger-sm" title="Skasuj zapis i zacznij całkowicie od zera">Reset</button>
+    </div>
+  </header>
+
+  <!-- LEWA KOLUMNA: CEL POZIOMU, KONTRAKT ORBITALNY, PANEL STOCZNI ARKI -->
+  <aside id="leftHud">
+    <!-- Główny Cel Rdzenia -->
+    <section class="panel hud-card">
+      <div class="card-head">
+        <span class="eyebrow">Główny Cel Rdzenia</span>
+        <span id="levelBadge" class="badge-blue">ETAP 1 / 12</span>
+      </div>
+      <div class="goal-box">
+        <div class="goal-preview">
+          <canvas id="goalCanvas" width="52" height="52"></canvas>
+        </div>
+        <div class="goal-info">
+          <div id="goalTitle" class="goal-name">Dostarcz Pełne Koła</div>
+          <div id="goalSub" class="goal-sub">Wymagana dostawa do Rdzenia Bazy</div>
+          <div class="progress-bar">
+            <div id="goalProgressFill" class="progress-fill"></div>
+          </div>
+          <div class="goal-meta-row">
+            <span id="goalProgressText">0 / 30</span>
+            <span id="goalRateLive" class="rate-live">Przepływ: 0/min</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kontrakt Orbitalny (opcjonalne zlecenie czasowe z bonusem) -->
+    <section id="contractPanel" class="panel hud-card contract-card" style="display:none;">
+      <div class="card-head">
+        <span class="eyebrow" style="color:#f59e0b;">🛰️ Kontrakt Orbitalny</span>
+        <span id="contractTimer" class="badge-gold">02:00</span>
+      </div>
+      <div class="goal-box">
+        <div class="goal-preview small">
+          <canvas id="contractCanvas" width="40" height="40"></canvas>
+        </div>
+        <div class="goal-info">
+          <div id="contractTitle" class="goal-name" style="font-size:12.5px;">Zlecenie Zaopatrzeniowe</div>
+          <div class="progress-bar">
+            <div id="contractFill" class="progress-fill fill-gold"></div>
+          </div>
+          <div class="goal-meta-row">
+            <span id="contractProgressText">0 / 25</span>
+            <span id="contractRewardText" style="color:#fbbf24;">+120 🧱 +45 ⚙️</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel 3-etapowej Stoczni Arki (widoczny po odblokowaniu lub wybudowaniu Stoczni 3x3) -->
+    <section id="arkPanel" class="panel hud-card ark-card" style="display:none;">
+      <div class="card-head">
+        <span class="eyebrow" style="color:#38bdf8;">🚀 Projekt Arka (3x3)</span>
+        <span id="arkStageBadge" class="badge-cyan">FAZA I / III</span>
+      </div>
+      <div class="ark-stage-preview">
+        <canvas id="arkTargetCanvas" width="44" height="44"></canvas>
+        <div class="ark-stage-desc">
+          <strong id="arkStageTitle">Faza I: Szkielet Kadłuba</strong>
+          <p id="arkStageDetails">Zbuduj Stocznię Arki 3x3 i dostarcz Płyty Poszycia.</p>
+        </div>
+      </div>
+      <div class="progress-bar">
+        <div id="arkProgressFill" class="progress-fill fill-cyan"></div>
+      </div>
+      <div class="goal-meta-row">
+        <span id="arkProgressText">0 / 40</span>
+        <span id="arkExtraReqText">🔩 Stal: 0/15</span>
+      </div>
+      <div class="ark-actions">
+        <button type="button" id="btnArkStageAdvance" class="btn btn-accent full" style="display:none;">
+          🔧 Zamknij fazę i przejdź dalej
+        </button>
+        <button type="button" id="btnLaunchArk" class="btn btn-launch-ark full" style="display:none;">
+          🌌 Wystrzel Arkę (Skok Międzyplanetarny)
+        </button>
+      </div>
+    </section>
+  </aside>
+
+  <!-- PŁYWAJĄCY INSPEKTOR KLIKNIĘTEGO BUDYNKU (np. zmiana trybu Rozdzielacza / podgląd Kuźni) -->
+  <div id="inspectorPanel" class="panel inspector-box" style="display:none;">
+    <div class="inspector-head">
+      <strong id="inspTitle">Budynek</strong>
+      <button type="button" id="btnCloseInspector" class="close-sm">✕</button>
+    </div>
+    <div id="inspBody" class="inspector-body"></div>
+  </div>
+
+  <!-- DOLNY PASEK NARZĘDZI Z KATEGORIAMI -->
+  <footer id="bottomDock">
+    <div class="cat-tabs panel">
+      <button type="button" class="cat-tab active" data-cat="all">Wszystkie</button>
+      <button type="button" class="cat-tab" data-cat="logistics">➡️ Logistyka</button>
+      <button type="button" class="cat-tab" data-cat="processing">⚙️ Obróbka</button>
+      <button type="button" class="cat-tab" data-cat="heavy">🏭 Ciężki & Barwy</button>
+      <button type="button" class="cat-tab" data-cat="power">⚡ Prąd & Eko</button>
+    </div>
+
+    <div id="toolbar" class="panel">
+      <!-- Przyciski narzędzi generowane dynamicznie z config.js (zawsze spójne koszty, skróty i blokady) -->
+    </div>
+  </footer>
+
+  <!-- PODPOWIEDŹ KONTEKSTOWA W PRAWYM DOLNYM ROGU -->
+  <div id="hints" class="panel">
+    <div id="contextHint">Wybierz narzędzie z paska lub przeciągnij LPM, aby ułożyć taśmociąg.</div>
+    <div class="shortcuts-line">
+      Obrót: <kbd>R</kbd> | Rozbiórka: <kbd>X</kbd> | Schemat: <kbd>Z</kbd> | Badania: <kbd>T</kbd> | Kamera: <kbd>PPM</kbd> / Dotyk
+    </div>
+  </div>
+
+  <!-- MODAL: LABORATORIUM BADAŃ (3 GAŁĘZIE) -->
+  <div id="labModal" class="modal-overlay" style="display:none;">
+    <div class="modal-box modal-wide panel">
+      <div class="modal-header">
+        <div>
+          <h2>🔬 Laboratorium Badań Inżynieryjnych</h2>
+          <small>Dostępne punkty badań: <strong id="labScienceCount" style="color:#c084fc;">0 ⚙️</strong></small>
+        </div>
+        <button type="button" id="btnCloseLab" class="close-btn">✕</button>
+      </div>
+      <div class="modal-tabs" id="labTabs">
+        <button type="button" class="tab-btn active" data-branch="logistics">➡️ Logistyka i Automatyzacja</button>
+        <button type="button" class="tab-btn" data-branch="industry">🏭 Przemysł i Obróbka</button>
+        <button type="button" class="tab-btn" data-branch="power">⚡ Energetyka i Rdzeń</button>
+      </div>
+      <div id="labGrid" class="lab-grid"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: ENCYKLOPEDIA INŻYNIERA -->
+  <div id="wikiModal" class="modal-overlay" style="display:none;">
+    <div class="modal-box modal-wide panel">
+      <div class="modal-header">
+        <h2>📚 Encyklopedia Fabryki 2.0</h2>
+        <button type="button" id="btnCloseWiki" class="close-btn">✕</button>
+      </div>
+      <div class="modal-tabs" id="wikiTabs">
+        <button type="button" class="tab-btn active" data-wtab="w-basics">⚙️ Obróbka i Piętrownik</button>
+        <button type="button" class="tab-btn" data-wtab="w-power">⚡ Sieć MW i Teren</button>
+        <button type="button" class="tab-btn" data-wtab="w-heavy">🏭 Kuźnia 2x2 i Żużel</button>
+        <button type="button" class="tab-btn" data-wtab="w-ark">🚀 3 Fazy Arki & Schematy</button>
+      </div>
+      <div class="modal-body">
+        <div id="w-basics" class="wtab-pane">
+          <h4>Czas Cyklu i Przepustowość</h4>
+          <p>Każda maszyna ma realny czas obróbki (widoczny jako pasek na jej obudowie). Gdy pojedyncza maszyna nie nadąża za taśmą, użyj <strong>Rozdzielacza [0]</strong> i zbuduj równoległą halę produkcyjną.</p>
+          <ul>
+            <li><strong>✂️ Przecinarka [3] (2x1):</strong> Wlot w lewy kafel → wyrzuca <em>Lewą połówkę</em> lewym torem i <em>Prawą połówkę</em> prawym torem.</li>
+            <li><strong>🔄 Rotator [4] (1x1):</strong> Obraca kształt (obie jego warstwy) o 90° w prawo.</li>
+            <li><strong>🧩 Monter [5] (2x1):</strong> Łączy dwie części z lewego i prawego wlotu w jeden kształt na lewym wylocie.</li>
+            <li><strong>📚 Piętrownik (Stacker) [Y] (2x1):</strong> Nakłada kształt z prawego wlotu jako <strong>górną, mniejszą warstwę</strong> na podstawę z lewego wlotu!</li>
+            <li><strong>📦 Magazyn Buforowy [M] (1x1):</strong> Gromadzi do 40 przedmiotów — idealny do wyzwań przepustowości (<code>szt./min</code>).</li>
+          </ul>
+        </div>
+        <div id="w-power" class="wtab-pane" style="display:none;">
+          <h4>Sieć Energetyczna (MW) i Przeciążenia</h4>
+          <p>Zamiast stawiać generator przy każdej maszynie, rozprowadź prąd tanimi <strong>🔌 Słupami Energetycznymi [P]</strong> (łączą się na 7 kratek i zasilają obszar 4.5 kratki). Jeśli pobór przekroczy produkcję MW, wystąpi <strong>Przeciążenie (Brownout)</strong> — maszyny zwolnią proporcjonalnie do dostępnej mocy.</p>
+          <ul>
+            <li><strong>🌋 Geotermia [H]:</strong> Stawiana wyłącznie na pomarańczowych <em>Szczelinach Termalnych</em>. Daje darmowe, stałe <strong>+18 MW</strong>!</li>
+            <li><strong>🔥 Spalarnia Żużla [C]:</strong> Utylizuje toksyczny Żużel ☣️, generując <strong>+28 MW</strong>.</li>
+            <li><strong>⚡ Reaktor Gwiazdowy [9]:</strong> Spala Gwiazdy ⭐ (dłużej, gdy zawierają Kryształ 💎), generując aż <strong>+75 MW</strong>.</li>
+            <li><strong>🌉 Rozpadliny i Bagna:</strong> Nie postawisz na nich zwykłych taśm — przeskocz je <strong>Tunelem [Q]/[E]</strong> albo połóż <strong>Stalowy Pomost [J]</strong> (wymaga 🔩 Stali).</li>
+          </ul>
+        </div>
+        <div id="w-heavy" class="wtab-pane" style="display:none;">
+          <h4>Kuźnia Komponentów 2x2 [F] i Gospodarka Odpadami</h4>
+          <p>Kuźnia 2x2 przyjmuje surowce z <strong>dowolnego boku</strong> do wewnętrznego bufora, wymaga zasilania (22 MW) i wyrzuca gorący <strong>☣️ Żużel</strong> przez oznaczony czerwono-zielony port wylotowy.</p>
+          <ul>
+            <li><strong>Receptura 1 (🔩 Stal):</strong> Podaj dowolną <em>Hybrydę</em> (kształt zawierający części Koła i Kwadratu) → <strong>+1 🔩 Stal</strong> + ☣️ Żużel.</li>
+            <li><strong>Receptura 2 (🔋 Ogniwo + 🔩 Stal):</strong> Podaj <em>Gwiazdę ⭐</em> oraz <em>Kryształ 💎</em> (z dwóch różnych taśm wpiętych w boki Kuźni) → <strong>+1 🔋 Ogniwo</strong> + <strong>+1 🔩 Stal</strong> + ☣️ Żużel.</li>
+            <li><strong>Receptura 3 (♻️ Przetop Żużla):</strong> Po zbadaniu w Laboratorium Kuźnia może przetapiać 2× ☣️ Żużel z powrotem na <strong>+8 🧱 Materii</strong>!</li>
+            <li><strong>⚠️ Skażenie z Wysypiska [V]:</strong> Przepełnione Wysypisko (100/100) tworzy toksyczną chmurę spowalniającą okoliczne maszyny o 50%.</li>
+          </ul>
+        </div>
+        <div id="w-ark" class="wtab-pane" style="display:none;">
+          <h4>3-fazowa Stocznia Arki 3x3 [G] i Kopiowanie Schematów</h4>
+          <ul>
+            <li><strong>Faza I (Kadłub):</strong> Dostarcz taśmami Płyty Poszycia i potwierdź montaż z zapasem 🔩 Stali.</li>
+            <li><strong>Faza II (Reaktor Skokowy):</strong> Dostarcz <em>dwuwarstwowe</em> Rdzenie Stabilizujące z Piętrownika i zamontuj 🔋 Ogniwa.</li>
+            <li><strong>Faza III (Rozruch 60 s):</strong> Test inżynieryjny! Przez 60 sekund utrzymaj zasilanie Stoczni (pobór <strong>120 MW</strong>) oraz ciągły strumień paliwa gwiezdnego min. <strong>12 szt./min</strong>.</li>
+            <li><strong>📐 Schematy (Blueprints) [Z]:</strong> Po odblokowaniu w Laboratorium zaznacz prostokąt z gotowym modułem fabryki, aby jednym kliknięciem powielać całe linie produkcyjne!</li>
+            <li><strong>🔍 Inspektor:</strong> Kliknij wybudowany <em>Rozdzielacz</em> na mapie, aby przełączyć go w tryb <em>Priorytetu</em> lub <em>Filtra Żużla ☣️</em>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL AWANSU / UKOŃCZENIA ARKI -->
+  <div id="toastModal" class="modal-overlay" style="display:none;">
+    <div class="modal-box panel" style="max-width:500px;">
+      <div class="modal-header">
+        <h2 id="toastModalTitle">Odblokowano nowy etap!</h2>
+        <button type="button" id="btnCloseToastModal" class="close-btn">✕</button>
+      </div>
+      <div id="toastModalBody" class="modal-body"></div>
+      <div style="padding:0 20px 18px; display:flex; gap:10px;" id="toastModalActions">
+        <button type="button" id="btnOkToastModal" class="btn btn-ok full">Kontynuuj budowę</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="gameCanvas"></canvas>
+
+  <script src="./js/config.js"></script>
+  <script src="./js/world.js"></script>
+  <script src="./js/simulation.js"></script>
+  <script src="./js/renderer.js"></script>
+  <script src="./js/input.js"></script>
+  <script src="./js/main.js"></script>
+</body>
+</html>
