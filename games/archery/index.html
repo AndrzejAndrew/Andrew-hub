@@ -427,40 +427,39 @@
   const SUPABASE_KEY = 'sb_publishable_Xa3OHOsKSa0_ZTJiHRY45A_fpUfBgpp';
   const dbClient = (window.parent && window.parent.dbClient) || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-// --- SPECYFIKACJA 4 ŁUKÓW (Z DOKŁADNĄ GEOMETRIĄ ZACZEPÓW PNG 1752x2336) ---
+  // --- SPECYFIKACJA 4 ŁUKÓW (WIDOK ZZA ŁUKU W GŁĄB TORU + RĘCE NACIĄGAJĄCE CIĘCIWĘ) ---
   const BOWS = {
     longbow: {
       id: 'longbow', name: 'Tradycyjny Longbow', icon: '🪵',
-      desc: 'Cisowe drewno bez celownika. Wymaga wyczucia opadu, daje +15% bonusu do rankingu.',
-      arrowSpeed: 54, swayBase: 1.25, staminaSec: 3.2, zoom: 1.0, sightType: 'bare', scoreMult: 1.15,
-      riserColor: '#78350f', limbColor: '#b45309', accent: '#fde68a', asset: './assets/bow_longbow.png',
-      // Zaczepy cięciwy i półka strzały w znormalizowanych współrzędnych obrazka (0..1)
-      anchors: { topX: 0.538, topY: 0.058, botX: 0.470, botY: 0.942, restX: 0.485, restY: 0.445 }
+      desc: 'Cisowe drewno bez celownika (kalibracja na 25 m — na 50–90 m celuj z lekkim przewyższeniem). +15% bonusu do rankingu.',
+      arrowSpeed: 58, swayBase: 1.15, staminaSec: 3.4, zoom: 1.0, sightType: 'bare', scoreMult: 1.15,
+      zeroDistM: 25,
+      riserColor: '#78350f', riserHi: '#b45309', limbColor: '#92400e', limbHi: '#d97706', accent: '#fde68a', fletch: '#f59e0b'
     },
     recurve: {
       id: 'recurve', name: 'Olimpijski Recurve', icon: '🏅',
-      desc: 'Aluminiowy majdan ze stabilizatorem i celownikiem pinowym FITA.',
-      arrowSpeed: 68, swayBase: 0.82, staminaSec: 4.2, zoom: 1.18, sightType: 'pin', scoreMult: 1.0,
-      riserColor: '#1d4ed8', limbColor: '#f1f5f9', accent: '#38bdf8', asset: './assets/bow_recurve.png',
-      anchors: { topX: 0.578, topY: 0.055, botX: 0.575, botY: 0.946, restX: 0.482, restY: 0.468 }
+      desc: 'Aluminiowy majdan CNC ze stabilizatorem i celownikiem pinowym FITA kalibrowanym do dystansu.',
+      arrowSpeed: 72, swayBase: 0.78, staminaSec: 4.4, zoom: 1.18, sightType: 'pin', scoreMult: 1.0,
+      zeroDistM: 0, // 0 = celownik nastawny pod bieżący dystans!
+      riserColor: '#1d4ed8', riserHi: '#60a5fa', limbColor: '#e2e8f0', limbHi: '#ffffff', accent: '#38bdf8', fletch: '#0ea5e9'
     },
     compound: {
       id: 'compound', name: 'Bloczkowy Compound', icon: '⚙️',
-      desc: 'System bloczków (cam) i luneta 1.45×. Bardzo płaski tor lotu odporny na wiatr.',
-      arrowSpeed: 86, swayBase: 0.62, staminaSec: 4.8, zoom: 1.42, sightType: 'scope', scoreMult: 1.0,
-      riserColor: '#3f6212', limbColor: '#1e293b', accent: '#eab308', asset: './assets/bow_compound.png',
-      anchors: { topX: 0.612, topY: 0.078, botX: 0.612, botY: 0.922, restX: 0.495, restY: 0.472 }
+      desc: 'Podwójne bloczki mimośrodowe (cam) i luneta 1.42× z poziomicą. Bardzo płaski tor odporny na wiatr.',
+      arrowSpeed: 92, swayBase: 0.58, staminaSec: 5.0, zoom: 1.42, sightType: 'scope', scoreMult: 1.0,
+      zeroDistM: 0,
+      riserColor: '#365314', riserHi: '#65a30d', limbColor: '#1e293b', limbHi: '#475569', accent: '#eab308', fletch: '#22c55e'
     },
     tactical: {
       id: 'tactical', name: 'Karbonowy Taktyczny', icon: '⚡',
-      desc: 'Ultralekkie włókno węglowe z kolimatorem holograficznym i długą wytrzymałością.',
-      arrowSpeed: 78, swayBase: 0.55, staminaSec: 5.8, zoom: 1.28, sightType: 'holo', scoreMult: 1.0,
-      riserColor: '#0f172a', limbColor: '#1e293b', accent: '#06b6d4', asset: './assets/bow_tactical.png',
-      anchors: { topX: 0.618, topY: 0.068, botX: 0.618, botY: 0.932, restX: 0.498, restY: 0.472 }
+      desc: 'Ultralekkie włókno węglowe z kolimatorem holograficznym, szybkim naciągiem i długą wytrzymałością.',
+      arrowSpeed: 84, swayBase: 0.50, staminaSec: 6.0, zoom: 1.28, sightType: 'holo', scoreMult: 1.0,
+      zeroDistM: 0,
+      riserColor: '#0f172a', riserHi: '#334155', limbColor: '#090d16', limbHi: '#22d3ee', accent: '#06b6d4', fletch: '#f43f5e'
     }
   };
 
-  // --- 5 TORÓW STRZELECKICH (OBSŁUGUJE .jpeg, .jpg ORAZ .webp) ---
+  // --- 5 TORÓW STRZELECKICH (AUTOMATYCZNA OBSŁUGA .jpeg, .jpg ORAZ .webp) ---
   const VENUES = {
     forest:  { id: 'forest',  name: 'Leśna Polana',       baseAsset: './assets/bg_forest',  skyTop: '#1e3a2f', skyBot: '#a7f3d0', groundA: '#166534', groundB: '#14532d' },
     stadium: { id: 'stadium', name: 'Stadion Olimpijski', baseAsset: './assets/bg_stadium', skyTop: '#0284c7', skyBot: '#bae6fd', groundA: '#15803d', groundB: '#166534' },
@@ -486,10 +485,10 @@
   ];
 
   const TUT_STEPS = [
-    { target: 'zone-bows', title: 'Krok 1/4 — Wybierz łuk dopasowany do stylu', text: 'Longbow nie ma celownika (+15% pkt), Olimpijski Recurve daje przyrządy pinowe, Bloczkowy Compound ma lunetę Zoom i płaski lot strzały, a Taktyczny najwolniej męczy rękę.' },
+    { target: 'zone-bows', title: 'Krok 1/4 — Wybierz łuk dopasowany do stylu', text: 'Longbow nie ma optyki (+15% pkt, wymaga lekkiego przewyższenia na dużych dystansach), natomiast Recurve, Compound i Taktyczny mają przyrządy wyzerowane na bieżący dystans tarczy!' },
     { target: 'zone-quick', title: 'Krok 2/4 — 5 Torów, Pogoda i Przeszkadzajki', text: 'Ustaw dystans (20–90 m), pogodę (słońce, wiatr, ulewa, śnieżyca, burza z piorunami) oraz utrudnienia takie jak ruchoma tarcza czy strzelanie bez cyfrowego wiatromierza.' },
     { target: 'zone-tourney', title: 'Krok 3/4 — Turniej Pucharowy, 12 Wyzwań i Online', text: 'Zagraj drabinkę 8 zawodników o Puchar, ukończ 12 Wyzwań Mistrzowskich albo wyślij link znajomemu w trybie Pojedynku Online!' },
-    { target: 'zone-bows', title: 'Krok 4/4 — Celowanie i oddech', text: 'Na torze przytrzymaj przycisk myszy, aby napiąć cięciwę. Bierz poprawkę na opad grawitacyjny oraz wiatr (czerwona chorągiewka przy tarczy) i oddaj strzał zanim skończy się pasek stabilnego oddechu!' }
+    { target: 'zone-bows', title: 'Krok 4/4 — Centralny łuk FPP, ręce i oddech', text: 'Na torze przytrzymaj przycisk myszy: prawa dłoń naciągnie cięciwę ze strzałą ku ekranowi, a lewa ręka utrzyma centralny majdan skierowany na tarczę. Weź poprawkę na wiatr i puść przed zmęczeniem ręki!' }
   ];
 
   // ŁADOWANIE ASSETÓW Z ./assets/ (AUTOMATYCZNA OBSŁUGA .jpeg -> .jpg -> .webp)
@@ -503,7 +502,7 @@
         if (img.naturalWidth > 32) {
           loadedImages[key] = img;
           const badge = document.getElementById('assets-badge');
-          if (badge) badge.textContent = '✨ Załadowano tekstury HD z katalogu assets/';
+          if (badge) badge.textContent = '✨ Załadowano tekstury HD torów i tarczy z assets/';
         }
       };
       img.onerror = () => { idx++; tryNext(); };
@@ -514,15 +513,11 @@
 
   function preloadOptionalAssets() {
     Object.values(VENUES).forEach(v => {
-      // Najpierw sprawdzamy .jpeg (tak jak masz na GitHubie!), potem .jpg i .webp — zero błędów 404
       loadWithFallback('bg_' + v.id, [
         `${v.baseAsset}.jpeg`,
         `${v.baseAsset}.jpg`,
         `${v.baseAsset}.webp`
       ]);
-    });
-    Object.values(BOWS).forEach(b => {
-      loadWithFallback('bow_' + b.id, [b.asset]);
     });
     loadWithFallback('target', ['./assets/target.png', './assets/target_fita.png']);
   }
@@ -789,6 +784,7 @@
       drawing: false,
       drawPower: 0,       // 0..1
       holdSec: 0,
+      stringVib: 0,       // drganie cięciwy po wystrzale
       shotClock: cfg.hazard === 'timed' ? 7.0 : 0,
       // Lot strzały w przestrzeni 3D: z od 0 do distanceM
       flight: null,       // { x, y, z, vx, vy, vz } w metrach względem środka osi toru
@@ -1205,35 +1201,83 @@
   }
 
   // =========================================================
-  // FIZYKA BALISTYCZNA 3D -> 2.5D ORAZ STRZAŁY
+  // FIZYKA BALISTYCZNA 3D (Z KALIBRACJĄ CELOWNIKA), STRZAŁ Z CENTRALNEGO ŁUKU I ANIMACJA RĄK FPP
   // =========================================================
+  function getGravityForWeather(weather) {
+    if (weather === 'rain' || weather === 'storm') return 11.4; // mokre pióra / cięższe warunki = nieco większy opad względem suchej kalibracji
+    if (weather === 'snow') return 10.6;
+    return 9.81;
+  }
+
   function getTargetProjection() {
-    // Im dalej stoi tarcza (20m..90m), tym mniejszy ma promień na ekranie FPP
     const dist = S ? S.distanceM : 50;
     const bow = S ? BOWS[S.bowId] : BOWS.recurve;
     const activeZoom = (S && S.drawing) ? (1 + (bow.zoom - 1) * S.drawPower) : 1.0;
 
-    const baseRadiusPx = (3900 / (dist + 18)) * activeZoom; // ~102px na 20m, ~36px na 90m (przed zoomem)
+    const baseRadiusPx = (3900 / (dist + 18)) * activeZoom;
     const cx = W * 0.5 + (S ? S.targetOffsetX * activeZoom : 0);
     const cy = H * 0.45;
-    // Fizyczny promień zewnętrznego białego pierścienia tarczy FITA to 0.61 metra (średnica 122 cm)
     const pxPerMeterAtTarget = baseRadiusPx / 0.61;
     return { cx, cy, radiusPx: baseRadiusPx, pxPerMeter: pxPerMeterAtTarget, zoom: activeZoom };
   }
 
   function currentAimWithSway() {
-    if (!S) return { x: W / 2, y: H / 2 };
+    if (!S) return { x: W / 2, y: H * 0.45, fatigueRatio: 0 };
     const bow = BOWS[S.bowId];
     const fatigue = Math.max(0, S.holdSec - bow.staminaSec);
-    const amp = (4.5 + fatigue * 11.5) * bow.swayBase * (S.drawing ? 0.65 + fatigue * 0.4 : 0.35);
-    const sx = Math.sin(S.swayTime * 2.1) * amp + Math.cos(S.swayTime * 3.7) * amp * 0.4;
-    const sy = Math.cos(S.swayTime * 1.7) * amp + Math.sin(S.swayTime * 4.3) * amp * 0.35;
+    const amp = (3.8 + fatigue * 11.0) * bow.swayBase * (S.drawing ? 0.6 + fatigue * 0.42 : 0.3);
+    const sx = Math.sin(S.swayTime * 2.1) * amp + Math.cos(S.swayTime * 3.7) * amp * 0.38;
+    const sy = Math.cos(S.swayTime * 1.7) * amp + Math.sin(S.swayTime * 4.3) * amp * 0.34;
     return { x: S.aimX + sx, y: S.aimY + sy, fatigueRatio: Math.min(1, S.holdSec / (bow.staminaSec + 2.2)) };
+  }
+
+  // Oblicza punkty centralnego stanowiska łucznika FPP (lewa ręka trzyma majdan na środku u dołu, prawa ręka ciągnie cięciwę)
+  function getCentralBowRig(aim, pull) {
+    // Majdan stoi stabilnie w centralnej dolnej części ekranu, wychylając się jedynie delikatnie (+/- kilkadziesiąt px) za ruchem celowania
+    const dxAim = aim.x - W * 0.5;
+    const dyAim = aim.y - H * 0.45;
+
+    const pivotX = W * 0.5 + dxAim * 0.22;
+    const pivotY = H * 0.80 + dyAim * 0.14;
+    // Subtelne pochylenie (canting) łuku jak w prawdziwej dłoni strzelca (~9 stopni), żeby otworzyć czysty widok na tarczę
+    const cantRad = 0.15 + (dxAim / W) * 0.10;
+
+    // Półka strzały (arrow rest) w oknie celowniczym majdanu (tu spoczywa grot przy pełnym naciągu!)
+    const restScreenX = pivotX - 7;
+    const restScreenY = pivotY - 76;
+
+    // Nasadka strzały (nock) trzymana przez prawą dłoń przy cięciwie — w spoczynku niżej, przy naciągu wędruje do kotwiczenia przy podbródku/policzku u dołu ekranu
+    const nockStartX = pivotX + 14;
+    const nockStartY = pivotY + 26;
+    const nockFullX  = pivotX + 20 + dxAim * 0.04;
+    const nockFullY  = H - 22;
+
+    const nockScreenX = nockStartX + (nockFullX - nockStartX) * pull;
+    const nockScreenY = nockStartY + (nockFullY - nockStartY) * pull;
+
+    // Kierunek osi strzały na ekranie (od nasadki w prawej dłoni przez półkę majdanu w stronę celownika!)
+    let dirX = restScreenX - nockScreenX;
+    let dirY = restScreenY - nockScreenY;
+    const dLen = Math.max(1, Math.hypot(dirX, dirY));
+    dirX /= dLen;
+    dirY /= dLen;
+
+    // Przy naciągu strzała cofa się po półce aż grot znajdzie się tuż przed majdanem
+    const overhang = 92 - pull * 64; // od +92px przed półką (0% naciągu) do +28px przed półką (100% naciągu)
+    const tipScreenX = restScreenX + dirX * overhang;
+    const tipScreenY = restScreenY + dirY * overhang;
+
+    return {
+      pivotX, pivotY, cantRad,
+      restScreenX, restScreenY,
+      nockScreenX, nockScreenY,
+      tipScreenX, tipScreenY
+    };
   }
 
   function releaseArrow() {
     if (!S || S.finished || S.flight || S.impactPause > 0 || !S.drawing) return;
-    if (S.drawPower < 0.35) {
+    if (S.drawPower < 0.32) {
       S.drawing = false;
       S.drawPower = 0;
       S.holdSec = 0;
@@ -1243,31 +1287,60 @@
     const bow = BOWS[S.bowId];
     const proj = getTargetProjection();
     const aim = currentAimWithSway();
+    const rig = getCentralBowRig(aim, S.drawPower);
 
-    // Kąt celowania wyznaczony z punktu celownika względem środka osi toru (W/2, proj.cy)
-    const aimOffsetMetersX = (aim.x - W * 0.5) / proj.pxPerMeter;
-    const aimOffsetMetersY = (aim.y - proj.cy) / proj.pxPerMeter; // dodatnie w dół
+    // Miejsce na płaszczyźnie tarczy (w metrach od osi toru W/2, proj.cy), w które wskazuje celownik gracza
+    const aimMetersX = (aim.x - W * 0.5) / proj.pxPerMeter;
+    const aimMetersY = (aim.y - proj.cy) / proj.pxPerMeter;
 
-    const speed = bow.arrowSpeed * (0.55 + 0.45 * S.drawPower);
-    const travelTimeApprox = S.distanceM / speed;
+    // Prędkość wylotowa strzały (m/s)
+    const fullSpeed = bow.arrowSpeed;
+    const actualSpeed = fullSpeed * (0.52 + 0.48 * S.drawPower);
+    const travelTime = S.distanceM / actualSpeed;
+
+    // KLUCZOWA POPRAWKA BALISTYKI (ZEROWANIE CELOWNIKA):
+    // W prawdziwym łuku sportowym/bloczkowym celownik jest nastawiony na dystans tarczy (w bezwietrzny, suchy dzień przy 100% naciągu g = 9.81 strzała trafia dokładnie w pin!).
+    // W tradycyjnym Longbowie bez celownika dajemy naturalne wyzerowanie na 25 m (więc na 50–90 m trzeba celować lekko nad środek tarczy, ale w granicach samej tarczy, a nie w sufit ekranu!).
+    const zeroDist = bow.zeroDistM > 0 ? bow.zeroDistM : S.distanceM;
+    const tZero = zeroDist / fullSpeed;
+    // Prędkość pionowa kompensująca opad grawitacyjny na dystansie zerowania:
+    // Dla zeroDist == distanceM i 100% naciągu w słońcu: opad 0.5 * 9.81 * T^2 jest w pełni skompensowany!
+    // Jeśli naciągniesz słabiej (<100%), strzelasz w ulewie (g=11.4 > 9.81) albo strzelasz z Longbowa na 70m, strzała naturalnie i wyczuwalnie opadnie!
+    const sightElevationGain = 0.5 * 9.81 * tZero * (zeroDist / S.distanceM);
+
+    // Punkt startowy strzały w 3D odpowiada DOKŁADNIE położeniu półki centralnego łuku na ekranie — zero teleportacji strzały na środek ekranu!
+    const startZ = 0;
+    const zNearScale = 0.22; // współczynnik rzutu przy z=0
+    const startMetersX = ((rig.restScreenX - W * 0.5) / proj.pxPerMeter) * zNearScale;
+    const startMetersY = ((rig.restScreenY - proj.cy) / proj.pxPerMeter) * zNearScale;
+
+    // Wyznaczamy vx, vy tak, aby bez wiatru i przy g=9.81 oraz pełnym naciągu na dystansie zeroDist strzała trafiła w (aimMetersX, aimMetersY)
+    const vx0 = (aimMetersX - startMetersX) / travelTime;
+    const vy0 = ((aimMetersY - startMetersY) / travelTime) - sightElevationGain * (actualSpeed / fullSpeed);
 
     S.flight = {
-      x: 0.14, // start lekko z prawej strony (od łuku FPP)
-      y: 0.08,
-      z: 0,
-      vx: (aimOffsetMetersX - 0.14) / travelTimeApprox,
-      vy: (aimOffsetMetersY - 0.08) / travelTimeApprox,
-      vz: speed
+      x: startMetersX,
+      y: startMetersY,
+      z: startZ,
+      vx: vx0,
+      vy: vy0,
+      vz: actualSpeed,
+      // Zapamiętujemy dokładne piksele łuku w chwili strzału do jedwabiście płynnej interpolacji pierwszych klatek lotu
+      launchTipX: rig.tipScreenX,
+      launchTipY: rig.tipScreenY,
+      launchNockX: rig.nockScreenX,
+      launchNockY: rig.nockScreenY,
+      trail: []
     };
 
     S.drawing = false;
     S.drawPower = 0;
     S.holdSec = 0;
+    S.stringVib = 1.0; // wyzwól realistyczne drganie cięciwy po strzale!
     playSfx('release');
   }
 
   function simulateBotSingleArrow(lvl, distM, weather) {
-    // Im większy dystans i gorsza pogoda, tym większy rozrzut bota
     const weatherDiff = { sun: 0, wind: 0.09, rain: 0.08, snow: 0.11, storm: 0.16 }[weather] || 0;
     const baseSpread = (lvl === 1 ? 0.32 : (lvl === 2 ? 0.19 : 0.10)) + (distM / 360) + weatherDiff;
     const r = Math.abs((Math.random() + Math.random() - 1) * baseSpread * 1.45);
@@ -1276,7 +1349,6 @@
   }
 
   function scoreArrowOnTarget(nx, ny) {
-    // nx, ny znormalizowane do promienia całej tarczy (0 = sam środek, 1.0 = krawędź białego pierścienia 1 pkt)
     const r = Math.hypot(nx, ny);
     if (r > 1.02) return { pts: 0, isX: false };
     const ring = Math.min(9, Math.floor(r * 10));
@@ -1289,14 +1361,12 @@
     const fl = S.flight;
     S.flight = null;
 
-    // Uwzględnij bieżące przesunięcie ruchomej tarczy w chwili uderzenia!
     const proj = getTargetProjection();
     const targetCenterMetersX = (S.targetOffsetX * proj.zoom) / proj.pxPerMeter;
 
     const relMetersX = fl.x - targetCenterMetersX;
     const relMetersY = fl.y;
 
-    // Promień tarczy = 0.61 m
     const nx = relMetersX / 0.61;
     const ny = relMetersY / 0.61;
     const { pts, isX } = scoreArrowOnTarget(nx, ny);
@@ -1315,9 +1385,8 @@
     playSfx(pts >= 9 ? 'hit10' : 'hit');
     const label = isX ? '🎯 10-X! IDEALNY ŚRODEK!' : (pts === 10 ? '🎯 10 PKT!' : (pts === 0 ? '💨 PUDŁO (0)' : `+${pts} pkt`));
     const col = pts >= 9 ? '#fde047' : (pts >= 7 ? '#f87171' : (pts >= 5 ? '#38bdf8' : '#cbd5e1'));
-    floatingPopups.push({ text: label, color: col, x: W / 2, y: H * 0.28, life: 1.45 });
+    floatingPopups.push({ text: label, color: col, x: W / 2, y: H * 0.26, life: 1.45 });
 
-    // Wyślij aktualizację w trybie Online
     if (S.kind === 'online' && onlineChannel) {
       const myPacket = {
         id: clientId,
@@ -1408,7 +1477,6 @@
 
     S.finished = true;
     const bow = BOWS[S.bowId];
-    // Wynik rankingowy premiuje dłuższy dystans, trudną pogodę oraz łuk tradycyjny!
     const distFactor = 1 + (S.distanceM - 20) / 100;
     const weatherBonus = { sun: 1.0, wind: 1.12, rain: 1.12, snow: 1.15, storm: 1.25 }[S.weather] || 1.0;
     const rankedScore = Math.round(S.myTotal * 10 * distFactor * weatherBonus * bow.scoreMult + S.myXs * 25);
@@ -1428,7 +1496,7 @@
       title = passed ? `🎖️ Wyzwanie Ukończone! (${S.myTotal} / ${S.goalPts} pkt)` : `❌ Zabrakło punktów (${S.myTotal} / ${S.goalPts} pkt)`;
       desc = passed
         ? `Świetna celność! Zdobyto ${rankedScore} pkt rankingowych (w tym ${S.myXs}× sam środek 10-X).`
-        : 'Spróbuj skorygować poprawkę na wiatr oraz opad grawitacyjny i podejdź jeszcze raz!';
+        : 'Spróbuj skorygować poprawkę na wiatr oraz opad i podejdź jeszcze raz!';
       actionsHtml = `
         <button class="btn gold" onclick="startChallenge('${S.challengeId}')">↻ Powtórz wyzwanie</button>
         <button class="btn ok" onclick="leaveToMenu()">🎖️ Lista wyzwań</button>
@@ -1456,7 +1524,6 @@
         <button class="btn" onclick="switchView('view-lobby')">🏛 Wróć do poczekalni</button>
       `;
     } else {
-      // Quick Match
       if (S.botLevel > 0) {
         const won = S.myTotal >= S.botTotal;
         resultTag = won ? 'win' : 'loss';
@@ -1490,15 +1557,15 @@
   }
 
   // =========================================================
-  // PĘTLA AKTUALIZACJI I RENDEROWANIA SCENY 2.5D + POGODY
+  // PĘTLA AKTUALIZACJI I RENDEROWANIA SCENY 2.5D + CENTRALNEGO ŁUKU Z RĘKAMI FPP
   // =========================================================
   function updateRange(dt) {
     if (!S || S.finished) return;
 
     S.swayTime += dt;
     if (S.impactPause > 0) S.impactPause = Math.max(0, S.impactPause - dt);
+    if (S.stringVib > 0) S.stringVib = Math.max(0, S.stringVib - dt * 2.8);
 
-    // Ruchoma tarcza na szynie
     if (S.hazard === 'moving') {
       S.targetPhase += dt * 1.45;
       S.targetOffsetX = Math.sin(S.targetPhase) * 145;
@@ -1506,7 +1573,6 @@
       S.targetOffsetX = 0;
     }
 
-    // Limit czasu na strzał (7 sekund)
     if (S.hazard === 'timed' && !S.flight && S.impactPause <= 0) {
       S.shotClock -= dt;
       if (S.shotClock <= 0) {
@@ -1526,34 +1592,42 @@
       }
     }
 
-    // Naciąganie cięciwy
     if (S.drawing && !S.flight && S.impactPause <= 0) {
       const chargeSpeed = S.bowId === 'tactical' ? 1.45 : 1.05;
       S.drawPower = Math.min(1, S.drawPower + dt * chargeSpeed);
       S.holdSec += dt;
     }
 
-    // Lot strzały w 3D (oś Z w głąb toru do S.distanceM)
+    // Lot strzały z gęstym całkowaniem (sub-stepping), smugą powietrza i obrotem stycznej
     if (S.flight) {
       const fl = S.flight;
-      // Ulewa / śnieg zwiększa opad grawitacyjny strzały
-      const grav = (S.weather === 'rain' || S.weather === 'storm') ? 11.4 : (S.weather === 'snow' ? 10.5 : 9.81);
-      // Przyspieszenie boczne od wiatru (m/s^2)
-      const windAccel = S.windMps * 0.52;
+      const grav = getGravityForWeather(S.weather);
+      // Naturalny znos wiatrowy proporcjonalny do czasu przelotu (zależny od prędkości łuku)
+      const windAccel = S.windMps * 0.34;
+      const steps = 4;
+      const subDt = dt / steps;
 
-      fl.vx += windAccel * dt;
-      fl.vy += grav * dt;
+      for (let i = 0; i < steps; i++) {
+        fl.vx += windAccel * subDt;
+        fl.vy += grav * subDt;
+        fl.x += fl.vx * subDt;
+        fl.y += fl.vy * subDt;
+        fl.z += fl.vz * subDt;
+      }
 
-      fl.x += fl.vx * dt;
-      fl.y += fl.vy * dt;
-      fl.z += fl.vz * dt;
+      const proj = getTargetProjection();
+      const p = Math.max(0, Math.min(1, fl.z / S.distanceM));
+      const persp = 1 / (0.22 + 0.78 * p);
+      const sx = W * 0.5 + fl.x * proj.pxPerMeter * persp;
+      const sy = proj.cy + fl.y * proj.pxPerMeter * persp;
+      fl.trail.push({ x: sx, y: sy, p });
+      if (fl.trail.length > 16) fl.trail.shift();
 
       if (fl.z >= S.distanceM) {
         onArrowReachedTarget();
       }
     }
 
-    // Błyskawice podczas burzy
     if (S.weather === 'storm') {
       if (lightningAlpha > 0) lightningAlpha = Math.max(0, lightningAlpha - dt * 2.4);
       else if (Math.random() < dt * 0.22) {
@@ -1564,7 +1638,6 @@
       lightningAlpha = 0;
     }
 
-    // Cząsteczki pogody
     for (const p of weatherParticles) {
       p.phase += dt * 2.5;
       if (S.weather === 'rain' || S.weather === 'storm') {
@@ -1574,7 +1647,6 @@
         p.x += (S.windMps * 22 + Math.sin(p.phase) * 28) * dt;
         p.y += (95 + p.s * 75) * dt;
       } else {
-        // Liście / pyłki na wietrze
         p.x += (S.windMps * 32 + 18) * dt;
         p.y += Math.sin(p.phase) * 18 * dt + 14 * dt;
       }
@@ -1590,13 +1662,11 @@
     }
   }
 
-  // --- MALOWANIE SCENERII TORU 2.5D (WSPIERA PLIKI Z ./assets/ LUB SZCZEGÓŁOWE SCENERIE MALOWANE) ---
   function drawVenueScenery(proj) {
     const v = VENUES[S.venueId];
     const bgImg = loadedImages['bg_' + v.id];
 
     ctx.save();
-    // Efekt przybliżenia lunety (Compound / Recurve) podczas naciągu
     if (proj.zoom > 1.001) {
       ctx.translate(W / 2, proj.cy);
       ctx.scale(proj.zoom, proj.zoom);
@@ -1606,7 +1676,6 @@
     if (bgImg) {
       ctx.drawImage(bgImg, 0, 0, W, H);
     } else {
-      // Malowana wielowarstwowa sceneria 2.5D dla każdego z 5 torów!
       const horizonY = H * 0.46;
       const skyG = ctx.createLinearGradient(0, 0, 0, horizonY);
       skyG.addColorStop(0, v.skyTop);
@@ -1614,171 +1683,110 @@
       ctx.fillStyle = skyG;
       ctx.fillRect(0, 0, W, horizonY);
 
-      // Słońce i flara w pogodny dzień
-      if (S.weather === 'sun') {
-        const sunG = ctx.createRadialGradient(W * 0.78, H * 0.14, 6, W * 0.78, H * 0.14, 150);
-        sunG.addColorStop(0, 'rgba(254, 249, 195, 0.95)');
-        sunG.addColorStop(0.3, 'rgba(253, 224, 71, 0.32)');
-        sunG.addColorStop(1, 'rgba(253, 224, 71, 0)');
-        ctx.fillStyle = sunG;
-        ctx.fillRect(0, 0, W, horizonY);
-      }
-
-      // Daleki plan zależny od wybranego toru
-      if (v.id === 'winter' || v.id === 'canyon') {
-        // Góry / klify kanionu
-        ctx.fillStyle = v.id === 'winter' ? '#64748b' : '#9a3412';
-        ctx.beginPath();
-        ctx.moveTo(0, horizonY);
-        const peaks = [0, 140, 270, 420, 580, 740, 890, 1024];
-        const heights = [65, 135, 80, 155, 95, 145, 85, 110];
-        peaks.forEach((px, idx) => ctx.lineTo(px, horizonY - heights[idx]));
-        ctx.lineTo(W, horizonY);
-        ctx.closePath();
-        ctx.fill();
-
-        if (v.id === 'winter') {
-          ctx.fillStyle = '#f1f5f9';
-          ctx.beginPath();
-          peaks.forEach((px, idx) => {
-            ctx.moveTo(px, horizonY - heights[idx]);
-            ctx.lineTo(px - 32, horizonY - heights[idx] + 42);
-            ctx.lineTo(px + 32, horizonY - heights[idx] + 42);
-          });
-          ctx.fill();
-        }
-      } else if (v.id === 'stadium') {
-        // Trybuny olimpijskie i flagi
-        ctx.fillStyle = '#1e293b';
-        ctx.fillRect(60, horizonY - 95, W - 120, 95);
-        const standsColors = ['#0284c7', '#eab308', '#16a34a', '#2563eb'];
-        for (let i = 0; i < 8; i++) {
-          ctx.fillStyle = standsColors[i % standsColors.length];
-          ctx.fillRect(85 + i * 108, horizonY - 78, 92, 56);
-        }
-      } else if (v.id === 'castle') {
-        // Kamienne blanki i baszty zamkowe
-        ctx.fillStyle = '#334155';
-        ctx.fillRect(0, horizonY - 110, W, 110);
-        ctx.fillStyle = '#475569';
-        for (let x = 0; x < W; x += 48) {
-          ctx.fillRect(x, horizonY - 128, 28, 20);
-        }
-      } else {
-        // Las sosnowo-dębowy
-        ctx.fillStyle = '#064e3b';
-        for (let i = 0; i < 28; i++) {
-          const tx = i * 39;
-          const th = 55 + (i * 19) % 45;
-          ctx.beginPath();
-          ctx.moveTo(tx, horizonY);
-          ctx.lineTo(tx + 22, horizonY - th);
-          ctx.lineTo(tx + 44, horizonY);
-          ctx.fill();
-        }
-      }
-
-      // Perspektywiczny pas toru strzeleckiego
       const grd = ctx.createLinearGradient(0, horizonY, 0, H);
       grd.addColorStop(0, v.groundB);
       grd.addColorStop(1, v.groundA);
       ctx.fillStyle = grd;
       ctx.fillRect(0, horizonY, W, H - horizonY);
-
-      // Linie dystansowe i drewniane ogrodzenia boczne w perspektywie
-      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(W * 0.36, horizonY); ctx.lineTo(W * 0.08, H);
-      ctx.moveTo(W * 0.64, horizonY); ctx.lineTo(W * 0.92, H);
-      ctx.stroke();
     }
 
-    // Przyciemnienie chmur burzowych / deszczowych
     if (S.weather === 'rain' || S.weather === 'storm') {
-      ctx.fillStyle = S.weather === 'storm' ? 'rgba(6, 10, 22, 0.44)' : 'rgba(15, 23, 42, 0.24)';
+      ctx.fillStyle = S.weather === 'storm' ? 'rgba(6, 10, 22, 0.42)' : 'rgba(15, 23, 42, 0.22)';
       ctx.fillRect(0, 0, W, H);
     }
-
     ctx.restore();
   }
 
-function drawRealisticArrowShaft(fromX, fromY, toX, toY, scaleFactor = 1.0) {
-    const dx = toX - fromX;
-    const dy = toY - fromY;
+  // Rysuje realistyczną strzałę karbonową/drewnianą z metalowym grotem, 3 lotkami parabolicznymi i czerwoną nasadką
+  function drawDetailedArrow3D(tailX, tailY, tipX, tipY, scale = 1.0, fletchColor = '#0ea5e9', isWood = false) {
+    const dx = tipX - tailX;
+    const dy = tipY - tailY;
     const len = Math.hypot(dx, dy);
     if (len < 3) return;
     const ang = Math.atan2(dy, dx);
 
     ctx.save();
-    ctx.translate(fromX, fromY);
+    ctx.translate(tailX, tailY);
     ctx.rotate(ang);
 
-    const shaftW = Math.max(1.8, 4.4 * scaleFactor);
+    const r = Math.max(1.1, 3.3 * scale);
 
-    // 1. Cień pod promieniem strzały
-    ctx.strokeStyle = 'rgba(0, 0, 0, 0.42)';
-    ctx.lineWidth = shaftW + 1.5;
+    // Miękki cień pod promieniem strzały
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.36)';
+    ctx.lineWidth = r * 2 + 1.4;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(0, 2 * scaleFactor);
-    ctx.lineTo(len, 2 * scaleFactor);
+    ctx.moveTo(0, 2.2 * scale);
+    ctx.lineTo(len, 2.2 * scale);
     ctx.stroke();
 
-    // 2. Karbonowy promień strzały z metalicznym połyskiem
-    const grad = ctx.createLinearGradient(0, -shaftW, 0, shaftW);
-    grad.addColorStop(0, '#475569');
-    grad.addColorStop(0.45, '#e2e8f0');
-    grad.addColorStop(1, '#0f172a');
-    ctx.strokeStyle = grad;
-    ctx.lineWidth = shaftW;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(len, 0);
-    ctx.stroke();
+    // Cylindryczny promień strzały z połyskiem (drewno cisowe dla Longbowa, karbon dla pozostałych)
+    const shaftGrad = ctx.createLinearGradient(0, -r, 0, r);
+    if (isWood) {
+      shaftGrad.addColorStop(0, '#78350f');
+      shaftGrad.addColorStop(0.42, '#fde68a');
+      shaftGrad.addColorStop(1, '#451a03');
+    } else {
+      shaftGrad.addColorStop(0, '#334155');
+      shaftGrad.addColorStop(0.38, '#f1f5f9');
+      shaftGrad.addColorStop(0.75, '#1e293b');
+      shaftGrad.addColorStop(1, '#090d16');
+    }
+    ctx.fillStyle = shaftGrad;
+    ctx.fillRect(0, -r, len, r * 2);
 
-    // 3. Stalowy grot tarczowy (bullet point) na końcu strzały
-    const tipLen = Math.max(6, 15 * scaleFactor);
-    ctx.fillStyle = '#cbd5e1';
-    ctx.strokeStyle = '#334155';
-    ctx.lineWidth = 1;
+    // Mosiężny pierścień osadzenia (insert) i stalowy grot tarczowy (bullet point)
+    const pointLen = Math.max(5, 16 * scale);
+    ctx.fillStyle = '#eab308';
+    ctx.fillRect(len - 4 * scale, -r * 0.95, 4 * scale, r * 1.9);
+
+    const tipGrad = ctx.createLinearGradient(len, -r, len, r);
+    tipGrad.addColorStop(0, '#64748b');
+    tipGrad.addColorStop(0.45, '#f8fafc');
+    tipGrad.addColorStop(1, '#1e293b');
+    ctx.fillStyle = tipGrad;
     ctx.beginPath();
-    ctx.moveTo(len + tipLen, 0);
-    ctx.lineTo(len - 2, -shaftW * 0.72);
-    ctx.lineTo(len - 2, shaftW * 0.72);
+    ctx.moveTo(len + pointLen, 0);
+    ctx.quadraticCurveTo(len + pointLen * 0.35, -r * 1.18, len, -r * 1.05);
+    ctx.lineTo(len, r * 1.05);
+    ctx.quadraticCurveTo(len + pointLen * 0.35, r * 1.18, len + pointLen, 0);
     ctx.closePath();
     ctx.fill();
-    ctx.stroke();
 
-    // Złoty pierścień osadzenia grotu (insert)
-    ctx.fillStyle = '#eab308';
-    ctx.fillRect(len - 5 * scaleFactor, -shaftW * 0.55, 3.5 * scaleFactor, shaftW * 1.1);
+    // 3 profilowane lotki (dwie boczne w kolorze łuku + biała lotka prowadząca na grzbiecie) i owijka (cresting)
+    const fStart = 5 * scale;
+    const fLen = Math.max(9, 34 * scale);
+    const fHeight = Math.max(3.2, 9.5 * scale);
 
-    // 4. Trzy profilowane lotki paraboliczne (dwie boczne + lotka prowadząca)
-    const fStart = 5 * scaleFactor;
-    const fLen = Math.max(12, 34 * scaleFactor);
-    const fH = Math.max(4, 9.5 * scaleFactor);
+    // Owijka dekoracyjna przed lotkami
+    ctx.fillStyle = fletchColor;
+    ctx.fillRect(fStart + fLen + 3 * scale, -r, 5 * scale, r * 2);
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(fStart + fLen + 9 * scale, -r, 2.5 * scale, r * 2);
 
-    // Górna i dolna lotka
-    ctx.fillStyle = '#0ea5e9';
-    ctx.strokeStyle = '#0369a1';
-    ctx.lineWidth = 0.9;
-    for (const dir of [-1, 1]) {
+    ctx.fillStyle = fletchColor;
+    ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+    ctx.lineWidth = Math.max(0.6, 0.9 * scale);
+    for (const side of [-1, 1]) {
       ctx.beginPath();
-      ctx.moveTo(fStart, dir * (shaftW * 0.4));
-      ctx.quadraticCurveTo(fStart + fLen * 0.35, dir * (shaftW * 0.4 + fH), fStart + fLen, dir * (shaftW * 0.4));
+      ctx.moveTo(fStart, side * r * 0.75);
+      ctx.bezierCurveTo(
+        fStart + fLen * 0.18, side * (r + fHeight * 1.1),
+        fStart + fLen * 0.72, side * (r + fHeight * 0.65),
+        fStart + fLen, side * r * 0.75
+      );
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
     }
-    // Lotka prowadząca (biało-złota na grzbiecie)
-    ctx.fillStyle = '#fde047';
-    ctx.fillRect(fStart + 2, -shaftW * 0.28, fLen * 0.85, shaftW * 0.56);
+    // Trzecia lotka grzbietowa widoczna w skrócie
+    ctx.fillStyle = '#fef08a';
+    ctx.fillRect(fStart + 1.5 * scale, -r * 0.42, fLen * 0.9, r * 0.84);
 
-    // 5. Nasadka (Nock) chwytająca cięciwę
+    // Polimerowa nasadka (Nock) z wcięciem na cięciwę
     ctx.fillStyle = '#f43f5e';
     ctx.beginPath();
-    ctx.roundRect(-4 * scaleFactor, -shaftW * 0.6, 5.5 * scaleFactor, shaftW * 1.2, 2);
+    ctx.roundRect(-5 * scale, -r * 0.85, 6 * scale, r * 1.7, 1.5 * scale);
     ctx.fill();
 
     ctx.restore();
@@ -1790,14 +1798,12 @@ function drawRealisticArrowShaft(fromX, fromY, toX, toY, scaleFactor = 1.0) {
     ctx.save();
 
     if (tImg) {
-      // Dokładna kalibracja pod target.png (2048x2048):
-      // Środek złotego X znajduje się w (0.4996, 0.4065), a zewnętrzna krawędź białego pierścienia 1 pkt ma promień 0.2369 szerokości pliku!
+      // Dokładna kalibracja pod target.png (2048x2048): środek złotego X to (0.4996, 0.4065), promień pierścienia 1 pkt to 0.2369
       const spriteSize = radiusPx / 0.2369;
       const drawX = cx - spriteSize * 0.4996;
       const drawY = cy - spriteSize * 0.4065;
       const legsBottomY = drawY + spriteSize * 0.975;
 
-      // Szyna pod stojakiem (tylko dla ruchomej tarczy)
       if (S.hazard === 'moving') {
         ctx.strokeStyle = 'rgba(30, 41, 59, 0.9)';
         ctx.lineWidth = Math.max(4, radiusPx * 0.09);
@@ -1807,16 +1813,15 @@ function drawRealisticArrowShaft(fromX, fromY, toX, toY, scaleFactor = 1.0) {
         ctx.stroke();
       }
 
-      // Realistyczny miękki cień pod nogami drewnianego stojaka (BEZ rysowania drugiego stojaka!)
+      // Tylko miękki cień pod nogami stojaka z tekstury (zero rysowanego drugiego trójnogu!)
       ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
       ctx.beginPath();
       ctx.ellipse(cx, legsBottomY, radiusPx * 1.32, radiusPx * 0.22, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Główna tekstura tarczy ze stojakiem
       ctx.drawImage(tImg, drawX, drawY, spriteSize, spriteSize);
 
-      // Chorągiewka wiatrowa zamocowana na samym szczycie drewnianego masztu stojaka
+      // Chorągiewka wiatrowa na szczycie drewnianego stojaka
       const mastTopY = drawY + spriteSize * 0.038;
       const poleTopY = mastTopY - Math.max(22, radiusPx * 0.48);
       ctx.strokeStyle = '#cbd5e1';
@@ -1837,7 +1842,6 @@ function drawRealisticArrowShaft(fromX, fromY, toX, toY, scaleFactor = 1.0) {
       ctx.closePath();
       ctx.fill();
     } else {
-      // Fallback wektorowy (tylko gdyby plik target.png nie był jeszcze wgrany)
       ctx.fillStyle = 'rgba(0,0,0,0.38)';
       ctx.beginPath();
       ctx.ellipse(cx, cy + radiusPx * 1.52, radiusPx * 0.95, radiusPx * 0.22, 0, 0, Math.PI * 2);
@@ -1861,226 +1865,428 @@ function drawRealisticArrowShaft(fromX, fromY, toX, toY, scaleFactor = 1.0) {
       }
     }
 
-    // Wbite w tarczę strzały z bieżącej serii (z widocznym promieniem, cieniem i lotkami w perspektywie!)
+    // Wbite w tarczę strzały z bieżącej serii (z promieniem, cieniem i lotkami)
+    const bow = BOWS[S.bowId];
     for (const ar of S.myArrows) {
       if (Math.hypot(ar.nx, ar.ny) > 1.08) continue;
       const hx = cx + ar.nx * radiusPx;
       const hy = cy + ar.ny * radiusPx;
-      const tailX = hx + Math.max(7, radiusPx * 0.16);
-      const tailY = hy + Math.max(5, radiusPx * 0.13);
+      const tailX = hx + Math.max(6, radiusPx * 0.14);
+      const tailY = hy + Math.max(8, radiusPx * 0.22);
 
-      // Otwór / cień wbicia grotu
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
       ctx.beginPath();
       ctx.arc(hx, hy, Math.max(1.8, radiusPx * 0.032), 0, Math.PI * 2);
       ctx.fill();
 
-      // Wystający karbonowy promień
-      ctx.strokeStyle = '#1e293b';
-      ctx.lineWidth = Math.max(1.6, radiusPx * 0.036);
-      ctx.beginPath();
-      ctx.moveTo(hx, hy);
-      ctx.lineTo(tailX, tailY);
-      ctx.stroke();
-
-      // Lotki i czerwona nasadka na końcu wbitej strzały
-      ctx.fillStyle = '#38bdf8';
-      ctx.beginPath();
-      ctx.arc(tailX, tailY, Math.max(2.2, radiusPx * 0.045), 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#f43f5e';
-      ctx.beginPath();
-      ctx.arc(tailX + 1.2, tailY + 1, Math.max(1.3, radiusPx * 0.024), 0, Math.PI * 2);
-      ctx.fill();
+      drawDetailedArrow3D(tailX, tailY, hx, hy, Math.max(0.24, radiusPx / 160), bow.fletch, bow.id === 'longbow');
     }
 
     ctx.restore();
   }
 
-  // Rysowanie strzały lecącej w głąb toru (perspektywa 3D -> 2D)
+  // Rysowanie lecącej strzały 3D (wylatuje DOKŁADNIE z centralnego łuku, leci po łuku balistycznym ze smugą powietrza i wbija się w tarczę!)
   function drawFlyingArrow(proj) {
     if (!S || !S.flight) return;
     const fl = S.flight;
-    const progress = Math.max(0.02, Math.min(1, fl.z / S.distanceM));
-    const scaleHere = 1 / (0.18 + 0.82 * progress);
+    const bow = BOWS[S.bowId];
+    const p = Math.max(0, Math.min(1, fl.z / S.distanceM));
+    const persp = 1 / (0.22 + 0.78 * p);
 
-    const tipX = W * 0.5 + fl.x * proj.pxPerMeter * scaleHere;
-    const tipY = proj.cy + fl.y * proj.pxPerMeter * scaleHere;
+    const physScreenX = W * 0.5 + fl.x * proj.pxPerMeter * persp;
+    const physScreenY = proj.cy + fl.y * proj.pxPerMeter * persp;
 
-    const perspScale = Math.max(0.24, 1 - progress * 0.76);
-    const tailX = tipX + (26 - fl.vx * 1.4) * perspScale;
-    const tailY = tipY + (34 - fl.vy * 1.1) * perspScale;
+    // Płynne sklejenie pierwszych ułamków sekundy z pozycją półki łuku
+    const blend = Math.pow(Math.max(0, 1 - p * 4.5), 2);
+    const tipX = physScreenX * (1 - blend) + fl.launchTipX * blend;
+    const tipY = physScreenY * (1 - blend) + fl.launchTipY * blend;
 
-    drawRealisticArrowShaft(tailX, tailY, tipX, tipY, perspScale * 0.9);
+    // Smuga przecinanego powietrza za strzałą (vortex wake)
+    if (fl.trail.length >= 2) {
+      ctx.save();
+      for (let i = 1; i < fl.trail.length; i++) {
+        const t0 = fl.trail[i - 1];
+        const t1 = fl.trail[i];
+        const alpha = (i / fl.trail.length) * 0.36;
+        ctx.strokeStyle = `rgba(226, 232, 240, ${alpha})`;
+        ctx.lineWidth = Math.max(1, (1 - t1.p * 0.75) * 3.5);
+        ctx.beginPath();
+        ctx.moveTo(t0.x, t0.y);
+        ctx.lineTo(t1.x, t1.y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Orientacja i skrót perspektywiczny strzały w locie (widziana od tyłu-dołu jak w prawdziwym torze lotu 3D!)
+    const arrowScale = Math.max(0.25, 1.0 - p * 0.74);
+    const apparentLen = (95 * (1 - p * 0.78)) + 14;
+    // Kierunek pozorny wynika z prędkości stycznej vx, vy oraz opadania perspektywicznego ku tarczy
+    const prevPt = fl.trail.length >= 2 ? fl.trail[fl.trail.length - 2] : { x: fl.launchNockX, y: fl.launchNockY };
+    let vxScreen = tipX - prevPt.x;
+    let vyScreen = tipY - prevPt.y;
+    const vNorm = Math.hypot(vxScreen, vyScreen);
+    if (vNorm < 1) {
+      vxScreen = 0;
+      vyScreen = -1;
+    } else {
+      vxScreen /= vNorm;
+      vyScreen /= vNorm;
+    }
+
+    const tailX = tipX - vxScreen * apparentLen;
+    const tailY = tipY - vyScreen * apparentLen;
+
+    drawDetailedArrow3D(tailX, tailY, tipX, tipY, arrowScale, bow.fletch, bow.id === 'longbow');
   }
 
-  // Pierwszoosobowy widok łuku (FPP): majdan po prawej, cięciwa po właściwej stronie strzelca, strzała skierowana w głąb toru na cel!
+  // CENTRALNY WIDOK FPP: ŁUK ZWRÓCONY W STRONĘ TARCZY + LEWA RĘKA TRZYMAJĄCA MAJDAN + PRAWA RĘKA NACIĄGAJĄCA CIĘCIWĘ!
   function drawFirstPersonBowAndSight(proj) {
     const bow = BOWS[S.bowId];
     const aim = currentAimWithSway();
     const pull = S.drawing ? S.drawPower : 0;
+    const rig = getCentralBowRig(aim, pull);
 
-    // 1. PRZYRZĄDY CELOWNICZE W PUNKCIE CELOWANIA
+    // 1. PRZYRZĄDY CELOWNICZE NA TARCZY (POŁĄCZONE Z WYSIĘGNIKIEM CENTRALNEGO ŁUKU)
     ctx.save();
     ctx.translate(aim.x, aim.y);
 
     if (bow.sightType === 'bare') {
-      ctx.strokeStyle = 'rgba(253, 230, 138, 0.5)';
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash([3, 4]);
-      ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.stroke();
+      // Tradycyjny Longbow: dyskretny znacznik skupienia wzroku nad grotem strzały
+      ctx.strokeStyle = 'rgba(253, 230, 138, 0.55)';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.stroke();
       ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(253, 230, 138, 0.8)';
+      ctx.beginPath(); ctx.arc(0, 0, 2, 0, Math.PI * 2); ctx.fill();
     } else if (bow.sightType === 'pin') {
-      ctx.strokeStyle = 'rgba(15, 23, 42, 0.9)'; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2); ctx.stroke();
-      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2); ctx.stroke();
-      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.2;
-      ctx.beginPath(); ctx.moveTo(24, 0); ctx.lineTo(4, 0); ctx.stroke();
+      // Olimpijski celownik tunelowy FITA
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.92)'; ctx.lineWidth = 4.5;
+      ctx.beginPath(); ctx.arc(0, 0, 23, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(0, 0, 23, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(23, 0); ctx.lineTo(4, 0); ctx.stroke();
       ctx.fillStyle = '#ef4444';
-      ctx.beginPath(); ctx.arc(0, 0, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 6;
+      ctx.beginPath(); ctx.arc(0, 0, 3.1, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
     } else if (bow.sightType === 'scope') {
-      ctx.strokeStyle = 'rgba(15, 23, 42, 0.92)'; ctx.lineWidth = 5.5;
-      ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI * 2); ctx.stroke();
+      // Luneta łuku bloczkowego z krzyżem i poziomicą bąbelkową
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.94)'; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.arc(0, 0, 32, 0, Math.PI * 2); ctx.stroke();
       ctx.strokeStyle = '#eab308'; ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, 32, 0, Math.PI * 2); ctx.stroke();
       ctx.strokeStyle = 'rgba(250, 204, 21, 0.42)'; ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(-32, 0); ctx.lineTo(32, 0);
-      ctx.moveTo(0, -32); ctx.lineTo(0, 22);
+      ctx.moveTo(-30, 0); ctx.lineTo(30, 0);
+      ctx.moveTo(0, -30); ctx.lineTo(0, 21);
       ctx.stroke();
       ctx.fillStyle = '#22c55e';
+      ctx.shadowColor = '#22c55e'; ctx.shadowBlur = 6;
       ctx.beginPath(); ctx.arc(0, 0, 2.8, 0, Math.PI * 2); ctx.fill();
-      // Poziomica bąbelkowa u dołu lunety
+      ctx.shadowBlur = 0;
       ctx.fillStyle = 'rgba(34, 197, 94, 0.38)';
-      ctx.fillRect(-13, 23, 26, 5.5);
+      ctx.fillRect(-13, 22, 26, 5.5);
       ctx.fillStyle = '#bbf7d0';
-      ctx.beginPath(); ctx.arc(Math.sin(S.swayTime * 2) * 3.5, 25.8, 2.4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(Math.sin(S.swayTime * 2) * 3.5, 24.8, 2.4, 0, Math.PI * 2); ctx.fill();
     } else if (bow.sightType === 'holo') {
+      // Kolimator holograficzny łuku taktycznego
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4.5;
+      ctx.strokeRect(-24, -18, 48, 36);
       ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2;
       ctx.strokeRect(-24, -18, 48, 36);
-      ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = '#f43f5e';
-      ctx.beginPath(); ctx.arc(0, 0, 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowColor = '#f43f5e'; ctx.shadowBlur = 6;
+      ctx.beginPath(); ctx.arc(0, 0, 2.6, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
     }
     ctx.restore();
 
-    // 2. ŁUK W WIDOKU FPP (PRAWY DOLNY KADR, LEKKO PRZECHYLONY JAK W DŁONI STRZELCA)
-    // Ustawiamy łuk tak, by okno celownicze majdanu podążało naturalnie za celownikiem
-    const bowImg = loadedImages['bow_' + bow.id];
-    const spriteW = 340;
-    const spriteH = 454;
-    const anc = bow.anchors;
-
-    // Pozycja półki na strzałę (arrow rest) w przestrzeni ekranu — przesunięta na prawo i lekko poniżej linii oka
-    const restScreenX = aim.x + 86;
-    const restScreenY = aim.y + 48;
-    const tiltRad = -0.16; // naturalne pochylenie łuku w prawo (canting FPP)
-
+    // 2. LEWE PRZEDRAMIĘ STRZELCA (WYCHODZI Z LEWEGO DOLNEGO ROGU EKRANU I TRZYMA CHWYT CENTRALNEGO ŁUKU!)
     ctx.save();
-    ctx.translate(restScreenX, restScreenY);
-    ctx.rotate(tiltRad);
+    const armStartX = W * 0.17;
+    const armStartY = H + 38;
+    const gripX = rig.pivotX - 4;
+    const gripY = rig.pivotY - 8;
 
-    // Współrzędne lokalne względem półki strzały (0, 0)
-    const imgLeft = -anc.restX * spriteW;
-    const imgTop = -anc.restY * spriteH;
+    // Rękaw kurtki / bluzy łuczniczej + karwasz ochronny (bracer) na przedramieniu
+    const sleeveGrad = ctx.createLinearGradient(armStartX, armStartY, gripX, gripY);
+    sleeveGrad.addColorStop(0, '#0f172a');
+    sleeveGrad.addColorStop(0.65, '#1e293b');
+    sleeveGrad.addColorStop(1, '#334155');
+    ctx.strokeStyle = sleeveGrad;
+    ctx.lineWidth = 46;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(armStartX, armStartY);
+    ctx.quadraticCurveTo((armStartX + gripX) * 0.5 - 18, (armStartY + gripY) * 0.5 + 16, gripX - 16, gripY + 20);
+    ctx.stroke();
 
-    // Zaczepy cięciwy po PRAWEJ stronie majdanu (od strony twarzy łucznika!) + ugięcie ramion przy naciągu
-    const flexX = pull * 14;
-    const flexY = pull * 9;
-    const topTipX = (anc.topX - anc.restX) * spriteW + flexX;
-    const topTipY = (anc.topY - anc.restY) * spriteH + flexY;
-    const botTipX = (anc.botX - anc.restX) * spriteW + flexX;
-    const botTipY = (anc.botY - anc.restY) * spriteH - flexY;
+    // Skórzany karwasz łuczniczy chroniący lewe przedramię przed cięciwą
+    ctx.strokeStyle = '#451a03';
+    ctx.lineWidth = 22;
+    ctx.beginPath();
+    ctx.moveTo(gripX - 115, gripY + 66);
+    ctx.lineTo(gripX - 38, gripY + 28);
+    ctx.stroke();
 
-    // Punkt naciągu cięciwy (nock) cofa się w prawo-dół ku policzkowi strzelca podczas napinania!
-    const restStringX = (topTipX + botTipX) * 0.5;
-    const nockLocalX = restStringX + pull * 64;
-    const nockLocalY = 4 + pull * 18;
+    // Nadgarstek w kolorze skóry
+    ctx.strokeStyle = '#e0ac8b';
+    ctx.lineWidth = 28;
+    ctx.beginPath();
+    ctx.moveTo(gripX - 28, gripY + 24);
+    ctx.lineTo(gripX - 4, gripY + 6);
+    ctx.stroke();
+    ctx.restore();
 
-    // Wewnętrzne kable pomocnicze dla łuku bloczkowego i taktycznego
+    // 3. CENTRALNY ŁUK WIDZIANY ZZA PLECKÓW MAJDANU (SKIEROWANY STABILIZATOREM W GŁĄB TORU NA TARCZĘ!)
+    ctx.save();
+    ctx.translate(rig.pivotX, rig.pivotY);
+    ctx.rotate(rig.cantRad);
+
+    // Stabilizator centralny skierowany w przód (w stronę tarczy — w skrócie perspektywicznym!)
+    if (bow.id !== 'longbow') {
+      ctx.save();
+      const stabEndX = -18;
+      const stabEndY = -34;
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, 26);
+      ctx.lineTo(stabEndX, stabEndY);
+      ctx.stroke();
+      ctx.fillStyle = bow.accent;
+      ctx.beginPath();
+      ctx.arc(stabEndX, stabEndY, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Ugięcie ramion łuku w perspektywie FPP (podczas naciągu końcówki ramion pracują do tyłu i lekko ku sobie)
+    const topTipX = 6 + pull * 10;
+    const topTipY = -268 + pull * 22;
+    const botTipX = 12 + pull * 10;
+    const botTipY = 195 - pull * 16;
+
+    // Górne i dolne ramię łuku (widziane pod naturalnym kątem 3/4 zza majdanu — z wyraźną grubością 3D i krawędzią boczną!)
+    const drawLimb3D = (x0, y0, cx1, cy1, x1, y1, wStart, wEnd) => {
+      // Krawędź boczna 3D (głębia ramienia skierowanego do przodu)
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.55)';
+      ctx.lineWidth = wStart + 4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x0 - 4, y0);
+      ctx.quadraticCurveTo(cx1 - 6, cy1, x1 - 3, y1);
+      ctx.stroke();
+
+      // Grzbiet ramienia zwrócony do strzelca
+      const lg = ctx.createLinearGradient(-16, y0, 16, y1);
+      lg.addColorStop(0, bow.limbColor);
+      lg.addColorStop(0.5, bow.limbHi);
+      lg.addColorStop(1, bow.limbColor);
+      ctx.strokeStyle = lg;
+      ctx.lineWidth = (wStart + wEnd) * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.quadraticCurveTo(cx1, cy1, x1, y1);
+      ctx.stroke();
+    };
+
+    const limbW = bow.id === 'longbow' ? 16 : 18;
+    drawLimb3D(0, -108, -16 - pull * 6, -195, topTipX, topTipY, limbW, 10);
+    drawLimb3D(2,  82,  -12 - pull * 5,  142, botTipX, botTipY, limbW, 10);
+
+    // Bloczki mimośrodowe (Cams) dla łuku Compound i Tactical (widziane w skrócie perspektywicznym elipsy 3D!)
     if (bow.id === 'compound' || bow.id === 'tactical') {
-      ctx.strokeStyle = 'rgba(71, 85, 105, 0.75)';
+      for (const [tx, ty] of [[topTipX, topTipY], [botTipX, botTipY]]) {
+        ctx.save();
+        ctx.translate(tx, ty);
+        ctx.rotate(pull * 0.55);
+        ctx.fillStyle = '#0f172a';
+        ctx.strokeStyle = bow.accent;
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.ellipse(-3, 0, 11, 24, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = bow.accent;
+        ctx.beginPath();
+        ctx.ellipse(-3, 0, 4, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      // Kable wewnętrzne systemu bloczkowego
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
       ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.moveTo(topTipX - 6, topTipY + 10);
-      ctx.lineTo(restStringX - 10, 0);
-      ctx.lineTo(botTipX - 6, botTipY - 10);
+      ctx.moveTo(topTipX - 5, topTipY + 14);
+      ctx.lineTo(14, -18);
+      ctx.lineTo(botTipX - 5, botTipY - 14);
       ctx.stroke();
-    }
-
-    // Rysujemy teksturę PNG łuku (zwróconą prawidłowo przodem i stabilizatorem w lewo/przód!)
-    if (bowImg) {
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
-      ctx.shadowBlur = 16;
-      ctx.shadowOffsetX = 6;
-      ctx.shadowOffsetY = 8;
-      ctx.drawImage(bowImg, imgLeft, imgTop, spriteW, spriteH);
-      ctx.shadowBlur = 0;
-      ctx.shadowOffsetX = 0;
-      ctx.shadowOffsetY = 0;
     } else {
-      ctx.strokeStyle = bow.limbColor; ctx.lineWidth = 11; ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(0, -65); ctx.quadraticCurveTo(-12, -145, topTipX, topTipY);
-      ctx.moveTo(0, 65);  ctx.quadraticCurveTo(-12, 145, botTipX, botTipY);
-      ctx.stroke();
-      ctx.strokeStyle = bow.riserColor; ctx.lineWidth = 18;
-      ctx.beginPath(); ctx.moveTo(0, -72); ctx.quadraticCurveTo(-10, 0, 0, 72); ctx.stroke();
+      // Gryfy (nocks) na końcach ramion klasycznych
+      ctx.fillStyle = bow.id === 'longbow' ? '#1c1917' : '#38bdf8';
+      ctx.beginPath(); ctx.arc(topTipX, topTipY, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(botTipX, botTipY, 5.5, 0, Math.PI * 2); ctx.fill();
     }
 
-    // Główna cięciwa po właściwej (prawej / tylnej) stronie łuku z owijką centralną
-    ctx.strokeStyle = '#e2e8f0';
-    ctx.lineWidth = 2.1;
+    // Majdan centralny (Riser) z wycięciem okna łuku (sight window) po lewej stronie, w którym leży półka na strzałę!
+    ctx.shadowColor = 'rgba(0,0,0,0.55)';
+    ctx.shadowBlur = 14;
+    const rg = ctx.createLinearGradient(-18, -110, 18, 90);
+    rg.addColorStop(0, bow.riserColor);
+    rg.addColorStop(0.45, bow.riserHi);
+    rg.addColorStop(1, bow.riserColor);
+    ctx.fillStyle = rg;
+    ctx.strokeStyle = 'rgba(0,0,0,0.6)';
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+    if (bow.id === 'longbow') {
+      // Smukły drewniany majdan ze skórzanym chwytem
+      ctx.roundRect(-10, -112, 20, 198, 9);
+    } else {
+      // Profilowany majdan sportowy z wyraźnym wycięciem okna celowniczego na wysokości y = -88..-42
+      ctx.moveTo(-10, -114);
+      ctx.lineTo(13, -114);
+      ctx.lineTo(15, -36);
+      ctx.lineTo(11, 86);
+      ctx.lineTo(-10, 86);
+      ctx.lineTo(-11, 14);
+      ctx.lineTo(-8, -36);
+      ctx.lineTo(2, -46);   // wcięcie półki na strzałę (okno majdanu!)
+      ctx.lineTo(2, -92);
+      ctx.lineTo(-10, -100);
+      ctx.closePath();
+    }
+    ctx.fill();
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Skórzana owijka chwytu / ergonomiczna rękojeść + palce lewej dłoni obejmujące majdan!
+    ctx.fillStyle = '#291509';
+    ctx.beginPath();
+    ctx.roundRect(-11, -24, 23, 46, 7);
+    ctx.fill();
+
+    // Półka pod strzałę (Arrow Rest) w oknie celowniczym majdanu
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(3, -72);
+    ctx.lineTo(-14, -72);
+    ctx.lineTo(-12, -79);
+    ctx.stroke();
+
+    // Palce lewej dłoni łucznika zaciśnięte wokół rękojeści majdanu (naturalny chwyt od przodu)
+    ctx.fillStyle = '#d49b78';
+    ctx.strokeStyle = '#8c583a';
+    ctx.lineWidth = 1.4;
+    for (let fi = 0; fi < 4; fi++) {
+      const fy = -18 + fi * 10;
+      ctx.beginPath();
+      ctx.roundRect(-13, fy, 24, 8.5, 4);
+      ctx.fill();
+      ctx.stroke();
+    }
+    // Kciuk lewej dłoni z boku rękojeści
+    ctx.fillStyle = '#e0ac8b';
+    ctx.beginPath();
+    ctx.ellipse(-9, -22, 10, 5.5, -0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Przeliczenie punktu nasadki (nockScreenX, nockScreenY) do lokalnego układu majdanu, aby narysować cięciwę od bloczka do bloczka!
+    const dxN = rig.nockScreenX - rig.pivotX;
+    const dyN = rig.nockScreenY - rig.pivotY;
+    const cosC = Math.cos(-rig.cantRad);
+    const sinC = Math.sin(-rig.cantRad);
+    let localNockX = dxN * cosC - dyN * sinC;
+    let localNockY = dxN * sinC + dyN * cosC;
+
+    // Drganie cięciwy zaraz po oddaniu strzału
+    if (!S.drawing && S.stringVib > 0) {
+      localNockX += Math.sin(S.swayTime * 65) * 9 * S.stringVib;
+    }
+
+    // Cięciwa główna (zawsze za majdanem — od strony strzelca!)
+    ctx.strokeStyle = '#f1f5f9';
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.moveTo(topTipX, topTipY);
-    ctx.lineTo(nockLocalX, nockLocalY);
+    ctx.lineTo(localNockX, localNockY);
     ctx.lineTo(botTipX, botTipY);
     ctx.stroke();
 
-    // Czarna owijka cięciwy pod palce + mosiężny punkt osadzenia (nocking point)
+    // Czarna owijka cięciwy (serving) pod palce
     ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 3.4;
+    ctx.lineWidth = 3.6;
     ctx.beginPath();
-    ctx.moveTo(
-      nockLocalX + (topTipX - nockLocalX) * 0.11,
-      nockLocalY + (topTipY - nockLocalY) * 0.11
-    );
-    ctx.lineTo(nockLocalX, nockLocalY);
-    ctx.lineTo(
-      nockLocalX + (botTipX - nockLocalX) * 0.13,
-      nockLocalY + (botTipY - nockLocalY) * 0.13
-    );
+    ctx.moveTo(localNockX + (topTipX - localNockX) * 0.12, localNockY + (topTipY - localNockY) * 0.12);
+    ctx.lineTo(localNockX, localNockY);
+    ctx.lineTo(localNockX + (botTipX - localNockX) * 0.15, localNockY + (botTipY - localNockY) * 0.15);
     ctx.stroke();
 
     ctx.restore();
 
-    // 3. REALISTYCZNA STRZAŁA W SKRÓCIE PERSPEKTYWICZNYM (SKIEROWANA OD CIĘCIWY PRZEZ PÓŁKĘ PROSTO W CEL!)
-    if (!S.flight && S.impactPause <= 0 && !S.finished) {
-      const cosT = Math.cos(tiltRad);
-      const sinT = Math.sin(tiltRad);
-      // Przeliczenie pozycji nasadki (nock) z obróconego układu łuku na ekran
-      const nockWorldX = restScreenX + (nockLocalX * cosT - nockLocalY * sinT);
-      const nockWorldY = restScreenY + (nockLocalX * sinT + nockLocalY * cosT);
+    // 4. REALISTYCZNA STRZAŁA OSADZONA NA CENTRALNYM ŁUKU (OD CIĘCIWY PRZEZ PÓŁKĘ PROSTO W TARCZĘ!)
+    const arrowLoaded = !S.flight && S.impactPause <= 0 && !S.finished;
+    if (arrowLoaded) {
+      drawDetailedArrow3D(
+        rig.nockScreenX, rig.nockScreenY,
+        rig.tipScreenX, rig.tipScreenY,
+        1.05, bow.fletch, bow.id === 'longbow'
+      );
+    }
 
-      // Kierunek od nasadki przez półkę majdanu (restScreenX, restScreenY) w stronę celownika w głębi toru
-      const dirX = restScreenX - nockWorldX;
-      const dirY = restScreenY - nockWorldY;
-      const dirLen = Math.max(1, Math.hypot(dirX, dirY));
-      const ux = dirX / dirLen;
-      const uy = dirY / dirLen;
+    // 5. PRAWA DŁOŃ I PRZEDRAMIĘ STRZELCA NACIĄGAJĄCE CIĘCIWĘ (WIDOCZNE PRZY CIĘCIWIE / DOLE EKRANU!)
+    if (arrowLoaded && (S.drawing || S.impactPause <= 0)) {
+      ctx.save();
+      const hx = rig.nockScreenX;
+      const hy = rig.nockScreenY;
+      const rightArmOriginX = W * 0.84;
+      const rightArmOriginY = H + 48;
 
-      // Przy naciąganiu grot cofa się zbliżając do półki majdanu (jak w prawdziwym łuku!)
-      const overhangAheadOfRest = Math.max(22, 84 - pull * 58);
-      const tipWorldX = restScreenX + ux * overhangAheadOfRest;
-      const tipWorldY = restScreenY + uy * overhangAheadOfRest;
+      // Prawe przedramię w rękawie cofające się razem z naciąganą cięciwą
+      const rSleeve = ctx.createLinearGradient(rightArmOriginX, rightArmOriginY, hx, hy);
+      rSleeve.addColorStop(0, '#0f172a');
+      rSleeve.addColorStop(1, '#1e293b');
+      ctx.strokeStyle = rSleeve;
+      ctx.lineWidth = 44;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(rightArmOriginX, rightArmOriginY);
+      ctx.quadraticCurveTo((rightArmOriginX + hx) * 0.55 + 20, (rightArmOriginY + hy) * 0.5 + 14, hx + 26, hy + 18);
+      ctx.stroke();
 
-      drawRealisticArrowShaft(nockWorldX, nockWorldY, tipWorldX, tipWorldY, 0.95);
+      // Prawa dłoń ze skórzaną patką łuczniczą (finger tab) / rękawicą trzymającą cięciwę trzema palcami (styl śródziemnomorski)
+      ctx.fillStyle = '#e0ac8b';
+      ctx.strokeStyle = '#8c583a';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(hx + 16, hy + 8, 18, 13, 0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Skórzana rękawica / patka na 3 palcach ciągnących cięciwę (wskazujący nad strzałą, środkowy i serdeczny pod strzałą)
+      ctx.fillStyle = '#3b1d0a';
+      ctx.strokeStyle = '#1c0d04';
+      ctx.lineWidth = 1.2;
+      for (const offsetY of [-7, 4, 12]) {
+        ctx.beginPath();
+        ctx.roundRect(hx - 5, hy + offsetY - 3.5, 16, 7, 3.5);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
     }
   }
 
   function drawWeatherAndHudOverlay() {
-    // Opady atmosferyczne (deszcz, śnieg, liście na wietrze)
     ctx.save();
     if (S.weather === 'rain' || S.weather === 'storm') {
       ctx.strokeStyle = 'rgba(186, 230, 253, 0.48)';
@@ -2104,17 +2310,16 @@ function drawRealisticArrowShaft(fromX, fromY, toX, toY, scaleFactor = 1.0) {
       }
     }
 
-    // Rozbłysk błyskawicy podczas burzy
     if (lightningAlpha > 0) {
       ctx.fillStyle = `rgba(224, 242, 254, ${lightningAlpha})`;
       ctx.fillRect(0, 0, W, H);
     }
 
-    // PANEL WIATROMIERZA NA PŁÓTNIE (lewy górny róg)
+    // Wiatromierz (lewy górny róg)
     ctx.fillStyle = 'rgba(11, 16, 28, 0.82)';
     ctx.strokeStyle = 'rgba(255,255,255,0.16)';
     ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.roundRect(16, 16, 210, 56, 12); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(16, 16, 215, 56, 12); ctx.fill(); ctx.stroke();
 
     ctx.fillStyle = '#94a3b8';
     ctx.font = '700 11px Inter, sans-serif';
@@ -2133,7 +2338,6 @@ function drawRealisticArrowShaft(fromX, fromY, toX, toY, scaleFactor = 1.0) {
       ctx.fillText(arrowSym, 28, 57);
     }
 
-    // ZEGAR PRESJI CZASU (gdy włączone utrudnienie 7s)
     if (S.hazard === 'timed' && !S.flight && !S.finished) {
       ctx.fillStyle = 'rgba(11, 16, 28, 0.85)';
       ctx.beginPath(); ctx.roundRect(W / 2 - 65, 16, 130, 42, 10); ctx.fill(); ctx.stroke();
@@ -2143,10 +2347,10 @@ function drawRealisticArrowShaft(fromX, fromY, toX, toY, scaleFactor = 1.0) {
       ctx.fillText(`⏱️ ${Math.max(0, S.shotClock).toFixed(1)} s`, W / 2, 43);
     }
 
-    // PASEK NACIĄGU I STABILNEGO ODDECHU (lewy dolny róg podczas napinania łuku)
+    // Pasek naciągu i stabilności (lewy dolny róg)
     const bow = BOWS[S.bowId];
     ctx.fillStyle = 'rgba(11, 16, 28, 0.82)';
-    ctx.beginPath(); ctx.roundRect(16, H - 76, 250, 60, 12); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(16, H - 76, 255, 60, 12); ctx.fill(); ctx.stroke();
 
     ctx.textAlign = 'left';
     ctx.font = '700 11px Inter, sans-serif';
@@ -2154,19 +2358,17 @@ function drawRealisticArrowShaft(fromX, fromY, toX, toY, scaleFactor = 1.0) {
     const staminaLeft = Math.max(0, 1 - Math.max(0, S.holdSec - 0.5) / (bow.staminaSec + 1.5));
     ctx.fillText(S.drawing ? `NACIĄG: ${Math.round(S.drawPower * 100)}%  •  STABILNOŚĆ RĘKI` : 'PRZYTRZYMAJ MYSZ, ABY NAPIĄĆ ŁUK', 28, H - 54);
 
-    // Pasek siły naciągu
     ctx.fillStyle = 'rgba(255,255,255,0.1)';
-    ctx.fillRect(28, H - 44, 224, 9);
+    ctx.fillRect(28, H - 44, 228, 9);
     ctx.fillStyle = '#38bdf8';
-    ctx.fillRect(28, H - 44, 224 * S.drawPower, 9);
+    ctx.fillRect(28, H - 44, 228 * S.drawPower, 9);
 
-    // Pasek oddechu / zmęczenia
     ctx.fillStyle = 'rgba(255,255,255,0.1)';
-    ctx.fillRect(28, H - 30, 224, 7);
+    ctx.fillRect(28, H - 30, 228, 7);
     ctx.fillStyle = staminaLeft > 0.35 ? '#34d399' : '#fb7185';
-    ctx.fillRect(28, H - 30, 224 * staminaLeft, 7);
+    ctx.fillRect(28, H - 30, 228 * staminaLeft, 7);
 
-    // LUPKA PODGLĄDU OSTATNICH TRAFIEŃ NA TARCZY (prawy górny róg — jak w transmisjach TV z łucznictwa!)
+    // Lupka TV (prawy górny róg)
     const pipR = 54;
     const pipX = W - 74;
     const pipY = 74;
@@ -2188,7 +2390,6 @@ function drawRealisticArrowShaft(fromX, fromY, toX, toY, scaleFactor = 1.0) {
       ctx.fill(); ctx.stroke();
     }
 
-    // Wyskakujące komunikaty o trafieniach
     for (const fp of floatingPopups) {
       ctx.globalAlpha = Math.max(0, Math.min(1, fp.life));
       ctx.fillStyle = fp.color;
@@ -2213,6 +2414,7 @@ function drawRealisticArrowShaft(fromX, fromY, toX, toY, scaleFactor = 1.0) {
       const proj = getTargetProjection();
       drawVenueScenery(proj);
       drawTarget25D(proj);
+      // Najpierw łuk i dłonie, a potem lecąca strzała lub na odwrót: gdy strzała wyleciała, leci PRZED łukiem w głąb toru (więc rysujemy łuk, a gdy strzała oddala się z > 2m, jest w głębi; w rzeczywistości łuk zasłania tylko dół ekranu, a strzała leci w górę/środek, więc drawFirstPersonBowAndSight na wierzchu wygląda najnaturalniej!)
       drawFlyingArrow(proj);
       drawFirstPersonBowAndSight(proj);
       drawWeatherAndHudOverlay();
@@ -2227,8 +2429,8 @@ function drawRealisticArrowShaft(fromX, fromY, toX, toY, scaleFactor = 1.0) {
     const rect = canvas.getBoundingClientRect();
     const px = ((e.clientX - rect.left) / rect.width) * W;
     const py = ((e.clientY - rect.top) / rect.height) * H;
-    S.aimX = Math.max(60, Math.min(W - 60, px));
-    S.aimY = Math.max(40, Math.min(H - 60, py));
+    S.aimX = Math.max(80, Math.min(W - 80, px));
+    S.aimY = Math.max(55, Math.min(H - 95, py));
   }
 
   canvas.addEventListener('pointerdown', (e) => {
