@@ -44,7 +44,7 @@ const CLEANUP_TS_KEY = 'andrew_hub_last_cleanup_ts';
 const SAVEABLE_GAMES = new Set([
   'solitaire', 'rummy', 'tysiac', 'hearts', 'blackjack', 'hanza',
   'checkers', 'maze', 'snake', 'breaker', 'space_impact',
-  'tetris', 'highway', 'stratego', 'bowman'
+  'tetris', 'highway', 'stratego', 'bowman', 'archery'
 ]);
 
 // =========================================================
@@ -1217,7 +1217,7 @@ function tryRestoreIframeGameStateOnLoad() {
     const win = gameIframe.contentWindow;
     if (!win || !win.__hubBridge) return;
 
-    if (['solitaire', 'blackjack', 'hanza', 'maze', 'snake', 'breaker', 'space_impact', 'tetris', 'highway'].includes(currentActiveGameId)) {
+    if (['solitaire', 'blackjack', 'hanza', 'maze', 'snake', 'breaker', 'space_impact', 'tetris', 'highway', 'archery'].includes(currentActiveGameId)) {
       const ok = win.__hubBridge.restore(currentActiveGameId, saved.state);
       if (ok) {
         const timeStr = new Date(saved.updatedAt || Date.now()).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
@@ -1802,6 +1802,7 @@ function getGameIcon(game) {
   if (key.includes('tetris')) return '🧱';
   if (key.includes('highway') || key.includes('pursuit')) return '🏎️';
   if (key.includes('stratego')) return '🎖️';
+  if (key.includes('archery') || key.includes('tarcza')) return '🎯';
   if (key.includes('bowman')) return '🏹';
   return '🎮';
 }
