@@ -340,5 +340,17 @@
     "mode": "sidebar",
     "url": "./games/archery/index.html",
     "featured": false
+  },
+  {
+    "id": "speedway",
+    "title": "Czarny Sport: Speedway",
+    "description": "Żużel 2D z kontrą w prawo: 11 zróżnicowanych owali (podwórkowe, miejskie, klubowe, Stadion Narodowy i Tor Lodowy), żywi kibice, ślady na torze, Grand Prix i Kariera Ekstraligi.",
+    "category": "arcade",
+    "tag": "Żużel / Liga",
+    "tagColor": "gold",
+    "span": "span-1x1",
+    "mode": "sidebar",
+    "url": "./games/speedway/index.html",
+    "featured": false
   }
 ]
