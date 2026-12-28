@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Czarny Sport: Speedway // Andrew Hub</title>
+  <link rel="stylesheet" href="./css/speedway.css">
+</head>
+<body>
+<div class="wrap">
+  <!-- PASEK GÓRNY -->
+  <div class="topbar">
+    <div>
+      <h1>🏍️ Czarny Sport: Speedway League</h1>
+      <div class="sub">11 Stadionów (Podwórkowe, Miejskie, Klubowe, Kolos Narodowy i Tor Lodowy) • Żywe trybuny • Ślady i Kontra w prawo</div>
+    </div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;">
+      <button class="btn" id="btn-ctrl-style" onclick="toggleCtrlStyle()">⚙️ Kontra PRO</button>
+      <button class="btn" id="btn-pause" onclick="onPauseClick()">⏸ Pauza (P)</button>
+      <button class="btn" id="btn-sound" onclick="onSoundClick()">🔊 Dźwięk</button>
+      <button class="btn gold" onclick="startTutorial()">📘 Samouczek</button>
+      <button class="btn" onclick="toggleRules(true)">❓ Zasady</button>
+    </div>
+  </div>
+
+  <!-- PRZEŁĄCZNIK TRYBÓW -->
+  <div class="mode-bar" id="zone-modes">
+    <div class="seg">
+      <button class="seg-btn active" id="tab-quick" onclick="switchTab('quick')">⚡ Szybki Bieg (11 Torów)</button>
+      <button class="seg-btn" id="tab-gp" onclick="switchTab('gp')">🏆 Turniej Grand Prix</button>
+      <button class="seg-btn" id="tab-career" onclick="switchTab('career')">🇵🇱 Kariera Ekstraliga</button>
+      <button class="seg-btn" id="tab-workshop" onclick="switchTab('workshop')">🔧 Park Maszyn (Warsztat)</button>
+    </div>
+    <span class="sub" id="best-banner">Rekord Huba: 0 pkt</span>
+  </div>
+
+  <!-- PASEK SAMOUCZKA -->
+  <div class="tutorial-bar" id="tut-bar">
+    <div>
+      <strong id="tut-title">Samouczek żużlowy</strong>
+      <div class="sub" id="tut-text" style="color:#e2e8f0;margin-top:2px;"></div>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button class="btn sm" onclick="stepTut(-1)">←</button>
+      <button class="btn sm ok" id="tut-next" onclick="stepTut(1)">Dalej →</button>
+      <button class="btn sm" onclick="closeTut()">Zamknij</button>
+    </div>
+  </div>
+
+  <!-- UKŁAD DWUKOLUMNOWY: PANEL KONFIGURACJI / LIGI + STADION CANVAS -->
+  <div class="main-grid">
+    <!-- LEWA KOLUMNA: ZMIENNA ZALEŻNIE OD WYBRANEGO TRYBU -->
+    <div class="panel" id="zone-sidebar">
+      <!-- WIDOK A: SZYBKI BIEG -->
+      <div id="panel-quick">
+        <h3>⚡ Konfiguracja Szybkiego Biegu</h3>
+        <div class="form-row">
+          <label>Stadion i kształt owalu (11 obiektów)</label>
+          <select id="q-stadium" onchange="onQuickStadiumChange()"></select>
+        </div>
+        <div class="info-card" id="q-stadium-desc"></div>
+
+        <div class="form-row">
+          <label>Rodzaj nawierzchni</label>
+          <select id="q-surface" onchange="updateQuickSurfaceDesc()"></select>
+        </div>
+        <div class="info-card" id="q-surface-desc"></div>
+
+        <div class="form-row">
+          <label>Pogoda i oświetlenie</label>
+          <select id="q-weather"></select>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="form-row">
+            <label>Pole startowe / Kask</label>
+            <select id="q-gate">
+              <option value="0">🔴 Pole A (Kreda)</option>
+              <option value="1">🔵 Pole B (Środek-wew.)</option>
+              <option value="2">⚪ Pole C (Środek-zew.)</option>
+              <option value="3">🟡 Pole D (Pod bandą)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Poziom rywali AI</label>
+            <select id="q-diff">
+              <option value="easy">Szkółka (Łatwy)</option>
+              <option value="normal" selected>Ligowiec (Normalny)</option>
+              <option value="pro">Grand Prix (Trudny)</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn ok" style="width:100%;padding:10px;font-size:0.9rem;" onclick="startQuickRaceUI()">
+          🏁 Wyjedź pod taśmę (4 okrążenia)
+        </button>
+      </div>
+
+      <!-- WIDOK B: TURNIEJ GRAND PRIX -->
+      <div id="panel-gp" class="hidden">
+        <h3>🏆 Turniej Grand Prix (8 gwiazd + Finał)</h3>
+        <div id="gp-setup-box">
+          <div class="form-row">
+            <label>Arena Turnieju</label>
+            <select id="gp-stadium"></select>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="form-row">
+              <label>Pogoda</label>
+              <select id="gp-weather"></select>
+            </div>
+            <div class="form-row">
+              <label>Trudność AI</label>
+              <select id="gp-diff">
+                <option value="easy">Łatwy</option>
+                <option value="normal" selected>Normalny</option>
+                <option value="pro">Grand Prix Pro</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn gold" style="width:100%;padding:10px;" onclick="initGrandPrixUI()">
+            🏆 Rozpocznij nowy Turniej GP
+          </button>
+        </div>
+
+        <div id="gp-live-box" class="hidden" style="margin-top:10px;">
+          <div class="info-card" id="gp-status-banner"></div>
+          <button class="btn ok" id="btn-gp-next" style="width:100%;padding:10px;margin-bottom:8px;" onclick="runNextGpHeatUI()">
+            ▶ Jedź swój kolejny bieg GP
+          </button>
+          <table class="mini-table">
+            <thead><tr><th>#</th><th>Zawodnik</th><th>Biegi</th><th>Pkt</th></tr></thead>
+            <tbody id="gp-standings-body"></tbody>
+          </table>
+          <div class="log-list" id="gp-logs" style="margin-top:8px;"></div>
+        </div>
+      </div>
+
+      <!-- WIDOK C: KARIERA EKSTRALIGA -->
+      <div id="panel-career" class="hidden">
+        <h3>🇵🇱 Kariera — Polska Ekstraliga</h3>
+        <div class="kpi-strip">
+          <div class="kpi-card"><span>Sezon / Kolejka</span><strong id="c-kpi-round">1 • 1/14</strong></div>
+          <div class="kpi-card"><span>Budżet warsztatu</span><strong id="c-kpi-cash">950 zł</strong></div>
+          <div class="kpi-card"><span>Średnia biegowa</span><strong id="c-kpi-avg">0.00 pkt</strong></div>
+          <div class="kpi-card"><span>Motocykl w ramie</span><strong id="c-kpi-bike" style="font-size:0.8rem;">Jawa 894</strong></div>
+        </div>
+
+        <div class="info-card" id="c-next-match-card"></div>
+
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+          <button class="btn ok" id="btn-career-drive" style="flex:1;padding:10px;" onclick="onCareerPrimaryAction()">
+            🏁 Rozpocznij mecz kolejki
+          </button>
+          <button class="btn sm" onclick="switchTab('workshop')" title="Ulepsz motocykl">🔧 Warsztat</button>
+        </div>
+
+        <!-- TABELA EKSTRALIGI -->
+        <div style="font-size:0.74rem;font-weight:700;color:var(--muted);text-transform:uppercase;">Tabela Ekstraligi (8 klubów)</div>
+        <table class="mini-table">
+          <thead><tr><th>#</th><th>Klub</th><th>M</th><th>Pkt</th><th>+/-</th></tr></thead>
+          <tbody id="c-table-body"></tbody>
+        </table>
+
+        <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:0.73rem;color:var(--muted);text-transform:uppercase;font-weight:700;">Kronika Kariery</span>
+          <button class="btn sm warn" onclick="openNewCareerModal()">↻ Nowa kariera</button>
+        </div>
+        <div class="log-list" id="c-logs" style="margin-top:5px;"></div>
+      </div>
+
+      <!-- WIDOK D: PARK MASZYN / WARSZTAT -->
+      <div id="panel-workshop" class="hidden">
+        <h3>🔧 Park Maszyn & Tuning</h3>
+        <div class="info-card" id="w-stats-summary"></div>
+
+        <div style="font-size:0.74rem;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:6px;">Motocykle żużlowe 500 ccm</div>
+        <div id="w-bikes-list"></div>
+
+        <div style="font-size:0.74rem;font-weight:700;color:var(--muted);text-transform:uppercase;margin:10px 0 6px;">Tuning podzespołów</div>
+        <div id="w-parts-list"></div>
+      </div>
+    </div>
+
+    <!-- PRAWA KOLUMNA: SCENA STADIONU CANVAS 2D + DOTYK -->
+    <div class="panel" id="zone-track">
+      <div class="stage-wrap">
+        <canvas id="race-canvas" width="860" height="540"></canvas>
+        <div class="overlay" id="race-overlay">
+          <h2 id="ov-title">🏍️ Witaj na czarnym torze!</h2>
+          <p id="ov-desc">
+            Istota żużla: motocykl nie ma hamulców i jedzie w lewo — <strong>w łuku wciskasz PRAWO (D / →), aby założyć kontrę, zarzucić tył i złamać maszynę w ślizg!</strong><br>
+            Pod zielonym światłem trzymaj <strong>Sprzęgło (Spacja) + Gaz (W / ↑)</strong> i puść Spację w ułamku sekundy, gdy taśma wystrzeli w górę!
+          </p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+            <button class="btn ok" style="padding:10px 22px;font-size:0.94rem;" id="ov-btn-main" onclick="onOverlayMainBtn()">
+              🏁 Szybki start na torze
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRZYCISKI DOTYKOWE (MOBILE / TABLET) -->
+      <div class="touch-pad" id="zone-controls">
+        <button class="btn" id="t-left">◀ Kreda / Prostuj (A)</button>
+        <button class="btn ok" id="t-up">▲ Gaz (W)</button>
+        <button class="btn" id="t-down">▼ Przymknij (S)</button>
+        <button class="btn gold" id="t-right">Kontra w Prawo ▶ (D)</button>
+        <button class="btn warn" id="t-clutch">⚡ Sprzęgło Start (Spacja)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL WYNIKU BIEGU -->
+<div class="backdrop" id="heat-result-modal">
+  <div class="modal">
+    <h3 id="hr-title" style="margin-top:0;color:var(--gold);">🏁 Wyniki Biegu</h3>
+    <p id="hr-sub" class="sub" style="margin-bottom:10px;"></p>
+    <table class="mini-table" style="font-size:0.86rem;margin-bottom:14px;">
+      <thead><tr><th>Msc</th><th>Zawodnik</th><th>Status</th><th>Punkty</th></tr></thead>
+      <tbody id="hr-tbody"></tbody>
+    </table>
+    <div id="hr-extra" class="info-card hidden"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button class="btn" onclick="closeHeatModal()">Zamknij podgląd</button>
+      <button class="btn ok" id="hr-next-btn" onclick="onHeatModalContinue()">Dalej →</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL NOWEJ KARIERY / WYBORU KLUBU -->
+<div class="backdrop" id="new-career-modal" onclick="if(event.target===this)closeNewCareerModal()">
+  <div class="modal" style="max-width:480px;">
+    <h3 style="margin-top:0;color:var(--gold);">🇵🇱 Kontrakt w Polskiej Ekstralidze</h3>
+    <div class="form-row">
+      <label>Imię i nazwisko Twojego żużlowca</label>
+      <input type="text" id="nc-name" maxlength="26" value="Andrzej Grom">
+    </div>
+    <div class="form-row">
+      <label>Wybierz klub macierzysty</label>
+      <select id="nc-team"></select>
+    </div>
+    <div class="info-card">
+      Słabsze kluby zaczynają na kameralnych torach, ale łatwiej być w nich liderem. Silniejsze kluby mają ogromne areny ekstraligowe i wyższą szansę na złoty medal drużynowy (+600 zł premii za każdy wygrany mecz!).
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+      <button class="btn" onclick="closeNewCareerModal()">Anuluj</button>
+      <button class="btn ok" onclick="confirmNewCareer()">✍️ Podpisz kontrakt</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ZASAD ŻUŻLOWYCH -->
+<div class="backdrop" id="rules-modal" onclick="if(event.target===this)toggleRules(false)">
+  <div class="modal">
+    <h3 style="margin-top:0;color:var(--gold);">🏍️ Czarny Sport — Regulamin i technika jazdy</h3>
+    <h4>1. Jak skręcać w prawo, żeby jechać w lewo?</h4>
+    <ul>
+      <li><strong>Motocykl żużlowy (500 ccm na metanolu) nie ma hamulców!</strong> Prędkość kontrolujesz gazem (<code>W / ↑</code>) oraz przymknięciem manetki (<code>S / ↓</code>).</li>
+      <li><strong>Kontra PRO (domyślna):</strong> dojeżdżając do łuku, wciśnij <strong>PRAWO (<code>D / →</code>)</strong> — zarzucisz tylne koło na zewnątrz i założysz kontrę kierownicą w prawo, dzięki czemu ciąg tylnego koła złamie motocykl i napędzi go w lewo wokół wirażu! Klawisz <strong>LEWO (<code>A / ←</code>)</strong> prostuje uślizg na wyjściu na prostą.</li>
+      <li><strong>Asystent Ścieżki:</strong> jeśli wolisz klasyczne sterowanie zręcznościowe, kliknij u góry przycisk <code>⚙️ Kontra PRO</code>, by przełączyć na tryb, w którym <code>←</code> trzyma krawężnik, a <code>→</code> wynosi szeroko pod bandę.</li>
+    </ul>
+    <h4>2. Taśma startowa, Kreda, Banda i Tor Lodowy</h4>
+    <ul>
+      <li><strong>Start ze sprzęgła:</strong> gdy podprowadzające zejdą na murawę i zapali się <strong>zielone światło</strong>, trzymaj wciśnięte <strong>Sprzęgło (<code>Spacja</code>) + Gaz (<code>W / ↑</code>)</strong>. Jeśli puścisz sprzęgło za wcześnie i dotkniesz taśmy — zostaniesz <strong>wykluczony (T)</strong>, a bieg powtórzy się w trójkę!</li>
+      <li><strong>Zakaz wyjazdu za wewnętrzną kredę (W):</strong> przejechanie oboma kołami białej linii na murawę kończy się wykluczeniem przez sędziego.</li>
+      <li><strong>Ślady na torze i „szeroka”:</strong> z każdym okrążeniem motocykle odkładają luźny odsyp pod bandą — na granicie i kopie jazda pod samą dmuchaną bandą daje potężne napędzenie, ale na podwórkowych drewnianych deskach łatwo o upadek (<code>U</code>)!</li>
+      <li><strong>Ice Speedway (Tor Lodowy):</strong> opony z 28-milimetrowymi kolcami trzymają jak przyklejone aż do krytycznego kąta — obserwuj pasek równowagi pod motocyklem!</li>
+    </ul>
+    <h4>3. Punktacja 3–2–1–0 i Kariera Ekstraligi</h4>
+    <ul>
+      <li>Każdy bieg trwa <strong>4 okrążenia</strong> (na 4. okrążeniu sędzia wywiesza powiewającą flagę w szachownicę). Punkty na mecie: <strong>1. miejsce = 3 pkt, 2. = 2 pkt, 3. = 1 pkt, 4. lub wykluczenie (T/W/U) = 0 pkt</strong>.</li>
+      <li>W meczu ligowym (15 biegów) jedziesz swoje <strong>5 startów</strong> (w tym 15. bieg nominowany), zarabiasz złotówki za każdy punkt i kupujesz w Parku Maszyn fabryczne rakiety GM!</li>
+    </ul>
+    <div style="text-align:right;margin-top:12px;">
+      <button class="btn ok" onclick="toggleRules(false)">Zrozumiano — pod taśmę!</button>
+    </div>
+  </div>
+</div>
+
+<script src="./js/data.js"></script>
+<script src="./js/models.js"></script>
+<script src="./js/engine.js"></script>
+<script src="./js/career.js"></script>
+<script>
+  const D = window.SpeedwayData;
+  const E = window.SpeedwayEngine;
+  const C = window.SpeedwayCareer;
+  const M = window.SpeedwayModels;
+
+  let activeTab = 'quick';
+  let lastModalContext = null;
+
+  function populateSelects() {
+    const stOpts = D.STADIUMS.map(s => `<option value="${s.id}">[${s.tierLabel}] ${s.name} (${s.lengthMeters}m)</option>`).join('');
+    document.getElementById('q-stadium').innerHTML = stOpts;
+    document.getElementById('gp-stadium').innerHTML = stOpts;
+    document.getElementById('gp-stadium').value = 'national_colossus';
+    document.getElementById('q-stadium').value = 'municipal_classic';
+
+    document.getElementById('q-surface').innerHTML = D.SURFACES.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+    const wOpts = D.WEATHERS.map(w => `<option value="${w.id}">${w.name}</option>`).join('');
+    document.getElementById('q-weather').innerHTML = wOpts;
+    document.getElementById('gp-weather').innerHTML = wOpts;
+    document.getElementById('gp-weather').value = 'floodlights';
+
+    document.getElementById('nc-team').innerHTML = D.LEAGUE_TEAMS.map(t =>
+      `<option value="${t.id}">${t.name} (Siła: ${t.strength} • Stadion: ${D.getStadiumById(t.homeStadiumId).name})</option>`
+    ).join('');
+
+    onQuickStadiumChange();
+  }
+
+  function onQuickStadiumChange() {
+    const st = D.getStadiumById(document.getElementById('q-stadium').value);
+    const surfSel = document.getElementById('q-surface');
+    if (st.forcedSurface) {
+      surfSel.value = st.forcedSurface;
+      surfSel.disabled = true;
+      document.getElementById('q-weather').value = 'frost_night';
+    } else {
+      surfSel.disabled = false;
+      surfSel.value = st.defaultSurface;
+    }
+    document.getElementById('q-stadium-desc').innerHTML =
+      `<strong>${st.name} (${st.lengthMeters} m)</strong> — ${st.shapeDesc} ${st.airFence ? '🛡️ Dmuchane bandy na łukach.' : '🪵 Uwaga: twarde drewniane bandy i opony!'}`;
+    updateQuickSurfaceDesc();
+  }
+
+  function updateQuickSurfaceDesc() {
+    const surf = D.getSurfaceById(document.getElementById('q-surface').value);
+    document.getElementById('q-surface-desc').innerHTML = `<strong>${surf.name}:</strong> ${surf.desc}`;
+  }
+
+  function switchTab(tab) {
+    activeTab = tab;
+    ['quick', 'gp', 'career', 'workshop'].forEach(t => {
+      document.getElementById(`tab-${t}`).classList.toggle('active', t === tab);
+      document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tab);
+    });
+    refreshAllPanels();
+  }
+
+  function toggleCtrlStyle() {
+    const next = E.getControlStyle() === 'authentic' ? 'arcade' : 'authentic';
+    E.setControlStyle(next);
+    syncCtrlButton();
+  }
+
+  function syncCtrlButton() {
+    const isPro = E.getControlStyle() === 'authentic';
+    const btn = document.getElementById('btn-ctrl-style');
+    btn.textContent = isPro ? '⚙️ Fizyka: Kontra PRO' : '⚙️ Fizyka: Asystent Ścieżki';
+    document.getElementById('t-right').textContent = isPro ? 'Kontra w Prawo ▶ (D)' : 'Szeroko pod bandę ▶ (D)';
+    document.getElementById('t-left').textContent = isPro ? '◀ Kreda / Prostuj (A)' : '◀ Do krawężnika (A)';
+  }
+
+  function onSoundClick() {
+    const on = M.setSoundEnabled(!M.isSoundEnabled());
+    document.getElementById('btn-sound').textContent = on ? '🔊 Dźwięk' : '🔇 Cisza';
+  }
+
+  function onPauseClick() {
+    if (!E.isRunning()) return;
+    const isP = E.togglePause();
+    document.getElementById('btn-pause').textContent = isP ? '▶ Wznów (P)' : '⏸ Pauza (P)';
+    const ov = document.getElementById('race-overlay');
+    if (isP) {
+      document.getElementById('ov-title').textContent = '⏸ Bieg wstrzymany';
+      document.getElementById('ov-desc').textContent = 'Możesz zapisać karierę przyciskiem na pasku Huba lub wrócić na tor.';
+      document.getElementById('ov-btn-main').textContent = '▶ Wznów wyścig';
+      ov.classList.remove('hidden');
+    } else {
+      ov.classList.add('hidden');
+    }
+  }
+
+  function onOverlayMainBtn() {
+    if (E.isRunning() && E.isPaused()) {
+      onPauseClick();
+      return;
+    }
+    if (activeTab === 'career') onCareerPrimaryAction();
+    else if (activeTab === 'gp' && C.getSession().tournament && !C.getSession().tournament.finished) runNextGpHeatUI();
+    else startQuickRaceUI();
+  }
+
+  // --- SZYBKI BIEG ---
+  function startQuickRaceUI() {
+    document.getElementById('race-overlay').classList.add('hidden');
+    document.getElementById('btn-pause').textContent = '⏸ Pauza (P)';
+    C.launchQuickHeat({
+      stadiumId: document.getElementById('q-stadium').value,
+      surfaceId: document.getElementById('q-surface').value,
+      weatherId: document.getElementById('q-weather').value,
+      gate: Number(document.getElementById('q-gate').value),
+      difficulty: document.getElementById('q-diff').value
+    }, showHeatResultModal);
+  }
+
+  // --- TURNIEJ GRAND PRIX ---
+  function initGrandPrixUI() {
+    const stId = document.getElementById('gp-stadium').value;
+    const st = D.getStadiumById(stId);
+    C.startTournament({
+      stadiumId: stId,
+      surfaceId: st.forcedSurface || st.defaultSurface,
+      weatherId: document.getElementById('gp-weather').value,
+      difficulty: document.getElementById('gp-diff').value
+    }, () => {
+      refreshAllPanels();
+      runNextGpHeatUI();
+    });
+  }
+
+  function runNextGpHeatUI() {
+    document.getElementById('race-overlay').classList.add('hidden');
+    C.playNextTournamentStep(showHeatResultModal);
+  }
+
+  // --- KARIERA EKSTRALIGI ---
+  function onCareerPrimaryAction() {
+    const car = C.getCareer();
+    const sess = C.getSession();
+
+    if (car.seasonFinished) {
+      C.startNextCareerSeason(car.teamId);
+      refreshAllPanels();
+      return;
+    }
+
+    if (!sess.leagueMatch || sess.leagueMatch.finished) {
+      C.beginCareerLeagueMatch();
+    }
+    document.getElementById('race-overlay').classList.add('hidden');
+    C.playNextCareerMatchHeat(showHeatResultModal);
+  }
+
+  function openNewCareerModal() {
+    const car = C.getCareer();
+    document.getElementById('nc-name').value = car.playerName || 'Andrzej Grom';
+    document.getElementById('nc-team').value = car.teamId;
+    document.getElementById('new-career-modal').classList.add('show');
+  }
+
+  function closeNewCareerModal() {
+    document.getElementById('new-career-modal').classList.remove('show');
+  }
+
+  function confirmNewCareer() {
+    const name = document.getElementById('nc-name').value;
+    const teamId = document.getElementById('nc-team').value;
+    C.startNewCareer(name, teamId);
+    closeNewCareerModal();
+    refreshAllPanels();
+  }
+
+  // --- MODAL PODSUMOWANIA BIEGU ---
+  function showHeatResultModal(summary, context) {
+    lastModalContext = context;
+    const modal = document.getElementById('heat-result-modal');
+    const extra = document.getElementById('hr-extra');
+    extra.classList.add('hidden');
+
+    if (!summary && context?.type === 'tournament_eliminated') {
+      document.getElementById('hr-title').textContent = '🏁 Koniec Turnieju Grand Prix';
+      document.getElementById('hr-sub').textContent = 'Nie zakwalifikowałeś się do Wielkiego Finału TOP 4.';
+      document.getElementById('hr-tbody').innerHTML = context.standings.map((s, i) =>
+        `<tr class="${s.isPlayer ? 'me-row' : ''}"><td>${i + 1}.</td><td>${s.name}</td><td>${s.heats} biegów</td><td><strong>${s.points} pkt</strong></td></tr>`
+      ).join('');
+      document.getElementById('hr-next-btn').textContent = 'Nowy Turniej';
+      modal.classList.add('show');
+      refreshAllPanels();
+      return;
+    }
+
+    document.getElementById('hr-title').textContent = `🏁 Wyniki — Bieg ${summary.heatNumber} (${summary.stadiumName})`;
+    document.getElementById('hr-sub').textContent =
+      `Nawierzchnia: ${summary.surfaceName}` + (summary.bestTimeSec ? ` • Czas zwycięzcy: ${summary.bestTimeSec} s` : '');
+
+    document.getElementById('hr-tbody').innerHTML = summary.results.map(r => {
+      const statusTxt = r.excluded ? `<span style="color:#fb7185;font-weight:700;">Wykluczony (${r.excludeCode}) — ${r.excludeReason}</span>` : 'Ukończył (4 okr.)';
+      return `
+        <tr class="${r.isPlayer ? 'me-row' : ''}">
+          <td>${r.excluded ? '—' : r.place + '.'}</td>
+          <td><span class="helmet-dot" style="background:${r.helmetHex};"></span>${r.name} ${r.teamShort ? `<small style="color:#94a3b8;">(${r.teamShort})</small>` : ''}</td>
+          <td>${statusTxt}</td>
+          <td><strong>${r.points} pkt</strong></td>
+        </tr>
+      `;
+    }).join('');
+
+    const nextBtn = document.getElementById('hr-next-btn');
+    if (context?.type === 'quick') {
+      nextBtn.textContent = '↻ Pojedź rewanż';
+    } else if (context?.type === 'tournament_step') {
+      nextBtn.textContent = '▶ Kolejny bieg Grand Prix';
+    } else if (context?.type === 'tournament_finished') {
+      const myRank = context.standings.findIndex(x => x.isPlayer) + 1;
+      extra.innerHTML = `🏆 <strong>KONIEC GRAND PRIX!</strong> Zajmujesz ostatecznie <strong>${myRank}. miejsce</strong> w klasyfikacji całego turnieju!`;
+      extra.classList.remove('hidden');
+      nextBtn.textContent = 'Zamknij Finał';
+    } else if (context?.type === 'career_heat_step') {
+      const M = context.match;
+      const tH = D.getTeamById(M.homeTeamId);
+      const tA = D.getTeamById(M.awayTeamId);
+      extra.innerHTML = `📊 Wynik meczu po ${M.currentHeatNo - 1}. biegu: <strong>${tH.name} ${M.homePts} : ${M.awayPts} ${tA.name}</strong><br>💰 Wypłata za bieg: <strong>+${context.heatPay} zł</strong> (Twój dorobek w meczu: ${M.playerMatchPts} pkt).`;
+      extra.classList.remove('hidden');
+      nextBtn.textContent = '▶ Jedź kolejny swój bieg w meczu';
+    } else if (context?.type === 'career_match_finished') {
+      const M = context.match;
+      const tH = D.getTeamById(M.homeTeamId);
+      const tA = D.getTeamById(M.awayTeamId);
+      extra.innerHTML = `🏆 <strong>KONIEC MECZU EKSTRALIGI!</strong> Wynik końcowy: <strong>${tH.name} ${M.homePts} : ${M.awayPts} ${tA.name}</strong>.<br>Zdobyłeś w tym spotkaniu <strong>${M.playerMatchPts} pkt</strong> w 5 startach! Sprawdź tabelę i Park Maszyn.`;
+      extra.classList.remove('hidden');
+      nextBtn.textContent = 'Wróć do tabeli Ekstraligi';
+    }
+
+    modal.classList.add('show');
+    refreshAllPanels();
+  }
+
+  function closeHeatModal() {
+    document.getElementById('heat-result-modal').classList.remove('show');
+  }
+
+  function onHeatModalContinue() {
+    closeHeatModal();
+    if (!lastModalContext) return;
+    if (lastModalContext.type === 'quick') startQuickRaceUI();
+    else if (lastModalContext.type === 'tournament_step') runNextGpHeatUI();
+    else if (lastModalContext.type === 'tournament_eliminated') initGrandPrixUI();
+    else if (lastModalContext.type === 'career_heat_step') onCareerPrimaryAction();
+    else if (lastModalContext.type === 'career_match_finished') switchTab('career');
+  }
+
+  // --- ODŚWIEŻANIE PANELI KARIERY, WARSZTATU I GRAND PRIX ---
+  function refreshAllPanels() {
+    document.getElementById('best-banner').textContent = `Rekord Huba: ${C.getBestScore().toLocaleString('pl-PL')} pkt`;
+
+    // 1. Grand Prix
+    const T = C.getSession().tournament;
+    if (T) {
+      document.getElementById('gp-live-box').classList.remove('hidden');
+      const st = D.getStadiumById(T.stadiumId);
+      document.getElementById('gp-status-banner').innerHTML =
+        T.finished ? `🏆 Turniej na <strong>${st.name}</strong> zakończony!` : `Arena: <strong>${st.name}</strong> • Seria biegowa (${Math.min(8, T.heatIndex + 1)}/8 + Finał)`;
+      document.getElementById('btn-gp-next').disabled = T.finished;
+      document.getElementById('gp-standings-body').innerHTML = C.getTournamentStandings().map((r, i) =>
+        `<tr class="${r.isPlayer ? 'me-row' : ''}"><td>${i + 1}.</td><td>${r.name}</td><td>${r.heats}</td><td><strong>${r.points}</strong></td></tr>`
+      ).join('');
+      document.getElementById('gp-logs').innerHTML = T.heatLog.map(l => `<div class="log-item">${l}</div>`).join('');
+    }
+
+    // 2. Kariera Ekstraligi
+    const car = C.getCareer();
+    const myTeam = D.getTeamById(car.teamId);
+    const bike = D.getBikeById(car.equippedBikeId);
+    document.getElementById('c-kpi-round').textContent = car.seasonFinished ? `S${car.season} • FINAŁ` : `S${car.season} • ${car.roundIdx + 1}/14`;
+    document.getElementById('c-kpi-cash').textContent = `${car.cash.toLocaleString('pl-PL')} zł`;
+    document.getElementById('c-kpi-avg').textContent = `${C.getAveragePerHeat()} pkt`;
+    document.getElementById('c-kpi-bike').textContent = bike.name;
+
+    const activeMatch = C.getSession().leagueMatch;
+    const driveBtn = document.getElementById('btn-career-drive');
+    const matchCard = document.getElementById('c-next-match-card');
+
+    if (car.seasonFinished) {
+      matchCard.innerHTML = `🏆 <strong>Sezon ${car.season} zakończony!</strong> Możesz rozpocząć kolejny sezon z zachowaniem swoich motocykli i gotówki.`;
+      driveBtn.textContent = `▶ Rozpocznij Sezon ${car.season + 1}`;
+    } else if (activeMatch && !activeMatch.finished) {
+      const tH = D.getTeamById(activeMatch.homeTeamId);
+      const tA = D.getTeamById(activeMatch.awayTeamId);
+      matchCard.innerHTML =
+        `🔥 <strong>TRWA MECZ ${activeMatch.roundNo}. KOLEJKI:</strong><br>${tH.name} <strong>${activeMatch.homePts} : ${activeMatch.awayPts}</strong> ${tA.name}<br>` +
+        `Stadion: ${D.getStadiumById(activeMatch.stadiumId).name} • Twoje punkty: <strong>${activeMatch.playerMatchPts}</strong> (${activeMatch.playerHeatsRidden}/5 biegów)`;
+      driveBtn.textContent = `🏁 Jedź swój następny bieg (Bieg ${activeMatch.currentHeatNo})`;
+    } else {
+      const fix = C.getCurrentLeagueFixture();
+      if (fix) {
+        const tH = D.getTeamById(fix.home);
+        const tA = D.getTeamById(fix.away);
+        const st = D.getStadiumById(tH.homeStadiumId);
+        matchCard.innerHTML =
+          `📅 <strong>Kolejka ${car.roundIdx + 1}/14:</strong> ${tH.name} vs ${tA.name}<br>` +
+          `Tor: <strong>${st.name}</strong> (${st.lengthMeters} m) • Stawka: ${car.payPerPoint} zł/pkt`;
+        driveBtn.textContent = `🏁 Rozpocznij mecz ${car.roundIdx + 1}. kolejki`;
+      }
+    }
+
+    document.getElementById('c-table-body').innerHTML = C.getSortedLeagueStandings().map((row, idx) => `
+      <tr class="${row.teamId === car.teamId ? 'me-row' : ''}">
+        <td>${idx + 1}.</td>
+        <td><span class="helmet-dot" style="background:${row.team.primaryColor};"></span>${row.team.name}</td>
+        <td>${row.played}</td>
+        <td><strong>${row.matchPts}</strong></td>
+        <td>${row.diff > 0 ? '+' + row.diff : row.diff}</td>
+      </tr>
+    `).join('');
+
+    document.getElementById('c-logs').innerHTML = car.history.map(h => `<div class="log-item">${h}</div>`).join('');
+
+    // 3. Warsztat / Park Maszyn
+    const st = C.getPlayerCareerBikeStats();
+    document.getElementById('w-stats-summary').innerHTML =
+      `💰 Budżet: <strong style="color:var(--gold);">${car.cash.toLocaleString('pl-PL')} zł</strong> • Aktywny: <strong>${bike.name}</strong><br>` +
+      `Prędkość: <strong>${Math.round(st.topSpeed * 100)}%</strong> • Start: <strong>${Math.round(st.clutchReaction * 100)}%</strong> • Napędzanie: <strong>${Math.round(st.accel * 100)}%</strong> • Stabilność: <strong>${Math.round(st.cornerStability * 100)}%</strong>`;
+
+    document.getElementById('w-bikes-list').innerHTML = D.BIKES_CATALOG.map(b => {
+      const owned = car.ownedBikes.includes(b.id);
+      const eq = car.equippedBikeId === b.id;
+      const btnTxt = eq ? '✓ W ramie' : (owned ? 'Załóż' : `Kup (${b.price} zł)`);
+      return `
+        <div class="item-card">
+          <div class="item-head">
+            <span>🏍️ ${b.name}</span>
+            <button class="btn sm ${eq ? 'ok' : 'gold'}" ${eq ? 'disabled' : ''} onclick="onBuyBike('${b.id}')">${btnTxt}</button>
+          </div>
+          <div class="sub" style="margin-top:3px;">${b.desc}</div>
+        </div>
+      `;
+    }).join('');
+
+    document.getElementById('w-parts-list').innerHTML = D.UPGRADE_PARTS.map(p => {
+      const lvl = car.upgrades[p.id] || 0;
+      const cost = Math.round(p.baseCost * (1 + lvl * 0.65));
+      const maxed = lvl >= 4;
+      return `
+        <div class="item-card">
+          <div class="item-head">
+            <span>🔧 ${p.name} <small style="color:var(--accent);">[${lvl}/4]</small></span>
+            <button class="btn sm ${maxed ? '' : 'ok'}" ${maxed ? 'disabled' : ''} onclick="onUpgradePart('${p.id}')">
+              ${maxed ? 'MAX' : `Tuning (${cost} zł)`}
+            </button>
+          </div>
+          <div class="sub" style="margin-top:2px;">${p.bonusDesc}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function onBuyBike(id) {
+    const res = C.buyOrEquipBike(id);
+    if (!res.ok) alert(res.msg);
+    refreshAllPanels();
+  }
+
+  function onUpgradePart(id) {
+    const res = C.buyPartUpgrade(id);
+    if (!res.ok) alert(res.msg);
+    refreshAllPanels();
+  }
+
+  // --- SAMOUCZEK I ZASADY ---
+  const TUT_STEPS = [
+    { target: 'zone-track', title: 'Krok 1/4 — Istota żużla: Kontra w prawo = jazda w lewo!', text: 'Na wirażu wciskaj PRAWO (D / →), aby zarzucić tył na zewnątrz i złamać motocykl w ślizg po łuku. Jeśli wolisz prostsze sterowanie, kliknij u góry „Fizyka: Kontra PRO”.' },
+    { target: 'zone-controls', title: 'Krok 2/4 — Taśma startowa i sprzęgło (Spacja)', text: 'Gdy podprowadzające zejdą na murawę i zapali się zielone światło, trzymaj Sprzęgło (Spacja) + Gaz (W) i puść Spację w momencie strzału taśmy. Wjechanie w taśmę to wykluczenie (T)!' },
+    { target: 'zone-sidebar', title: 'Krok 3/4 — 11 Stadionów, Jajka, Narodowy i Lód', text: 'Każdy tor ma inną geometrię (okrąglak, krzywe jajko, szybkie lotnisko lub oblodzona tafla na kolcach), żywych kibiców i odkładające się ślady opon.' },
+    { target: 'zone-modes', title: 'Krok 4/4 — Kariera Ekstraligi i Park Maszyn', text: 'W Karierze jedziesz 5 biegów w każdym meczu ligowym, zarabiasz złotówki za punkty i kupujesz fabryczne motocykle GM Titanium. Postęp zapiszesz też złotym przyciskiem Huba!' }
+  ];
+  let tutIdx = -1;
+
+  function toggleRules(show) { document.getElementById('rules-modal').classList.toggle('show', !!show); }
+  function startTutorial() { tutIdx = 0; renderTut(); }
+  function stepTut(d) {
+    tutIdx += d;
+    if (tutIdx >= TUT_STEPS.length) { closeTut(); return; }
+    if (tutIdx < 0) tutIdx = 0;
+    renderTut();
+  }
+  function closeTut() {
+    tutIdx = -1;
+    document.getElementById('tut-bar').classList.remove('show');
+    document.querySelectorAll('.tut-hi').forEach(e => e.classList.remove('tut-hi'));
+    localStorage.setItem('speedway_tut_seen', '1');
+  }
+  function renderTut() {
+    const s = TUT_STEPS[tutIdx];
+    if (!s) return;
+    document.getElementById('tut-bar').classList.add('show');
+    document.getElementById('tut-title').textContent = s.title;
+    document.getElementById('tut-text').textContent = s.text;
+    document.getElementById('tut-next').textContent = tutIdx === TUT_STEPS.length - 1 ? 'Zakończ ✓' : 'Dalej →';
+    document.querySelectorAll('.tut-hi').forEach(e => e.classList.remove('tut-hi'));
+    document.getElementById(s.target)?.classList.add('tut-hi');
+  }
+
+  // --- KLAWIATURA I DOTYK ---
+  document.addEventListener('keydown', (e) => {
+    if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+    const k = e.key.toLowerCase();
+    if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' '].includes(k)) e.preventDefault();
+    if (k === 'p') { onPauseClick(); return; }
+    if (k === 'arrowup' || k === 'w') window.SpeedwayKeys.up = true;
+    else if (k === 'arrowdown' || k === 's') window.SpeedwayKeys.down = true;
+    else if (k === 'arrowleft' || k === 'a') window.SpeedwayKeys.left = true;
+    else if (k === 'arrowright' || k === 'd') window.SpeedwayKeys.right = true;
+    else if (k === ' ') window.SpeedwayKeys.clutch = true;
+  });
+
+  document.addEventListener('keyup', (e) => {
+    const k = e.key.toLowerCase();
+    if (k === 'arrowup' || k === 'w') window.SpeedwayKeys.up = false;
+    else if (k === 'arrowdown' || k === 's') window.SpeedwayKeys.down = false;
+    else if (k === 'arrowleft' || k === 'a') window.SpeedwayKeys.left = false;
+    else if (k === 'arrowright' || k === 'd') window.SpeedwayKeys.right = false;
+    else if (k === ' ') window.SpeedwayKeys.clutch = false;
+  });
+
+  function bindHold(id, prop) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const set = (v) => { window.SpeedwayKeys[prop] = v; };
+    el.addEventListener('pointerdown', (e) => { e.preventDefault(); set(true); });
+    el.addEventListener('pointerup', () => set(false));
+    el.addEventListener('pointerleave', () => set(false));
+    el.addEventListener('pointercancel', () => set(false));
+  }
+  bindHold('t-left', 'left');
+  bindHold('t-right', 'right');
+  bindHold('t-up', 'up');
+  bindHold('t-down', 'down');
+  bindHold('t-clutch', 'clutch');
+
+  // --- START ---
+  E.init(document.getElementById('race-canvas'));
+  C.onUiUpdate(refreshAllPanels);
+  populateSelects();
+  syncCtrlButton();
+  refreshAllPanels();
+
+  // Rysujemy w tle podgląd stadionu przed pierwszym kliknięciem, żeby kadr od razu żył
+  C.launchQuickHeat({
+    stadiumId: 'municipal_classic',
+    surfaceId: 'grippy_granite',
+    weatherId: 'sunny',
+    gate: 0,
+    difficulty: 'normal'
+  }, showHeatResultModal);
+  E.togglePause(true);
+  document.getElementById('race-overlay').classList.remove('hidden');
+
+  if (!localStorage.getItem('speedway_tut_seen')) startTutorial();
+</script>
+</body>
+</html>
