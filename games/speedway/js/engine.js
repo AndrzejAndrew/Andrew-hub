@@ -1,4 +1,4 @@
-// Silnik fizyki żużlowej 2D (dt), sędzia, taśma startowa, zakaz wyjazdu za kredę, kolizje, AI i HUD wyścigu
+// Silnik fizyki żużlowej 2D (dt), kamera pościgowa z dużym zoomem, bezbłędne AI Pure-Pursuit, taśma, kreda i HUD
 window.SpeedwayEngine = (function () {
   const TOTAL_LAPS = 4;
 
@@ -7,21 +7,20 @@ window.SpeedwayEngine = (function () {
   let rafId = null;
   let lastTs = 0;
 
-  // Sterowanie klawiaturą / dotykiem:
-  // up = Gaz, down = Przymknięcie gazu, right = Kontra w prawo / wyniesienie na szeroką, left = Dociśnięcie do kredy / wyprostowanie, clutch = Sprzęgło na starcie (Spacja)
   const keys = { up: false, down: false, left: false, right: false, clutch: false };
   window.SpeedwayKeys = keys;
 
-  // Tryb sterowania ślizgiem:
-  // 'authentic' — Prawdziwa Kontra Żużlowa (w łuku wciskasz PRAWO [D/→], by zarzucić tył i złamać motocykl do jazdy w LEWO!)
-  // 'arcade'    — Intuicyjne Ścieżki (LEWO [A/←] = zacieśnij do krawężnika, PRAWO [D/→] = wyjedź szeroko pod bandę, kontra wizualna automatyczna)
   let controlStyle = localStorage.getItem('speedway_ctrl_style') || 'authentic';
+  // Tryb kamery: 'follow' (duży, czytelny zoom podążający za motocyklem!) | 'overview' (cały stadion z lotu ptaka)
+  let cameraMode = localStorage.getItem('speedway_cam_mode') || 'follow';
+  let camX = 0;
+  let camY = 0;
+  let camZoom = 1;
 
   let running = false;
   let paused = false;
   let timeSec = 0;
 
-  // Aktywny stan biegu
   let H = null;
   let onHeatCompleteCallback = null;
 
@@ -35,6 +34,16 @@ window.SpeedwayEngine = (function () {
     return controlStyle;
   }
 
+  function toggleCameraMode() {
+    cameraMode = cameraMode === 'follow' ? 'overview' : 'follow';
+    localStorage.setItem('speedway_cam_mode', cameraMode);
+    return cameraMode;
+  }
+
+  function getCameraMode() {
+    return cameraMode;
+  }
+
   function init(canvasElement) {
     canvas = canvasElement;
     ctx = canvas.getContext('2d');
@@ -46,15 +55,14 @@ window.SpeedwayEngine = (function () {
     if (!canvas) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const rect = canvas.getBoundingClientRect();
-    const w = Math.max(640, Math.round((rect.width || 860) * dpr));
-    const h = Math.max(420, Math.round((rect.height || 540) * dpr));
+    const w = Math.max(760, Math.round((rect.width || 1040) * dpr));
+    const h = Math.max(460, Math.round((rect.height || 620) * dpr));
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w;
       canvas.height = h;
     }
   }
 
-  // Pomocnicza normalizacja różnicy kątów do [-PI, +PI]
   function angleDiff(target, current) {
     let d = (target - current) % (Math.PI * 2);
     if (d > Math.PI) d -= Math.PI * 2;
@@ -62,8 +70,6 @@ window.SpeedwayEngine = (function () {
     return d;
   }
 
-  // Siatka przyczepności toru (32 sektory wzdłuż owalu x 5 pasów od kredy do bandy)
-  // W miarę jazdy środek się wyślizguje, a pod bandą odkłada się luźny odsyp („kopa”), który coraz mocniej napędza!
   function createGripGrid(surface) {
     const sectors = 32;
     const lanes = 5;
@@ -71,7 +77,6 @@ window.SpeedwayEngine = (function () {
     for (let s = 0; s < sectors; s++) {
       const row = [];
       for (let l = 0; l < lanes; l++) {
-        // l=0 kreda, l=2 środek, l=4 szeroka pod bandą
         const laneBonus = l === 0 ? 1.02 : (l >= 3 ? surface.outsideBoost : 0.99);
         row.push({ wear: 0, grip: surface.baseGrip * laneBonus });
       }
@@ -85,16 +90,13 @@ window.SpeedwayEngine = (function () {
     const lIdx = Math.max(0, Math.min(gripGrid.lanes - 1, Math.floor(Math.max(0, Math.min(0.999, laneFrac)) * gripGrid.lanes)));
     const cell = gripGrid.grid[sIdx][lIdx];
 
-    // Środek wyjeżdża się i traci nieco przyczepności, za to odsyp na pasach 3-4 zyskuje ciąg (poza betonem i lodem)
     let wearEffect = 1.0;
     if (!surface.isIce) {
-      if (lIdx === 1 || lIdx === 2) wearEffect = Math.max(0.87, 1.0 - cell.wear * 0.045);
+      if (lIdx === 1 || lIdx === 2) wearEffect = Math.max(0.88, 1.0 - cell.wear * 0.04);
       else if (lIdx >= 3 && surface.outsideBoost > 1.0) wearEffect = Math.min(1.12, 1.0 + cell.wear * 0.03);
     } else {
-      // Na lodzie porysowana kolcami koleina lekko traci gładkie trzymanie
-      wearEffect = Math.max(0.88, 1.0 - cell.wear * 0.035);
+      wearEffect = Math.max(0.90, 1.0 - cell.wear * 0.03);
     }
-
     return cell.grip * wearEffect * weather.gripMult;
   }
 
@@ -104,18 +106,6 @@ window.SpeedwayEngine = (function () {
     gripGrid.grid[sIdx][lIdx].wear = Math.min(3.0, gripGrid.grid[sIdx][lIdx].wear + dt * surface.wearRate * weather.wearMult * 0.65);
   }
 
-  // =========================================================================
-  // KONFIGURACJA I START BIEGU (4 ZAWODNIKÓW NA POLACH A, B, C, D)
-  // =========================================================================
-  // heatConfig:
-  // {
-  //   heatNumber: 1..20,
-  //   stadiumId, surfaceId, weatherId,
-  //   homeTeam, awayTeam, scoreBanner,
-  //   persistentTrackLayer (opcjonalnie ten sam offscreen Canvas przez cały mecz, żeby ślady zostawały z biegu na bieg!),
-  //   persistentGripGrid,
-  //   riders: [ { name, isPlayer, gate (0..3), helmetColorIdx (0..3), teamId, teamColor, teamAccent, bikeStats, aiSkill, aiStyle } ]
-  // }
   function startHeat(heatConfig, callback) {
     if (rafId) cancelAnimationFrame(rafId);
     onHeatCompleteCallback = callback || null;
@@ -132,21 +122,20 @@ window.SpeedwayEngine = (function () {
     const homeTeam = heatConfig.homeTeam || D.LEAGUE_TEAMS[0];
     const awayTeam = heatConfig.awayTeam || D.LEAGUE_TEAMS[1];
 
-    // Jeśli to kolejny bieg tego samego meczu/turnieju na tym samym torze, zachowujemy wyjeżdżone ślady!
     const trackLayer = heatConfig.persistentTrackLayer || M.createTrackLayer(geo, surface);
     const gripGrid = heatConfig.persistentGripGrid || createGripGrid(surface);
     const crowd = heatConfig.persistentCrowd || M.buildCrowd(geo, homeTeam, awayTeam);
 
-    const riders = heatConfig.riders.map((rc, idx) => {
-      const gate = rc.gate ?? idx; // 0 = przy kredzie (Pole 1), 3 = pod bandą (Pole 4)
-      const helm = D.HELMET_COLORS[rc.helmetColorIdx ?? gate];
-      const laneFrac = 0.14 + gate * 0.235; // rozmieszczenie na 4 polach startowych
+    const spawnU = (geo.startT ?? 0.44) - 0.042; // motocykle stoją po lewej stronie taśmy, zwrócone w prawo (+X) ku 1. łukowi!
 
-      // Ustawiamy motocykle tuż przed taśmą startową (taśma jest na u = 0.34 dolnej prostej; motocykle stoją na u = 0.312, przodem w lewo!)
-      const spawnPt = geo.sampleAtOffset('bottom', 0.308, laneFrac * geo.trackWidth);
+    const riders = heatConfig.riders.map((rc, idx) => {
+      const gate = rc.gate ?? idx;
+      const helm = D.HELMET_COLORS[rc.helmetColorIdx ?? gate];
+      const laneFrac = 0.16 + gate * 0.225;
+
+      const spawnPt = geo.sampleAtOffset('bottom', spawnU, laneFrac * geo.trackWidth);
       const stats = rc.bikeStats || { accel: 1.0, topSpeed: 1.0, clutchReaction: 1.0, cornerStability: 1.0 };
 
-      // Styl jazdy AI: 'curb' (trzyma krawężnik), 'wide' (lubi napędzać się pod bandą), 'balanced' (szuka wolnej ścieżki)
       const styles = ['curb', 'balanced', 'wide'];
       const aiStyle = rc.aiStyle || styles[(idx + heatConfig.heatNumber) % styles.length];
 
@@ -164,41 +153,43 @@ window.SpeedwayEngine = (function () {
         helmetStroke: helm.stroke,
         helmetName: helm.name,
         bikeStats: stats,
-        aiSkill: rc.aiSkill ?? 0.88, // 0.70 .. 1.06
+        aiSkill: rc.aiSkill ?? 0.88,
         aiStyle,
-        aiReactionDelay: (0.07 + Math.random() * 0.15) / Math.max(0.8, stats.clutchReaction * (rc.aiSkill ?? 0.9)),
-        aiPreferredLane: aiStyle === 'curb' ? 0.17 : (aiStyle === 'wide' ? 0.77 : 0.44),
-        aiLaneTimer: 0.6 + Math.random() * 1.2,
+        aiReactionDelay: (0.06 + Math.random() * 0.14) / Math.max(0.8, stats.clutchReaction * (rc.aiSkill ?? 0.9)),
+        aiPreferredLane: aiStyle === 'curb' ? 0.26 : (aiStyle === 'wide' ? 0.74 : 0.48),
+        aiLaneTimer: 0.5 + Math.random() * 0.9,
 
-        // Fizyka pozycji i ruchu
         x: spawnPt.x,
         y: spawnPt.y,
         prevX: spawnPt.x,
         prevY: spawnPt.y,
-        velAngle: spawnPt.tangentAngle,  // kierunek wektora prędkości (jazda CCW)
-        bodyAngle: spawnPt.tangentAngle, // kąt ramy motocykla
-        slideAngle: 0,                   // kąt uślizgu tylnego koła (dodatni = tył na zewnątrz, przód do kredy!)
-        frontWheelSteer: 0,              // skręt kierownicy (dodatni = KONTRA W PRAWO!)
-        lean: 0,                         // złożenie motocykla
+        velAngle: spawnPt.tangentAngle,
+        bodyAngle: spawnPt.tangentAngle,
+        slideAngle: 0,
+        frontWheelSteer: 0,
+        lean: 0,
         speed: 0,
-        rpm: 0.22,                       // obroty silnika 0..1
-        clutchBoost: 0,                  // bonus za idealny strzał ze sprzęgła
-        balanceLoad: 0,                  // obciążenie równowagi (-1..+1, przekroczenie 1.0 = uślizg i upadek!)
-        offTrackTimer: 0,                // czas oboma kołami za wewnętrzną kredą na murawie
+        rpm: 0.22,
+        clutchBoost: 0,
+        balanceLoad: 0,
+        offTrackTimer: 0,
 
-        // Postęp okrążenia i wyniki
-        lap: 0,                          // 0 przed linią startu, 1..4 w trakcie, 5 = ukończył 4 okrążenia
-        lastLapFrac: 0.985,              // tuż przed linią s=0
-        totalProgress: -0.015,
+        lap: 0,
+        lastLapFrac: geo.projectPoint(spawnPt.x, spawnPt.y).lapFrac,
+        totalProgress: -0.02,
         finished: false,
         finishTime: null,
         excluded: false,
-        excludeCode: null,               // 'T' (taśma), 'W' (wyjazd za kredę), 'U' (upadek)
+        excludeCode: null,
         excludeReason: '',
         crashed: false,
         points: 0
       };
     });
+
+    const pFocus = riders.find(r => r.isPlayer) || riders[0];
+    camX = pFocus.x;
+    camY = pFocus.y;
 
     H = {
       heatNumber: heatConfig.heatNumber || 1,
@@ -217,16 +208,9 @@ window.SpeedwayEngine = (function () {
       particles: [],
       floats: [],
 
-      // Fazy biegu:
-      // 'grid_girls' (2.4s prezentacji tablicy z numerem biegu) ->
-      // 'girls_walkoff' (1.3s schodzenia na murawę) ->
-      // 'green_light' (losowe 1.3..2.3s napięcia pod taśmą!) ->
-      // 'racing' (4 okrążenia walki) ->
-      // 'stopped_incident' (przerwanie biegu po zerwaniu taśmy -> restart w 3 bez wykluczonego!) ->
-      // 'finished' (koniec biegu i rozdanie punktów 3-2-1-0)
       phase: 'grid_girls',
-      phaseTimer: 2.3,
-      greenDuration: 1.35 + Math.random() * 1.05,
+      phaseTimer: 2.1,
+      greenDuration: 1.3 + Math.random() * 0.95,
       raceClock: 0,
       firstFinisherTime: null,
       gridGirlsWalkFrac: 0,
@@ -236,11 +220,12 @@ window.SpeedwayEngine = (function () {
       winnerRecorded: false
     };
 
+    resizeCanvas();
     running = true;
     paused = false;
     M.startContinuousAudio();
     M.playSfx('siren');
-    addFloat(`🏁 BIEG ${H.heatNumber} — PODPROWADZAJĄCE NA TORZE!`, '#facc15');
+    addFloat(`🏁 BIEG ${H.heatNumber} — PODPROWADZAJĄCE NA STARCIE!`, '#facc15');
 
     lastTs = performance.now();
     rafId = requestAnimationFrame(loop);
@@ -251,17 +236,17 @@ window.SpeedwayEngine = (function () {
   function restartAfterTapeExclusion() {
     if (!H) return;
     const geo = H.geo;
+    const spawnU = (geo.startT ?? 0.44) - 0.042;
 
     H.riders.forEach((r) => {
       if (r.excluded) {
-        // Wykluczony za taśmę zjeżdża do parku maszyn (poza tor na murawę)
         r.x = 0;
-        r.y = 36;
+        r.y = 25;
         r.speed = 0;
         return;
       }
-      const laneFrac = 0.14 + r.gate * 0.235;
-      const spawnPt = geo.sampleAtOffset('bottom', 0.308, laneFrac * geo.trackWidth);
+      const laneFrac = 0.16 + r.gate * 0.225;
+      const spawnPt = geo.sampleAtOffset('bottom', spawnU, laneFrac * geo.trackWidth);
       r.x = spawnPt.x;
       r.y = spawnPt.y;
       r.prevX = spawnPt.x;
@@ -275,12 +260,12 @@ window.SpeedwayEngine = (function () {
       r.balanceLoad = 0;
       r.offTrackTimer = 0;
       r.lap = 0;
-      r.lastLapFrac = 0.985;
-      r.totalProgress = -0.015;
+      r.lastLapFrac = geo.projectPoint(spawnPt.x, spawnPt.y).lapFrac;
+      r.totalProgress = -0.02;
     });
 
     H.phase = 'green_light';
-    H.greenDuration = 1.25 + Math.random() * 0.95;
+    H.greenDuration = 1.2 + Math.random() * 0.9;
     H.phaseTimer = H.greenDuration;
     H.gridGirlsWalkFrac = 1.0;
     H.tapeState = { status: 'down', lift: 0, greenLight: true, exclusionBlink: false, brokenAtFrac: 0.5 };
@@ -290,7 +275,10 @@ window.SpeedwayEngine = (function () {
 
   function addFloat(text, color = '#facc15') {
     if (!H) return;
-    H.floats.push({ text, color, life: 2.1, yOffset: 0 });
+    // Nie dubluj identycznego komunikatu na ekranie
+    if (H.floats.some(f => f.text === text && f.life > 1.2)) return;
+    H.floats.push({ text, color, life: 2.0, yOffset: 0 });
+    if (H.floats.length > 3) H.floats.shift();
   }
 
   function spawnRoostParticles(x, y, backAngle, count, surface, isSpark = false) {
@@ -298,13 +286,13 @@ window.SpeedwayEngine = (function () {
     for (let i = 0; i < count; i++) {
       if (H.particles.length > 260) H.particles.shift();
       const spread = (Math.random() - 0.5) * 0.75;
-      const spd = (isSpark ? 75 : 38) + Math.random() * 68;
+      const spd = (isSpark ? 75 : 38) + Math.random() * 65;
       H.particles.push({
         x: x + (Math.random() - 0.5) * 3,
         y: y + (Math.random() - 0.5) * 3,
         vx: Math.cos(backAngle + spread) * spd,
         vy: Math.sin(backAngle + spread) * spd,
-        size: isSpark ? (1.4 + Math.random() * 1.6) : (1.8 + Math.random() * 2.8),
+        size: isSpark ? (1.5 + Math.random() * 1.6) : (1.8 + Math.random() * 2.6),
         alpha: isSpark ? 0.95 : 0.72,
         decay: isSpark ? 2.4 : 1.25,
         color: isSpark
@@ -314,9 +302,6 @@ window.SpeedwayEngine = (function () {
     }
   }
 
-  // =========================================================================
-  // WYKLUCZENIA REGULAMINOWE ('T' = TAŚMA, 'W' = WYJAZD ZA KREDĘ, 'U' = UPADEK)
-  // =========================================================================
   function excludeRider(rider, code, reasonText) {
     if (rider.excluded || rider.finished) return;
     rider.excluded = true;
@@ -330,12 +315,11 @@ window.SpeedwayEngine = (function () {
     }
 
     window.SpeedwayModels.playSfx(code === 'T' ? 'tape_break' : 'exclusion');
-    H.crowdState.excitement = Math.min(1.4, H.crowdState.excitement + 0.55);
+    H.crowdState.excitement = Math.min(1.4, H.crowdState.excitement + 0.5);
 
     const tag = rider.isPlayer ? '❌ WYKLUCZENIE!' : `⚠️ ${rider.name}:`;
     addFloat(`${tag} ${reasonText} (${code})`, '#fb7185');
 
-    // Jeśli wszyscy 4 odpadli albo wszyscy pozostali na torze już ukończyli bieg — kończymy!
     checkAllActiveFinished();
   }
 
@@ -352,7 +336,6 @@ window.SpeedwayEngine = (function () {
     H.phase = 'finished';
     H.flagMode = 'waving';
 
-    // Klasyfikacja żużlowa: najpierw ci, którzy ukończyli 4 okrążenia (wg czasu mety / postępu), wykluczeni mają 0 pkt!
     const finishers = H.riders
       .filter(r => !r.excluded)
       .sort((a, b) => {
@@ -392,7 +375,7 @@ window.SpeedwayEngine = (function () {
         if (H && H.phase === 'finished') {
           onHeatCompleteCallback(getHeatSummary());
         }
-      }, 1900);
+      }, 1800);
     }
   }
 
@@ -423,14 +406,10 @@ window.SpeedwayEngine = (function () {
     };
   }
 
-  // =========================================================================
-  // PĘTLA SYMULACJI FIZYKI (START, TAŚMA, ŚLIZG Z KONTRĄ, KREDA, BANDA, AI)
-  // =========================================================================
   function updateHeat(dt) {
     if (!H) return;
     timeSec += dt;
 
-    // 1. Wygaszanie cząsteczek szprycy i komunikatów
     for (let i = H.particles.length - 1; i >= 0; i--) {
       const p = H.particles[i];
       p.x += p.vx * dt;
@@ -446,16 +425,17 @@ window.SpeedwayEngine = (function () {
       if (H.floats[i].life <= 0) H.floats.splice(i, 1);
     }
 
-    // Relaksacja emocji tłumu do bazowego szumu
     H.crowdState.excitement = Math.max(0.24, H.crowdState.excitement - 0.18 * dt);
 
-    // 2. MASZYNA STANÓW PRZEDSTARTOWYCH (PODPROWADZAJĄCE -> ZIELONE ŚWIATŁO -> TAŚMA!)
+    // Płynne śledzenie kamery za aktywnym zawodnikiem (z lekkim wyprzedzeniem w kierunku jazdy!)
+    updateCameraFollow(dt);
+
     if (H.phase === 'grid_girls') {
       H.phaseTimer -= dt;
       updatePreStartRevving(dt, false);
       if (H.phaseTimer <= 0) {
         H.phase = 'girls_walkoff';
-        H.phaseTimer = 1.25;
+        H.phaseTimer = 1.15;
       }
       syncAudioToPlayer();
       return;
@@ -463,7 +443,7 @@ window.SpeedwayEngine = (function () {
 
     if (H.phase === 'girls_walkoff') {
       H.phaseTimer -= dt;
-      H.gridGirlsWalkFrac = Math.min(1, 1 - H.phaseTimer / 1.25);
+      H.gridGirlsWalkFrac = Math.min(1, 1 - H.phaseTimer / 1.15);
       updatePreStartRevving(dt, false);
       if (H.phaseTimer <= 0) {
         H.gridGirlsWalkFrac = 1;
@@ -471,7 +451,7 @@ window.SpeedwayEngine = (function () {
         H.phaseTimer = H.greenDuration;
         H.tapeState.greenLight = true;
         window.SpeedwayModels.playSfx('green_light');
-        addFloat('🟢 ZIELONE ŚWIATŁO! Wkręć gaz [↑/W] z wciśniętym sprzęgłem [SPACJA] albo rusz w moment strzału taśmy!', '#4ade80');
+        addFloat('🟢 ZIELONE ŚWIATŁO! Sprzęgło [SPACJA] + Gaz [W], albo czekaj na strzał taśmy!', '#4ade80');
       }
       syncAudioToPlayer();
       return;
@@ -479,12 +459,10 @@ window.SpeedwayEngine = (function () {
 
     if (H.phase === 'green_light') {
       H.phaseTimer -= dt;
-      // Pod zielonym światłem wciśnięcie gazu BEZ sprzęgła [Spacja] powoduje pełzanie motocykla ku taśmie!
       const tapeTouchedBy = updatePreStartRevving(dt, true);
       if (tapeTouchedBy) {
-        // ZERWANIE TAŚMY STARTOWEJ!
         H.phase = 'stopped_incident';
-        H.phaseTimer = 2.3;
+        H.phaseTimer = 2.2;
         H.tapeState.status = 'broken';
         H.tapeState.greenLight = false;
         H.tapeState.exclusionBlink = true;
@@ -495,7 +473,6 @@ window.SpeedwayEngine = (function () {
       }
 
       if (H.phaseTimer <= 0) {
-        // ZAMEK PUSZCZA — TAŚMA W GÓRĘ!
         H.phase = 'racing';
         H.tapeState.status = 'rising';
         H.tapeState.lift = 0;
@@ -503,13 +480,10 @@ window.SpeedwayEngine = (function () {
         window.SpeedwayModels.playSfx('tape_up');
         H.crowdState.excitement = 0.95;
 
-        // Oblicz bonus refleksu spod taśmy dla gracza (im wyższe obroty rpm na sprzęgle w chwili strzału, tym mocniejszy katapult!)
         const pRider = H.riders.find(r => r.isPlayer && !r.excluded);
-        if (pRider) {
-          if (pRider.rpm > 0.65) {
-            pRider.clutchBoost = (pRider.rpm - 0.5) * 0.85 * pRider.bikeStats.clutchReaction;
-            addFloat('⚡ ATOMOWY WYSTRZAŁ SPOD TAŚMY!', '#38bdf8');
-          }
+        if (pRider && pRider.rpm > 0.65) {
+          pRider.clutchBoost = (pRider.rpm - 0.5) * 0.75 * pRider.bikeStats.clutchReaction;
+          addFloat('⚡ ATOMOWY WYSTRZAŁ SPOD TAŚMY!', '#38bdf8');
         }
       }
       syncAudioToPlayer();
@@ -527,7 +501,6 @@ window.SpeedwayEngine = (function () {
       return;
     }
 
-    // 3. FAZA WYŚCIGU ('racing' lub dogaszanie po 'finished')
     if (H.phase === 'racing') {
       H.raceClock += dt;
       if (H.tapeState.status === 'rising') {
@@ -535,43 +508,40 @@ window.SpeedwayEngine = (function () {
         if (H.tapeState.lift >= 1) H.tapeState.status = 'up';
       }
 
-      // Limit 20 sekund od przekroczenia mety przez zwycięzcę na dojechanie maruderów
-      if (H.firstFinisherTime !== null && (H.raceClock - H.firstFinisherTime) > 16) {
+      if (H.firstFinisherTime !== null && (H.raceClock - H.firstFinisherTime) > 15) {
         finalizeHeatResults();
       }
     }
 
-    // 4. FIZYKA KAŻDEGO Z 4 ŻUŻLOWCÓW
     for (let i = 0; i < H.riders.length; i++) {
       const r = H.riders[i];
       if (r.excluded) continue;
 
       if (r.finished || H.phase === 'finished') {
-        // Po mecie zawodnicy zamykają gaz i płynnie dotaczają się po owalu na rundzie honorowej
         r.speed = Math.max(0, r.speed - 65 * dt);
         r.slideAngle *= Math.pow(0.08, dt);
         r.frontWheelSteer *= Math.pow(0.08, dt);
+        const prEnd = H.geo.projectPoint(r.x, r.y);
+        const lookPt = H.geo.getPointAtProgress(prEnd.lapFrac + 0.05, 0.5);
+        r.velAngle = Math.atan2(lookPt.y - r.y, lookPt.x - r.x);
+        r.bodyAngle = r.velAngle;
         r.x += Math.cos(r.velAngle) * r.speed * dt;
         r.y += Math.sin(r.velAngle) * r.speed * dt;
-        const prEnd = H.geo.projectPoint(r.x, r.y);
-        r.velAngle = Math.atan2(prEnd.tangentY, prEnd.tangentX);
-        r.bodyAngle = r.velAngle;
         continue;
       }
 
       updateSingleRiderPhysics(r, dt);
     }
 
-    // 5. KOLIZJE ŁOKIEĆ W ŁOKIEĆ MIĘDZY ZAWODNIKAMI (4 MOTOCYKLE)
-    resolveRiderCollisions(dt);
+    resolveRiderCollisions();
 
-    // 6. SPRAWDZENIE FLAGI W SZACHOWNICĘ NA 4. OKRĄŻENIU
     if (H.phase === 'racing') {
-      const maxLap = Math.max(...H.riders.filter(r => !r.excluded).map(r => r.lap));
+      const activeRiders = H.riders.filter(r => !r.excluded);
+      const maxLap = activeRiders.length ? Math.max(...activeRiders.map(r => r.lap)) : 1;
       if (maxLap >= TOTAL_LAPS && !H.flagMode) {
         H.flagMode = 'waving';
         H.crowdState.excitement = Math.max(H.crowdState.excitement, 0.9);
-        addFloat('🏁 OSTATNIE OKRĄŻENIE — FLAGA W SZACHOWNICĘ W GÓRZE!', '#f8fafc');
+        addFloat('🏁 OSTATNIE OKRĄŻENIE — FLAGA W SZACHOWNICĘ!', '#f8fafc');
       }
       checkAllActiveFinished();
     }
@@ -579,7 +549,6 @@ window.SpeedwayEngine = (function () {
     syncAudioToPlayer();
   }
 
-  // Praca gazem i sprzęgłem pod taśmą przed zwolnieniem zamka
   function updatePreStartRevving(dt, canCreepIntoTape) {
     let tapeOffender = null;
 
@@ -590,36 +559,27 @@ window.SpeedwayEngine = (function () {
         if (keys.up) r.rpm = Math.min(1.0, r.rpm + 1.55 * dt);
         else r.rpm = Math.max(0.22, r.rpm - 1.35 * dt);
 
-        // Jeśli świeci zielone światło, a gracz trzyma GAZ bez wciśniętego SPRZĘGŁA [Spacja] — motocykl rwie do przodu w taśmę!
         if (canCreepIntoTape && keys.up && !keys.clutch) {
-          r.speed = Math.min(42, r.speed + 95 * dt);
+          r.speed = Math.min(38, r.speed + 80 * dt);
           r.x += Math.cos(r.velAngle) * r.speed * dt;
           r.y += Math.sin(r.velAngle) * r.speed * dt;
 
-          // Linia taśmy startowej ma lapFrac == 0 (motocykle stoją na ~0.985; przekroczenie 0.9985 = dotknięcie taśmy!)
           const pr = H.geo.projectPoint(r.x, r.y);
-          if (pr.lapFrac < 0.25 || pr.lapFrac > 0.9985) {
+          if (pr.lapFrac < 0.15) {
             tapeOffender = r;
           }
         } else {
           r.speed = 0;
         }
       } else {
-        // AI wkręca obroty pod zielonym światłem; sporadycznie (bardzo rzadko ~1.5%) nadpobudliwy bot może zerwać taśmę!
-        r.rpm = canCreepIntoTape ? (0.72 + Math.sin(timeSec * 14 + r.id) * 0.14) : 0.35;
-        if (canCreepIntoTape && H.phaseTimer < 0.35 && r.aiSkill < 0.78 && Math.random() < 0.004 * dt * 60) {
-          r.x += Math.cos(r.velAngle) * 14;
-          r.y += Math.sin(r.velAngle) * 14;
-          tapeOffender = r;
-        }
+        r.rpm = canCreepIntoTape ? (0.74 + Math.sin(timeSec * 14 + r.id) * 0.12) : 0.35;
       }
     }
-
     return tapeOffender;
   }
 
   // =========================================================================
-  // RDZEŃ FIZYKI POJEDYNCZEGO MOTOCYKLA ŻUŻLOWEGO (KONTRA W PRAWO = JAZDA W LEWO!)
+  // STABILNA FIZYKA MOTOCYKLA GRACZA ORAZ NIEZAWODNY PILOT PURE-PURSUIT DLA AI
   // =========================================================================
   function updateSingleRiderPhysics(r, dt) {
     const geo = H.geo;
@@ -633,306 +593,237 @@ window.SpeedwayEngine = (function () {
     const proj = geo.projectPoint(r.x, r.y);
     const localGrip = sampleDynamicGrip(H.gripGrid, surface, weather, proj.lapFrac, proj.laneFrac);
 
-    // Maksymalna prędkość w jednostkach toru/s (skalowana silnikiem, przyczepnością i bonusem nachylenia Motoareny)
     const bankedMult = (proj.inTurn && stadium.bankedBonus && proj.laneFrac > 0.55) ? stadium.bankedBonus : 1.0;
-    const baseMaxSpd = 178 * r.bikeStats.topSpeed * Math.pow(localGrip, 0.35) * bankedMult;
+    const baseMaxSpd = 166 * r.bikeStats.topSpeed * Math.pow(localGrip, 0.35) * bankedMult;
 
-    let throttle = 0;
-    let rightCounterInput = 0; // +1 = skręt kierownicy w PRAWO (kontra łamiąca motocykl w ślizg!), -1 = skręt w LEWO (prostowanie/kreda)
+    // W naszym naprawionym układzie CCW (jazda ciągle W LEWO na ekranie Canvas Y-w-dół):
+    // Obrót W LEWO (do wewnętrznego krawężnika / murawy!) to ZMNIEJSZANIE kąta `velAngle` (czyli `inwardSign = -1`)!
+    // Sprawdzenie iloczynem wektorowym V x (-N):
+    const inwardX = -proj.normalX;
+    const inwardY = -proj.normalY;
+    const crossInward = Math.cos(r.velAngle) * inwardY - Math.sin(r.velAngle) * inwardX;
+    const inwardTurnSign = crossInward >= 0 ? 1 : -1;
 
-    if (r.isPlayer) {
-      // Opóźnienie jeśli gracz trzyma jeszcze wciśnięte sprzęgło po starcie
-      const clutchHeld = keys.clutch && H.raceClock < 1.5;
-      throttle = clutchHeld ? 0.15 : (keys.up ? 1.0 : (keys.down ? 0.0 : 0.42));
-
-      if (controlStyle === 'authentic') {
-        // AUTENTYCZNY ŻUŻEL:
-        // Wciskasz PRAWO (D / →) -> zakładasz kontrę w prawo, zarzucasz tył na zewnątrz i motocykl skręca w LEWO wokół wirażu!
-        // Wciskasz LEWO (A / ←) -> zdejmujesz kontrę / dociskasz przód do wewnętrznej (na prostej lekka korekta w lewo do kredy, w łuku prostuje ślizg!)
-        if (keys.right) rightCounterInput = 1.0;
-        else if (keys.left) rightCounterInput = -1.0;
-      } else {
-        // TRYB ZRĘCZNOŚCIOWY (INTUICYJNE ŚCIEŻKI):
-        // Gracz wybiera LEWO = bliżej krawężnika, PRAWO = szerzej pod bandę, a asystent sam dobiera kąt kontry w prawo!
-        const idealSlide = proj.inTurn ? (168 / Math.max(95, proj.turnRadius + proj.offsetFromCurb)) * 0.62 : 0;
-        let steerBias = 0;
-        if (keys.left) steerBias = 0.42;   // mocniej złam do wewnętrznej kredy
-        if (keys.right) steerBias = -0.42; // odpuść łamanie, daj się wynieść na szeroką pod bandę!
-        const targetSlide = Math.max(0, idealSlide + steerBias * (proj.inTurn ? 0.65 : 0));
-        rightCounterInput = Math.max(-1, Math.min(1, (targetSlide - r.slideAngle) * 4.5));
-        // Na prostej bezpośrednia lekka zmiana pasa lewo/prawo
-        if (!proj.inTurn) {
-          if (keys.left) r.velAngle -= 1.05 * dt;
-          if (keys.right) r.velAngle += 1.05 * dt;
-        }
-      }
-    } else {
-      // SZTUCZNA INTELIGENCJA (3 RYWALI):
-      // Reakcja startowa spod taśmy
-      if (H.raceClock < r.aiReactionDelay) {
-        throttle = 0.08;
-      } else {
-        // Co pewien czas bot koryguje ulubioną ścieżkę (wyprzedzanie, szukanie odsypu po szerokiej lub ataku po kredzie)
+    if (!r.isPlayer) {
+      // =====================================================================
+      // NIEZAWODNE AI RYWALI (WEKTOR PURE-PURSUIT + WYPRZEDZANIE + ŚLIZG)
+      // Bot celuje w punkt na torze oddalony o ~6% długości owalu przed nim na wybranej ścieżce (0.24..0.78),
+      // dzięki czemu ZAWSZE trzyma się pasa między kredą a bandą na każdym z 11 stadionów!
+      // =====================================================================
+      let throttle = 0.08;
+      if (H.raceClock >= r.aiReactionDelay) {
         r.aiLaneTimer -= dt;
         if (r.aiLaneTimer <= 0) {
-          r.aiLaneTimer = 0.55 + Math.random() * 0.9;
-          let targetLane = r.aiStyle === 'curb' ? 0.17 : (r.aiStyle === 'wide' ? 0.78 : 0.45);
+          r.aiLaneTimer = 0.55 + Math.random() * 0.85;
+          let pref = r.aiStyle === 'curb' ? 0.25 : (r.aiStyle === 'wide' ? 0.76 : 0.48);
 
-          // Sprawdź, czy bezpośrednio przed botem (w odległości < 34 jedn.) ktoś nie blokuje jego ścieżki!
+          // Sprawdź, czy przed botem nie jedzie wolniejszy rywal na tym samym pasie — jeśli tak, wybierz wolną ścieżkę do ataku!
           for (const other of H.riders) {
             if (other === r || other.excluded) continue;
-            const dProg = ((other.totalProgress - r.totalProgress));
-            if (dProg > 0 && dProg < 0.065) {
-              const otherProj = geo.projectPoint(other.x, other.y);
-              if (Math.abs(otherProj.laneFrac - proj.laneFrac) < 0.18) {
-                // Rywal przed nosem — przełącz się na sąsiednią wolną ścieżkę (pikuj pod kredę albo napędź się po szerokiej!)
-                targetLane = otherProj.laneFrac > 0.42 ? 0.16 : 0.80;
+            const dProg = other.totalProgress - r.totalProgress;
+            if (dProg > 0 && dProg < 0.075) {
+              const oProj = geo.projectPoint(other.x, other.y);
+              if (Math.abs(oProj.laneFrac - proj.laneFrac) < 0.20) {
+                pref = oProj.laneFrac > 0.46 ? 0.24 : 0.78;
               }
             }
           }
-          r.aiPreferredLane = Math.max(0.13, Math.min(0.86, targetLane));
+          r.aiPreferredLane = Math.max(0.22, Math.min(0.82, pref));
         }
 
-        const tangentAng = Math.atan2(proj.tangentY, proj.tangentX);
-        const laneErr = r.aiPreferredLane - proj.laneFrac; // >0 trzeba wyjechać szerzej, <0 zacieśnić do kredy
+        // Punkt celowania na torze przed botem
+        const lookAheadFrac = proj.inTurn ? 0.055 : 0.07;
+        const targetPt = geo.getPointAtProgress(proj.lapFrac + lookAheadFrac, r.aiPreferredLane);
+        const desiredVelAngle = Math.atan2(targetPt.y - r.y, targetPt.x - r.x);
+        const steerDiff = angleDiff(desiredVelAngle, r.velAngle);
 
-        if (proj.inTurn) {
-          const effR = Math.max(85, proj.turnRadius + proj.offsetFromCurb);
-          const neededCurvature = 1 / effR;
-          // Uwzględnij korektę pasa i obecny odchyl od stycznej
-          const hErr = angleDiff(tangentAng, r.velAngle);
-          const desiredTurnRate = r.speed * neededCurvature - hErr * 2.6 - laneErr * 1.65;
-          const desiredSlide = desiredTurnRate / (1.55 * Math.max(0.65, localGrip));
-          rightCounterInput = Math.max(-1, Math.min(1, (desiredSlide - r.slideAngle) * 5.2));
-          throttle = Math.abs(laneErr) > 0.32 ? 0.82 : (0.90 * r.aiSkill + 0.08);
+        // Maksymalna prędkość skrętu ograniczona przyczepnością nawierzchni
+        const maxSteerRate = (2.45 + localGrip * 0.95);
+        const appliedTurnRate = Math.max(-maxSteerRate, Math.min(maxSteerRate, steerDiff * 4.8));
+        r.velAngle += appliedTurnRate * dt;
+
+        // Wizualny kąt ślizgu i kontry bota wynikający z aktualnego zacieśniania łuku
+        const targetSlide = proj.inTurn ? Math.min(0.72, Math.max(0.18, Math.abs(appliedTurnRate) * 0.34)) : Math.abs(appliedTurnRate) * 0.14;
+        r.slideAngle += (targetSlide - r.slideAngle) * 6.0 * dt;
+
+        // Prędkość dopasowana do umiejętności AI (Easy ~ 0.80, Normal ~ 0.91, Pro ~ 1.00) i ciasnoty wirażu
+        const cornerSlow = proj.inTurn ? (0.91 + (proj.laneFrac * 0.08)) : 1.0;
+        throttle = Math.min(1.0, (0.83 + r.aiSkill * 0.16) * cornerSlow);
+      }
+
+      const accelForce = 122 * r.bikeStats.accel * localGrip;
+      const targetSpeed = throttle * baseMaxSpd;
+      if (targetSpeed > r.speed) r.speed += Math.min(targetSpeed - r.speed, accelForce * dt);
+      else r.speed = Math.max(0, r.speed - 52 * dt);
+
+      r.rpm = Math.max(0.25, Math.min(1.0, r.speed / Math.max(1, baseMaxSpd)));
+      r.bodyAngle = r.velAngle + inwardTurnSign * (r.slideAngle * 0.72);
+      r.frontWheelSteer = -inwardTurnSign * (r.slideAngle * 0.85);
+      r.lean = Math.min(1, r.slideAngle * 1.2);
+    } else {
+      // =====================================================================
+      // FIZYKA MOTOCYKLA GRACZA (KONTRA PRO LUB ASYSTENT ŚCIEŻKI)
+      // =====================================================================
+      const clutchHeld = keys.clutch && H.raceClock < 1.5;
+      // Gdy nie wciskasz nic, motocykl toczy się na pół-gazie; W = pełny ogień, S = przymknięcie manetki przed ciasnym wejściem!
+      const throttle = clutchHeld ? 0.12 : (keys.up ? 1.0 : (keys.down ? 0.05 : 0.52));
+
+      if (r.clutchBoost > 0) {
+        r.speed += r.clutchBoost * 220 * dt;
+        r.clutchBoost = Math.max(0, r.clutchBoost - 1.8 * dt);
+      }
+
+      if (controlStyle === 'authentic') {
+        // KONTRA PRO:
+        // Wciskasz PRAWO (D / →): zakładasz kontrę w prawo, zarzucasz tył na zewnątrz i motocykl skręca W LEWO wokół łuku!
+        // Wciskasz LEWO (A / ←): prostujesz uślizg (na prostej pozwala lekko zjechać do wewnętrznej kredy)
+        if (keys.right) {
+          const buildRate = (2.25 + throttle * 0.75) / Math.max(0.8, r.bikeStats.cornerStability);
+          r.slideAngle = Math.min(0.88, r.slideAngle + buildRate * dt);
+        } else if (keys.left) {
+          r.slideAngle = Math.max(-0.14, r.slideAngle - 2.6 * dt);
         } else {
-          // Na prostej prostuj motocykl i ustaw się pod wejście w kolejny łuk
-          const entryPrepLane = r.aiStyle === 'wide' ? 0.72 : (r.aiStyle === 'curb' ? 0.20 : 0.46);
-          const desiredAng = tangentAng + (entryPrepLane - proj.laneFrac) * 0.48;
-          const diff = angleDiff(desiredAng, r.velAngle);
-          r.velAngle += Math.max(-1.6, Math.min(1.6, diff * 4.0)) * dt;
-          rightCounterInput = -r.slideAngle * 3.5;
-          throttle = 0.94 * r.aiSkill + 0.06;
+          // Łagodne wygaszanie kontry po puszczeniu klawisza (w łuku pod gazem ślizg trzyma chwilę dłużej, by nie rzucało!)
+          const decay = proj.inTurn && throttle > 0.45 ? 1.15 : 2.6;
+          r.slideAngle *= Math.pow(Math.exp(-decay), dt);
         }
-      }
-    }
 
-    // 1. PRACA SILNIKA 500ccm BEZ HAMULCÓW + BONUS ZE SPRZĘGŁA NA STARCIE
-    if (r.clutchBoost > 0) {
-      r.speed += r.clutchBoost * 240 * dt;
-      r.clutchBoost = Math.max(0, r.clutchBoost - 1.8 * dt);
-    }
+        const speedFactor = Math.min(1.0, r.speed / 85);
+        const turnRate = r.slideAngle * (1.72 * localGrip * (0.6 + 0.4 * throttle)) * speedFactor;
+        r.velAngle += inwardTurnSign * turnRate * dt;
 
-    const accelForce = 128 * r.bikeStats.accel * localGrip;
-    // Mocny uślizg boczny delikatnie dławi przyrost prędkości na twardym betonie, ale na kopie pod bandą trzyma ciąg!
-    const slideDrag = 1 - Math.min(0.28, Math.abs(r.slideAngle) * (surface.outsideBoost > 1.1 && proj.laneFrac > 0.62 ? 0.10 : 0.22));
-    const targetSpeed = throttle * baseMaxSpd * slideDrag;
-
-    if (targetSpeed > r.speed) {
-      r.speed += Math.min(targetSpeed - r.speed, accelForce * dt);
-    } else {
-      // Hamowanie wyłącznie kompresją silnika (brak hamulców w żużlu!)
-      const engineBraking = (48 + Math.abs(r.slideAngle) * 38) * surface.slideFriction;
-      r.speed = Math.max(0, r.speed - engineBraking * dt);
-    }
-
-    r.rpm = Math.max(0.22, Math.min(1.0, (r.speed / Math.max(1, baseMaxSpd)) * 0.75 + throttle * 0.25));
-
-    // 2. MECHANIKA ŚLIZGU I KONTRY: „SKRĘCASZ W PRAWO, ŻEBY JECHAĆ W LEWO!”
-    // Gdy controlStyle === 'authentic':
-    // - rightCounterInput > 0 (gracz trzyma PRAWO [D / →]): przednie koło kontruje w prawo, tył ucieka na zewnątrz (slideAngle rośnie!),
-    //   a wypadkowa siła ciągu tylnego koła obraca wektor prędkości velAngle PRZECIWNIE DO WSKAZÓWEK ZEGARA (czyli W LEWO po łuku!).
-    // - Na prostej krótkie kliknięcie LEWO/PRAWO pozwala też delikatnie zmienić tor jazdy przed łukiem.
-    if (r.isPlayer && controlStyle === 'authentic') {
-      if (!proj.inTurn && Math.abs(r.slideAngle) < 0.18) {
-        // Na prostej, dopóki motocykl nie jest złamany w głęboki ślizg, lekkie pochylenie wybiera ścieżkę (lewo = do kredy, prawo = pod bandę)
-        // Zauważ: na ekranie Y-w-dół jazda w lewo wokół toru oznacza, że wewnętrzna kreda jest PO LEWEJ stronie motocykla (mniejszy kąt? Sprawdźmy!)
-        // Sprawdzamy iloczyn wektorowy tangent x normal:
-        // Na dolnej prostej tangent = (-1, 0) [w lewo], normal (ku bandzie) = (0, +1) [w dół].
-        // Obrót z (-1, 0) ku kredzie (0, -1) [w górę ekranu] to ZWIĘKSZENIE kąta z PI do 1.5*PI (czyli +dAngle = skręt w PRAWO z oczu kamery? NIE! Z oczu ZAWODNIKA jadącego w lewo (-1,0), góra ekranu (0,-1) to jego PRAWA ręka? Zaraz, sprawdzamy dokładnie!).
-        // UWAGA — WERYFIKACJA UKŁADU WSPÓŁRZĘDNYCH EKRANU (X w prawo, Y w dół):
-        // Zawodnik na dolnej prostej jedzie z prawej na lewą: wektor jazdy T = (-1, 0).
-        // Murawa jest na środku ekranu (Y = 0, czyli powyżej dolnej prostej Y = +150), zatem wektor DO MURAWY to (0, -1)!
-        // Stań twarzą w stronę (-1, 0) [patrzysz w lewą krawędź monitora]:
-        // - Twoja PRAWA ręka wskazuje GÓRĘ monitora (0, -1) — czyli MURAWĘ! Zaraz! Jeśli jedziesz na dole w lewo, to środek stadionu masz PO PRAWEJ RĘCE (zgodnie ze wskazówkami zegara = CW)!
-        // A w żużlu środek stadionu masz ZAWSZE PO LEWEJ RĘCE (przeciwnie do wskazówek zegara = CCW)!
-        // Sprawdźmy `data.js`! W `data.js`:
-        // leftStartAng = PI/2 (+Y, dół) -> PI (-X, lewo) -> 1.5*PI (-Y, góra)!
-        // Jeśli jedziesz od dołu (+Y) przez lewo (-X) do góry (-Y), to na ekranie kręcisz się ZGODNIE ze wskazówkami zegara (CW: 6:00 -> 9:00 -> 12:00 -> 3:00)!
-        // Złapane w punkt! Sprawdzamy znak obrotu w `data.js`:
-        // W układzie ekranowym (oś X w prawo, oś Y W DÓŁ!):
-        // Godzina 3:00 = ang 0 (+X, 0)
-        // Godzina 6:00 = ang +PI/2 (0, +Y)
-        // Godzina 9:00 = ang PI (-X, 0)
-        // Godzina 12:00 = ang -PI/2 (0, -Y)
-        // Zegar chodzi 12 -> 3 -> 6 -> 9 -> 12 (czyli ROSNĄCY kąt atan2(y,x) na ekranie Y-w-dół to RUCH ZGODNY ZE WSKAZÓWKAMI ZEGARA — W PRAWO!).
-      }
-    }
-
-    // --- DOKŁADNY WEKTOR SKRĘTU W LEWO NIEZALEŻNY OD ORIENTACJI OSI Y ---
-    // Zamiast zgadywać znak kąta, bierzemy wprost wektory geometryczne z `proj`:
-    // Wektor jazdy naprzód wzdłuż toru: T = (proj.tangentX, proj.tangentY)
-    // Wektor od kredy na zewnątrz ku bandzie: N = (proj.normalX, proj.normalY)
-    // Sprawdźmy znak iloczynu wektorowego 2D (T.x * N.y - T.y * N.x):
-    // Obrót wektora prędkości DO WEWNĄTRZ ŁUKU (od N ku -N, czyli ku kredzie!) zmienia kąt `velAngle` w kierunku `inwardTurnSign`!
-    const inwardX = -proj.normalX;
-    const inwardY = -proj.normalY;
-    const vCos = Math.cos(r.velAngle);
-    const vSin = Math.sin(r.velAngle);
-    // cross(V, Inward) = vCos * inwardY - vSin * inwardX -> jego znak mówi, w którą stronę trzeba zmienić velAngle, by skręcić DO KREDY!
-    const inwardTurnSign = (vCos * inwardY - vSin * inwardX) >= 0 ? 1 : -1;
-
-    // Aktualizacja kąta uślizgu `r.slideAngle` (>= 0 oznacza uślizg żużlowy: tył wyrzucony ku bandzie, przód skierowany ku kredzie!):
-    if (r.isPlayer && controlStyle === 'authentic') {
-      if (rightCounterInput > 0) {
-        // Gracz zakłada KONTRĘ W PRAWO (D / →): łamie motocykl w ślizg żużlowy (slideAngle rośnie)!
-        const buildRate = (2.15 + throttle * 0.85) / Math.max(0.75, r.bikeStats.cornerStability);
-        r.slideAngle = Math.min(0.95, r.slideAngle + rightCounterInput * buildRate * dt);
-      } else if (rightCounterInput < 0) {
-        // Gracz naciska LEWO (A / ←): zdejmuje kontrę / prostuje uślizg (lub na prostej lekko koryguje ku kredzie)
-        r.slideAngle = Math.max(-0.18, r.slideAngle + rightCounterInput * 2.5 * dt);
+        // Na prostej, gdy motocykl jedzie prosto (bez założonego ślizgu), A/D pozwala płynnie wybrać ścieżkę pod krawężnik lub pod bandę
+        if (!proj.inTurn && Math.abs(r.slideAngle) < 0.16) {
+          if (keys.left) r.velAngle += inwardTurnSign * 0.85 * dt;
+          if (keys.right) r.velAngle -= inwardTurnSign * 0.85 * dt;
+        }
       } else {
-        // Samopowrót motocykla z lekkim podtrzymaniem ślizgu pod gazem w wirażu
-        const naturalDecay = proj.inTurn && throttle > 0.5 ? 0.95 : 2.35;
-        r.slideAngle *= Math.pow(Math.exp(-naturalDecay), dt);
+        // TRYB ASYSTENTA ŚCIEŻKI (ARCADE):
+        // Motocykl sam składa się w ślizg wzdłuż krzywizny owalu, a gracz klawiszami LEWO (←/A) zacieśnia do kredy, a PRAWO (→/D) napędza szeroko pod bandę!
+        let targetLane = proj.laneFrac;
+        if (keys.left) targetLane = Math.max(0.14, proj.laneFrac - 0.36);
+        else if (keys.right) targetLane = Math.min(0.88, proj.laneFrac + 0.36);
+
+        const lookPt = geo.getPointAtProgress(proj.lapFrac + 0.055, targetLane);
+        const desiredAng = Math.atan2(lookPt.y - r.y, lookPt.x - r.x);
+        const diff = angleDiff(desiredAng, r.velAngle);
+        const maxRate = 2.6 + localGrip * 0.9;
+        const applied = Math.max(-maxRate, Math.min(maxRate, diff * 5.0));
+        r.velAngle += applied * dt;
+
+        const targetSlide = proj.inTurn ? Math.min(0.76, 0.38 + (keys.left ? 0.18 : 0)) : Math.abs(applied) * 0.15;
+        r.slideAngle += (targetSlide - r.slideAngle) * 6.0 * dt;
       }
 
-      // Na prostej, gdy motocykl jedzie prosto, lekkie wychylenie pozwala ustawić się pod krawężnik lub pod bandę przed wejściem w wiraż
-      if (!proj.inTurn && r.slideAngle < 0.14) {
-        if (keys.left) r.velAngle += inwardTurnSign * 0.82 * dt;
-        if (keys.right) r.velAngle -= inwardTurnSign * 0.82 * dt;
+      // Delikatna stabilizacja równoległości na prostej, gdy gracz nie dotyka kierownicy
+      if (!proj.inTurn && !keys.left && !keys.right && Math.abs(r.slideAngle) < 0.12) {
+        const tangAng = Math.atan2(proj.tangentY, proj.tangentX);
+        r.velAngle += angleDiff(tangAng, r.velAngle) * 2.5 * dt;
       }
-    } else {
-      // Tryb Arcade lub AI: płynne podążanie slideAngle za wyliczonym sterowaniem
-      r.slideAngle = Math.max(-0.12, Math.min(0.88, r.slideAngle + rightCounterInput * 2.6 * dt));
-      if (!proj.inTurn && Math.abs(rightCounterInput) < 0.15) {
-        r.slideAngle *= Math.pow(0.08, dt);
+
+      const accelForce = 128 * r.bikeStats.accel * localGrip;
+      const slideDrag = 1 - Math.min(0.22, Math.abs(r.slideAngle) * (surface.outsideBoost > 1.1 && proj.laneFrac > 0.60 ? 0.08 : 0.18));
+      const targetSpeed = throttle * baseMaxSpd * slideDrag;
+
+      if (targetSpeed > r.speed) r.speed += Math.min(targetSpeed - r.speed, accelForce * dt);
+      else r.speed = Math.max(0, r.speed - (52 + Math.abs(r.slideAngle) * 32) * surface.slideFriction * dt);
+
+      r.rpm = Math.max(0.22, Math.min(1.0, (r.speed / Math.max(1, baseMaxSpd)) * 0.75 + throttle * 0.25));
+      r.bodyAngle = r.velAngle + inwardTurnSign * (r.slideAngle * 0.74);
+      r.frontWheelSteer = -inwardTurnSign * (r.slideAngle * 0.88);
+      r.lean = Math.min(1, Math.max(0, r.slideAngle * 1.25));
+
+      // Balans równowagi (głównie na Torze Lodowym i przy ekstremalnym przetrzymaniu kontry!)
+      const maxSafeSlide = surface.isIce ? 0.68 : (0.83 * r.bikeStats.cornerStability);
+      const overSlide = Math.max(0, Math.abs(r.slideAngle) - maxSafeSlide * (1 - weather.balancePenalty * 0.3));
+      if (overSlide > 0 && r.speed > 80) {
+        r.balanceLoad += overSlide * (2.6 + surface.balanceDifficulty * 2.2) * dt;
+      } else {
+        r.balanceLoad = Math.max(0, r.balanceLoad - 2.2 * dt);
+      }
+
+      if (r.balanceLoad >= 1.06) {
+        spawnRoostParticles(r.x, r.y, r.velAngle + Math.PI, 18, surface, surface.isIce);
+        excludeRider(r, 'U', surface.isIce ? 'Uślizg kolców na tafli lodowej — upadek!' : 'Przeciągnięta kontra — wywrotka na łuku!');
+        return;
       }
     }
 
-    // Prędkość kątowa skrętu w łuk wywołana uślizgiem żużlowym i ciągiem tylnego koła!
-    // Im mocniej motocykl jest złamany (slideAngle > 0) i im lepiej klei nawierzchnia (localGrip), tym ciaśniej zakręca ku kredzie!
-    const effectiveSlide = Math.max(-0.15, Math.min(0.82, r.slideAngle));
-    const speedFactor = Math.min(1.0, r.speed / 95);
-    const turnRate = effectiveSlide * (1.58 * localGrip * (0.55 + 0.45 * throttle)) * speedFactor;
-
-    r.velAngle += inwardTurnSign * turnRate * dt;
-
-    // Delikatne naturalne prowadzenie wzdłuż profilu owalu na prostych (żeby drobny piksel nie rzucał po prostej)
-    if (!proj.inTurn && (!r.isPlayer || (!keys.left && !keys.right))) {
-      const tangAng = Math.atan2(proj.tangentY, proj.tangentX);
-      r.velAngle += angleDiff(tangAng, r.velAngle) * 2.2 * dt;
-    }
-
-    // Wizualna orientacja ramy i przedniego koła:
-    // Przód ramy jest zwrócony DO WEWNĄTRZ łuku o kąt `slideAngle`, a przednie koło jest skontrowane NA ZEWNĄTRZ (w prawo!) o `frontWheelSteer`!
-    r.bodyAngle = r.velAngle + inwardTurnSign * (r.slideAngle * 0.72);
-    r.frontWheelSteer = -inwardTurnSign * (r.slideAngle * 0.85);
-    r.lean = Math.min(1, Math.max(0, r.slideAngle * 1.25));
-
-    // 3. BALANS RÓWNOWAGI (SZCZEGÓLNIE WYMAGAJĄCY NA LODZIE I SYPKIEJ KOPIE!)
-    // Zbyt głęboki kąt ślizgu + pełny gaz przy niskiej stabilności ładuje pasek utraty równowagi („świeca” / uślizg podcinki)
-    const maxSafeSlide = surface.isIce ? 0.62 : (0.78 * r.bikeStats.cornerStability);
-    const overSlide = Math.max(0, Math.abs(r.slideAngle) - maxSafeSlide * (1 - weather.balancePenalty * 0.35));
-    if (overSlide > 0 && r.speed > 75) {
-      r.balanceLoad += overSlide * (3.2 + surface.balanceDifficulty * 2.6) * dt;
-    } else {
-      r.balanceLoad = Math.max(0, r.balanceLoad - 1.9 * dt);
-    }
-
-    if (r.balanceLoad >= 1.04) {
-      // Przekroczono granicę przyczepności kolców/opony — motocykl kładzie się na torze!
-      spawnRoostParticles(r.x, r.y, r.velAngle + Math.PI, 18, surface, surface.isIce);
-      excludeRider(r, 'U', surface.isIce ? 'Uślizg kolców na tafli lodowej — upadek!' : 'Przeciągnięta kontra — wywrotka na łuku!');
-      return;
-    }
-
-    // 4. PRZEMIESZCZENIE MOTOCYKLA I WYPALANIE ŚLADÓW NA OFFSCREEN CANVASIE
+    // Przemieszczenie i ślady na torze
     r.x += Math.cos(r.velAngle) * r.speed * dt;
     r.y += Math.sin(r.velAngle) * r.speed * dt;
 
     const newProj = geo.projectPoint(r.x, r.y);
 
-    // Zostaw trwały ślad tylnej opony na torze oraz wyrzuć szprycę spod tylnego koła!
-    if (r.speed > 18 && newProj.offsetFromCurb >= -2 && newProj.offsetFromCurb <= geo.trackWidth + 2) {
+    if (r.speed > 16 && newProj.offsetFromCurb >= -3 && newProj.offsetFromCurb <= geo.trackWidth + 3) {
       const slideNorm = Math.min(1, Math.abs(r.slideAngle) * 1.4);
       H.trackLayer.stampTireMark(r.prevX, r.prevY, r.x, r.y, r.bodyAngle, slideNorm, weather.wearMult);
       addGripWear(H.gripGrid, surface, weather, newProj.lapFrac, newProj.laneFrac, dt);
 
       if (Math.random() < (0.28 + slideNorm * 0.6) * surface.roostAmount) {
-        const rearWheelX = r.x - Math.cos(r.bodyAngle) * 10;
-        const rearWheelY = r.y - Math.sin(r.bodyAngle) * 10;
-        spawnRoostParticles(rearWheelX, rearWheelY, r.bodyAngle + Math.PI, slideNorm > 0.45 ? 2 : 1, surface, false);
+        const rearX = r.x - Math.cos(r.bodyAngle) * 10;
+        const rearY = r.y - Math.sin(r.bodyAngle) * 10;
+        spawnRoostParticles(rearX, rearY, r.bodyAngle + Math.PI, slideNorm > 0.45 ? 2 : 1, surface, false);
       }
     }
 
-    // 5. KONTROLA GRANIC TORU: WEWNĘTRZNA KREDA (ZAKAZ ZJEŻDŻANIA NA MURAWĘ!) ORAZ ZEWNĘTRZNA BANDA!
-    // A) Przekroczenie wewnętrznego krawężnika (offsetFromCurb < 0):
-    // Jedno koło na linii daje ostrzeżenie i podbija motocykl, ale wyjazd oboma kołami na murawę (< -4.2 jedn.) wyklucza ('W')!
-    if (newProj.offsetFromCurb < -4.2) {
-      r.offTrackTimer += dt;
-      // Spowolnienie na trawie/śniegu wewnątrz owalu
-      r.speed *= Math.pow(0.45, dt);
-      if (r.isPlayer && r.offTrackTimer < 0.22 && Math.floor(timeSec * 12) % 2 === 0) {
-        addFloat('⚠️ WRACAJ NA TOR — PRZEKROCZONO KREDĘ!', '#facc15');
-      }
-      // Regulamin: przejazd oboma kołami po murawie (lub ścinanie łuku!) = natychmiastowe wykluczenie!
-      if (r.offTrackTimer >= (r.isPlayer ? 0.24 : 0.30) || newProj.offsetFromCurb < -13.5) {
-        excludeRider(r, 'W', 'Przekroczenie wewnętrznej linii toru oboma kołami!');
-        return;
+    // =========================================================================
+    // KONTROLA KRAWĘŻNIKA („KREDY”) ORAZ BANDY — UCZCIWA I GRYWALNA!
+    // =========================================================================
+    // 1) Wewnętrzna kreda: lekkie najechanie kołem na krawężnik (0 .. -7.5 jedn.) podbija i lekko spowalnia z ostrzeżeniem;
+    //    dopiero głęboki wjazd oboma kołami na trawnik (< -7.5 jedn. przez >0.45 s lub ostre ścięcie <-18 jedn.) wyklucza ('W')!
+    if (newProj.offsetFromCurb < -1.5) {
+      r.speed *= Math.pow(0.62, dt);
+      if (newProj.offsetFromCurb < -7.5) {
+        r.offTrackTimer += dt;
+        if (r.isPlayer) addFloat('⚠️ WRACAJ NA TOR — OBIE OPONY ZA KREDĄ!', '#facc15');
+        if (r.offTrackTimer >= 0.48 || newProj.offsetFromCurb < -19) {
+          excludeRider(r, 'W', 'Przekroczenie wewnętrznej linii toru oboma kołami!');
+          return;
+        }
       }
     } else {
-      r.offTrackTimer = Math.max(0, r.offTrackTimer - dt * 2.5);
+      r.offTrackTimer = Math.max(0, r.offTrackTimer - dt * 3.0);
     }
 
-    // B) Kontakt z zewnętrzną bandą (offsetFromCurb > trackWidth - 3.2):
-    const maxOffset = geo.trackWidth - 3.2;
+    // 2) Zewnętrzna banda:
+    const maxOffset = geo.trackWidth - 3.5;
     if (newProj.offsetFromCurb > maxOffset) {
-      // Kąt uderzenia w bandę (iloczyn skalarny wektora prędkości i normalnej skierowanej w bandę)
       const hitCos = Math.cos(r.velAngle) * newProj.normalX + Math.sin(r.velAngle) * newProj.normalY;
       const impactSpeed = r.speed * Math.max(0, hitCos);
 
-      // Wypchnij motocykl z powrotem przed bandę
       const pen = newProj.offsetFromCurb - maxOffset;
-      r.x -= newProj.normalX * (pen + 0.8);
-      r.y -= newProj.normalY * (pen + 0.8);
+      r.x -= newProj.normalX * (pen + 1.0);
+      r.y -= newProj.normalY * (pen + 1.0);
 
-      // Czy w tym miejscu jest dmuchana banda Air-Fence (na łukach obiektów miejskich/klubowych/narodowego)?
       const hasAirCushion = stadium.airFence && newProj.inTurn === 1;
-      const crashThreshold = hasAirCushion ? 112 : 76; // drewniane dechy na podwórkowym nie wybaczają!
+      const crashThreshold = hasAirCushion ? 128 : 96; // wyższy próg, żeby lekkie oparcie o bandę na szerokiej dawało iskry, a nie od razu koniec gry!
 
       window.SpeedwayModels.playSfx('fence_hit');
-      spawnRoostParticles(r.x, r.y, r.velAngle + Math.PI, 10, surface, true);
+      spawnRoostParticles(r.x, r.y, r.velAngle + Math.PI, 9, surface, true);
 
       if (impactSpeed > crashThreshold) {
-        excludeRider(r, 'U', hasAirCushion ? 'Potężny dzwon w dmuchaną bandę!' : 'Uderzenie w drewnianą bandę — upadek!');
+        excludeRider(r, 'U', hasAirCushion ? 'Czołowe uderzenie w dmuchaną bandę!' : 'Ostre uderzenie w drewnianą bandę — upadek!');
         return;
       } else {
-        // Otarcie o bandę („pocałunek z dechami”): snop iskier, wyrównanie wektora wzdłuż bandy i utrata prędkości
         const tangAng = Math.atan2(newProj.tangentY, newProj.tangentX);
-        r.velAngle = tangAng - inwardTurnSign * 0.04;
-        r.speed *= hasAirCushion ? 0.74 : 0.58;
-        r.slideAngle *= 0.4;
-        H.crowdState.excitement = Math.min(1.35, H.crowdState.excitement + 0.25);
-        if (r.isPlayer && impactSpeed > 28) {
-          addFloat(hasAirCushion ? '💥 OTARCIE O DMUCHANĄ BANDĘ!' : '💥 OTARCIE O DECHY — STRATA PRĘDKOŚCI!', '#fb923c');
+        r.velAngle = tangAng + inwardTurnSign * 0.06;
+        r.speed *= hasAirCushion ? 0.78 : 0.64;
+        r.slideAngle *= 0.5;
+        H.crowdState.excitement = Math.min(1.35, H.crowdState.excitement + 0.22);
+        if (r.isPlayer && impactSpeed > 32) {
+          addFloat(hasAirCushion ? '💥 OPARCIE O DMUCHANĄ BANDĘ!' : '💥 OTARCIE O DECHY — STRATA PĘDU!', '#fb923c');
         }
       }
     }
 
-    // 6. ZLICZANIE OKRĄŻEŃ I WYPRZEDZEŃ (UWAGA NA KIERUNEK OBIEGU!)
-    // Sprawdzamy ciągłą zmianę `newProj.lapFrac` względem `r.lastLapFrac` z obsługą przejścia przez linię mety (0 / 1)!
+    // 3) Zliczanie okrążeń (CCW)
     let dFrac = newProj.lapFrac - r.lastLapFrac;
     if (dFrac > 0.5) dFrac -= 1.0;
     if (dFrac < -0.5) dFrac += 1.0;
 
-    // Niezależnie od tego, czy geometria ekranowa daje dodatni czy ujemny przyrost parametru przy jeździe naprzód,
-    // rzut na wektor styczny mówi, czy jedziemy do przodu!
-    const forwardDot = Math.cos(r.velAngle) * newProj.tangentX + Math.sin(r.velAngle) * newProj.tangentY;
-    const stepProgress = Math.abs(dFrac) * (forwardDot >= -0.15 ? 1 : -1);
-
     const prevTotal = r.totalProgress;
-    r.totalProgress += stepProgress;
+    r.totalProgress += dFrac;
     r.lastLapFrac = newProj.lapFrac;
 
     const newLap = Math.floor(r.totalProgress) + 1;
@@ -941,11 +832,8 @@ window.SpeedwayEngine = (function () {
       if (r.lap > TOTAL_LAPS && !r.finished) {
         r.finished = true;
         r.finishTime = H.raceClock;
-        if (H.firstFinisherTime === null) {
-          H.firstFinisherTime = H.raceClock;
-        }
-        const finishedCount = H.riders.filter(x => x.finished && !x.excluded).length;
-        r.place = finishedCount;
+        if (H.firstFinisherTime === null) H.firstFinisherTime = H.raceClock;
+        r.place = H.riders.filter(x => x.finished && !x.excluded).length;
         H.crowdState.excitement = Math.min(1.4, H.crowdState.excitement + 0.4);
       } else if (r.isPlayer && r.lap > 1 && r.lap <= TOTAL_LAPS && Math.floor(prevTotal) + 1 < r.lap) {
         addFloat(`⏱️ OKRĄŻENIE ${r.lap} / ${TOTAL_LAPS}`, '#38bdf8');
@@ -953,11 +841,8 @@ window.SpeedwayEngine = (function () {
     }
   }
 
-  // =========================================================================
-  // KOLIZJE MOTOCYKL <-> MOTOCYKL (WALKA NA ŁOKCIE, ZAMYKANIE KREDY)
-  // =========================================================================
   function resolveRiderCollisions() {
-    const minDist = 13.5; // minimalny odstęp środków dwóch motocykli w widoku z góry
+    const minDist = 14.0;
     for (let i = 0; i < H.riders.length; i++) {
       const a = H.riders[i];
       if (a.excluded || a.finished) continue;
@@ -980,24 +865,56 @@ window.SpeedwayEngine = (function () {
           b.x += nx * overlap;
           b.y += ny * overlap;
 
-          // Wymiana pędu i iskry przy zwarciu łokieć w łokieć!
           const relSpeed = Math.abs(a.speed - b.speed);
           const avgSpd = (a.speed + b.speed) * 0.5;
-          a.speed = avgSpd * 0.96;
-          b.speed = avgSpd * 0.96;
+          a.speed = avgSpd * 0.97;
+          b.speed = avgSpd * 0.97;
 
-          // Lekkie podbicie obciążenia balansu przy kontakcie (szczególnie na lodzie!)
-          const bumpLoad = H.surface.isIce ? 0.34 : 0.19;
-          a.balanceLoad = Math.min(1.02, a.balanceLoad + bumpLoad * 0.5);
-          b.balanceLoad = Math.min(1.02, b.balanceLoad + bumpLoad * 0.5);
-
-          if (relSpeed > 14 || Math.random() < 0.25) {
+          if (relSpeed > 15 || Math.random() < 0.22) {
             window.SpeedwayModels.playSfx('bike_clash');
             spawnRoostParticles((a.x + b.x) * 0.5, (a.y + b.y) * 0.5, a.velAngle + Math.PI, 4, H.surface, true);
-            H.crowdState.excitement = Math.min(1.35, H.crowdState.excitement + 0.18);
+            H.crowdState.excitement = Math.min(1.35, H.crowdState.excitement + 0.16);
           }
         }
       }
+    }
+  }
+
+  // =========================================================================
+  // DYNAMICZNA KAMERA POŚCIGOWA Z DUŻYM ZOOMEM (KONIEC Z MIKROSKOPIJNYM TOREM!)
+  // =========================================================================
+  function updateCameraFollow(dt) {
+    if (!H || !canvas) return;
+    const cw = canvas.width;
+    const ch = canvas.height;
+    const availW = cw - 20;
+    const availH = ch - 84;
+
+    const overviewZoom = Math.min(
+      availW / (H.geo.worldHalfW * 2),
+      availH / (H.geo.worldHalfH * 2)
+    );
+
+    // Jeśli gracz żyje — kamera śledzi gracza; jeśli gracz odpadł — śledzi lidera biegu!
+    const p = H.riders.find(r => r.isPlayer && !r.excluded)
+      || H.riders.find(r => !r.excluded)
+      || H.riders[0];
+
+    if (cameraMode === 'follow' && H.phase !== 'finished') {
+      // W kamerze pościgowej przybliżamy widok ponad 2.2-krotnie względem całego stadionu!
+      const targetZoom = Math.max(overviewZoom * 2.25, Math.min(cw / 310, ch / 215));
+      // Lekkie wyprzedzenie kamery przed przednie koło motocykla, żeby widzieć wiraż przed sobą!
+      const lookLead = Math.min(58, p.speed * 0.34);
+      const targetX = p.x + Math.cos(p.velAngle) * lookLead;
+      const targetY = p.y + Math.sin(p.velAngle) * lookLead;
+
+      camX += (targetX - camX) * Math.min(1, 7.5 * dt);
+      camY += (targetY - camY) * Math.min(1, 7.5 * dt);
+      camZoom += (targetZoom - camZoom) * Math.min(1, 6.0 * dt);
+    } else {
+      camX += (0 - camX) * Math.min(1, 5.0 * dt);
+      camY += (0 - camY) * Math.min(1, 5.0 * dt);
+      camZoom += (overviewZoom - camZoom) * Math.min(1, 5.0 * dt);
     }
   }
 
@@ -1013,9 +930,6 @@ window.SpeedwayEngine = (function () {
     );
   }
 
-  // =========================================================================
-  // RENDEROWANIE SCENY STADIONU Z DOPASOWANIEM ZOOMU ORAZ HUD ŻUŻLOWY
-  // =========================================================================
   function renderScene() {
     if (!ctx || !canvas || !H) return;
     const M = window.SpeedwayModels;
@@ -1024,81 +938,61 @@ window.SpeedwayEngine = (function () {
 
     ctx.clearRect(0, 0, cw, ch);
 
-    // Automatyczne dopasowanie skali kamery z góry, tak aby zarówno krótki podwórkowy Okrąglak (245 m),
-    // jak i gigantyczny PGE Kolos Narodowy (405 m z dwupoziomowymi trybunami) wypełniały kadr z czytelnym marginesem!
-    const hudTopReserve = 52;
-    const hudBotReserve = 36;
-    const availW = cw - 24;
-    const availH = ch - hudTopReserve - hudBotReserve;
-
-    const zoom = Math.min(
-      availW / (H.geo.worldHalfW * 2),
-      availH / (H.geo.worldHalfH * 2)
-    );
-
     ctx.save();
-    ctx.translate(cw * 0.5, hudTopReserve + availH * 0.5);
-    ctx.scale(zoom, zoom);
+    ctx.translate(cw * 0.5, 48 + (ch - 82) * 0.5);
+    ctx.scale(camZoom, camZoom);
+    ctx.translate(-camX, -camY);
 
-    // 1. Trybuny, żywi kibice, murawa i telebim
     M.drawStadiumBase(ctx, H.geo, H.crowd, H.surface, H.weather, timeSec, H.crowdState, {
       scoreBanner: H.scoreBanner
     });
 
-    // 2. Warstwa toru z wypalonymi śladami opon, kredą i dmuchanymi bandami
     M.drawTrackAndFences(ctx, H.geo, H.trackLayer);
-
-    // 3. Dziewczyny podprowadzające z tablicą numeru biegu (przed startem)
     M.drawGridGirls(ctx, H.geo, H.heatNumber, H.gridGirlsWalkFrac, timeSec, H.weather.rainIntensity > 0);
 
-    // 4. Motocykle żużlowe (rysowane tak, by gracz był zawsze na wierzchu przy ciasnej mijance)
     const drawOrder = [...H.riders].sort((a, b) => (a.isPlayer ? 1 : 0) - (b.isPlayer ? 1 : 0));
     for (const r of drawOrder) {
       if (r.excluded && r.excludeCode === 'T' && H.phase !== 'stopped_incident') continue;
       M.drawRiderBike(ctx, r, !!H.surface.isIce, timeSec);
     }
 
-    // 5. Maszyna i taśma startowa + powiewająca flaga w szachownicę na 4. okrążeniu
     M.drawStartingTape(ctx, H.geo, H.tapeState, timeSec);
     M.drawCheckeredFlag(ctx, H.geo, H.flagMode, timeSec);
-
-    // 6. Szpryca spod kół, jupitery, deszcz/śnieg
     M.drawParticlesAndWeather(ctx, H.geo, H.particles, H.weather, timeSec);
 
     ctx.restore();
 
-    // 7. Nakładka HUD (kolejność na żywo w kaskach, okrążenie, czas biegu, wskaźnik kontry i komunikaty)
     drawRaceHud(cw, ch);
   }
 
   function drawRaceHud(cw, ch) {
     ctx.save();
 
-    // Górna belka telewizyjna biegu
-    ctx.fillStyle = 'rgba(10, 15, 28, 0.88)';
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+    // 1. Górna belka telewizyjna (rozdzielone 3 kolumny, zero nachodzenia tekstu!)
+    ctx.fillStyle = 'rgba(10, 15, 28, 0.90)';
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.roundRect(12, 8, cw - 24, 40, 10);
+    ctx.roundRect(10, 8, cw - 20, 38, 10);
     ctx.fill();
     ctx.stroke();
 
-    // Numer biegu, okrążenie i stoper
     const activeLaps = H.riders.filter(r => !r.excluded).map(r => Math.max(1, Math.min(TOTAL_LAPS, r.lap)));
     const leadLap = activeLaps.length ? Math.max(...activeLaps) : 1;
 
+    ctx.textBaseline = 'middle';
     ctx.font = 'bold 13px Inter, system-ui, sans-serif';
     ctx.fillStyle = '#facc15';
     ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(`BIEG ${H.heatNumber} • ${H.stadium.name}`, 24, 28);
+    const stShort = H.stadium.name.length > 22 ? H.stadium.name.slice(0, 21) + '…' : H.stadium.name;
+    ctx.fillText(`BIEG ${H.heatNumber} • ${stShort}`, 22, 27);
 
     ctx.fillStyle = '#e2e8f0';
     ctx.textAlign = 'center';
-    const lapTxt = H.phase === 'finished' ? 'META' : (H.phase === 'racing' ? `OKRĄŻENIE ${leadLap}/${TOTAL_LAPS}` : 'START POD TAŚMĄ');
-    ctx.fillText(`${lapTxt}   ⏱️ ${H.raceClock.toFixed(2)} s`, cw * 0.44, 28);
+    const lapTxt = H.phase === 'finished' ? 'META' : (H.phase === 'racing' ? `OKR. ${leadLap}/${TOTAL_LAPS}` : 'POD TAŚMĄ');
+    ctx.fillText(`${lapTxt}  •  ⏱️ ${H.raceClock.toFixed(2)}s`, cw * 0.42, 27);
 
-    // Kolejność 4 zawodników na żywo po prawej stronie belki (z kolorowymi kaskami!)
+    // Kolejność 4 zawodników po prawej
     const liveOrder = [...H.riders].sort((a, b) => {
       if (a.excluded !== b.excluded) return a.excluded ? 1 : -1;
       if (a.finished && b.finished) return a.finishTime - b.finishTime;
@@ -1106,64 +1000,98 @@ window.SpeedwayEngine = (function () {
       return b.totalProgress - a.totalProgress;
     });
 
-    let rx = cw - 22;
+    let rx = cw - 20;
     ctx.textAlign = 'right';
     for (let i = liveOrder.length - 1; i >= 0; i--) {
       const r = liveOrder[i];
       const tag = r.excluded ? `(${r.excludeCode})` : `${i + 1}.`;
-      const shortName = r.isPlayer ? 'TY' : r.name.split(' ').pop().slice(0, 8);
-      const label = `${tag} ${shortName}`;
+      const shortName = r.isPlayer ? 'TY' : r.name.split(' ').pop().slice(0, 7);
+      const label = `${tag}${shortName}`;
 
       ctx.font = r.isPlayer ? 'bold 12px Inter, sans-serif' : '600 11.5px Inter, sans-serif';
       const tw = ctx.measureText(label).width;
 
       ctx.fillStyle = r.excluded ? '#fb7185' : (r.isPlayer ? '#fde047' : '#cbd5e1');
-      ctx.fillText(label, rx, 28);
+      ctx.fillText(label, rx, 27);
 
-      // Kropka kasku
       ctx.fillStyle = r.helmetHex;
       ctx.strokeStyle = '#0f172a';
       ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.arc(rx - tw - 8, 28, 5, 0, Math.PI * 2);
+      ctx.arc(rx - tw - 7, 27, 4.8, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      rx -= (tw + 24);
+      rx -= (tw + 21);
     }
 
-    // Dolny mini-telemetr gracza (Obroty/Prędkość, Kąt Kontry w Prawo oraz Stan Nawierzchni)
+    // 2. MINI-RADAR CAŁEGO OWALU W PRAWYM DOLNYM ROGU (gdy aktywna jest bliska kamera pościgowa!)
+    if (cameraMode === 'follow') {
+      const mw = 138, mh = 86;
+      const mx = cw - mw - 16, my = ch - mh - 42;
+      ctx.fillStyle = 'rgba(9, 14, 26, 0.82)';
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(mx, my, mw, mh, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      const mScale = Math.min((mw - 20) / (H.geo.worldHalfW * 2), (mh - 16) / (H.geo.worldHalfH * 2)) * 1.22;
+      ctx.save();
+      ctx.translate(mx + mw * 0.5, my + mh * 0.5);
+      ctx.scale(mScale, mScale);
+
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.45)';
+      ctx.lineWidth = 14;
+      ctx.beginPath();
+      const pts = H.geo.innerContour;
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.closePath();
+      ctx.stroke();
+
+      for (const r of H.riders) {
+        if (r.excluded) continue;
+        ctx.fillStyle = r.helmetHex;
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, r.isPlayer ? 22 : 16, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 3. Dolny pasek telemetrii (skrócony tekst po lewej, żeby nigdy nie wchodził na prędkościomierz po prawej!)
     const p = H.riders.find(r => r.isPlayer);
     if (p) {
-      ctx.fillStyle = 'rgba(10, 15, 28, 0.86)';
+      ctx.fillStyle = 'rgba(10, 15, 28, 0.88)';
       ctx.beginPath();
-      ctx.roundRect(12, ch - 34, cw - 24, 26, 8);
+      ctx.roundRect(10, ch - 32, cw - 20, 24, 8);
       ctx.fill();
 
       ctx.font = '600 11.5px Inter, system-ui, sans-serif';
       ctx.textAlign = 'left';
       ctx.fillStyle = '#94a3b8';
-      const ctrlName = controlStyle === 'authentic' ? 'KONTRA PRO (→/D w łuku łamie w lewo!)' : 'ASYSTENT ŚCIEŻKI (← Kreda / → Szeroka)';
-      ctx.fillText(`⚙️ ${ctrlName}  •  Nawierzchnia: ${H.surface.name} (${H.weather.name})`, 22, ch - 21);
+      const ctrlName = controlStyle === 'authentic' ? 'KONTRA PRO (D/→ w łuku = ślizg w lewo)' : 'ASYSTENT (A/← Kreda • D/→ Szeroka)';
+      ctx.fillText(`⚙️ ${ctrlName} • ${H.surface.name}`, 20, ch - 20);
 
-      // Pasek obrotów / kąta ślizgu po prawej
-      const kph = Math.round(p.speed * 0.62);
+      const kph = Math.round(p.speed * 0.65);
       const slideDeg = Math.round(Math.max(0, p.slideAngle) * 57.3);
       ctx.textAlign = 'right';
       ctx.fillStyle = p.balanceLoad > 0.72 ? '#fb7185' : '#38bdf8';
-      ctx.fillText(`Prędkość: ${kph} km/h  •  Kąt ślizgu: ${slideDeg}°  •  RPM: ${Math.round(p.rpm * 100)}%`, cw - 22, ch - 21);
+      ctx.fillText(`${kph} km/h  •  Ślizg: ${slideDeg}°  •  RPM: ${Math.round(p.rpm * 100)}%`, cw - 20, ch - 20);
     }
 
-    // Pływające komunikaty na środku ekranu (Taśma, Ostatnie Kółko, Wykluczenia, Start)
+    // 4. Komunikaty na środku
     ctx.textAlign = 'center';
     H.floats.forEach((fl, idx) => {
       ctx.globalAlpha = Math.max(0, Math.min(1, fl.life));
-      ctx.font = 'bold 15px Inter, system-ui, sans-serif';
-      ctx.fillStyle = 'rgba(9, 13, 24, 0.78)';
+      ctx.font = 'bold 14.5px Inter, system-ui, sans-serif';
       const tw = ctx.measureText(fl.text).width + 24;
-      const fy = 74 + idx * 26 - fl.yOffset * 0.25;
+      const fy = 68 + idx * 27 - fl.yOffset * 0.2;
+      ctx.fillStyle = 'rgba(9, 13, 24, 0.82)';
       ctx.beginPath();
-      ctx.roundRect(cw * 0.5 - tw * 0.5, fy - 13, tw, 25, 7);
+      ctx.roundRect(cw * 0.5 - tw * 0.5, fy - 12, tw, 24, 7);
       ctx.fill();
 
       ctx.fillStyle = fl.color;
@@ -1174,10 +1102,8 @@ window.SpeedwayEngine = (function () {
   }
 
   function loop(now) {
-    if (!running) return;
-    if (paused) return;
-
-    const dt = Math.min(0.045, Math.max(0.001, (now - lastTs) / 1000));
+    if (!running || paused) return;
+    const dt = Math.min(0.04, Math.max(0.001, (now - lastTs) / 1000));
     lastTs = now;
 
     updateHeat(dt);
@@ -1193,6 +1119,8 @@ window.SpeedwayEngine = (function () {
     if (!paused) {
       lastTs = performance.now();
       rafId = requestAnimationFrame(loop);
+    } else {
+      renderScene();
     }
     return paused;
   }
@@ -1204,30 +1132,20 @@ window.SpeedwayEngine = (function () {
     window.SpeedwayModels.updateContinuousAudio(false, 0, 0, 0);
   }
 
-  function isPaused() {
-    return paused;
-  }
-
-  function isRunning() {
-    return running;
-  }
-
-  function getActiveHeat() {
-    return H;
-  }
-
   return {
     init,
     resizeCanvas,
     startHeat,
     togglePause,
     stopEngine,
-    isPaused,
-    isRunning,
-    getActiveHeat,
+    isPaused: () => paused,
+    isRunning: () => running,
+    getActiveHeat: () => H,
     getHeatSummary,
     setControlStyle,
     getControlStyle,
+    toggleCameraMode,
+    getCameraMode,
     createGripGrid
   };
 })();
