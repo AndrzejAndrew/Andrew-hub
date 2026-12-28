@@ -1,0 +1,471 @@
+window.Factory = window.Factory || {};
+
+const LOCAL_FACTORY_SAVE_KEY = 'andrew_hub_factory_v2_save';
+
+window.Factory.createDefaultTechLevels = function() {
+  const levels = {};
+  window.Factory.TECH_TREE.forEach(t => { levels[t.id] = 0; });
+  return levels;
+};
+
+window.Factory.state = {
+  camera: { x: 0, y: 0, zoom: 1.0 },
+  currentTool: 'belt',
+  currentCategory: 'all',
+  currentRotation: 1,
+  soundEnabled: true,
+
+  // Zasoby i statystyki
+  matter: 250,
+  sciencePoints: 0,
+  steelPlates: 0,
+  energyCells: 0,
+  quantumCores: 0,
+  prestigeCount: 0,
+
+  matterPerMinute: 0,
+  sciencePerMinute: 0,
+
+  // Sieć energetyczna (wyliczana co krok symulacji)
+  powerProducedMW: 0,
+  powerDemandMW: 0,
+  gridEfficiency: 1.0,
+
+  // Poziomy i wyzwania przepustowości
+  currentLvlIndex: 0,
+  currentLvlProgress: 0,
+  rateHoldTimer: 0,
+  goalDeliveryTimestamps: [], // znaczniki czasu dostaw z ostatnich 30s do liczenia szt./min
+  endlessTargetShape: null,
+  endlessLevel: 13,
+
+  // 3-etapowa Arka
+  arkStage: 1,          // 1, 2, 3, lub 4 (gotowa do wystrzelenia!)
+  arkDelivered: 0,
+  arkIgnitionTimer: 0,
+  arkDeliveryTimestamps: [],
+
+  // Kontrakt Orbitalny
+  activeContract: null,
+  contractCooldown: 45,
+
+  // Technologie z Laboratorium
+  tech: window.Factory.createDefaultTechLevels(),
+
+  // Schowek Blueprintów i Inspektor
+  blueprintClipboard: null, // [{ dx, dy, type, rot, splitterMode }]
+  inspectedKey: null,
+
+  // Świat i delty terenu (pod lekki zapis w Supabase)
+  mapSeed: 123456,
+  lastSaveTime: Date.now(),
+  drilledRocks: new Set(),
+  bridgedChasms: new Set(),
+
+  patches: new Map(), // key -> { kind: 'shape'|'dye', subType: 'circle'|'square'|'crystal'|'red'|'green'|'blue' }
+  vents: new Set(),   // Szczeliny geotermalne
+  chasms: new Set(),  // Toksyczne rozpadliny / bagna
+  rocks: new Set(),   // Skały
+  grid: new Map(),    // Budynki
+  beltItems: []       // Przedmioty na taśmach
+};
+
+// Pomocnicze przeliczniki ze zbadanych technologii
+window.Factory.getBeltSpeed = function() {
+  const lvl = window.Factory.state.tech.beltSpeed || 0;
+  return 1.05 + lvl * 0.28;
+};
+
+window.Factory.getMinerCycleSeconds = function() {
+  const lvl = window.Factory.state.tech.minerSpeed || 0;
+  const prestigeMult = 1 + (window.Factory.state.quantumCores || 0) * 0.25;
+  return (2.0 * Math.pow(0.85, lvl)) / prestigeMult;
+};
+
+window.Factory.getMachineSpeedMultiplier = function() {
+  const lvl = window.Factory.state.tech.machineSpeed || 0;
+  const prestigeMult = 1 + (window.Factory.state.quantumCores || 0) * 0.25;
+  return (1 / Math.pow(0.87, lvl)) * prestigeMult;
+};
+
+window.Factory.getTunnelMaxRange = function() {
+  const lvl = window.Factory.state.tech.tunnelRange || 0;
+  return [5, 8, 10, 12][Math.min(3, lvl)];
+};
+
+window.Factory.getHubSize = function() {
+  return 2 + (window.Factory.state.tech.hubSize || 0);
+};
+
+window.Factory.isToolUnlocked = function(toolId) {
+  const { state, TOOL_MAP } = window.Factory;
+  const def = TOOL_MAP[toolId];
+  if (!def) return false;
+  if (def.requiresTech && !(state.tech[def.requiresTech] > 0)) return false;
+  const unlockedLvl = state.currentLvlIndex + 1;
+  return unlockedLvl >= (def.unlockedAtLvl || 1) || state.prestigeCount > 0 && def.unlockedAtLvl <= 3;
+};
+
+// Dodatkowe kafelki zajmowane przez maszyny wielopolowe (2x1, 2x2, 3x3)
+window.Factory.getExtraTiles = function(type, gx, gy, rot) {
+  const { TOOL_MAP, DIRS } = window.Factory;
+  const def = TOOL_MAP[type];
+  if (!def || def.size === '1x1') return [];
+
+  if (def.size === '2x1') {
+    const rightDir = DIRS[(rot + 1) % 4];
+    return [{ x: gx + rightDir.x, y: gy + rightDir.y }];
+  }
+
+  const dim = def.size === '2x2' ? 2 : (def.size === '3x3' ? 3 : 1);
+  const tiles = [];
+  for (let dx = 0; dx < dim; dx++) {
+    for (let dy = 0; dy < dim; dy++) {
+      if (dx === 0 && dy === 0) continue;
+      tiles.push({ x: gx + dx, y: gy + dy });
+    }
+  }
+  return tiles;
+};
+
+// Deterministyczny RNG (Mulberry32)
+function createRNG(seed) {
+  let a = seed >>> 0;
+  return function() {
+    let t = (a += 0x6D2B79F5);
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+window.Factory.rebuildHub = function() {
+  const { state, getHubSize } = window.Factory;
+  const size = getHubSize();
+
+  for (const [key, cell] of state.grid.entries()) {
+    if (cell.type === 'hub') state.grid.delete(key);
+  }
+
+  const startOffset = -Math.floor((size - 2) / 2);
+  const endOffset = startOffset + size - 1;
+
+  for (let x = startOffset; x <= endOffset; x++) {
+    for (let y = startOffset; y <= endOffset; y++) {
+      const key = `${x},${y}`;
+      state.rocks.delete(key);
+      state.chasms.delete(key);
+      state.vents.delete(key);
+      state.patches.delete(key);
+      state.grid.set(key, { type: 'hub', x, y, rot: 0 });
+    }
+  }
+};
+
+// Proceduralne generowanie terenu z deterministycznego ziarna + nałożenie delt gracza
+window.Factory.generateTerrainFromSeed = function(seed) {
+  const { state } = window.Factory;
+  state.mapSeed = (typeof seed === 'number' && !isNaN(seed)) ? seed : Math.floor(Math.random() * 1000000);
+  const rng = createRNG(state.mapSeed);
+
+  state.patches.clear();
+  state.rocks.clear();
+  state.vents.clear();
+  state.chasms.clear();
+
+  const SAFE_ZONE = 5;
+  const isSafe = (gx, gy) => gx >= -SAFE_ZONE && gx <= SAFE_ZONE + 1 && gy >= -SAFE_ZONE && gy <= SAFE_ZONE + 1;
+
+  function placeCluster(cx, cy, r, kind, subType) {
+    const rCeil = Math.ceil(r);
+    for (let x = -rCeil; x <= rCeil; x++) {
+      for (let y = -rCeil; y <= rCeil; y++) {
+        const jitter = (rng() - 0.5) * 0.65;
+        if (Math.hypot(x, y) <= r + jitter) {
+          const gx = cx + x, gy = cy + y;
+          if (!isSafe(gx, gy)) {
+            const key = `${gx},${gy}`;
+            state.rocks.delete(key);
+            state.chasms.delete(key);
+            state.vents.delete(key);
+            state.patches.set(key, { kind, subType });
+          }
+        }
+      }
+    }
+  }
+
+  function placeRibbon(targetSet, cx, cy, length, thickness) {
+    let currX = cx, currY = cy;
+    const angle = rng() * Math.PI * 2;
+    const dx = Math.cos(angle), dy = Math.sin(angle);
+    for (let step = 0; step < length; step++) {
+      const ox = Math.round(currX + (rng() - 0.5) * 1.4);
+      const oy = Math.round(currY + (rng() - 0.5) * 1.4);
+      for (let rx = -thickness; rx <= thickness; rx++) {
+        for (let ry = -thickness; ry <= thickness; ry++) {
+          if (Math.hypot(rx, ry) <= thickness + (rng() - 0.5) * 0.45) {
+            const gx = ox + rx, gy = oy + ry;
+            const key = `${gx},${gy}`;
+            if (!isSafe(gx, gy) && !state.patches.has(key) && !state.vents.has(key)) {
+              targetSet.add(key);
+            }
+          }
+        }
+      }
+      currX += dx; currY += dy;
+    }
+  }
+
+  // 1. Gwarantowany pierwszy pierścień surowców (Koła, Kwadraty, Barwniki RGB, Kryształ)
+  const baseAngle = rng() * Math.PI * 2;
+  const starterDefs = [
+    { kind: 'shape', subType: 'circle',  dist: 8 + rng() * 2.5, r: 2.8 },
+    { kind: 'shape', subType: 'square',  dist: 8 + rng() * 2.5, r: 2.8 },
+    { kind: 'shape', subType: 'circle',  dist: 11 + rng() * 3,  r: 2.5 },
+    { kind: 'shape', subType: 'square',  dist: 11 + rng() * 3,  r: 2.5 },
+    { kind: 'dye',   subType: 'red',     dist: 13 + rng() * 3,  r: 2.3 },
+    { kind: 'dye',   subType: 'green',   dist: 13 + rng() * 3,  r: 2.3 },
+    { kind: 'dye',   subType: 'blue',    dist: 13 + rng() * 3,  r: 2.3 },
+    { kind: 'shape', subType: 'crystal', dist: 16 + rng() * 3,  r: 2.3 },
+    { kind: 'shape', subType: 'crystal', dist: 18 + rng() * 4,  r: 2.4 }
+  ];
+
+  starterDefs.forEach((def, idx) => {
+    const a = baseAngle + (idx * Math.PI * 2) / starterDefs.length + (rng() - 0.5) * 0.28;
+    placeCluster(Math.round(Math.cos(a) * def.dist), Math.round(Math.sin(a) * def.dist), def.r, def.kind, def.subType);
+  });
+
+  // 2. Gwarantowane Szczeliny Geotermalne (3 blisko bazy + 12 dalej)
+  for (let i = 0; i < 15; i++) {
+    const dist = i < 3 ? (9 + rng() * 5) : (18 + rng() * 34);
+    const a = rng() * Math.PI * 2;
+    const vx = Math.round(Math.cos(a) * dist);
+    const vy = Math.round(Math.sin(a) * dist);
+    const vk = `${vx},${vy}`;
+    if (!isSafe(vx, vy) && !state.patches.has(vk)) {
+      state.vents.add(vk);
+    }
+  }
+
+  // 3. Dalsze złoża proceduralne (promień 19..54)
+  const shapePool = ['circle', 'square', 'circle', 'square', 'crystal'];
+  const dyePool = ['red', 'green', 'blue'];
+  for (let i = 0; i < 30; i++) {
+    const a = rng() * Math.PI * 2;
+    const dist = 19 + rng() * 35;
+    const cx = Math.round(Math.cos(a) * dist), cy = Math.round(Math.sin(a) * dist);
+    if (rng() < 0.35) {
+      placeCluster(cx, cy, 2.0 + rng() * 1.4, 'dye', dyePool[Math.floor(rng() * dyePool.length)]);
+    } else {
+      placeCluster(cx, cy, 2.3 + rng() * 1.8, 'shape', shapePool[Math.floor(rng() * shapePool.length)]);
+    }
+  }
+
+  // 4. Toksyczne Rozpadliny (pod Tunele lub Stalowe Pomosty)
+  for (let i = 0; i < 16; i++) {
+    const a = rng() * Math.PI * 2;
+    const dist = 12 + rng() * 38;
+    placeRibbon(state.chasms, Math.round(Math.cos(a) * dist), Math.round(Math.sin(a) * dist), 4 + Math.floor(rng() * 6), 1);
+  }
+
+  // 5. Formacje Skalne (nie nachodzą na rozpadliny ani złoża)
+  for (let i = 0; i < 28; i++) {
+    const a = rng() * Math.PI * 2;
+    const dist = 10 + rng() * 40;
+    placeRibbon(state.rocks, Math.round(Math.cos(a) * dist), Math.round(Math.sin(a) * dist), 3 + Math.floor(rng() * 6), rng() < 0.7 ? 1 : 2);
+  }
+  for (const ck of state.chasms) state.rocks.delete(ck);
+
+  // Nałóż zapisane modyfikacje terenu gracza
+  state.drilledRocks.forEach(k => state.rocks.delete(k));
+  state.bridgedChasms.forEach(k => state.chasms.delete(k));
+};
+
+window.Factory.initInitialWorld = function(customSeed) {
+  const { state, generateTerrainFromSeed, rebuildHub } = window.Factory;
+  state.drilledRocks.clear();
+  state.bridgedChasms.clear();
+  state.grid.clear();
+  state.beltItems = [];
+  state.inspectedKey = null;
+  generateTerrainFromSeed(customSeed);
+  rebuildHub();
+};
+
+// Tworzy czysty obiekt budynku na kafelku głównym
+window.Factory.createBuildingEntity = function(type, gx, gy, rot, extraProps = {}) {
+  const extraTiles = window.Factory.getExtraTiles(type, gx, gy, rot);
+  const partnerKeys = extraTiles.map(t => `${t.x},${t.y}`);
+  return {
+    type,
+    x: gx,
+    y: gy,
+    rot: rot || 0,
+    partnerKey: partnerKeys[0] || null,
+    partnerKeys,
+    craftProgress: 0,
+    fuelTimer: Number(extraProps.fuelTimer) || 0,
+    fuelMax: Number(extraProps.fuelMax) || 15,
+    storedWaste: Number(extraProps.storedWaste) || 0,
+    splitterMode: extraProps.splitterMode || 'even', // 'even' | 'prio_left' | 'filter_waste'
+    splitToggle: 0,
+    storedShape: null,
+    storedLeft: null,
+    storedRight: null,
+    storedItem: null,
+    bufferQueue: Array.isArray(extraProps.bufferQueue) ? extraProps.bufferQueue : [],
+    foundryHybrids: Number(extraProps.foundryHybrids) || 0,
+    foundryStars: Number(extraProps.foundryStars) || 0,
+    foundryCrystals: Number(extraProps.foundryCrystals) || 0,
+    foundryWasteIn: Number(extraProps.foundryWasteIn) || 0,
+    pendingOutLeft: null,
+    pendingOutRight: null,
+    isPowered: false,
+    isPolluted: false
+  };
+};
+
+// Lekka serializacja (pod localStorage oraz Supabase game_saves przez __hubBridge)
+window.Factory.serializeGameState = function() {
+  const { state } = window.Factory;
+  const buildings = [];
+  for (const [, b] of state.grid.entries()) {
+    if (b.type === 'hub' || b.type.endsWith('_sec')) continue;
+    const entry = { t: b.type, x: b.x, y: b.y, r: b.rot || 0 };
+    if (b.fuelTimer > 0) entry.ft = Math.round(b.fuelTimer * 10) / 10;
+    if (b.storedWaste > 0) entry.sw = b.storedWaste;
+    if (b.splitterMode && b.splitterMode !== 'even') entry.sm = b.splitterMode;
+    buildings.push(entry);
+  }
+
+  return {
+    version: 5,
+    mapSeed: state.mapSeed,
+    lastSaveTime: Date.now(),
+    matter: Math.floor(state.matter),
+    sciencePoints: Math.floor(state.sciencePoints),
+    steelPlates: Math.floor(state.steelPlates),
+    energyCells: Math.floor(state.energyCells),
+    quantumCores: state.quantumCores || 0,
+    prestigeCount: state.prestigeCount || 0,
+    matterPerMinute: state.matterPerMinute || 0,
+    sciencePerMinute: state.sciencePerMinute || 0,
+    currentLvlIndex: state.currentLvlIndex,
+    currentLvlProgress: state.currentLvlProgress,
+    endlessLevel: state.endlessLevel || 13,
+    endlessTargetShape: state.endlessTargetShape || null,
+    arkStage: state.arkStage || 1,
+    arkDelivered: state.arkDelivered || 0,
+    tech: { ...state.tech },
+    drilledRocks: Array.from(state.drilledRocks),
+    bridgedChasms: Array.from(state.bridgedChasms),
+    buildings
+  };
+};
+
+window.Factory.deserializeGameState = function(data) {
+  if (!data || (data.version !== 5 && data.version !== 4)) return false;
+  const {
+    state, LEVELS, generateTerrainFromSeed, rebuildHub,
+    getExtraTiles, createBuildingEntity, createDefaultTechLevels
+  } = window.Factory;
+
+  state.matter = Number.isFinite(Number(data.matter)) ? Number(data.matter) : 250;
+  state.sciencePoints = Number.isFinite(Number(data.sciencePoints)) ? Number(data.sciencePoints) : 0;
+  state.steelPlates = Number(data.steelPlates || data.alloyPlates) || 0;
+  state.energyCells = Number(data.energyCells) || 0;
+  state.quantumCores = Number(data.quantumCores) || 0;
+  state.prestigeCount = Number(data.prestigeCount) || 0;
+  state.matterPerMinute = Number(data.matterPerMinute) || 0;
+  state.sciencePerMinute = Number(data.sciencePerMinute) || 0;
+  state.currentLvlIndex = Math.min(Math.max(0, Number(data.currentLvlIndex) || 0), LEVELS.length);
+  state.currentLvlProgress = Number(data.currentLvlProgress) || 0;
+  state.rateHoldTimer = 0;
+  state.goalDeliveryTimestamps = [];
+  state.endlessLevel = Number(data.endlessLevel) || 13;
+  state.endlessTargetShape = data.endlessTargetShape || null;
+  state.arkStage = Number(data.arkStage) || 1;
+  state.arkDelivered = Number(data.arkDelivered) || 0;
+  state.arkIgnitionTimer = 0;
+  state.lastSaveTime = Number(data.lastSaveTime) || Date.now();
+
+  state.tech = { ...createDefaultTechLevels(), ...(data.tech || {}) };
+  // Migracja ze starszego zapisu v4
+  if (data.version === 4) {
+    if (data.beltSpeedLvl) state.tech.beltSpeed = Math.max(0, Number(data.beltSpeedLvl) - 1);
+    if (data.minerSpeedLvl) state.tech.minerSpeed = Math.max(0, Number(data.minerSpeedLvl) - 1);
+    if (data.hubSize) state.tech.hubSize = Math.max(0, Number(data.hubSize) - 2);
+    if (data.rockDrillUnlocked) state.tech.rockDrill = 1;
+  }
+
+  state.drilledRocks = new Set(Array.isArray(data.drilledRocks) ? data.drilledRocks : []);
+  state.bridgedChasms = new Set(Array.isArray(data.bridgedChasms) ? data.bridgedChasms : []);
+
+  generateTerrainFromSeed(Number(data.mapSeed) || 123456);
+
+  state.grid.clear();
+  state.beltItems = [];
+  state.inspectedKey = null;
+
+  const list = Array.isArray(data.buildings) ? data.buildings : (Array.isArray(data.grid) ? data.grid : []);
+  list.forEach(raw => {
+    let type = raw.t || raw.type;
+    if (!type || type === 'hub' || type.endsWith('_sec')) return;
+    if (type === 'ark_shipyard') type = 'ark';
+    const gx = Number(raw.x), gy = Number(raw.y), rot = Number(raw.r ?? raw.rot ?? 0);
+    const key = `${gx},${gy}`;
+
+    const entity = createBuildingEntity(type, gx, gy, rot, {
+      fuelTimer: raw.ft ?? raw.fuelTimer ?? 0,
+      storedWaste: raw.sw ?? raw.storedWaste ?? 0,
+      splitterMode: raw.sm || 'even'
+    });
+    state.rocks.delete(key);
+    state.grid.set(key, entity);
+
+    const extra = getExtraTiles(type, gx, gy, rot);
+    extra.forEach(t => {
+      const tk = `${t.x},${t.y}`;
+      state.rocks.delete(tk);
+      state.grid.set(tk, {
+        type: type + '_sec',
+        x: t.x, y: t.y, rot,
+        partnerKey: key, mainX: gx, mainY: gy
+      });
+    });
+  });
+
+  rebuildHub();
+  return true;
+};
+
+window.Factory.saveGame = function() {
+  try {
+    const payload = window.Factory.serializeGameState();
+    localStorage.setItem(LOCAL_FACTORY_SAVE_KEY, JSON.stringify(payload));
+  } catch (err) {
+    console.warn('Błąd zapisu lokalnego Fabryki:', err);
+  }
+};
+
+window.Factory.loadGame = function() {
+  try {
+    const raw = localStorage.getItem(LOCAL_FACTORY_SAVE_KEY) || localStorage.getItem('schematic_factory_save_v4');
+    if (!raw) return false;
+    return window.Factory.deserializeGameState(JSON.parse(raw));
+  } catch (err) {
+    console.warn('Błąd odczytu zapisu Fabryki:', err);
+    return false;
+  }
+};
+
+window.Factory.clearGameSave = function() {
+  localStorage.removeItem(LOCAL_FACTORY_SAVE_KEY);
+  localStorage.removeItem('schematic_factory_save_v4');
+  localStorage.removeItem('schematic_factory_save_v3');
+  if (window.parent && typeof window.parent.clearHubSession === 'function') {
+    window.parent.clearHubSession('factory');
+  }
+  window.location.reload();
+};
