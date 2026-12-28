@@ -328,5 +328,17 @@
     "mode": "sidebar",
     "url": "./games/bowman/index.html",
     "featured": false
+  },
+  {
+    "id": "archery",
+    "title": "Archery Pro: Tarcza",
+    "description": "Łucznictwo tarczowe 2.5D: 5 torów, 4 łuki (Longbow, Olimpijski, Bloczkowy, Taktyczny), deszcz i burze, Turniej, 12 Wyzwań oraz Online.",
+    "category": "arcade",
+    "tag": "Sport / Symulacja",
+    "tagColor": "mint",
+    "span": "span-1x1",
+    "mode": "sidebar",
+    "url": "./games/archery/index.html",
+    "featured": false
   }
 ]
