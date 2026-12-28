@@ -44,7 +44,7 @@ const CLEANUP_TS_KEY = 'andrew_hub_last_cleanup_ts';
 const SAVEABLE_GAMES = new Set([
   'solitaire', 'rummy', 'tysiac', 'hearts', 'blackjack', 'hanza',
   'checkers', 'maze', 'snake', 'breaker', 'space_impact',
-  'tetris', 'highway', 'stratego', 'bowman', 'archery', 'speedway'
+  'tetris', 'highway', 'stratego', 'bowman', 'archery', 'speedway', 'factory'
 ]);
 
 // =========================================================
@@ -1217,7 +1217,7 @@ function tryRestoreIframeGameStateOnLoad() {
     const win = gameIframe.contentWindow;
     if (!win || !win.__hubBridge) return;
 
-    if (['solitaire', 'blackjack', 'hanza', 'maze', 'snake', 'breaker', 'space_impact', 'tetris', 'highway', 'archery', 'speedway'].includes(currentActiveGameId)) {
+    if (['solitaire', 'blackjack', 'hanza', 'maze', 'snake', 'breaker', 'space_impact', 'tetris', 'highway', 'archery', 'speedway', 'factory'].includes(currentActiveGameId)) {
       const ok = win.__hubBridge.restore(currentActiveGameId, saved.state);
       if (ok) {
         const timeStr = new Date(saved.updatedAt || Date.now()).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
@@ -1805,6 +1805,7 @@ function getGameIcon(game) {
   if (key.includes('archery') || key.includes('tarcza')) return '🎯';
   if (key.includes('bowman')) return '🏹';
   if (key.includes('speedway') || key.includes('żużel') || key.includes('czarny sport')) return '🏍️';
+  if (key.includes('factory') || key.includes('fabryka')) return '🏭';
   return '🎮';
 }
 
@@ -2643,7 +2644,7 @@ function getInvitableGamesList() {
     'leaderboard', 'feedback',
     'snake', 'space-impact', 'space_impact', 'memory',
     'evolve', 'vallheru', 'kittens', 'dark-room', 'bitburner', '2048', 'minesweeper',
-    'solitaire', 'blackjack', 'hanza', 'breaker', 'maze', 'tetris', 'highway', 'speedway'
+    'solitaire', 'blackjack', 'hanza', 'breaker', 'maze', 'tetris', 'highway', 'speedway', 'factory'
   ]);
   const excludedTitlePattern = /(wąż|snake|space impact|pamięci|memory|evolve|vallheru|kittens|dark room|bitburner|2048|saper|pasjans|blackjack|hanzeatycki|tetris|highway)/i;
 
@@ -2739,7 +2740,7 @@ function ensureRunnerRoomBar() {
     });
   }
 
-  const soloOnlyGames = new Set(['solitaire', 'blackjack', 'hanza', 'snake', 'memory', 'space_impact', 'breaker', 'maze', 'tetris', 'highway', 'speedway', 'leaderboard', 'feedback']);
+  const soloOnlyGames = new Set(['solitaire', 'blackjack', 'hanza', 'snake', 'memory', 'space_impact', 'breaker', 'maze', 'tetris', 'highway', 'speedway', 'factory', 'leaderboard', 'feedback']);
   roomWrap.style.display = soloOnlyGames.has(currentActiveGameId) ? 'none' : 'inline-flex';
 
   const inputEl = document.getElementById('hub-room-code-input');
