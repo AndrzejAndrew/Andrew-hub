@@ -316,5 +316,17 @@
     "mode": "sidebar",
     "url": "./games/stratego/index.html",
     "featured": false
+  },
+  {
+    "id": "bowman",
+    "title": "Bowman: Pojedynek",
+    "description": "Klasyczny pojedynek łuczników na parabole: wiatr, wzgórza, headshoty, tryb Jabłko na głowie oraz mecze Online 1v1.",
+    "category": "arcade",
+    "tag": "Łucznictwo / PvP",
+    "tagColor": "gold",
+    "span": "span-1x1",
+    "mode": "sidebar",
+    "url": "./games/bowman/index.html",
+    "featured": false
   }
 ]
