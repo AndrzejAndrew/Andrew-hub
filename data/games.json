@@ -11,18 +11,16 @@
     "featured": false
   },
   {
-    "id": "fabryka",
-    "title": "Fabryka",
-    "description": "Taka moja wriacja na temat factorio, czy shapez.io. Gra wymaga szlifów i może do niej wrócę. Rozbudowa bazy, cięcie kształtów, automatyzacja i migracja międzyplanetarna (otwiera się w nowej karcie).",
-    "category": "strategy",
-    "tag": "Strategia / Logika",
-    "tagColor": "mint",
-    "spotlight": "cyan",
+    "id": "factory",
+    "title": "Schematic Factory 2.0",
+    "description": "Inżynieria przemysłowa 2D: linie montażowe, kształty 2-warstwowe, sieć energetyczna MW na słupach, Kuźnia 2x2, utylizacja żużla, schematy Blueprints i budowa 3-fazowej Arki.",
+    "category": "logic",
+    "tag": "Fabryka / Strategia",
+    "tagColor": "cyan",
     "span": "span-1x1",
-    "mode": "newtab",
-    "newTab": true,
-    "url": "https://fabryka.andrzejandrewendrju.workers.dev",
-    "featured": false
+    "mode": "sidebar",
+    "url": "./games/factory/index.html",
+    "featured": true
   },
   {
     "id": "evolve",
