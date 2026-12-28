@@ -44,7 +44,7 @@ const CLEANUP_TS_KEY = 'andrew_hub_last_cleanup_ts';
 const SAVEABLE_GAMES = new Set([
   'solitaire', 'rummy', 'tysiac', 'hearts', 'blackjack', 'hanza',
   'checkers', 'maze', 'snake', 'breaker', 'space_impact',
-  'tetris', 'highway', 'stratego'
+  'tetris', 'highway', 'stratego', 'bowman'
 ]);
 
 // =========================================================
@@ -1160,7 +1160,7 @@ function captureIframeGameState(options = {}) {
 }
 
 function injectCardGameResumeBanner() {
-  if (!gameIframe || !['rummy', 'tysiac', 'hearts', 'checkers', 'stratego'].includes(currentActiveGameId)) return;
+  if (!gameIframe || !['rummy', 'tysiac', 'hearts', 'checkers', 'stratego', 'bowman'].includes(currentActiveGameId)) return;
   const saved = window.loadHubSession(currentActiveGameId);
   if (!saved || !saved.state || (!saved.state.G && !saved.state.board)) return;
 
@@ -1226,7 +1226,7 @@ function tryRestoreIframeGameStateOnLoad() {
       return;
     }
 
-    if (['rummy', 'tysiac', 'hearts', 'checkers', 'stratego'].includes(currentActiveGameId)) {
+    if (['rummy', 'tysiac', 'hearts', 'checkers', 'stratego', 'bowman'].includes(currentActiveGameId)) {
       injectCardGameResumeBanner();
       updateSaveIndicatorUi(`Dostępny zapis: ${saved.summary}`);
     }
@@ -1802,6 +1802,7 @@ function getGameIcon(game) {
   if (key.includes('tetris')) return '🧱';
   if (key.includes('highway') || key.includes('pursuit')) return '🏎️';
   if (key.includes('stratego')) return '🎖️';
+  if (key.includes('bowman')) return '🏹';
   return '🎮';
 }
 
