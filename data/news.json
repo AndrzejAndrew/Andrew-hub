@@ -1,5 +1,5 @@
 {
-  "updated_at": "28.12.2026 17:07",
+  "updated_at": "29.12.2026 15:21",
   "security": [
     {
       "title": "Sekurak cyberbooster. Wbijaj na zamknięte spotkanie o ARTEX oraz innych autonomicznych atakach AI [spotkanie dla CISO/CIO/zarządzających]",
@@ -10,94 +10,86 @@
       "timestamp": 1798472951.0
     },
     {
-      "title": "Wyciek danych ze Schroniska Murowaniec. Podejrzane wiadomości na WhatsApp - CyberDefence24",
-      "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxPcUhBSHJKVEdxeG8yU1lOR3Z2QlFrbFpPYUJPU3dDT0dlU1d1VGt4d2Mzbk9GYnVXZkVTQ3pkcEJObXdTc3VUbzcyNEh6ZklsZjg1NGo0c3k2cG91U3hCbmJaUlVleVprenQ0TVZPc1Iya0xwUm84MmEzQVZGanhKT0syVERVN2hsX2tqVXdGRDhfdWRLeGJDS3htU21ESXZudXBoNVhJbF9GeV9VNVZmN0p1WUh0WWNfZkt3ZEV4MXRYZ05nd3ZkLURobWVnUQ?oc=5",
-      "source": "CyberDefence24",
-      "badge": "sec",
-      "date": "28.12.2026, 14:33",
-      "timestamp": 1798468401.0
-    },
-    {
-      "title": "Cyberatak na właściciela Przelewy24. Eksperci apelują o ostrożność - Fakt",
-      "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOMS12dU05MFgyRmp4Ni1ScU5ibVlQRG0xaXIybnBzcV9XM0F6Mm1mSFZuNHV5MjlkejhXNXpfYjNqSWRiRGFFTERzcENJNFRPV2VxbUctc1FBZ1lZSzJISDRvZm5KUGVSTW1iQjFmNkRuWmhvR3ZrQUl4MjJuRjJPNmFFZHpVTXR4UllYeXdtaDl5am5HWk5xcGYtS1A5RDJHbFRmalJ3RkliZ3lISk02VFZFTQ?oc=5",
-      "source": "Fakt",
-      "badge": "sec",
-      "date": "28.12.2026, 13:38",
-      "timestamp": 1798465132.0
-    },
-    {
-      "title": "Cyberatak na właściciela Przelewy24. Firma potwierdza wyciek danych - TVN24",
-      "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQUVRleHh5RXRLQkMxRkZhMUd6NUdHYjMyVHpSZjNuN1l3TGl6UndERjdIWXZCczk2YWY4VGI4OWo0aVBQLVc4a293OTNwZjZiTnpkZlJOQS12dUM5c2ljTDRnelM2dy1GZzNrMmRJaFphb2Q3RWwzVVd0YlNBM1ktRWZOLWgzTU11SWw3aVp0N01uWDFHQkVrM2JCZ0M2YklKZzBCNGVnWWQtazd1Yl9QOHBn?oc=5",
-      "source": "TVN24",
-      "badge": "sec",
-      "date": "28.12.2026, 12:31",
-      "timestamp": 1798461115.0
-    },
-    {
-      "title": "Atak na właściciela Przelewy24. Wyciek kodów i danych - WP Finanse",
-      "link": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPd1g1cERZMTZvcU40SjNSVnljR0UyRXo5VkxBNGVjY25sXzRHeExmOGktTU5faXladDBqOHN2NTdxLVptSGJlXzJqVnIxbGFBN3pPeE5EOHpYaFM4bF94MHJvT25SWElLbGV3NWJ6M3BhaFJNaTEzbFFUbUZOS0lzTldPTTFtNU5Zc2JtRnpRT0VuVUxuMUZN?oc=5",
-      "source": "WP Finanse",
-      "badge": "sec",
-      "date": "28.12.2026, 10:07",
-      "timestamp": 1798452464.0
-    },
-    {
       "title": "Znaleziono backdoor w Anacronie w repozytorium Debiana",
       "link": "https://sekurak.pl/znaleziono-backdoor-w-anacronie-w-repozytorium-debiana/",
       "source": "Sekurak",
       "badge": "sec",
       "date": "28.12.2026, 09:00",
       "timestamp": 1798448403.0
+    },
+    {
+      "title": "Chyba największy cyberatak na Kraków ever. “Większość elektronicznych usług magistratu pozostaje niedostępna”",
+      "link": "https://sekurak.pl/chyba-najwiekszy-cyberatak-na-krakow-ever-wiekszosc-elektronicznych-uslug-magistratu-pozostaje-niedostepna/",
+      "source": "Sekurak",
+      "badge": "sec",
+      "date": "28.12.2026, 08:15",
+      "timestamp": 1798445717.0
+    },
+    {
+      "title": "Ktoś wrzucił backdoora do jednego z pakietów w Debianie (pakiet: anacron). Na szczęście zaktualizowany pakiet wylądował tylko w testowych wersjach dystrybucji.",
+      "link": "https://sekurak.pl/ktos-wrzucil-backdoora-do-jednego-z-pakietow-w-debianie-pakiet-anacron-na-szczescie-zaktualizowany-pakiet-wyladowal-tylko-w-testowych-wersjach-dystrybucji/",
+      "source": "Sekurak",
+      "badge": "sec",
+      "date": "26.12.2026, 10:02",
+      "timestamp": 1798279372.0
+    },
+    {
+      "title": "Pokazali pełne, bezprzewodowe przejęcie iPhone (przez AirDrop).",
+      "link": "https://sekurak.pl/pokazali-pelne-bezprzewodowe-przejecie-iphone-przez-airdrop/",
+      "source": "Sekurak",
+      "badge": "sec",
+      "date": "26.12.2026, 09:22",
+      "timestamp": 1798276962.0
     }
   ],
   "it_games": [
     {
-      "title": "Sztuczna inteligencja powinna być dopuszczana do użytku podobnie jak leki [Geoffrey HINTON] - Wszystko co najważniejsze",
-      "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxOd2xaQ1U2blFhMDk3Z2lEOXlmX1BKWFpQdTgtVzUtb2Q1NjAxdTVSLVF5emlpY3A2WFlWend4Q1FSNkhNVmVnendBZFVMc3Y5eTNyV1o5bnlaRmJZMV84S1hqaDc0S0QyN3hFTmlaUVNMOUNGZjIweHVYM0xYcWJVcGxoazJPTFZ4WmVobmZ6Y2dQc0JMSi16NXZuOW9HRHdCZGd5Z0drTzh2T3laYi1GWWhyeDdOU1NrWjhTZEhIMjYzVGEzck1sNjlKaW9Rdw?oc=5",
-      "source": "Wszystko co najważniejsze",
+      "title": "Sztuczna inteligencja sięga po nasze portfele. Brytyjscy eksperci ostrzegają - Portal spożywczy",
+      "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxOR3pPb2ZQak5DV2lTVmw2MVVkWm1VMHZjcTVqNGVESDl2Qm0zbkRPbk9pSXhFN0RjWGZoZTB4SlNhcmlRNmhXQXFGWmg1a1RqZXZPNF82TlpDbnh3TFZWSTU5cUU2T1RvQ1R4R09XV1dCTVcyLWdxaXZaamR1ZzlzMFprRERmR0tsSG9vMktJcmFMbzZvazdWOFFoTlRLWUtvQjJuN1RkZzJlaE5Rb2pmQ1pfeFppRU1XUFpGRDJMQ0c4X2RYQklBTGpQU1B6Uld3UEE?oc=5",
+      "source": "Portal spożywczy",
       "badge": "sec",
-      "date": "28.12.2026, 16:46",
-      "timestamp": 1798476408.0
+      "date": "29.12.2026, 12:47",
+      "timestamp": 1798548420.0
     },
     {
-      "title": "Stankiewicz: Od przejęcia władzy Tusk popełnił kilka kardynalnych błędów - Newsweek",
-      "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPNmpMREJVcHpjNTVEZ3FjWlA4a3piZ2hCaE9TQ3pFN0F6eEtpSmxiSXdaY1plZjFJT2oyY19NdlJUZ1lZeld2Z3Nyam1xWHlGZlZtZ2hMTGVkeTRrbHlObXFlMHAwemFOeExjRUdnc3JKWlA4cGR6TW1tYVgwcFkxeG5jY1NFTTdYYTIyX3BYeGJ6N0pFUE95dGtHaHVGVGFmdGNXV1hKYUtmRGxlbXc?oc=5",
-      "source": "Newsweek",
+      "title": "Hollywood i sztuczna inteligencja. Jak AI może zmienić branżę filmową w 2027 roku - Euronews.com",
+      "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNaFJ4eUl2V0s5VVF0UVF1dml1emdwNkxEUTRKTHUxMDBwTFhialRWUHRYRmlsdVFxdzlEVXhmYlI1amdVcnNYZG9rX0hDcUVtYVFJcFRCYmVXMUhJY2dVMkJfWl91THRHeGIwUTViSEpYbUduRmxsUEdxVldyMDFkQU1uYkItRDExenpnN0xrcHhfbDQzZmxMUFVxb1RfTVAxbzVVWlMtZk9PWkZpN1VvSmZxSF81UQ?oc=5",
+      "source": "Euronews.com",
       "badge": "sec",
-      "date": "28.12.2026, 15:49",
-      "timestamp": 1798472948.0
+      "date": "29.12.2026, 12:42",
+      "timestamp": 1798548150.0
     },
     {
-      "title": "W jaki sposób sztuczna inteligencja ułatwia podróżowanie? Grzegorz Abgarowicz - Szybka Kolej Miejska w Warszawie | SKM",
-      "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxOcUg4X000MldDQm9CanJxQjBNWlRKZ29sYlRaUnRQd1I1VklPa1NwREFDdnotc2EzUGh6bVVDZWcydzBQZVREM2VHNElDNzU4U0ZyVWdaeUYzVzVXVjdnN2xPYjZWenA4ZFJlWTZweHdNNlFxaF9iUFpJeks3QkdfSmNENjBiWmliMkdweFppNlBzdTlpbUpKMjdNdkdTeTNtYnhIZDJmZ29fU0FDdkFsU0RWeUQ5cDNn?oc=5",
-      "source": "Szybka Kolej Miejska w Warszawie | SKM",
+      "title": "Sztuczna inteligencja częściej pomaga nam w domu niż w pracy. Wyniki badań Bilansu Kapitału Ludzkiego - PARP",
+      "link": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxQaGc0SE5DVXF6Q2M5VF82c1BEYlVpMlpTZmR4NFNOb2c5S1hDRmg0RExPOVRJWlQxUzU4clhSXzhLZjFPUkdwYTBaV201dmN5S2dCVDFFVktrZFE4UW55b1l0UjZzd2VrUU1CN05pWFJieC0wLTlLOG5jWmluWTQ0VktIMkYzZ0NEdWVIbzhHR01iSXktOG1CQkc4MTR1OGQ5THV1MjdVSXNVQmtNbnBKWThfRkI3bXp0SkRxaXRFM3dYVzFZM1NzNFJ0UTREaWt4WVFodHJXUjlFVWFDcjJkVm1NYTUwSERfWjZRQg?oc=5",
+      "source": "PARP",
       "badge": "sec",
-      "date": "28.12.2026, 10:09",
-      "timestamp": 1798452579.0
+      "date": "29.12.2026, 12:31",
+      "timestamp": 1798547504.0
     },
     {
-      "title": "Co wie o tobie AI? Tego lepiej nie mów - Money.pl",
-      "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNb2RHTzg1elhBQVFOMHktbEFfaFJBdEFJYldlR093RW9FdjRoZnhkM0RrU2QtUTIxRGVxMEluV1ByOFhOV1BxMmpoenMzQTNYTWR3RWFJQUZLbFlUekduX2NNdWkzaDJqYTRWNHA1djZGSkU0WGNyRmVOUU1GWXFQV0VSTFc0MmlXVURieTVlT0MtZw?oc=5",
-      "source": "Money.pl",
+      "title": "Sztuczna inteligencja na ekranie LED, a przed nim żywi aktorzy. Tak BRV Group chce demokratyzować produkcję wideo - MamStartup",
+      "link": "https://news.google.com/rss/articles/CBMizwFBVV95cUxPbXlWQzVFRXhocmwxNmhEdnpRSXVsRWJPcGNSWEtaVTN2TFI4eENlMEdNSjBDSTV3TUNrTXUyNjJKLUtWRGlvY3l6STh6ZlpXMFB2UExDa0VmMG90d1dCbWVOT3ppeGczeVBiUDY0MU5ERk1aaGdxSFQwdVhPaEVRVXBkRGc5d054bjVQTTZ4TFZWRlZURExaUDl2NWQ0Zm1QMDhrTzNucG9TZFhiWUdvMG5KZE96aTZGMVY3NFFNVWdyZVRUV1pmT2VubC1Bc28?oc=5",
+      "source": "MamStartup",
       "badge": "sec",
-      "date": "28.12.2026, 08:02",
-      "timestamp": 1798444945.0
+      "date": "29.12.2026, 11:27",
+      "timestamp": 1798543630.0
     },
     {
-      "title": "Generacja Z, sztuczna inteligencja i tarot: nawiązywanie kontaktu w erze chatbotów - BBC",
-      "link": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE14X0N5ZlFDalF3c1RlQmVobGhMRFFCd1JPMkNxUF90Tm5xMWRINjJ5ekhGLXUwOWdBU184WURab1NuNnAwZWpvX0ZYVGRTT001RFR4cGFKaW5Delp1OHfSAWNBVV95cUxOUE1zTFF4akFvUmF4bGlFa0tIdVV0bGxqTDljX0swT1FHRXRVZEhLTVp3MnJlQ3J1blNieVhfNUxSNl9kanZYSHZ6al9wOTd6T05vZ1ZIRlRIaEpKc19rbzN5NFE?oc=5",
-      "source": "BBC",
+      "title": "Warszawa. Ukradł auto z parkingu. Tłumaczył, że nakłoniła go sztuczna inteligencja | TVN Warszawa - TVN24",
+      "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxNeU5aR1ViZGZzTHFObW5WaThENnNmTFhrNEsyLWlfUjJvMDBIS1FvMk84RFJha1JIMGZTcmFCd1lSVDJGNVJNTWVZOXV2QUtvVmZIaG5zY081ZW5hVDNqd2lCOTItMktteHRYek9pVHoyU3FwUVdFREpFcW5WbkdVOGZmenc3YWlPeEoxSHdrS0VIWGN1YnpVTUZkR0d0U1dWVlhDNkZ4d1FJUjVtUjYyWXE4WVhPYlhYVFQxMkh4NU9WSDhH?oc=5",
+      "source": "TVN24",
       "badge": "sec",
-      "date": "28.12.2026, 07:31",
-      "timestamp": 1798443114.0
+      "date": "29.12.2026, 10:17",
+      "timestamp": 1798539448.0
     },
     {
-      "title": "Naukowcy: im bardziej rozwija się sztuczna inteligencja, tym więcej potrzeba matematyków - Polska Agencja Prasowa SA",
-      "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPSWRUbFVsc0pRNEhXZThOb0VYUGZ1c29RR3pBUmk1LUxJM3FheF9WU2ZkUnhTV2xjNWVUcS1HYWpnV0xRV2xfaWQ4czZySEFMZHhaSlh4ejZaRzJ2azRtUEpwaFMyeEFvc251UVFwQmltclNLVW1zM0FBNEFJQ0VnUUpLSng4RVRkbGl4ckVSX0tpaENvUFhsRE5pYlhlZTVrSWM3WVAyNTNiVlJaWFpyUDdNcTd1dFB5?oc=5",
-      "source": "Polska Agencja Prasowa SA",
+      "title": "Sztuczna inteligencja (AI) w ochronie zdrowia - Zwrotnikraka.pl",
+      "link": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5YdGUtbXliX2R1TnByQjRhYk1VV05USHN1R1RNNGlSRjBmeWFhNjRGUGYtcWNGZEZmUW1WMktYNEdzdVNCOEhycUY5aXhrVElDWVplb3dpTGVXalZ3bkxwQWtDdkl3Q2JZZ1M0bXdEM2JIekFSZTVaWU9CWjQ?oc=5",
+      "source": "Zwrotnikraka.pl",
       "badge": "sec",
-      "date": "28.12.2026, 06:33",
-      "timestamp": 1798439580.0
+      "date": "26.12.2026, 09:35",
+      "timestamp": 1798277709.0
     },
     {
       "title": "Tak powinno wyglądać Expeditions! Mocarna premiera nowej off-roadowej gry - PPE",
@@ -108,15 +100,23 @@
       "timestamp": 1798114733.0
     },
     {
-      "title": "Sztuczna inteligencja przyspiesza. Wkrótce będzie uczyła się od siebie - Interia Biznes",
-      "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNZFpXQUQ3UHBoZDBYc1JxYlltMmZYclJDWi1wbURaQUJLc1lraTdxaXZmOEhvODRoM1QzblhlTE1WMTk0ckIwd2Etb3BBYXBMVW9aM01OcHVubUxQNHg3NEw2QXFtQUF1QUtEbGZWV0o3d3hxQVJvRzYwMV9oVXh0ZTVELXpCNE45SmNQRVB6OG9YN0dyWkZaY2xwc3dqcjZycWlnbWNOanE3RE5LYWY0bF9Sa2YtZw?oc=5",
-      "source": "Interia Biznes",
+      "title": "Marrakesz – premiera gry od wydawnictwa Lucrum Games! - Planszowe Newsy",
+      "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPemtvS19DODZYNElWakVwMEV6UGpRMlRvSWlSMFp2aTNqakVJTFJpRFJNOVNhb1BETWIwdTgwY3dRb3ZkNTY2RDZzaHYtMEhPZ3dCZFh0TXFoNUlIQUd6eC1MYVVrOG5PUnVHV3MycDQzWmZ3ZE12Ujl4c3dmRll2RUlXVk9qbUczb0pqdjA3UFBBRUZXeFE?oc=5",
+      "source": "Planszowe Newsy",
       "badge": "sec",
-      "date": "23.12.2026, 18:08",
-      "timestamp": 1798049335.0
+      "date": "22.12.2026, 18:02",
+      "timestamp": 1797962558.0
     }
   ],
   "leclerc": [
+    {
+      "title": "Sylwester 2026 w Ostrowcu Świętokrzyskim. Discotruck wyjedzie na osiedla, finał na parkingu przy E.Leclerc - ostrowiecka.pl",
+      "link": "https://news.google.com/rss/articles/CBMic0FVX3lxTE5oTEs0cUUtZHpCdlB3ZU9SNG9lX1NNRGhSSy0tNmdYLWcwLXlna2ZYRnpMSEZzNnlCZGFTWUNRMkZiMmhzdU1vV3M5dlpsOGhLaGxXRDd2VW5BU0I4bURTWHhkN005QllfX3pCVUttTVJULWc?oc=5",
+      "source": "ostrowiecka.pl",
+      "badge": "sec",
+      "date": "29.12.2026, 13:04",
+      "timestamp": 1798549451.0
+    },
     {
       "title": "Wesołych Świąt życzy zarząd E. Leclerc w Ostrołęce - Moja Ostrołęka",
       "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxPYTRUQ1hXbzd1WkRHMDMyZFpfQmNfT0lMTXpyYThZVnk3TDdqcDExMmp2bENzVGswMTlaWkpCbHBaUS1TRWhsTmdlNnBXVEtHUkZyWmZQTmVmVmxjSjNnMU9jd3FVSTE1ZFFlU2xIcVFJblF2eE1xb0tkVHZUdTRwSWdqVW5wdGd6TXRTN0dOZERXbW1u?oc=5",
@@ -156,14 +156,6 @@
       "badge": "sec",
       "date": "15.12.2026, 07:25",
       "timestamp": 1797319500.0
-    },
-    {
-      "title": "MKS Kalisz - E.Leclerc Radomka Radom gdzie oglądać mecz? Transmisja TV i online (22.11.2026) - Mecze24.pl",
-      "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNRExVdW5zMk5zaGVfLUtZaHh6WUQzeURpMUVZaWxQR3FGWlpWSjlSR2x5QnVFMmk5b2RCWjczdUJKT1NZMy1fejRCbDNMeXI0Unc1akRPMjU3WVFhOU1LZEY1VmVOdmstdmxRUzJPVm96WkxtcjZnMVRrVFdSVGxlbTlSakxQY1ZVT1ZzenhVUjZLWGRhbmF2Qmx3a3BZeDVDLXhDOXA3MFZyc3V1US1WdUNndXQ?oc=5",
-      "source": "Mecze24.pl",
-      "badge": "sec",
-      "date": "22.11.2026, 08:00",
-      "timestamp": 1795334400.0
     }
   ]
 }
