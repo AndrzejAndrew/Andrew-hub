@@ -1,12 +1,37 @@
 (function() {
   const {
-    GRID_SIZE, TOOLS, TOOL_MAP, TECH_TREE, LEVELS, ARK_STAGES,
+    GRID_SIZE, TOOLS, TOOL_MAP, TECH_TREE, LEVELS, ARK_STAGES, PACE,
     state, initInitialWorld, rebuildHub, saveGame, loadGame, resetGameCompletely,
     serializeGameState, deserializeGameState, isToolUnlocked,
     updateSimulation, getActiveLevelGoal, renderWorld, drawShape, setupInput, Audio
   } = window.Factory;
 
   let activeLabBranch = 'logistics';
+
+  // Automatyczne wykrywanie trybu pełnoekranowego Andrew Hub (żeby przyciski powrotu Huba nie zasłaniały menu gry)
+  function syncFullscreenLayout() {
+    let isFull = Boolean(document.fullscreenElement);
+    try {
+      if (!isFull && window.parent && window.parent !== window) {
+        const pDoc = window.parent.document;
+        if (pDoc.fullscreenElement) isFull = true;
+        if (pDoc.body && (
+          pDoc.body.classList.contains('runner-fullscreen') ||
+          pDoc.body.classList.contains('fullscreen-active') ||
+          pDoc.body.classList.contains('game-fullscreen')
+        )) {
+          isFull = true;
+        }
+        if (window.frameElement) {
+          const rect = window.frameElement.getBoundingClientRect();
+          if (rect.top <= 10 && rect.left <= 10 && rect.width >= window.parent.innerWidth - 20) {
+            isFull = true;
+          }
+        }
+      }
+    } catch (_) {}
+    document.body.classList.toggle('hub-fullscreen', isFull);
+  }
 
   // 1. MOSTEK ZAPISU CHMUROWEGO ANDREW HUB (`window.__hubBridge`)
   window.__hubBridge = {
@@ -65,13 +90,26 @@
   function resize() {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
+    syncFullscreenLayout();
   }
   window.addEventListener('resize', resize);
+  document.addEventListener('fullscreenchange', syncFullscreenLayout);
   resize();
 
   function centerCameraOnHub() {
     state.camera.x = Math.round(canvas.width / 2 - GRID_SIZE);
     state.camera.y = Math.round(canvas.height / 2 - GRID_SIZE);
+  }
+
+  function stepZoom(factor) {
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+    const worldX = (cx - state.camera.x) / state.camera.zoom;
+    const worldY = (cy - state.camera.y) / state.camera.zoom;
+    const newZoom = Math.max(0.3, Math.min(2.5, state.camera.zoom * factor));
+    state.camera.x = cx - worldX * newZoom;
+    state.camera.y = cy - worldY * newZoom;
+    state.camera.zoom = newZoom;
   }
 
   if (!loadGame()) {
@@ -82,13 +120,23 @@
   rebuildHub();
   centerCameraOnHub();
 
+  // Zwijanie lewego panelu na mniejszych ekranach (automatycznie na niskich oknach lub ręcznie przyciskiem ▾)
+  const leftHudEl = document.getElementById('leftHud');
+  const btnToggleLeftHud = document.getElementById('btnToggleLeftHud');
+  if (btnToggleLeftHud && leftHudEl) {
+    btnToggleLeftHud.addEventListener('click', () => {
+      const collapsed = leftHudEl.classList.toggle('collapsed');
+      btnToggleLeftHud.innerText = collapsed ? '▸' : '▾';
+    });
+  }
+
   (function applyOfflineProgress() {
     const now = Date.now();
     const diffMin = Math.floor((now - (state.lastSaveTime || now)) / 60000);
     if (diffMin >= 2 && (state.matterPerMinute > 0 || state.sciencePerMinute > 0)) {
-      const capped = Math.min(diffMin, 12 * 60);
-      state.matter += Math.round(capped * state.matterPerMinute * 0.5);
-      state.sciencePoints += Math.round(capped * state.sciencePerMinute * 0.5);
+      const capped = Math.min(diffMin, 8 * 60);
+      state.matter += Math.round(capped * state.matterPerMinute * 0.35);
+      state.sciencePoints += Math.round(capped * state.sciencePerMinute * 0.35);
     }
     state.lastSaveTime = now;
   })();
@@ -98,7 +146,7 @@
     {
       title: '1. Co widzisz na mapie?',
       highlight: 'goalCard',
-      body: `W centrum stoi fioletowy <strong>🏰 Rdzeń Bazy</strong>. Wokół niego leżą złoża (możesz najechać na każde pole kursorem, by odczytać je w Skanerze na dole!):
+      body: `W centrum stoi fioletowy <strong>🏰 Rdzeń Bazy</strong>. Wokół niego leżą złoża (najedź na dowolne pole kursorem, by odczytać je w Skanerze nad paskiem narzędzi):
         <div class="tut-legend-grid">
           <div class="tut-chip">⚪ / ⬜ <span>Koła i Kwadraty</span></div>
           <div class="tut-chip">🔴🟢🔵 <span>Krople Barwników</span></div>
@@ -107,13 +155,13 @@
           <div class="tut-chip">⛔ <span>Wyrwa (Przepaść)</span></div>
           <div class="tut-chip">🪨 <span>Głazy Skalne</span></div>
         </div>`,
-      task: '👉 Kliknij „Dalej →”, aby postawić swoją pierwszą kopalnię.',
+      task: '👉 Kliknij „Dalej →”, aby postawić pierwszą kopalnię.',
       check: () => false
     },
     {
       title: '2. Postaw Ekstraktor [2] na złożu Kół',
       highlight: 'toolbar',
-      body: `Wybierz na dolnym pasku <strong>⛏️ Ekstraktor [2]</strong>. Najedź na <strong>⚪ Złoże Kół</strong> i w razie potrzeby obróć maszynę klawiszem <kbd>R</kbd> — <strong style="color:#4ade80;">zielona strzałka OUT</strong> pokazuje, z której strony wypadnie surowiec.`,
+      body: `Wybierz <strong>⛏️ Ekstraktor [2]</strong>. Najedź na <strong>⚪ Złoże Kół</strong> i obróć maszynę klawiszem <kbd>R</kbd> — <strong style="color:#4ade80;">zielona strzałka OUT</strong> pokazuje kierunek wyrzutu surowca.`,
       task: '🎯 Zadanie: Postaw min. 1 Ekstraktor na złożu Kół.',
       check: () => {
         for (const [k, b] of state.grid.entries()) {
@@ -125,36 +173,36 @@
     {
       title: '3. Poprowadź Taśmociąg [1] do Rdzenia',
       highlight: 'toolbar',
-      body: `Wybierz <strong>➡️ Taśmociąg [1]</strong>, wciśnij lewy przycisk myszy na polu przed zieloną strzałką Ekstraktora i <strong>przeciągnij linię aż do fioletowego Rdzenia Bazy</strong>.`,
-      task: '🎯 Zadanie: Dostarcz pierwsze Koło do fioletowego Rdzenia Bazy.',
+      body: `Wybierz <strong>➡️ Taśmociąg [1]</strong>, wciśnij LPM przed zielonym wyjściem Ekstraktora i <strong>przeciągnij linię aż do fioletowego Rdzenia Bazy</strong>.`,
+      task: '🎯 Zadanie: Dostarcz pierwsze Koło do Rdzenia Bazy.',
       check: () => (state._totalHubDeliveries || 0) >= 1 || state.currentLvlProgress >= 1 || state.currentLvlIndex >= 1
     },
     {
-      title: '4. Skalowanie produkcji (Etap 1 → Etap 2)',
+      title: '4. Rozbudowa kopalni (Etap 1 → Etap 2)',
       highlight: 'goalCard',
-      body: `Każdy dostarczony kształt daje Ci <strong>🧱 Materię</strong> (na budowę kolejnych maszyn) oraz <strong>⚙️ Naukę</strong> (na ulepszenia). Jeden Ekstraktor pracuje co 2 sekundy — dostaw obok <strong>2 lub 3 kolejne Ekstraktory</strong> i podepnij je do tej samej taśmy!`,
-      task: '🎯 Zadanie: Ukończ Etap 1 (dostarcz 30 Pełnych Kół), aby odblokować Przecinarkę.',
+      body: `Dostarczanie <strong>aktualnego Celu Etapu</strong> daje pełną nagrodę <strong>🧱 Materii</strong> i <strong>⚙️ Nauki</strong>. Jeden Ekstraktor kopie co 3.2 s — dostaw <strong>3–4 kolejne Ekstraktory</strong> i wepnij je w taśmę!`,
+      task: '🎯 Zadanie: Ukończ Etap 1 (35 Pełnych Kół), aby odblokować Przecinarkę.',
       check: () => state.currentLvlIndex >= 1
     },
     {
-      title: '5. Jak działają porty IN / OUT w Przecinarce [3]?',
+      title: '5. Porty IN / OUT na Przecinarce [3]',
       highlight: 'toolbar',
-      body: `Maszyny mają czytelne gniazda: <strong style="color:#38bdf8;">■ Niebieski tył (IN)</strong> to wejście, a <strong style="color:#4ade80;">▲ Zielony przód (OUT)</strong> to wyjście.<br>Postaw <strong>✂️ Przecinarkę [3]</strong> (działa bez prądu!), doprowadź Koła w jej niebieski tył, a z <strong>PRAWEGO</strong> zielonego wyjścia poprowadź taśmę z Prawą Połówką do Rdzenia!`,
-      task: '🎯 Zadanie: Postaw Przecinarkę [3] i dostarcz pierwszą Prawą Połówkę Koła.',
+      body: `<strong style="color:#38bdf8;">■ Niebieski tył (IN)</strong> to wlot, a <strong style="color:#4ade80;">▲ Zielony przód (OUT)</strong> to wylot. Na Przecinarce zobaczysz symbole <code>◐</code> (lewa połówka) i <code>◑</code> (prawa połówka). Poprowadź <strong>PRAWY</strong> wylot <code>◑</code> do Rdzenia!`,
+      task: '🎯 Zadanie: Dostarcz pierwszą Prawą Połówkę Koła.',
       check: () => state.currentLvlIndex > 1 || (state.currentLvlIndex === 1 && state.currentLvlProgress >= 1)
     },
     {
       title: '6. Laboratorium Badań [T]',
       highlight: 'btnOpenLab',
-      body: `Zebrałeś już pierwsze punkty <strong>⚙️ Nauki</strong>! Kliknij u góry <strong>🔬 Badania [T]</strong>, aby przyspieszyć taśmociągi, kopalnie, powiększyć Rdzeń do 4×4 lub odblokować Świdry do skał i kopiowanie Schematów.`,
-      task: '🎯 Zadanie: Wykup dowolne pierwsze ulepszenie w Laboratorium Badań [T].',
+      body: `Kliknij u góry <strong>🔬 Badania [T]</strong>, aby przyspieszyć taśmy, ekstraktory i maszyny lub odblokować Świdry do skał i kopiowanie Schematów.`,
+      task: '🎯 Zadanie: Wykup pierwsze ulepszenie w Laboratorium Badań [T].',
       check: () => Object.values(state.tech).some(lvl => lvl > 0)
     },
     {
-      title: '7. Prąd MW, Kuźnia 2x2 i Projekt Arka!',
+      title: '7. Sieć MW, Synteza Gwiezdna i Encyklopedia',
       highlight: 'powerWidget',
-      body: `Od <strong>Etapu 5</strong> postawisz na pomarańczowych kraterach <strong>🌋 Geotermię [H]</strong> (+18 MW darmowego prądu) i rozprowadzisz energię <strong>🔌 Słupami Sieci [P]</strong> do ciężkich fabryk, Kuźni 2×2 oraz 3-fazowej Stoczni Arki 3×3. Powodzenia, Inżynierze!`,
-      task: '✅ Samouczek ukończony! Kliknij „Zakończ”, aby zamknąć okienko (zawsze wrócisz tu przyciskiem 📘 Samouczek).',
+      body: `Od Etapu 5 postawisz <strong>🌋 Geotermię [H]</strong> (+18 MW) i <strong>🔌 Słupy [P]</strong> — zasilą one Syntezator (<code>⚪+⬜ → ⭐+☣️</code>), a podstawowym maszynom dadzą <strong>Doładowanie (+35%/+40% prędkości za 2–4 MW)</strong>! Wszystkie przepisy znajdziesz w <strong>📚 Encyklopedii</strong>.`,
+      task: '✅ Samouczek ukończony! Kliknij „Zakończ”.',
       check: () => false
     }
   ];
@@ -207,33 +255,19 @@
     renderTutorialCard();
   });
   document.getElementById('btnTutClose').addEventListener('click', () => {
-    state.tutorialActive = false;
-    state.tutorialDone = true;
-    renderTutorialCard();
-    saveGame();
+    state.tutorialActive = false; state.tutorialDone = true; renderTutorialCard(); saveGame();
   });
   document.getElementById('btnTutSkip').addEventListener('click', () => {
-    state.tutorialActive = false;
-    state.tutorialDone = true;
-    renderTutorialCard();
-    saveGame();
+    state.tutorialActive = false; state.tutorialDone = true; renderTutorialCard(); saveGame();
   });
   document.getElementById('btnTutPrev').addEventListener('click', () => {
-    if (state.tutorialStep > 0) {
-      state.tutorialStep--;
-      renderTutorialCard();
-    }
+    if (state.tutorialStep > 0) { state.tutorialStep--; renderTutorialCard(); }
   });
   document.getElementById('btnTutNext').addEventListener('click', () => {
     if (state.tutorialStep < TUTORIAL_STEPS.length - 1) {
-      state.tutorialStep++;
-      renderTutorialCard();
-      saveGame();
+      state.tutorialStep++; renderTutorialCard(); saveGame();
     } else {
-      state.tutorialActive = false;
-      state.tutorialDone = true;
-      renderTutorialCard();
-      saveGame();
+      state.tutorialActive = false; state.tutorialDone = true; renderTutorialCard(); saveGame();
     }
   });
 
@@ -279,7 +313,11 @@
       const costParts = [];
       if (def.costMatter > 0) costParts.push(`${def.costMatter} 🧱`);
       if (def.costSteel > 0) costParts.push(`${def.costSteel} 🔩`);
-      const pwrPart = def.powerMW > 0 ? ` • ⚡ ${def.powerMW} MW` : (def.powerMW < 0 ? ` • ⚡ +${Math.abs(def.powerMW)} MW` : '');
+      let pwrPart = '';
+      if (def.powerMW > 0) pwrPart = ` • ⚡ Wymaga ${def.powerMW} MW`;
+      else if (def.powerMW < 0) pwrPart = ` • ⚡ +${Math.abs(def.powerMW)} MW`;
+      else if (def.boostMW > 0) pwrPart = ` • ⚡ Doładowanie: ${def.boostMW} MW`;
+
       const badge = costParts.length ? `<strong style="color:#4ade80;">[${costParts.join(' + ')} | ${def.size}${pwrPart}]</strong> ` : '';
       hintEl.innerHTML = badge + def.hint;
     }
@@ -308,6 +346,7 @@
     if (!b) { inspectorPanel.style.display = 'none'; return; }
     const def = TOOL_MAP[b.type];
     inspTitle.innerText = `${def ? def.icon : '🏭'} ${def ? def.name : b.type} (${b.x}, ${b.y})`;
+    const poweredLive = b.isPowered && state.powerProducedMW > 0;
 
     if (b.type === 'splitter') {
       const unlockedSmart = state.tech.smartSplitters > 0;
@@ -335,21 +374,24 @@
       });
     } else if (b.type === 'foundry') {
       inspBody.innerHTML = `
-        <div>Zasilanie: <strong style="color:${b.isPowered && state.powerProducedMW > 0 ? '#4ade80' : '#f87171'}">${b.isPowered && state.powerProducedMW > 0 ? 'Podłączona ⚡' : 'Brak prądu!'}</strong></div>
+        <div>Zasilanie (24 MW): <strong style="color:${poweredLive ? '#4ade80' : '#f87171'}">${poweredLive ? 'Podłączona ⚡' : 'Brak prądu!'}</strong></div>
         <div>Bufor Hybryd (→ 🔩 Stal): <strong>${b.foundryHybrids || 0} / 3</strong></div>
         <div>Bufor Gwiazd ⭐: <strong>${b.foundryStars || 0} / 3</strong></div>
         <div>Bufor Kryształów 💎: <strong>${b.foundryCrystals || 0} / 3</strong></div>
         ${state.tech.slagRecycling > 0 ? `<div>Bufor Recyklingu ☣️: <strong>${b.foundryWasteIn || 0} / 4</strong></div>` : ''}
-        <small>Zielona kropka na obrysie Kuźni oznacza port wylotu Żużla ☣️.</small>
+        <small>Zielony port ☣️ na obrysie Kuźni oznacza wylot Żużla — podłącz tam taśmę!</small>
       `;
     } else if (b.type === 'landfill') {
       inspBody.innerHTML = `
         <div>Zapełnienie Żużlem: <strong>${b.storedWaste || 0} / 100 ☣️</strong></div>
-        <div>${b.storedWaste >= 100 ? '<span style="color:#f87171;">⚠️ Przepełnienie! Skażenie spowalnia sąsiednie maszyny o 50%!</span>' : 'Podłącz taśmę z przodu (zielona strzałka OUT), by wypompować odpad do Spalarni.'}</div>
+        <div>${b.storedWaste >= 100 ? '<span style="color:#f87171;">⚠️ Przepełnienie! Czerwona strefa skażenia spowalnia sąsiednie maszyny o 50%!</span>' : 'Podłącz taśmę do zielonej strzałki OUT, by wypompować odpad do Spalarni [C].'}</div>
       `;
     } else {
+      const boostNote = (def && def.boostMW > 0)
+        ? (poweredLive ? `<span style="color:#fde047;">⚡ Doładowana (${def.boostMW} MW, szybciej!)</span>` : `Bez prądu (100% normy, 0 MW)`)
+        : (poweredLive ? 'Zasilany ⚡' : 'Poza aktywną siecią');
       inspBody.innerHTML = `
-        <div>Sieć ⚡: <strong>${b.isPowered && state.powerProducedMW > 0 ? 'Zasilany' : 'Poza aktywną siecią'}</strong></div>
+        <div>Sieć: <strong>${boostNote}</strong></div>
         ${b.fuelTimer > 0 ? `<div>Paliwo: <strong>${b.fuelTimer.toFixed(1)} s</strong></div>` : ''}
         ${b.bufferQueue ? `<div>Magazyn: <strong>${b.bufferQueue.length} / 40 szt.</strong></div>` : ''}
       `;
@@ -449,6 +491,11 @@
   document.getElementById('btnOkToastModal').addEventListener('click', () => { toastModal.style.display = 'none'; });
 
   // --- AKCJE GÓRNEGO PASKA ---
+  const btnZoomOut = document.getElementById('btnZoomOut');
+  const btnZoomIn = document.getElementById('btnZoomIn');
+  if (btnZoomOut) btnZoomOut.addEventListener('click', () => stepZoom(0.84));
+  if (btnZoomIn) btnZoomIn.addEventListener('click', () => stepZoom(1.18));
+
   const btnToggleLabels = document.getElementById('btnToggleLabels');
   btnToggleLabels.addEventListener('click', () => {
     state.showMapLabels = !state.showMapLabels;
@@ -507,7 +554,8 @@
 
   btnLaunchArk.addEventListener('click', () => {
     if (state.arkStage < 4) return;
-    if (confirm('🌌 ARKA GOTOWA DO SKOKU MIĘDZYPLANETARNEGO!\n\nZdobędziesz +1 Rdzeń Kwantowy (+25% stałej prędkości wydobycia, obróbki i zysków), zachowasz zbadane technologie i zapiszesz wynik w rankingu Huba.\n\nWystrzelić Arkę?')) {
+    const pctPerCore = Math.round((PACE?.prestigeBonusPerCore || 0.20) * 100);
+    if (confirm(`🌌 ARKA GOTOWA DO SKOKU MIĘDZYPLANETARNEGO!\n\nZdobędziesz +1 Rdzeń Kwantowy (+${pctPerCore}% stałej prędkości wydobycia, obróbki i zysków), zachowasz zbadane technologie i zapiszesz wynik w rankingu Huba.\n\nWystrzelić Arkę?`)) {
       state.quantumCores = (state.quantumCores || 0) + 1;
       state.prestigeCount = (state.prestigeCount || 0) + 1;
       submitFactoryScore('ark_prestige', 'win');
@@ -525,12 +573,14 @@
       buildToolbar();
       saveGame();
       refreshAllUI();
-      showToastModal('🌌 Udany Skok Międzyplanetarny!', `<p>Dotarłeś na nowy świat! Posiadasz teraz <strong>${state.quantumCores} Rdzeni Kwantowych</strong> (+${state.quantumCores * 25}% do wydajności całego przemysłu).</p>`);
+      showToastModal('🌌 Udany Skok Międzyplanetarny!', `<p>Dotarłeś na nowy świat! Posiadasz teraz <strong>${state.quantumCores} Rdzeni Kwantowych</strong> (+${state.quantumCores * pctPerCore}% do wydajności całego przemysłu).</p>`);
     }
   });
 
   // --- ODŚWIEŻANIE HUD ---
   function refreshAllUI() {
+    syncFullscreenLayout();
+
     document.getElementById('resMatter').innerText = Math.floor(state.matter);
     document.getElementById('rateMatter').innerText = `+${state.matterPerMinute || 0}/min`;
     document.getElementById('resScience').innerText = Math.floor(state.sciencePoints);
@@ -539,9 +589,10 @@
     document.getElementById('resCells').innerText = Math.floor(state.energyCells);
 
     const prestigePill = document.getElementById('prestigePill');
+    const pctPerCore = Math.round((PACE?.prestigeBonusPerCore || 0.20) * 100);
     if (state.quantumCores > 0) {
       prestigePill.style.display = 'inline-flex';
-      document.getElementById('resCores').innerText = `${state.quantumCores} (+${state.quantumCores * 25}%)`;
+      document.getElementById('resCores').innerText = `${state.quantumCores} (+${state.quantumCores * pctPerCore}%)`;
     } else {
       prestigePill.style.display = 'none';
     }
@@ -566,8 +617,18 @@
     document.getElementById('goalTitle').innerText = goal.title;
     document.getElementById('goalSub').innerText = goal.sub;
 
-    goalCtx.clearRect(0, 0, 52, 52);
-    drawShape(goalCtx, 26, 26, goal.targetShape, 34);
+    const recipeBox = document.getElementById('goalRecipeHint');
+    if (recipeBox) {
+      if (goal.recipeHint) {
+        recipeBox.style.display = 'block';
+        recipeBox.innerHTML = goal.recipeHint;
+      } else {
+        recipeBox.style.display = 'none';
+      }
+    }
+
+    goalCtx.clearRect(0, 0, 54, 54);
+    drawShape(goalCtx, 27, 27, goal.targetShape, 34);
 
     if (goal.mode === 'rate') {
       const pct = Math.min(100, ((state.rateHoldTimer || 0) / goal.holdSeconds) * 100);
