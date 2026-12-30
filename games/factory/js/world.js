@@ -14,6 +14,12 @@ window.Factory.state = {
   currentCategory: 'all',
   currentRotation: 1,
   soundEnabled: true,
+  showMapLabels: true,
+
+  // Samouczek
+  tutorialActive: true,
+  tutorialStep: 0,
+  tutorialDone: false,
 
   // Zasoby i statystyki
   matter: 250,
@@ -25,22 +31,25 @@ window.Factory.state = {
 
   matterPerMinute: 0,
   sciencePerMinute: 0,
+  _totalHubDeliveries: 0,
+  _isResetting: false,
 
-  // Sieć energetyczna (wyliczana co krok symulacji)
+  // Sieć energetyczna
   powerProducedMW: 0,
   powerDemandMW: 0,
   gridEfficiency: 1.0,
+  _powerLinks: [],
 
   // Poziomy i wyzwania przepustowości
   currentLvlIndex: 0,
   currentLvlProgress: 0,
   rateHoldTimer: 0,
-  goalDeliveryTimestamps: [], // znaczniki czasu dostaw z ostatnich 30s do liczenia szt./min
+  goalDeliveryTimestamps: [],
   endlessTargetShape: null,
   endlessLevel: 13,
 
   // 3-etapowa Arka
-  arkStage: 1,          // 1, 2, 3, lub 4 (gotowa do wystrzelenia!)
+  arkStage: 1,
   arkDelivered: 0,
   arkIgnitionTimer: 0,
   arkDeliveryTimestamps: [],
@@ -53,24 +62,24 @@ window.Factory.state = {
   tech: window.Factory.createDefaultTechLevels(),
 
   // Schowek Blueprintów i Inspektor
-  blueprintClipboard: null, // [{ dx, dy, type, rot, splitterMode }]
+  blueprintClipboard: null,
   inspectedKey: null,
 
-  // Świat i delty terenu (pod lekki zapis w Supabase)
+  // Świat i delty terenu
   mapSeed: 123456,
   lastSaveTime: Date.now(),
   drilledRocks: new Set(),
   bridgedChasms: new Set(),
 
-  patches: new Map(), // key -> { kind: 'shape'|'dye', subType: 'circle'|'square'|'crystal'|'red'|'green'|'blue' }
-  vents: new Set(),   // Szczeliny geotermalne
-  chasms: new Set(),  // Toksyczne rozpadliny / bagna
-  rocks: new Set(),   // Skały
-  grid: new Map(),    // Budynki
-  beltItems: []       // Przedmioty na taśmach
+  patches: new Map(),
+  vents: new Set(),
+  chasms: new Set(),
+  rocks: new Set(),
+  clusterLabels: [], // [{ x, y, text, color }]
+  grid: new Map(),
+  beltItems: []
 };
 
-// Pomocnicze przeliczniki ze zbadanych technologii
 window.Factory.getBeltSpeed = function() {
   const lvl = window.Factory.state.tech.beltSpeed || 0;
   return 1.05 + lvl * 0.28;
@@ -103,10 +112,9 @@ window.Factory.isToolUnlocked = function(toolId) {
   if (!def) return false;
   if (def.requiresTech && !(state.tech[def.requiresTech] > 0)) return false;
   const unlockedLvl = state.currentLvlIndex + 1;
-  return unlockedLvl >= (def.unlockedAtLvl || 1) || state.prestigeCount > 0 && def.unlockedAtLvl <= 3;
+  return unlockedLvl >= (def.unlockedAtLvl || 1) || (state.prestigeCount > 0 && def.unlockedAtLvl <= 3);
 };
 
-// Dodatkowe kafelki zajmowane przez maszyny wielopolowe (2x1, 2x2, 3x3)
 window.Factory.getExtraTiles = function(type, gx, gy, rot) {
   const { TOOL_MAP, DIRS } = window.Factory;
   const def = TOOL_MAP[type];
@@ -128,7 +136,6 @@ window.Factory.getExtraTiles = function(type, gx, gy, rot) {
   return tiles;
 };
 
-// Deterministyczny RNG (Mulberry32)
 function createRNG(seed) {
   let a = seed >>> 0;
   return function() {
@@ -162,7 +169,15 @@ window.Factory.rebuildHub = function() {
   }
 };
 
-// Proceduralne generowanie terenu z deterministycznego ziarna + nałożenie delt gracza
+const DEPOSIT_LABEL_META = {
+  circle:  { text: '⚪ Złoże Kół',        color: '#cbd5e1' },
+  square:  { text: '⬜ Złoże Kwadratów',  color: '#cbd5e1' },
+  crystal: { text: '💎 Kryształy',        color: '#38bdf8' },
+  red:     { text: '🔴 Barwnik Czerwony', color: '#ff6b6b' },
+  green:   { text: '🟢 Barwnik Zielony',  color: '#4ade80' },
+  blue:    { text: '🔵 Barwnik Niebieski', color: '#60a5fa' }
+};
+
 window.Factory.generateTerrainFromSeed = function(seed) {
   const { state } = window.Factory;
   state.mapSeed = (typeof seed === 'number' && !isNaN(seed)) ? seed : Math.floor(Math.random() * 1000000);
@@ -172,12 +187,14 @@ window.Factory.generateTerrainFromSeed = function(seed) {
   state.rocks.clear();
   state.vents.clear();
   state.chasms.clear();
+  state.clusterLabels = [];
 
   const SAFE_ZONE = 5;
   const isSafe = (gx, gy) => gx >= -SAFE_ZONE && gx <= SAFE_ZONE + 1 && gy >= -SAFE_ZONE && gy <= SAFE_ZONE + 1;
 
-  function placeCluster(cx, cy, r, kind, subType) {
+  function placeCluster(cx, cy, r, kind, subType, addLabel = true) {
     const rCeil = Math.ceil(r);
+    let placedCount = 0;
     for (let x = -rCeil; x <= rCeil; x++) {
       for (let y = -rCeil; y <= rCeil; y++) {
         const jitter = (rng() - 0.5) * 0.65;
@@ -189,19 +206,31 @@ window.Factory.generateTerrainFromSeed = function(seed) {
             state.chasms.delete(key);
             state.vents.delete(key);
             state.patches.set(key, { kind, subType });
+            placedCount++;
           }
         }
       }
     }
+    if (addLabel && placedCount >= 4 && DEPOSIT_LABEL_META[subType]) {
+      state.clusterLabels.push({
+        x: cx + 0.5,
+        y: cy - r * 0.65,
+        text: DEPOSIT_LABEL_META[subType].text,
+        color: DEPOSIT_LABEL_META[subType].color
+      });
+    }
   }
 
-  function placeRibbon(targetSet, cx, cy, length, thickness) {
+  function placeRibbon(targetSet, cx, cy, length, thickness, labelInfo = null) {
     let currX = cx, currY = cy;
     const angle = rng() * Math.PI * 2;
     const dx = Math.cos(angle), dy = Math.sin(angle);
+    let midX = cx, midY = cy, count = 0;
+
     for (let step = 0; step < length; step++) {
       const ox = Math.round(currX + (rng() - 0.5) * 1.4);
       const oy = Math.round(currY + (rng() - 0.5) * 1.4);
+      if (step === Math.floor(length / 2)) { midX = ox; midY = oy; }
       for (let rx = -thickness; rx <= thickness; rx++) {
         for (let ry = -thickness; ry <= thickness; ry++) {
           if (Math.hypot(rx, ry) <= thickness + (rng() - 0.5) * 0.45) {
@@ -209,75 +238,88 @@ window.Factory.generateTerrainFromSeed = function(seed) {
             const key = `${gx},${gy}`;
             if (!isSafe(gx, gy) && !state.patches.has(key) && !state.vents.has(key)) {
               targetSet.add(key);
+              count++;
             }
           }
         }
       }
       currX += dx; currY += dy;
     }
+    if (labelInfo && count >= 4) {
+      state.clusterLabels.push({ x: midX + 0.5, y: midY - 0.6, text: labelInfo.text, color: labelInfo.color });
+    }
   }
 
-  // 1. Gwarantowany pierwszy pierścień surowców (Koła, Kwadraty, Barwniki RGB, Kryształ)
+  // 1. Gwarantowany pierwszy pierścień surowców wokół Huba
   const baseAngle = rng() * Math.PI * 2;
   const starterDefs = [
-    { kind: 'shape', subType: 'circle',  dist: 8 + rng() * 2.5, r: 2.8 },
-    { kind: 'shape', subType: 'square',  dist: 8 + rng() * 2.5, r: 2.8 },
-    { kind: 'shape', subType: 'circle',  dist: 11 + rng() * 3,  r: 2.5 },
-    { kind: 'shape', subType: 'square',  dist: 11 + rng() * 3,  r: 2.5 },
-    { kind: 'dye',   subType: 'red',     dist: 13 + rng() * 3,  r: 2.3 },
-    { kind: 'dye',   subType: 'green',   dist: 13 + rng() * 3,  r: 2.3 },
-    { kind: 'dye',   subType: 'blue',    dist: 13 + rng() * 3,  r: 2.3 },
-    { kind: 'shape', subType: 'crystal', dist: 16 + rng() * 3,  r: 2.3 },
-    { kind: 'shape', subType: 'crystal', dist: 18 + rng() * 4,  r: 2.4 }
+    { kind: 'shape', subType: 'circle',  dist: 8 + rng() * 2.2, r: 2.8 },
+    { kind: 'shape', subType: 'square',  dist: 8 + rng() * 2.2, r: 2.8 },
+    { kind: 'shape', subType: 'circle',  dist: 11 + rng() * 2.8, r: 2.5 },
+    { kind: 'shape', subType: 'square',  dist: 11 + rng() * 2.8, r: 2.5 },
+    { kind: 'dye',   subType: 'red',     dist: 13 + rng() * 3.0, r: 2.3 },
+    { kind: 'dye',   subType: 'green',   dist: 13 + rng() * 3.0, r: 2.3 },
+    { kind: 'dye',   subType: 'blue',    dist: 13 + rng() * 3.0, r: 2.3 },
+    { kind: 'shape', subType: 'crystal', dist: 16 + rng() * 3.0, r: 2.3 },
+    { kind: 'shape', subType: 'crystal', dist: 18 + rng() * 3.5, r: 2.4 }
   ];
 
   starterDefs.forEach((def, idx) => {
-    const a = baseAngle + (idx * Math.PI * 2) / starterDefs.length + (rng() - 0.5) * 0.28;
-    placeCluster(Math.round(Math.cos(a) * def.dist), Math.round(Math.sin(a) * def.dist), def.r, def.kind, def.subType);
+    const a = baseAngle + (idx * Math.PI * 2) / starterDefs.length + (rng() - 0.5) * 0.25;
+    placeCluster(Math.round(Math.cos(a) * def.dist), Math.round(Math.sin(a) * def.dist), def.r, def.kind, def.subType, true);
   });
 
-  // 2. Gwarantowane Szczeliny Geotermalne (3 blisko bazy + 12 dalej)
+  // 2. Szczeliny Geotermalne (3 blisko bazy z podpisem + 12 dalej)
   for (let i = 0; i < 15; i++) {
-    const dist = i < 3 ? (9 + rng() * 5) : (18 + rng() * 34);
+    const dist = i < 3 ? (9 + rng() * 4.5) : (18 + rng() * 34);
     const a = rng() * Math.PI * 2;
     const vx = Math.round(Math.cos(a) * dist);
     const vy = Math.round(Math.sin(a) * dist);
     const vk = `${vx},${vy}`;
     if (!isSafe(vx, vy) && !state.patches.has(vk)) {
       state.vents.add(vk);
+      if (i < 4) {
+        state.clusterLabels.push({ x: vx + 0.5, y: vy - 0.55, text: '🌋 Geotermia (+18 MW)', color: '#fb923c' });
+      }
     }
   }
 
-  // 3. Dalsze złoża proceduralne (promień 19..54)
+  // 3. Dalsze złoża proceduralne
   const shapePool = ['circle', 'square', 'circle', 'square', 'crystal'];
   const dyePool = ['red', 'green', 'blue'];
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < 28; i++) {
     const a = rng() * Math.PI * 2;
-    const dist = 19 + rng() * 35;
+    const dist = 19 + rng() * 34;
     const cx = Math.round(Math.cos(a) * dist), cy = Math.round(Math.sin(a) * dist);
     if (rng() < 0.35) {
-      placeCluster(cx, cy, 2.0 + rng() * 1.4, 'dye', dyePool[Math.floor(rng() * dyePool.length)]);
+      placeCluster(cx, cy, 2.0 + rng() * 1.4, 'dye', dyePool[Math.floor(rng() * dyePool.length)], i < 12);
     } else {
-      placeCluster(cx, cy, 2.3 + rng() * 1.8, 'shape', shapePool[Math.floor(rng() * shapePool.length)]);
+      placeCluster(cx, cy, 2.3 + rng() * 1.7, 'shape', shapePool[Math.floor(rng() * shapePool.length)], i < 12);
     }
   }
 
-  // 4. Toksyczne Rozpadliny (pod Tunele lub Stalowe Pomosty)
-  for (let i = 0; i < 16; i++) {
+  // 4. Wyrwy / Rozpadliny (pod Tunele lub Stalowe Pomosty)
+  for (let i = 0; i < 14; i++) {
     const a = rng() * Math.PI * 2;
-    const dist = 12 + rng() * 38;
-    placeRibbon(state.chasms, Math.round(Math.cos(a) * dist), Math.round(Math.sin(a) * dist), 4 + Math.floor(rng() * 6), 1);
+    const dist = 13 + rng() * 36;
+    placeRibbon(
+      state.chasms,
+      Math.round(Math.cos(a) * dist),
+      Math.round(Math.sin(a) * dist),
+      4 + Math.floor(rng() * 5),
+      1,
+      i < 4 ? { text: '⛔ Wyrwa (Tunel/Pomost)', color: '#facc15' } : null
+    );
   }
 
-  // 5. Formacje Skalne (nie nachodzą na rozpadliny ani złoża)
-  for (let i = 0; i < 28; i++) {
+  // 5. Głazy Skalne
+  for (let i = 0; i < 24; i++) {
     const a = rng() * Math.PI * 2;
-    const dist = 10 + rng() * 40;
-    placeRibbon(state.rocks, Math.round(Math.cos(a) * dist), Math.round(Math.sin(a) * dist), 3 + Math.floor(rng() * 6), rng() < 0.7 ? 1 : 2);
+    const dist = 10 + rng() * 38;
+    placeRibbon(state.rocks, Math.round(Math.cos(a) * dist), Math.round(Math.sin(a) * dist), 3 + Math.floor(rng() * 5), rng() < 0.72 ? 1 : 2);
   }
   for (const ck of state.chasms) state.rocks.delete(ck);
 
-  // Nałóż zapisane modyfikacje terenu gracza
   state.drilledRocks.forEach(k => state.rocks.delete(k));
   state.bridgedChasms.forEach(k => state.chasms.delete(k));
 };
@@ -289,11 +331,11 @@ window.Factory.initInitialWorld = function(customSeed) {
   state.grid.clear();
   state.beltItems = [];
   state.inspectedKey = null;
+  state._powerLinks = [];
   generateTerrainFromSeed(customSeed);
   rebuildHub();
 };
 
-// Tworzy czysty obiekt budynku na kafelku głównym
 window.Factory.createBuildingEntity = function(type, gx, gy, rot, extraProps = {}) {
   const extraTiles = window.Factory.getExtraTiles(type, gx, gy, rot);
   const partnerKeys = extraTiles.map(t => `${t.x},${t.y}`);
@@ -308,7 +350,7 @@ window.Factory.createBuildingEntity = function(type, gx, gy, rot, extraProps = {
     fuelTimer: Number(extraProps.fuelTimer) || 0,
     fuelMax: Number(extraProps.fuelMax) || 15,
     storedWaste: Number(extraProps.storedWaste) || 0,
-    splitterMode: extraProps.splitterMode || 'even', // 'even' | 'prio_left' | 'filter_waste'
+    splitterMode: extraProps.splitterMode || 'even',
     splitToggle: 0,
     storedShape: null,
     storedLeft: null,
@@ -326,7 +368,6 @@ window.Factory.createBuildingEntity = function(type, gx, gy, rot, extraProps = {
   };
 };
 
-// Lekka serializacja (pod localStorage oraz Supabase game_saves przez __hubBridge)
 window.Factory.serializeGameState = function() {
   const { state } = window.Factory;
   const buildings = [];
@@ -343,6 +384,9 @@ window.Factory.serializeGameState = function() {
     version: 5,
     mapSeed: state.mapSeed,
     lastSaveTime: Date.now(),
+    showMapLabels: state.showMapLabels !== false,
+    tutorialDone: Boolean(state.tutorialDone),
+    tutorialStep: state.tutorialStep || 0,
     matter: Math.floor(state.matter),
     sciencePoints: Math.floor(state.sciencePoints),
     steelPlates: Math.floor(state.steelPlates),
@@ -389,9 +433,12 @@ window.Factory.deserializeGameState = function(data) {
   state.arkDelivered = Number(data.arkDelivered) || 0;
   state.arkIgnitionTimer = 0;
   state.lastSaveTime = Number(data.lastSaveTime) || Date.now();
+  state.showMapLabels = data.showMapLabels !== false;
+  state.tutorialDone = Boolean(data.tutorialDone);
+  state.tutorialStep = Number(data.tutorialStep) || 0;
+  state.tutorialActive = !state.tutorialDone;
 
   state.tech = { ...createDefaultTechLevels(), ...(data.tech || {}) };
-  // Migracja ze starszego zapisu v4
   if (data.version === 4) {
     if (data.beltSpeedLvl) state.tech.beltSpeed = Math.max(0, Number(data.beltSpeedLvl) - 1);
     if (data.minerSpeedLvl) state.tech.minerSpeed = Math.max(0, Number(data.minerSpeedLvl) - 1);
@@ -441,6 +488,8 @@ window.Factory.deserializeGameState = function(data) {
 };
 
 window.Factory.saveGame = function() {
+  const { state } = window.Factory;
+  if (state._isResetting) return;
   try {
     const payload = window.Factory.serializeGameState();
     localStorage.setItem(LOCAL_FACTORY_SAVE_KEY, JSON.stringify(payload));
@@ -460,12 +509,64 @@ window.Factory.loadGame = function() {
   }
 };
 
-window.Factory.clearGameSave = function() {
+// Pełny reset w miejscu (bez wyścigu z beforeunload i przywracaniem chmury z iframe'a Huba)
+window.Factory.resetGameCompletely = function() {
+  const { state, createDefaultTechLevels, initInitialWorld, serializeGameState } = window.Factory;
+  state._isResetting = true;
+
   localStorage.removeItem(LOCAL_FACTORY_SAVE_KEY);
   localStorage.removeItem('schematic_factory_save_v4');
   localStorage.removeItem('schematic_factory_save_v3');
-  if (window.parent && typeof window.parent.clearHubSession === 'function') {
-    window.parent.clearHubSession('factory');
-  }
-  window.location.reload();
+
+  state.matter = 250;
+  state.sciencePoints = 0;
+  state.steelPlates = 0;
+  state.energyCells = 0;
+  state.quantumCores = 0;
+  state.prestigeCount = 0;
+  state.matterPerMinute = 0;
+  state.sciencePerMinute = 0;
+  state._totalHubDeliveries = 0;
+
+  state.powerProducedMW = 0;
+  state.powerDemandMW = 0;
+  state.gridEfficiency = 1.0;
+
+  state.currentLvlIndex = 0;
+  state.currentLvlProgress = 0;
+  state.rateHoldTimer = 0;
+  state.goalDeliveryTimestamps = [];
+  state.endlessTargetShape = null;
+  state.endlessLevel = 13;
+
+  state.arkStage = 1;
+  state.arkDelivered = 0;
+  state.arkIgnitionTimer = 0;
+  state.arkDeliveryTimestamps = [];
+  state.activeContract = null;
+  state.contractCooldown = 45;
+
+  state.tech = createDefaultTechLevels();
+  state.blueprintClipboard = null;
+  state.inspectedKey = null;
+  state.currentTool = 'belt';
+  state.tutorialDone = false;
+  state.tutorialStep = 0;
+  state.tutorialActive = true;
+
+  initInitialWorld(Math.floor(Math.random() * 1000000));
+
+  state._isResetting = false;
+  const freshPayload = serializeGameState();
+  localStorage.setItem(LOCAL_FACTORY_SAVE_KEY, JSON.stringify(freshPayload));
+
+  try {
+    if (window.parent && window.parent !== window) {
+      if (typeof window.parent.clearHubSession === 'function') {
+        window.parent.clearHubSession('factory');
+      }
+    }
+  } catch (_) {}
 };
+
+window.Factory.clearGameSave = window.Factory.resetGameCompletely;
