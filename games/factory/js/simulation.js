@@ -1,6 +1,34 @@
 window.Factory = window.Factory || {};
 
 (function() {
+  // Nadpisanie przeliczników prędkości zgodnie z nowym balansem PACE z config.js
+  window.Factory.getBeltSpeed = function() {
+    const { state, PACE } = window.Factory;
+    const lvl = state.tech.beltSpeed || 0;
+    const base = PACE ? PACE.baseBeltSpeed : 0.75;
+    const step = PACE ? PACE.beltSpeedPerLvl : 0.16;
+    return base + lvl * step;
+  };
+
+  window.Factory.getMinerCycleSeconds = function() {
+    const { state, PACE } = window.Factory;
+    const lvl = state.tech.minerSpeed || 0;
+    const base = PACE ? PACE.baseMinerCycle : 3.2;
+    const factor = PACE ? PACE.minerCycleFactor : 0.90;
+    const coreBonus = PACE ? PACE.prestigeBonusPerCore : 0.20;
+    const prestigeMult = 1 + (state.quantumCores || 0) * coreBonus;
+    return (base * Math.pow(factor, lvl)) / prestigeMult;
+  };
+
+  window.Factory.getMachineSpeedMultiplier = function() {
+    const { state, PACE } = window.Factory;
+    const lvl = state.tech.machineSpeed || 0;
+    const factor = PACE ? PACE.machineCycleFactor : 0.90;
+    const coreBonus = PACE ? PACE.prestigeBonusPerCore : 0.20;
+    const prestigeMult = 1 + (state.quantumCores || 0) * coreBonus;
+    return (1 / Math.pow(factor, lvl)) * prestigeMult;
+  };
+
   function normalizeShape(shape) {
     if (!shape) return null;
     if (Array.isArray(shape)) return { bottom: shape, top: null };
@@ -107,6 +135,14 @@ window.Factory = window.Factory || {};
     return s.bottom.some(q => q && q.type === quadType) || (s.top ? s.top.some(q => q && q.type === quadType) : false);
   }
 
+  function shapeIsColored(shape) {
+    const s = normalizeShape(shape);
+    if (!s) return false;
+    const botCol = s.bottom.some(q => q && q.color && q.color !== 'uncolored');
+    const topCol = s.top ? s.top.some(q => q && q.color && q.color !== 'uncolored') : false;
+    return botCol || topCol;
+  }
+
   function isFullBaseOfType(shape, quadType) {
     const s = normalizeShape(shape);
     return Boolean(s && !s.top && s.bottom.every(q => q && q.type === quadType));
@@ -147,7 +183,6 @@ window.Factory = window.Factory || {};
     return cell.type.endsWith('_sec') ? window.Factory.state.grid.get(cell.partnerKey) : cell;
   }
 
-  // Sprawdza, czy przedmiot może wjechać do wskazanego kafelka (Przecinarka i Rozdzielacz przyjmują na OBU tylnych kafelkach!)
   function canEnterMachine(nextCell, item) {
     if (!nextCell || !item) return false;
     const { state, ARK_STAGES } = window.Factory;
@@ -174,7 +209,6 @@ window.Factory = window.Factory || {};
     if (nextCell.type === 'buffer') return (nextCell.bufferQueue?.length || 0) < 40;
     if (nextCell.type === 'tunnel_in') return !nextCell.storedItem;
 
-    // Rozdzielacz 2x1 i Przecinarka 2x1 przyjmują wejście na OBU kafelkach!
     if (nextCell.type === 'splitter' || nextCell.type === 'splitter_sec') {
       const m = getMainBuilding(nextCell);
       return Boolean(m && !m.storedItem);
@@ -187,7 +221,6 @@ window.Factory = window.Factory || {};
     if (nextCell.type === 'rotator') return !item.isDye && !nextCell.storedShape;
     if (nextCell.type === 'generator') return !item.isDye && shapeHasType(item.shape, 'star') && (nextCell.fuelTimer || 0) <= 8;
 
-    // Maszyny 2-wejściowe (lewy i prawy wlot)
     if (nextCell.type === 'merger') return !item.isDye && !nextCell.storedLeft;
     if (nextCell.type === 'merger_sec') {
       const m = getMainBuilding(nextCell);
@@ -231,7 +264,7 @@ window.Factory = window.Factory || {};
     if (nextCell.type === 'ark' || nextCell.type === 'ark_sec') {
       if (item.isDye || state.arkStage > 3) return false;
       const m = getMainBuilding(nextCell);
-      if (!m || !m.isPowered) return false;
+      if (!m || !m.isPowered || state.powerProducedMW <= 0) return false;
       const stg = ARK_STAGES[state.arkStage - 1];
       if (!stg) return false;
       if (stg.mode === 'deliver' && state.arkDelivered >= stg.requiredItems) return false;
@@ -246,7 +279,7 @@ window.Factory = window.Factory || {};
 
     if (cell.type === 'incinerator' && item.isWaste) {
       const durMult = 1 + (state.tech.fuelDuration || 0) * 0.25;
-      cell.fuelMax = 14 * durMult;
+      cell.fuelMax = 16 * durMult;
       cell.fuelTimer = cell.fuelMax;
       return true;
     }
@@ -256,7 +289,7 @@ window.Factory = window.Factory || {};
     }
     if (cell.type === 'generator' && !item.isDye && !item.isWaste) {
       const durMult = 1 + (state.tech.fuelDuration || 0) * 0.25;
-      cell.fuelMax = (shapeHasType(item.shape, 'crystal') ? 30 : 18) * durMult;
+      cell.fuelMax = (shapeHasType(item.shape, 'crystal') ? 34 : 20) * durMult;
       cell.fuelTimer = cell.fuelMax;
       return true;
     }
@@ -316,6 +349,7 @@ window.Factory = window.Factory || {};
     return false;
   }
 
+  // Bilans mocy MW (uwzględnia zarówno powerMW maszyn ciężkich, jak i boostMW doładowanych maszyn podstawowych!)
   function updatePowerAndPollution(dt) {
     const { state, TOOL_MAP, ARK_STAGES, PYLON_LINK_RANGE, PYLON_POWER_RADIUS, GEN_POWER_RADIUS } = window.Factory;
     const powerNodes = [];
@@ -384,17 +418,26 @@ window.Factory = window.Factory || {};
       const cx = b.x + halfSpan, cy = b.y + halfSpan;
 
       for (const en of energizedArr) {
-        if (Math.hypot(cx - en.b.x, cy - en.b.y) <= en.radius + halfSpan) { b.isPowered = true; break; }
+        if (Math.hypot(cx - en.b.x, cy - en.b.y) <= en.radius + halfSpan) {
+          b.isPowered = true;
+          break;
+        }
       }
       for (const lf of fullLandfills) {
-        if (b !== lf && Math.hypot(cx - lf.x, cy - lf.y) <= 4.5) { b.isPolluted = true; break; }
+        if (b !== lf && Math.hypot(cx - lf.x, cy - lf.y) <= 4.5) {
+          b.isPolluted = true;
+          break;
+        }
       }
 
-      if (b.isPowered) {
-        let mwReq = def && def.powerMW > 0 ? def.powerMW : 0;
+      if (b.isPowered && totalProduced > 0) {
+        let mwReq = 0;
         if (b.type === 'ark') {
           const stg = ARK_STAGES[Math.min(2, (state.arkStage || 1) - 1)];
           mwReq = stg ? stg.powerMW : 35;
+        } else if (def) {
+          if (def.powerMW > 0) mwReq = def.powerMW;
+          else if (def.boostMW > 0) mwReq = def.boostMW;
         }
         totalDemand += mwReq;
       }
@@ -409,24 +452,26 @@ window.Factory = window.Factory || {};
 
     state.powerProducedMW = totalProduced;
     state.powerDemandMW = totalDemand;
-    state.gridEfficiency = totalDemand === 0 ? 1.0 : (totalProduced >= totalDemand ? 1.0 : Math.max(0.15, totalProduced / totalDemand));
+    state.gridEfficiency = totalDemand === 0
+      ? 1.0
+      : (totalProduced >= totalDemand ? 1.0 : Math.max(0.15, totalProduced / totalDemand));
   }
 
   function updateOrbitalContracts(dt, callbacks) {
-    const { state, LEVELS } = window.Factory;
+    const { state, LEVELS, PACE } = window.Factory;
     if (!(state.tech.orbitalUplink > 0)) return;
     if (!state.activeContract) {
-      state.contractCooldown = (state.contractCooldown ?? 30) - dt;
+      state.contractCooldown = (state.contractCooldown ?? 35) - dt;
       if (state.contractCooldown <= 0) {
         const maxPool = Math.max(1, Math.min(LEVELS.length, state.currentLvlIndex + 1));
         const picked = LEVELS[Math.floor(Math.random() * maxPool)];
-        const req = 20 + Math.floor(Math.random() * 25) + state.currentLvlIndex * 4;
-        const mult = 1 + (state.quantumCores || 0) * 0.25;
+        const req = 22 + Math.floor(Math.random() * 24) + state.currentLvlIndex * 4;
+        const mult = 1 + (state.quantumCores || 0) * (PACE?.prestigeBonusPerCore || 0.20);
         state.activeContract = {
           title: `Kontrakt: ${picked.title.split(':').pop().trim()}`,
-          targetShape: picked.targetShape, required: req, delivered: 0, timeLeft: 135,
-          rewardMatter: Math.round((95 + req * 2.4) * mult),
-          rewardScience: Math.round((35 + req * 1.1) * mult),
+          targetShape: picked.targetShape, required: req, delivered: 0, timeLeft: 160,
+          rewardMatter: Math.round((85 + req * 2.0) * mult),
+          rewardScience: Math.round((30 + req * 0.9) * mult),
           rewardSteel: state.currentLvlIndex >= 5 ? 4 : 0
         };
         if (callbacks?.onUIUpdate) callbacks.onUIUpdate();
@@ -435,7 +480,7 @@ window.Factory = window.Factory || {};
       state.activeContract.timeLeft -= dt;
       if (state.activeContract.timeLeft <= 0) {
         state.activeContract = null;
-        state.contractCooldown = 40;
+        state.contractCooldown = 45;
         if (callbacks?.onUIUpdate) callbacks.onUIUpdate();
       }
     }
@@ -443,7 +488,7 @@ window.Factory = window.Factory || {};
 
   window.Factory.updateSimulation = function(dt, callbacks = {}) {
     const {
-      state, DIRS, LEVELS, ARK_STAGES, COLOR_MIXES, TOOL_MAP,
+      state, DIRS, ARK_STAGES, COLOR_MIXES, TOOL_MAP, PACE,
       fullLayer, makeShape, getBeltSpeed, getMinerCycleSeconds,
       getMachineSpeedMultiplier, getTunnelMaxRange
     } = window.Factory;
@@ -451,32 +496,61 @@ window.Factory = window.Factory || {};
     updatePowerAndPollution(dt);
     updateOrbitalContracts(dt, callbacks);
 
-    const occupied = new Set();
+    // Mapa zajętości kafelków + rezerwacje dla przedmiotów jadących już na głównej taśmie (zapobiega wciskaniu się z bocznych kopalni na ten sam piksel!)
+    const itemByKey = new Map();
+    const incomingBeltReserved = new Set();
+
     for (let i = 0; i < state.beltItems.length; i++) {
-      occupied.add(`${state.beltItems[i].curX},${state.beltItems[i].curY}`);
+      const it = state.beltItems[i];
+      const k = `${it.curX},${it.curY}`;
+      itemByKey.set(k, it);
+
+      if (it.progress > 0.32) {
+        const cell = state.grid.get(k);
+        if (cell && cell.type === 'belt') {
+          const d = DIRS[cell.rot || 0];
+          incomingBeltReserved.add(`${it.curX + d.x},${it.curY + d.y}`);
+        }
+      }
     }
 
-    const trySpawnOnTile = (tx, ty, itemProps) => {
+    const trySpawnFrom = (fromX, fromY, tx, ty, itemProps) => {
       const key = `${tx},${ty}`;
-      if (occupied.has(key)) return false;
+      if (itemByKey.has(key) || incomingBeltReserved.has(key)) return false;
       const targetCell = state.grid.get(key);
+      const dx = Math.max(-1, Math.min(1, tx - fromX));
+      const dy = Math.max(-1, Math.min(1, ty - fromY));
       const candidate = {
-        curX: tx, curY: ty,
+        curX: tx,
+        curY: ty,
+        enterDX: dx,
+        enterDY: dy,
         isDye: Boolean(itemProps.isDye),
         isWaste: Boolean(itemProps.isWaste),
         dyeColor: itemProps.dyeColor || null,
         shape: itemProps.shape || null,
-        progress: 0
+        progress: 0.0
       };
       if (!canEnterMachine(targetCell, candidate)) return false;
+
+      // Jeśli wylot maszyny styka się bezpośrednio z inną maszyną (bez taśmy pośredniej), przekaż od razu do odbiornika
+      if (targetCell.type !== 'belt' && targetCell.type !== 'hub') {
+        if (insertItemIntoMachine(targetCell, candidate)) {
+          incomingBeltReserved.add(key);
+          return true;
+        }
+        return false;
+      }
+
       state.beltItems.push(candidate);
-      occupied.add(key);
+      itemByKey.set(key, candidate);
       return true;
     };
 
     const machineMult = getMachineSpeedMultiplier();
     const eff = state.gridEfficiency;
-    const prestigeMult = 1 + (state.quantumCores || 0) * 0.25;
+    const hasGridPower = state.powerProducedMW > 0;
+    const prestigeMult = 1 + (state.quantumCores || 0) * (PACE?.prestigeBonusPerCore || 0.20);
     let uiDirty = false;
 
     state.grid.forEach(b => {
@@ -484,26 +558,32 @@ window.Factory = window.Factory || {};
 
       const def = TOOL_MAP[b.type];
       const needsPower = def && def.powerMW > 0;
-      if (needsPower && (!b.isPowered || state.powerProducedMW <= 0)) return;
+      const isBoostable = def && (def.boostMW || 0) > 0;
+
+      if (needsPower && (!b.isPowered || !hasGridPower)) return;
 
       const pollutionFactor = b.isPolluted ? 0.5 : 1.0;
-      const powerSpeedFactor = needsPower ? eff : (b.isPowered && state.powerProducedMW > 0 ? 1.0 + 0.35 * eff : 1.0);
+      const powerSpeedFactor = needsPower
+        ? eff
+        : ((isBoostable && b.isPowered && hasGridPower) ? (1.0 + 0.35 * eff) : 1.0);
       const workDt = dt * machineMult * pollutionFactor * powerSpeedFactor;
 
       // A) EKSTRAKTOR
       if (b.type === 'miner') {
         const patch = state.patches.get(`${b.x},${b.y}`);
         if (!patch) return;
-        if (patch.subType === 'crystal' && (!b.isPowered || state.powerProducedMW <= 0) && (state.tech.minerSpeed || 0) < 2) return;
+        const minerPowered = b.isPowered && hasGridPower;
+        if (patch.subType === 'crystal' && !minerPowered && (state.tech.minerSpeed || 0) < 2) return;
 
-        const cycle = getMinerCycleSeconds() / (((b.isPowered && state.powerProducedMW > 0) ? 1.6 * eff : 1.0) * pollutionFactor);
-        b.craftProgress = (b.craftProgress || 0) + dt / Math.max(0.2, cycle);
+        const minerBoost = minerPowered ? (1.0 + 0.40 * eff) : 1.0;
+        const cycle = getMinerCycleSeconds() / (minerBoost * pollutionFactor);
+        b.craftProgress = (b.craftProgress || 0) + dt / Math.max(0.35, cycle);
         if (b.craftProgress >= 1) {
           const dir = DIRS[b.rot || 0];
           const payload = patch.kind === 'dye'
             ? { isDye: true, dyeColor: patch.subType }
             : { isDye: false, shape: makeShape(fullLayer(patch.subType, patch.subType === 'crystal' ? 'cyan' : 'uncolored')) };
-          if (trySpawnOnTile(b.x + dir.x, b.y + dir.y, payload)) b.craftProgress = 0;
+          if (trySpawnFrom(b.x, b.y, b.x + dir.x, b.y + dir.y, payload)) b.craftProgress = 0;
           else b.craftProgress = 1;
         }
         return;
@@ -511,27 +591,31 @@ window.Factory = window.Factory || {};
 
       // B) WYSYPISKO
       if (b.type === 'landfill' && (b.storedWaste || 0) > 0) {
-        b.craftProgress = (b.craftProgress || 0) + dt / 0.35;
+        b.craftProgress = (b.craftProgress || 0) + dt / (def?.craftTime || 0.45);
         if (b.craftProgress >= 1) {
           const dir = DIRS[b.rot || 0];
-          if (trySpawnOnTile(b.x + dir.x, b.y + dir.y, { isWaste: true })) { b.storedWaste--; b.craftProgress = 0; }
-          else b.craftProgress = 1;
+          if (trySpawnFrom(b.x, b.y, b.x + dir.x, b.y + dir.y, { isWaste: true })) {
+            b.storedWaste--;
+            b.craftProgress = 0;
+          } else b.craftProgress = 1;
         }
         return;
       }
 
       // C) MAGAZYN BUFOROWY
       if (b.type === 'buffer' && b.bufferQueue && b.bufferQueue.length > 0) {
-        b.craftProgress = (b.craftProgress || 0) + dt / 0.22;
+        b.craftProgress = (b.craftProgress || 0) + dt / (def?.craftTime || 0.3);
         if (b.craftProgress >= 1) {
           const dir = DIRS[b.rot || 0];
-          if (trySpawnOnTile(b.x + dir.x, b.y + dir.y, b.bufferQueue[0])) { b.bufferQueue.shift(); b.craftProgress = 0; }
-          else b.craftProgress = 1;
+          if (trySpawnFrom(b.x, b.y, b.x + dir.x, b.y + dir.y, b.bufferQueue[0])) {
+            b.bufferQueue.shift();
+            b.craftProgress = 0;
+          } else b.craftProgress = 1;
         }
         return;
       }
 
-      // D) PRZECINARKA 2x1 (poprawiona: brak duplikacji i automatyczny zrzut niepodłączonego toru!)
+      // D) PRZECINARKA 2x1
       if (b.type === 'cutter' && (b.storedShape || b.pendingOutLeft || b.pendingOutRight)) {
         if (b.storedShape) {
           b.craftProgress = (b.craftProgress || 0) + workDt / def.craftTime;
@@ -549,22 +633,21 @@ window.Factory = window.Factory || {};
             b.storedShape = null;
           }
         }
-
         if (!b.storedShape && (b.pendingOutLeft || b.pendingOutRight)) {
-          const fwd = DIRS[b.rot];
-          const right = DIRS[(b.rot + 1) % 4];
+          const fwd = DIRS[b.rot], right = DIRS[(b.rot + 1) % 4];
+          const secX = b.x + right.x, secY = b.y + right.y;
           const outL = { x: b.x + fwd.x, y: b.y + fwd.y };
-          const outR = { x: b.x + right.x + fwd.x, y: b.y + right.y + fwd.y };
+          const outR = { x: secX + fwd.x, y: secY + fwd.y };
           const hasTileL = state.grid.has(`${outL.x},${outL.y}`);
           const hasTileR = state.grid.has(`${outR.x},${outR.y}`);
 
           if (b.pendingOutLeft) {
-            if (trySpawnOnTile(outL.x, outL.y, { shape: b.pendingOutLeft }) || (!hasTileL && hasTileR)) {
+            if (trySpawnFrom(b.x, b.y, outL.x, outL.y, { shape: b.pendingOutLeft }) || (!hasTileL && hasTileR)) {
               b.pendingOutLeft = null;
             }
           }
           if (b.pendingOutRight) {
-            if (trySpawnOnTile(outR.x, outR.y, { shape: b.pendingOutRight }) || (!hasTileR && hasTileL)) {
+            if (trySpawnFrom(secX, secY, outR.x, outR.y, { shape: b.pendingOutRight }) || (!hasTileR && hasTileL)) {
               b.pendingOutRight = null;
             }
           }
@@ -579,7 +662,7 @@ window.Factory = window.Factory || {};
         b.craftProgress = (b.craftProgress || 0) + workDt / def.craftTime;
         if (b.craftProgress >= 1) {
           const dir = DIRS[b.rot];
-          if (trySpawnOnTile(b.x + dir.x, b.y + dir.y, { shape: rotateShapeRight(b.storedShape) })) {
+          if (trySpawnFrom(b.x, b.y, b.x + dir.x, b.y + dir.y, { shape: rotateShapeRight(b.storedShape) })) {
             b.storedShape = null; b.craftProgress = 0;
           } else b.craftProgress = 1;
         }
@@ -591,7 +674,7 @@ window.Factory = window.Factory || {};
         b.craftProgress = (b.craftProgress || 0) + workDt / def.craftTime;
         if (b.craftProgress >= 1) {
           const fwd = DIRS[b.rot];
-          if (trySpawnOnTile(b.x + fwd.x, b.y + fwd.y, { shape: combineShapes(b.storedLeft, b.storedRight) })) {
+          if (trySpawnFrom(b.x, b.y, b.x + fwd.x, b.y + fwd.y, { shape: combineShapes(b.storedLeft, b.storedRight) })) {
             b.storedLeft = null; b.storedRight = null; b.craftProgress = 0;
           } else b.craftProgress = 1;
         }
@@ -603,7 +686,7 @@ window.Factory = window.Factory || {};
         b.craftProgress = (b.craftProgress || 0) + workDt / def.craftTime;
         if (b.craftProgress >= 1) {
           const fwd = DIRS[b.rot];
-          if (trySpawnOnTile(b.x + fwd.x, b.y + fwd.y, { shape: stackShapes(b.storedLeft, b.storedRight) })) {
+          if (trySpawnFrom(b.x, b.y, b.x + fwd.x, b.y + fwd.y, { shape: stackShapes(b.storedLeft, b.storedRight) })) {
             b.storedLeft = null; b.storedRight = null; b.craftProgress = 0;
           } else b.craftProgress = 1;
         }
@@ -622,10 +705,11 @@ window.Factory = window.Factory || {};
         }
         if (b.pendingOutLeft || b.pendingOutRight) {
           const fwd = DIRS[b.rot], right = DIRS[(b.rot + 1) % 4];
+          const secX = b.x + right.x, secY = b.y + right.y;
           const outL = { x: b.x + fwd.x, y: b.y + fwd.y };
-          const outR = { x: b.x + right.x + fwd.x, y: b.y + right.y + fwd.y };
-          if (b.pendingOutLeft && trySpawnOnTile(outL.x, outL.y, { shape: b.pendingOutLeft })) b.pendingOutLeft = null;
-          if (b.pendingOutRight && trySpawnOnTile(outR.x, outR.y, { isWaste: true })) b.pendingOutRight = null;
+          const outR = { x: secX + fwd.x, y: secY + fwd.y };
+          if (b.pendingOutLeft && trySpawnFrom(b.x, b.y, outL.x, outL.y, { shape: b.pendingOutLeft })) b.pendingOutLeft = null;
+          if (b.pendingOutRight && trySpawnFrom(secX, secY, outR.x, outR.y, { isWaste: true })) b.pendingOutRight = null;
           if (!b.pendingOutLeft && !b.pendingOutRight) b.craftProgress = 0;
           else b.craftProgress = 1;
         }
@@ -638,7 +722,7 @@ window.Factory = window.Factory || {};
         if (b.craftProgress >= 1) {
           const fwd = DIRS[b.rot];
           const mixed = COLOR_MIXES[`${b.storedLeft}+${b.storedRight}`] || b.storedLeft;
-          if (trySpawnOnTile(b.x + fwd.x, b.y + fwd.y, { isDye: true, dyeColor: mixed })) {
+          if (trySpawnFrom(b.x, b.y, b.x + fwd.x, b.y + fwd.y, { isDye: true, dyeColor: mixed })) {
             b.storedLeft = null; b.storedRight = null; b.craftProgress = 0;
           } else b.craftProgress = 1;
         }
@@ -660,10 +744,11 @@ window.Factory = window.Factory || {};
         }
         if (b.pendingOutLeft || b.pendingOutRight) {
           const fwd = DIRS[b.rot], right = DIRS[(b.rot + 1) % 4];
+          const secX = b.x + right.x, secY = b.y + right.y;
           const outL = { x: b.x + fwd.x, y: b.y + fwd.y };
-          const outR = { x: b.x + right.x + fwd.x, y: b.y + right.y + fwd.y };
-          if (b.pendingOutLeft && trySpawnOnTile(outL.x, outL.y, { shape: b.pendingOutLeft })) b.pendingOutLeft = null;
-          if (b.pendingOutRight && trySpawnOnTile(outR.x, outR.y, { isWaste: true })) b.pendingOutRight = null;
+          const outR = { x: secX + fwd.x, y: secY + fwd.y };
+          if (b.pendingOutLeft && trySpawnFrom(b.x, b.y, outL.x, outL.y, { shape: b.pendingOutLeft })) b.pendingOutLeft = null;
+          if (b.pendingOutRight && trySpawnFrom(secX, secY, outR.x, outR.y, { isWaste: true })) b.pendingOutRight = null;
           if (!b.pendingOutLeft && !b.pendingOutRight) b.craftProgress = 0;
           else b.craftProgress = 1;
         }
@@ -688,7 +773,9 @@ window.Factory = window.Factory || {};
             return;
           }
           const exitPos = getFoundryWasteExit(b);
-          if (trySpawnOnTile(exitPos.x, exitPos.y, { isWaste: true })) {
+          const fromX = Math.max(b.x, Math.min(b.x + 1, exitPos.x));
+          const fromY = Math.max(b.y, Math.min(b.y + 1, exitPos.y));
+          if (trySpawnFrom(fromX, fromY, exitPos.x, exitPos.y, { isWaste: true })) {
             const mult = Math.max(1, Math.round(1 * prestigeMult));
             if (canCell) { b.foundryStars--; b.foundryCrystals--; state.energyCells += mult; state.steelPlates += mult; }
             else if (canSteel) { b.foundryHybrids--; state.steelPlates += mult; }
@@ -701,8 +788,9 @@ window.Factory = window.Factory || {};
       // L) ROZDZIELACZ 2x1
       if (b.type === 'splitter' && b.storedItem) {
         const fwd = DIRS[b.rot], right = DIRS[(b.rot + 1) % 4];
-        const leftOut = { x: b.x + fwd.x, y: b.y + fwd.y };
-        const rightOut = { x: b.x + right.x + fwd.x, y: b.y + right.y + fwd.y };
+        const secX = b.x + right.x, secY = b.y + right.y;
+        const leftOut = { fx: b.x, fy: b.y, x: b.x + fwd.x, y: b.y + fwd.y };
+        const rightOut = { fx: secX, fy: secY, x: secX + fwd.x, y: secY + fwd.y };
         const mode = (state.tech.smartSplitters > 0 && b.splitterMode) ? b.splitterMode : 'even';
 
         let order = [];
@@ -711,7 +799,8 @@ window.Factory = window.Factory || {};
         else order = ((b.splitToggle || 0) % 2 === 0) ? [leftOut, rightOut] : [rightOut, leftOut];
 
         for (let k = 0; k < order.length; k++) {
-          if (trySpawnOnTile(order[k].x, order[k].y, b.storedItem)) {
+          const o = order[k];
+          if (trySpawnFrom(o.fx, o.fy, o.x, o.y, b.storedItem)) {
             b.storedItem = null;
             b.splitToggle = ((b.splitToggle || 0) + 1) % 2;
             break;
@@ -727,14 +816,16 @@ window.Factory = window.Factory || {};
           const tx = b.x + dir.x * dist, ty = b.y + dir.y * dist;
           const target = state.grid.get(`${tx},${ty}`);
           if (target && target.type === 'tunnel_out' && target.rot === b.rot) {
-            if (trySpawnOnTile(target.x + dir.x, target.y + dir.y, b.storedItem)) b.storedItem = null;
+            if (trySpawnFrom(target.x, target.y, target.x + dir.x, target.y + dir.y, b.storedItem)) {
+              b.storedItem = null;
+            }
             break;
           }
         }
       }
     });
 
-    // Ruch na taśmach i odbiór w Hubie
+    // Ruch przedmiotów na taśmociągach ze stałym odstępem (bez nakładania na siebie!) i odbiór w Rdzeniu
     const baseBeltSpeed = getBeltSpeed();
     const nowSec = performance.now() / 1000;
     let gainedMatter = 0, gainedScience = 0;
@@ -743,134 +834,13 @@ window.Factory = window.Factory || {};
       const item = state.beltItems[i];
       const curKey = `${item.curX},${item.curY}`;
       const cell = state.grid.get(curKey);
-      if (!cell) { occupied.delete(curKey); state.beltItems.splice(i, 1); continue; }
+      if (!cell) {
+        itemByKey.delete(curKey);
+        state.beltItems.splice(i, 1);
+        continue;
+      }
 
+      // Odbiór w fioletowym Rdzeniu Bazy
       if (cell.type === 'hub') {
-        if (item.isWaste) { occupied.delete(curKey); state.beltItems.splice(i, 1); continue; }
-        const s = normalizeShape(item.shape);
-        const hasStar = !item.isDye && shapeHasType(s, 'star');
-        const hasCrystal = !item.isDye && shapeHasType(s, 'crystal');
-        const isLayered = !item.isDye && Boolean(s?.top);
-
-        gainedScience += Math.max(1, Math.round(((hasStar ? 4 : 1) + (hasCrystal ? 3 : 0) + (isLayered ? 3 : 0)) * prestigeMult));
-        gainedMatter += Math.max(1, Math.round(((hasStar ? 7 : 2) + (hasCrystal ? 5 : 0) + (isLayered ? 5 : 0)) * prestigeMult));
-        state._totalHubDeliveries = (state._totalHubDeliveries || 0) + 1;
-        uiDirty = true;
-
-        if (!item.isDye) {
-          if (state.activeContract && shapesEqual(s, state.activeContract.targetShape)) {
-            state.activeContract.delivered++;
-            if (state.activeContract.delivered >= state.activeContract.required) {
-              const c = state.activeContract;
-              gainedMatter += c.rewardMatter; gainedScience += c.rewardScience; state.steelPlates += c.rewardSteel || 0;
-              state.activeContract = null; state.contractCooldown = 45;
-              if (callbacks.onContractComplete) callbacks.onContractComplete(c);
-            }
-          }
-          const activeGoal = getActiveLevelGoal();
-          if (activeGoal && shapesEqual(s, activeGoal.targetShape)) {
-            state.goalDeliveryTimestamps.push(nowSec);
-            if (activeGoal.mode === 'count') {
-              state.currentLvlProgress++;
-              if (state.currentLvlProgress >= activeGoal.requiredCount) advanceMainLevel(callbacks);
-            }
-          }
-        }
-        occupied.delete(curKey); state.beltItems.splice(i, 1);
-        continue;
-      }
-
-      if (cell.type !== 'belt') {
-        if (insertItemIntoMachine(cell, item)) { occupied.delete(curKey); state.beltItems.splice(i, 1); uiDirty = true; }
-        continue;
-      }
-
-      const beltBoost = (cell.isPowered && state.powerProducedMW > 0) ? (1 + 0.25 * eff) : 1.0;
-      item.progress += dt * baseBeltSpeed * beltBoost;
-
-      if (item.progress >= 1.0) {
-        const dir = DIRS[cell.rot || 0];
-        const nx = item.curX + dir.x, ny = item.curY + dir.y;
-        const nextKey = `${nx},${ny}`, nextCell = state.grid.get(nextKey);
-
-        if (!occupied.has(nextKey) && canEnterMachine(nextCell, item)) {
-          occupied.delete(curKey);
-          if (nextCell.type === 'belt' || nextCell.type === 'hub') {
-            item.curX = nx; item.curY = ny; item.progress = 0; occupied.add(nextKey);
-          } else {
-            insertItemIntoMachine(nextCell, item);
-            state.beltItems.splice(i, 1);
-            uiDirty = true;
-          }
-        } else item.progress = 1.0;
-      }
-    }
-
-    state.goalDeliveryTimestamps = state.goalDeliveryTimestamps.filter(ts => nowSec - ts <= 20);
-    const currentGoalRate = Math.round((state.goalDeliveryTimestamps.length / 20) * 60);
-    state._liveGoalRate = currentGoalRate;
-
-    const activeGoal = getActiveLevelGoal();
-    if (activeGoal && activeGoal.mode === 'rate') {
-      if (currentGoalRate >= activeGoal.requiredRate) {
-        state.rateHoldTimer = (state.rateHoldTimer || 0) + dt; uiDirty = true;
-        if (state.rateHoldTimer >= activeGoal.holdSeconds) { state.rateHoldTimer = 0; advanceMainLevel(callbacks); }
-      } else if (state.rateHoldTimer > 0) {
-        state.rateHoldTimer = Math.max(0, state.rateHoldTimer - dt * 0.6); uiDirty = true;
-      }
-    }
-
-    state.arkDeliveryTimestamps = state.arkDeliveryTimestamps.filter(ts => nowSec - ts <= 20);
-    const currentArkRate = Math.round((state.arkDeliveryTimestamps.length / 20) * 60);
-    state._liveArkRate = currentArkRate;
-
-    if (state.arkStage === 3) {
-      let arkEntity = null;
-      for (const [, b] of state.grid.entries()) if (b.type === 'ark') { arkEntity = b; break; }
-      const stg3 = ARK_STAGES[2];
-      if (arkEntity && arkEntity.isPowered && state.gridEfficiency >= 0.9 && currentArkRate >= stg3.requiredRate) {
-        state.arkIgnitionTimer = Math.min(stg3.holdSeconds, (state.arkIgnitionTimer || 0) + dt); uiDirty = true;
-        if (state.arkIgnitionTimer >= stg3.holdSeconds) {
-          state.arkStage = 4;
-          if (callbacks.onArkReady) callbacks.onArkReady();
-        }
-      } else if (state.arkIgnitionTimer > 0) {
-        state.arkIgnitionTimer = Math.max(0, state.arkIgnitionTimer - dt * 0.5); uiDirty = true;
-      }
-    }
-
-    if (gainedMatter > 0 || gainedScience > 0) {
-      state.matter += gainedMatter; state.sciencePoints += gainedScience;
-      if (callbacks.onResourceGain) callbacks.onResourceGain(gainedMatter, gainedScience);
-    }
-    if (uiDirty && callbacks.onUIUpdate) callbacks.onUIUpdate();
-  };
-
-  function getActiveLevelGoal() {
-    const { state, LEVELS } = window.Factory;
-    if (state.currentLvlIndex < LEVELS.length) return LEVELS[state.currentLvlIndex];
-    if (!state.endlessTargetShape) state.endlessTargetShape = generateEndlessShape(state.endlessLevel || 13);
-    const req = 120 + ((state.endlessLevel || 13) - 12) * 35;
-    return {
-      lvl: state.endlessLevel || 13, mode: 'count', requiredCount: req,
-      title: `Zlecenie Nieskończone #${(state.endlessLevel || 13) - 12}`,
-      sub: 'Tryb Nieskończony — buduj wynik do rankingu Andrew Hub!',
-      targetShape: state.endlessTargetShape
-    };
-  }
-
-  function advanceMainLevel(callbacks) {
-    const { state, LEVELS } = window.Factory;
-    const finished = getActiveLevelGoal();
-    state.currentLvlProgress = 0; state.rateHoldTimer = 0; state.goalDeliveryTimestamps = [];
-    if (state.currentLvlIndex < LEVELS.length) state.currentLvlIndex++;
-    else { state.endlessLevel = (state.endlessLevel || 13) + 1; state.endlessTargetShape = generateEndlessShape(state.endlessLevel); }
-    if (callbacks?.onLevelUp) callbacks.onLevelUp(finished, getActiveLevelGoal());
-  }
-
-  window.Factory.normalizeShape = normalizeShape;
-  window.Factory.shapesEqual = shapesEqual;
-  window.Factory.getFoundryWasteExit = getFoundryWasteExit;
-  window.Factory.getActiveLevelGoal = getActiveLevelGoal;
-  window.Factory.canEnterMachine = canEnterMachine;
-})();
+        if (item.isWaste) {
+          item
