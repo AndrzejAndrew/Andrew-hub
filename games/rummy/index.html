@@ -89,6 +89,7 @@
     .p-name { font-weight: 700; font-size: 0.86rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .p-meta { font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
     .p-pts { font-size: 1.15rem; font-weight: 800; color: var(--gold); text-align: right; }
+    .p-pts-lbl { display: block; font-size: 0.64rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
     .badge {
       display: inline-block; font-size: 0.67rem; padding: 1px 6px; border-radius: 99px;
       background: rgba(255,255,255,0.1); color: #e2e8f0; font-weight: 700;
@@ -166,10 +167,11 @@
     }
     .action-toolbar {
       display: flex; justify-content: space-between; align-items: center;
-      gap: 10px; flex-wrap: wrap; margin-bottom: 10px;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 14px;
     }
     .hand-cards {
-      display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; min-height: 100px;
+      display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; min-height: 104px;
+      padding-top: 6px;
     }
 
     /* KARTA */
@@ -178,7 +180,7 @@
       display: flex; flex-direction: column; justify-content: space-between; padding: 5px 6px;
       font-weight: 800; font-size: 0.88rem; box-shadow: 0 5px 14px rgba(0,0,0,0.45);
       border: 1px solid #cbd5e1; position: relative; cursor: pointer;
-      transition: transform 0.12s, box-shadow 0.12s;
+      transition: transform 0.14s, box-shadow 0.14s;
     }
     .card.sm-card {
       width: 48px; height: 72px; font-size: 0.76rem; padding: 4px 5px; cursor: default;
@@ -196,11 +198,46 @@
       outline: 2px solid var(--ok);
       box-shadow: 0 0 16px rgba(52,211,153,0.5);
     }
-    .card.selected {
-      transform: translateY(-10px);
-      outline: 3px solid var(--gold);
-      box-shadow: 0 12px 24px rgba(251,191,36,0.45);
+
+    /* WYRÓŻNIENIE ŚWIEŻO DOBRANEJ KARTY */
+    @keyframes justDrawnPulse {
+      0%, 100% { box-shadow: 0 8px 20px rgba(56, 189, 248, 0.45), 0 0 0 2px rgba(56, 189, 248, 0.35); }
+      50% { box-shadow: 0 10px 26px rgba(56, 189, 248, 0.78), 0 0 0 4px rgba(56, 189, 248, 0.48); }
     }
+    .card.just-drawn {
+      transform: translateY(-5px);
+      outline: 2.5px solid var(--accent);
+      animation: justDrawnPulse 1.9s ease-in-out infinite;
+    }
+    .drawn-tag {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #04131d;
+      font-size: 0.56rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      padding: 1.5px 6px;
+      border-radius: 99px;
+      border: 1px solid #bae6fd;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 3;
+    }
+
+    .card.selected {
+      transform: translateY(-12px);
+      outline: 3px solid var(--gold);
+      box-shadow: 0 12px 24px rgba(251,191,36,0.48);
+      animation: none;
+    }
+    .card.selected.just-drawn {
+      box-shadow: 0 12px 24px rgba(251,191,36,0.5), 0 0 0 5px rgba(56,189,248,0.4);
+    }
+
     .card .c-mid { text-align: center; font-size: 1.38rem; line-height: 1; }
     .card.sm-card .c-mid { font-size: 1.05rem; }
 
@@ -218,13 +255,55 @@
     .backdrop.show { display: flex; }
     .modal {
       background: #0d1624; border: 1px solid var(--border); border-radius: 16px;
-      max-width: 680px; width: 100%; padding: 20px; max-height: 88vh; overflow-y: auto;
+      max-width: 720px; width: 100%; padding: 20px; max-height: 88vh; overflow-y: auto;
     }
     .modal h4 { margin: 14px 0 6px; color: var(--accent); }
     .modal ul { margin: 4px 0; padding-left: 18px; line-height: 1.58; color: #cbd5e1; font-size: 0.86rem; }
-    .rules-tbl { width: 100%; border-collapse: collapse; font-size: 0.83rem; margin: 8px 0; }
-    .rules-tbl th, .rules-tbl td { border: 1px solid rgba(255,255,255,0.12); padding: 6px 8px; text-align: left; }
+    .rules-tbl { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin: 8px 0; }
+    .rules-tbl th, .rules-tbl td { border: 1px solid rgba(255,255,255,0.12); padding: 7px 9px; text-align: left; }
     .rules-tbl th { background: rgba(255,255,255,0.06); color: var(--gold); }
+    .rules-tbl td.num, .rules-tbl th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .rules-tbl tr.me-row { background: rgba(56, 189, 248, 0.08); }
+    .rules-tbl tr.leader-row { background: rgba(251, 191, 36, 0.11); }
+
+    /* BANER ZWYCIĘZCY MECZU */
+    .winner-banner {
+      background: linear-gradient(135deg, rgba(251,191,36,0.2), rgba(52,211,153,0.14));
+      border: 1px solid rgba(251,191,36,0.55);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    .winner-banner .win-crown { font-size: 1.8rem; line-height: 1.1; }
+    .winner-banner .win-name { font-size: 1.18rem; font-weight: 800; color: var(--gold); margin: 4px 0 2px; }
+    .winner-banner .win-sub { font-size: 0.82rem; color: #e2e8f0; }
+
+    .podium-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-top: 11px;
+      text-align: left;
+    }
+    .podium-box {
+      background: rgba(0,0,0,0.34);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+    }
+    .podium-box.first { border-color: rgba(251,191,36,0.6); }
+
+    .round-details-box {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 11px;
+      padding: 10px 13px;
+      margin-bottom: 12px;
+      font-size: 0.84rem;
+      line-height: 1.6;
+    }
   </style>
 </head>
 <body>
@@ -236,6 +315,7 @@
       <div class="sub" id="auth-status">Łączenie z bazą...</div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn" id="btn-standings" style="display:none;" onclick="openLiveStandingsModal()">📊 Tabela meczu</button>
       <button class="btn gold" onclick="startTutorial()">📘 Samouczek</button>
       <button class="btn" onclick="toggleRules(true)">❓ Zasady i układy</button>
       <button class="btn" id="btn-leave" style="display:none;" onclick="leaveToMenu()">← Menu stołów</button>
@@ -375,6 +455,7 @@
             <span>🧑 <strong id="my-seat-label">Twoja ręka</strong></span>
             <button class="btn sm" onclick="sortMyHand('suit')" title="Ułatwia szukanie sekwensów w kolorze">Sortuj: Kolory (S)</button>
             <button class="btn sm" onclick="sortMyHand('rank')" title="Ułatwia szukanie trójek i czwórek">Sortuj: Figury (F)</button>
+            <span class="sub" id="drawn-info"></span>
             <span class="sub" id="sel-info"></span>
           </div>
 
@@ -397,11 +478,11 @@
 </div>
 
 <!-- MODAL PODSUMOWANIA ROZDANIA / MECZU -->
-<div class="backdrop" id="summary-modal">
+<div class="backdrop" id="summary-modal" onclick="if(event.target===this && G && G.phase==='playing')closeSummaryModal()">
   <div class="modal">
     <h3 style="margin-top:0;color:var(--gold);" id="sum-title">Koniec rozdania!</h3>
     <div id="sum-body" style="font-size:0.88rem;line-height:1.65;color:#e2e8f0;margin-bottom:14px;"></div>
-    <div style="text-align:right;" id="sum-actions"></div>
+    <div style="text-align:right;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;" id="sum-actions"></div>
   </div>
 </div>
 
@@ -422,7 +503,7 @@
 
     <h4>2. Przebieg Twojej tury i Próg 30 punktów</h4>
     <ul>
-      <li><strong>Krok 1 — Dobranie:</strong> na początku tury dobierasz <strong>1 kartę</strong> z zakrytej talii albo wierzchnią kartę ze stosu odrzutów (gracz rozpoczynający całe rozdanie ma od razu 14 kart i pomija pierwsze dobieranie).</li>
+      <li><strong>Krok 1 — Dobranie:</strong> na początku tury dobierasz <strong>1 kartę</strong> z zakrytej talii albo wierzchnią kartę ze stosu odrzutów (świeżo dobrana karta jest oznaczona plakietką <strong>NOWA</strong>, aby łatwo ją znaleźć po automatycznym posortowaniu ręki).</li>
       <li><strong>Krok 2 — Wykładanie i dokładanie (opcjonalne):</strong>
         <ul>
           <li><strong>Pierwsze wyłożenie (Otwarcie):</strong> w klasycznym Remibrydżu Twoje pierwsze wyłożenie musi mieć w sumie <strong>co najmniej 30 pkt</strong> (możesz wyłożyć w tej samej turze np. dwa układy po 16 pkt = 32 pkt; jeśli zabraknie Ci do 30 pkt, kliknij <em>Cofnij wyłożenie z tej tury</em>).</li>
@@ -438,7 +519,7 @@
       <tbody>
         <tr><td><strong>Blotki 2–10</strong></td><td>Wartość nominalna (2–10 pkt)</td><td>-2 do -10 pkt</td></tr>
         <tr><td><strong>Walet, Dama, Król (J, Q, K)</strong></td><td>10 pkt</td><td>-10 pkt</td></tr>
-        <tr><td><strong>As (A)</strong></td><td>11 pkt (w <code>A-2-3</code>: 1 pkt lub 11 pkt wg tradycji — tu 11 pkt w komplecie/Q-K-A, 1 pkt w A-2-3)</td><td>-11 pkt</td></tr>
+        <tr><td><strong>As (A)</strong></td><td>11 pkt w komplecie/Q-K-A, 1 pkt w A-2-3</td><td>-11 pkt</td></tr>
         <tr><td><strong>Joker (🃏)</strong></td><td>Tyle, ile zastępowana karta</td><td><strong>-25 pkt</strong></td></tr>
       </tbody>
     </table>
@@ -461,11 +542,11 @@
   const RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
 
   const TUT_STEPS = [
-    { target: 'zone-piles', title: 'Krok 1/5 — Dobierz kartę na start tury', text: 'Każdą turę zaczynasz od kliknięcia Zakrytej Talii (T) albo Odkrytego Stosu Odrzutów (O). Rozpoczynający 1. turę rozdania ma już 14 kart.' },
+    { target: 'zone-piles', title: 'Krok 1/5 — Dobierz kartę na start tury', text: 'Każdą turę zaczynasz od kliknięcia Zakrytej Talii (T) albo Odkrytego Stosu Odrzutów (O). Dobrana karta dostaje błękitną ramkę i plakietkę NOWA.' },
     { target: 'zone-hand', title: 'Krok 2/5 — Układaj sekwensy i komplety', text: 'Użyj przycisków Sortuj: Kolory (pod sekwensy np. 7♥-8♥-9♥) lub Figury (pod trójki/czwórki w różnych kolorach). Klikaj karty, aby zaznaczyć układ.' },
     { target: 'zone-actions', title: 'Krok 3/5 — Otwarcie (30 pkt) i odrzucenie', text: 'Zaznacz min. 3 pasujące karty i kliknij Wyłóż układ (M). W trybie klasycznym Twoje pierwsze otwarcie musi dać łącznie min. 30 pkt. Turę kończysz przyciskiem Odrzuć (D).' },
     { target: 'zone-melds', title: 'Krok 4/5 — Dokładanie do stołu i podmiana Jokera', text: 'Gdy masz już otwarcie, zaznacz 1 kartę na ręce — pasujące układy na stole podświetlą się na zielono (dokładanie) lub fioletowo (podmiana Jokera i zabranie go na rękę!).' },
-    { target: 'zone-scores', title: 'Krok 5/5 — Zamknięcie i Remik z ręki (×2)', text: 'Gdy wyłożysz wszystko i odrzucisz ostatnią kartę, zgarniasz sumę punktów z rąk rywali (Joker u rywala na ręce to aż 25 pkt!). Wyłożenie wszystkiego za jednym zamachem liczy się podwójnie.' }
+    { target: 'zone-scores', title: 'Krok 5/5 — Tabela meczu i Remik z ręki (×2)', text: 'Po każdym rozdaniu widzisz tabelę wszystkich rund oraz łączny wynik każdego gracza. W trakcie partii możesz też w każdej chwili kliknąć przycisk „Tabela meczu” u góry.' }
   ];
 
   let currentUser = null;
@@ -489,6 +570,8 @@
     return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
   function isRed(s) { return s === '♥' || s === '♦'; }
+  function fmtSigned(n) { return (n > 0 ? '+' : '') + n; }
+  function cardShortLabel(c) { return c.joker ? 'Joker 🃏' : `${c.r}${c.s}`; }
 
   function deadwoodValue(c) {
     if (c.joker) return 25;
@@ -507,6 +590,7 @@
     document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active-view'));
     document.getElementById(id).classList.add('active-view');
     document.getElementById('btn-leave').style.display = id === 'view-menu' ? 'none' : 'inline-block';
+    document.getElementById('btn-standings').style.display = id === 'view-game' ? 'inline-block' : 'none';
   }
 
   async function initAuth() {
@@ -570,7 +654,6 @@
     const jokers = cards.filter(c => c.joker);
     const naturals = cards.filter(c => !c.joker);
     if (naturals.length === 0) return null;
-    // Klasyczna zasada: w układzie nie może być więcej Jokerów niż kart naturalnych
     if (jokers.length > naturals.length) return null;
 
     // 1. Sprawdzenie KOMPLETU (3 lub 4 karty tej samej wartości w RÓŻNYCH kolorach)
@@ -599,20 +682,17 @@
     const len = cards.length;
     if (len > 13) return null;
 
-    // Próbujemy obu interpretacji Asa (wysoki = 14 najpierw, bo daje więcej punktów na otwarcie 30 pkt, potem niski = 1)
     for (const aceHigh of [true, false]) {
       const vals = naturals.map(c => (c.v === 1 && aceHigh) ? 14 : c.v);
       const uniq = new Set(vals);
-      if (uniq.size !== vals.length) continue; // duplikat tej samej karty w sekwensie niedozwolony
+      if (uniq.size !== vals.length) continue;
 
       const minV = Math.min(...vals);
       const maxV = Math.max(...vals);
       if (maxV - minV + 1 > len) continue;
 
-      // Wyznacz zakres startowy [startV .. startV + len - 1] mieszczący się w [1..14] (lub [1..13] gdy aceHigh=false)
       const upperBound = aceHigh ? 14 : 13;
       const lowerBound = aceHigh ? 2 : 1;
-      // Szukamy najwyższego poprawnego okna obejmującego [minV..maxV]
       let startV = Math.min(minV, upperBound - len + 1);
       if (startV < lowerBound) startV = lowerBound;
       if (startV > minV || startV + len - 1 < maxV || startV + len - 1 > upperBound) continue;
@@ -655,11 +735,7 @@
     return null;
   }
 
-  // Sprawdza, czy pojedyncza karta może zostać:
-  // a) podmieniona za Jokera w istniejącym układzie ('swap')
-  // b) dołożona do istniejącego układu ('attach')
   function checkSingleCardOnTableMeld(card, meldObj) {
-    // Podmiana Jokera: tylko karta naturalna dokładnie odpowiadająca miejscu Jokera w sekwensie lub brakującemu kolorowi w komplecie
     if (!card.joker && meldObj.cards.some(c => c.joker)) {
       const info = analyzeMeld(meldObj.cards);
       if (info) {
@@ -667,7 +743,6 @@
           const matchSlot = info.slots.find(sl => sl.card.joker && sl.repV === card.v && sl.repS === card.s);
           if (matchSlot) return { mode: 'swap', jokerId: matchSlot.card.id };
         } else if (info.type === 'set' && meldObj.cards.length === 4) {
-          // W 4-kartowym komplecie Joker jednoznacznie zastępuje czwarty brakujący kolor!
           const usedSuits = new Set(meldObj.cards.filter(c => !c.joker).map(c => c.s));
           if (card.v === info.rank && !usedSuits.has(card.s)) {
             const jk = meldObj.cards.find(c => c.joker);
@@ -677,7 +752,6 @@
       }
     }
 
-    // Dokładanie do układu
     const combined = [...meldObj.cards, card];
     const res = analyzeMeld(combined);
     if (res) return { mode: 'attach', newOrdered: res.ordered, newType: res.type };
@@ -787,8 +861,10 @@
 
     if (roomRow.status !== 'waiting' && roomRow.state && roomRow.state.players) {
       G = roomRow.state;
+      if (!Array.isArray(G.roundHistory)) G.roundHistory = [];
       switchView('view-game');
       render();
+      checkSummaryAndRecord();
     } else {
       renderLobby();
       switchView('view-lobby');
@@ -811,6 +887,7 @@
           switchView('view-lobby');
         } else if (roomRow.state && roomRow.state.players) {
           G = roomRow.state;
+          if (!Array.isArray(G.roundHistory)) G.roundHistory = [];
           selectedIds = [];
           turnBackupState = null;
           switchView('view-game');
@@ -912,6 +989,7 @@
       maxRounds,
       roundNo: 1,
       starterSeat: 0,
+      roundHistory: [], // [{ roundNo, winnerSeat, isHandRummy, deltas: { [seat]: pts }, totals: { [seat]: score } }]
       players: seats.map((p, idx) => ({
         seat: idx,
         userId: p.userId,
@@ -926,6 +1004,8 @@
   function dealRoundInPlace(st) {
     selectedIds = [];
     turnBackupState = null;
+    if (!Array.isArray(st.roundHistory)) st.roundHistory = [];
+
     const deck = buildDeck108();
     const hands = {};
     const opened = {};
@@ -937,8 +1017,9 @@
     for (let c = 0; c < 13; c++) {
       for (let i = 0; i < st.numPlayers; i++) hands[i].push(deck.pop());
     }
-    // Rozpoczynający dostaje 14. kartę i od razu przechodzi do fazy wykładania/odrzucania
-    hands[st.starterSeat].push(deck.pop());
+    // Rozpoczynający dostaje 14. kartę — oznaczamy ją jako świeżo dobraną, żeby od razu ją widział po posortowaniu!
+    const starterExtraCard = deck.pop();
+    hands[st.starterSeat].push(starterExtraCard);
     const firstDiscard = deck.pop();
 
     for (let i = 0; i < st.numPlayers; i++) sortCardsList(hands[i], 'suit');
@@ -946,14 +1027,17 @@
     st.stock = deck;
     st.discard = [firstDiscard];
     st.hands = hands;
-    st.opened = opened;          // czy gracz ma już zaliczone pierwsze otwarcie
-    st.turnMeldPts = 0;          // punkty wyłożone w bieżącej turze przed otwarciem
+    st.opened = opened;
+    st.turnMeldPts = 0;
     st.hadOpenedBeforeTurn = false;
-    st.tableMelds = [];          // [{ id, owner, type, cards }]
+    st.tableMelds = [];
     st.nextMeldId = 1;
     st.turnSeat = st.starterSeat;
-    st.subPhase = 'play';        // 'draw' | 'play'
-    st.phase = 'playing';        // 'playing' | 'round_end' | 'match_end'
+    st.subPhase = 'play';
+    st.phase = 'playing';
+    st.lastDrawnCardId = starterExtraCard.id;
+    st.lastDrawnBySeat = st.starterSeat;
+    st.lastDrawnSource = 'start'; // 'stock' | 'discard' | 'start'
     st.summaryHtml = '';
     st.winnerSeat = null;
     st.statusText = `Rozdanie #${st.roundNo}. ${st.players[st.starterSeat].name} zaczyna z 14 kartami (wykłada lub odrzuca).`;
@@ -977,7 +1061,10 @@
       opened: G.opened[mySeat],
       turnMeldPts: G.turnMeldPts,
       tableMelds: G.tableMelds,
-      nextMeldId: G.nextMeldId
+      nextMeldId: G.nextMeldId,
+      lastDrawnCardId: G.lastDrawnCardId,
+      lastDrawnBySeat: G.lastDrawnBySeat,
+      lastDrawnSource: G.lastDrawnSource
     });
   }
 
@@ -989,6 +1076,9 @@
     G.turnMeldPts = snap.turnMeldPts;
     G.tableMelds = snap.tableMelds;
     G.nextMeldId = snap.nextMeldId;
+    G.lastDrawnCardId = snap.lastDrawnCardId;
+    G.lastDrawnBySeat = snap.lastDrawnBySeat;
+    G.lastDrawnSource = snap.lastDrawnSource;
     turnBackupState = null;
     selectedIds = [];
     G.statusText = 'Cofnięto układy wyłożone w tej turze.';
@@ -1016,7 +1106,10 @@
     G.subPhase = 'play';
     G.turnMeldPts = 0;
     G.hadOpenedBeforeTurn = !!G.opened[mySeat];
-    G.statusText = `${G.players[mySeat].name} dobrał kartę (${source === 'discard' ? `${drawn.r}${drawn.s} z odrzutów` : 'z talii'}). Wyłóż układy lub odrzuć 1 kartę.`;
+    G.lastDrawnCardId = drawn.id;
+    G.lastDrawnBySeat = mySeat;
+    G.lastDrawnSource = source;
+    G.statusText = `${G.players[mySeat].name} dobrał kartę (${source === 'discard' ? `${cardShortLabel(drawn)} z odrzutów` : 'z talii'}). Wyłóż układy lub odrzuć 1 kartę.`;
     await pushState();
   }
 
@@ -1024,7 +1117,6 @@
   function playerMeldSelected() {
     if (!G || G.phase !== 'playing' || G.turnSeat !== mySeat || G.subPhase !== 'play') return;
     const hand = G.hands[mySeat];
-    // W Remibrydżu musi zostać choć 1 karta na końcowe odrzucenie!
     if (hand.length - selectedIds.length < 1) {
       alert('Musi Ci zostać na ręce przynajmniej 1 karta, którą odrzucisz na koniec tury!');
       return;
@@ -1079,7 +1171,6 @@
     if (!check) return;
 
     if (check.mode === 'swap') {
-      // Podmiana karty za Jokera -> liczba kart na ręce się nie zmienia!
       snapshotForTurnUndo();
       const jkIdx = meldObj.cards.findIndex(c => c.id === check.jokerId);
       const [jokerCard] = meldObj.cards.splice(jkIdx, 1, card);
@@ -1110,12 +1201,11 @@
     }
   }
 
-  // AKCJA 4: ODRZUCENIE KARTY KOŃCZĄCE TURĘ (Z WERYFIKACJĄ PROGU 30 PKT)
+  // AKCJA 4: ODRZUCENIE KARTY KOŃCZĄCE TURĘ
   async function playerDiscardSelected() {
     if (!G || G.phase !== 'playing' || G.turnSeat !== mySeat || G.subPhase !== 'play') return;
     if (selectedIds.length !== 1) return;
 
-    // Jeśli gracz wyłożył w tej turze coś poniżej progu 30 pkt i nadal nie osiągnął otwarcia, musi dokończyć otwarcie albo cofnąć
     if (!G.opened[mySeat] && G.turnMeldPts > 0 && G.turnMeldPts < G.openReq) {
       alert(`Twoje pierwsze wyłożenie ma dopiero ${G.turnMeldPts} pkt (wymagane ${G.openReq} pkt). Wyłóż jeszcze jeden układ albo kliknij „Cofnij wyłożenie z tej tury”.`);
       return;
@@ -1129,11 +1219,13 @@
     G.discard.push(discarded);
     selectedIds = [];
     turnBackupState = null;
+    G.lastDrawnCardId = null;
+    G.lastDrawnBySeat = null;
 
     if (hand.length === 0) {
       finishRoundWithWinner(mySeat, !G.hadOpenedBeforeTurn);
     } else {
-      advanceTurnFrom(mySeat, `${G.players[mySeat].name} odrzucił ${discarded.joker ? 'Jokera 🃏' : discarded.r + discarded.s}.`);
+      advanceTurnFrom(mySeat, `${G.players[mySeat].name} odrzucił ${cardShortLabel(discarded)}.`);
     }
     await pushState();
   }
@@ -1142,19 +1234,123 @@
     G.turnSeat = (seat + 1) % G.numPlayers;
     G.subPhase = 'draw';
     G.turnMeldPts = 0;
+    G.lastDrawnCardId = null;
+    G.lastDrawnBySeat = null;
     G.hadOpenedBeforeTurn = !!G.opened[G.turnSeat];
     G.statusText = `${prefixMsg} Kolej gracza: ${G.players[G.turnSeat].name}.`;
   }
 
+  // --- TABELA PRZEBIEGU MECZU I PODSUMOWANIE ZWYCIĘZCY ---
+  function buildMatchStandingsHtml(st, isMatchFinished = false) {
+    const history = Array.isArray(st.roundHistory) ? st.roundHistory : [];
+    const sorted = [...st.players].sort((a, b) => b.score - a.score);
+    const topScore = sorted[0]?.score ?? 0;
+    const medals = ['🥇', '🥈', '🥉', '4.'];
+
+    let roundHeaders = '';
+    for (let r = 1; r <= st.maxRounds; r++) {
+      roundHeaders += `<th class="num">R${r}</th>`;
+    }
+
+    const rowsHtml = sorted.map((p, idx) => {
+      const isLeader = p.score === topScore && (history.length > 0 || p.score !== 0);
+      const isMe = p.seat === mySeat;
+      const rowCls = isMatchFinished && isLeader ? 'leader-row' : (isMe ? 'me-row' : '');
+      const placeBadge = history.length > 0 ? medals[idx] || `${idx + 1}.` : '•';
+
+      let roundCells = '';
+      for (let r = 1; r <= st.maxRounds; r++) {
+        const rec = history.find(h => h.roundNo === r);
+        if (!rec) {
+          roundCells += `<td class="num" style="color:var(--muted);">—</td>`;
+        } else {
+          const d = rec.deltas?.[p.seat] ?? 0;
+          const col = d > 0 ? 'var(--ok)' : (d < 0 ? 'var(--warn)' : 'var(--muted)');
+          const winStar = rec.winnerSeat === p.seat ? (rec.isHandRummy ? ' 🔥' : ' ★') : '';
+          roundCells += `<td class="num" style="color:${col};font-weight:${d > 0 ? '700' : '500'};">${fmtSigned(d)}${winStar}</td>`;
+        }
+      }
+
+      const roundsWon = history.filter(h => h.winnerSeat === p.seat).length;
+      const totalCol = p.score > 0 ? 'var(--gold)' : (p.score < 0 ? 'var(--warn)' : '#e2e8f0');
+
+      return `
+        <tr class="${rowCls}">
+          <td><strong>${placeBadge}</strong> ${p.isBot ? '🤖' : '🧑'} <strong>${esc(p.name)}</strong>${isMe ? ' <span class="badge">Ty</span>' : ''}</td>
+          ${roundCells}
+          <td class="num">${roundsWon}</td>
+          <td class="num" style="font-weight:800;font-size:0.95rem;color:${totalCol};">${fmtSigned(p.score)} pkt</td>
+        </tr>`;
+    }).join('');
+
+    return `
+      <h4 style="margin:12px 0 6px;color:var(--accent);">📊 Klasyfikacja ogólna i przebieg meczu (${history.length} / ${st.maxRounds} rozdań)</h4>
+      <div style="overflow-x:auto;">
+        <table class="rules-tbl">
+          <thead>
+            <tr>
+              <th>Miejsce i gracz</th>
+              ${roundHeaders}
+              <th class="num" title="Wygrane rozdania">Wygr.</th>
+              <th class="num">Suma ogólna</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+      <div class="sub" style="font-size:0.74rem;margin-top:4px;">★ — zamknięcie rozdania • 🔥 — Remik z ręki (×2)</div>
+    `;
+  }
+
+  function buildMatchEndWinnerBannerHtml(st) {
+    const history = Array.isArray(st.roundHistory) ? st.roundHistory : [];
+    const sorted = [...st.players].sort((a, b) => b.score - a.score);
+    const topScore = sorted[0].score;
+    const coWinners = sorted.filter(p => p.score === topScore);
+    const runnerUp = sorted.find(p => p.score < topScore);
+    const margin = runnerUp ? (topScore - runnerUp.score) : 0;
+    const medals = ['🥇 1. miejsce', '🥈 2. miejsce', '🥉 3. miejsce', '4. miejsce'];
+
+    const titleLine = coWinners.length > 1
+      ? `Remis na szczycie! Zwyciężają: ${coWinners.map(w => esc(w.name)).join(' oraz ')}`
+      : `Zwycięzca meczu: ${esc(coWinners[0].name)}${coWinners[0].seat === mySeat ? ' (Ty!)' : ''}`;
+
+    const subLine = coWinners.length > 1
+      ? `Wspólny wynik końcowy po ${st.maxRounds} rozdaniach: <strong>${fmtSigned(topScore)} pkt</strong>`
+      : `Wynik końcowy po ${st.maxRounds} rozdaniach: <strong>${fmtSigned(topScore)} pkt</strong>${runnerUp ? ` • Przewaga nad 2. miejscem: <strong>+${margin} pkt</strong>` : ''}`;
+
+    const podiumCards = sorted.map((p, idx) => {
+      const wonCnt = history.filter(h => h.winnerSeat === p.seat).length;
+      const bestRound = history.reduce((mx, h) => Math.max(mx, h.deltas?.[p.seat] ?? -9999), -9999);
+      return `
+        <div class="podium-box ${p.score === topScore ? 'first' : ''}">
+          <div style="font-weight:700;color:${p.score === topScore ? 'var(--gold)' : '#e2e8f0'};">${medals[idx] || `${idx + 1}. miejsce`}</div>
+          <div style="font-weight:800;margin:2px 0;">${p.isBot ? '🤖' : '🧑'} ${esc(p.name)}</div>
+          <div class="sub">Suma: <strong style="color:${p.score < 0 ? 'var(--warn)' : 'var(--ok)'};">${fmtSigned(p.score)} pkt</strong> • Wygrane rundy: <strong>${wonCnt}</strong>${bestRound > -9999 ? ` • Najlepsza: ${fmtSigned(bestRound)}` : ''}</div>
+        </div>`;
+    }).join('');
+
+    return `
+      <div class="winner-banner">
+        <div class="win-crown">🏆👑</div>
+        <div class="win-name">${titleLine}</div>
+        <div class="win-sub">${subLine}</div>
+        <div class="podium-strip">${podiumCards}</div>
+      </div>
+    `;
+  }
+
   function finishRoundWithWinner(winSeat, isHandRummy) {
+    if (!Array.isArray(G.roundHistory)) G.roundHistory = [];
     const mult = isHandRummy ? 2 : 1;
     let winnerGain = 0;
-    const lines = [];
+    const roundLines = [];
+    const deltas = {};
 
     if (isHandRummy) {
-      lines.push(`🔥 <strong>REMIK Z RĘKI (×2)! ${esc(G.players[winSeat].name)}</strong> wyłożył całą rękę w jednej turze!`);
+      roundLines.push(`🔥 <strong>REMIK Z RĘKI (×2)! ${esc(G.players[winSeat].name)}</strong> wyłożył całą rękę w jednej turze!`);
     } else {
-      lines.push(`🎉 <strong>${esc(G.players[winSeat].name)}</strong> zamyka rozdanie!`);
+      roundLines.push(`🎉 <strong>${esc(G.players[winSeat].name)}</strong> zamyka rozdanie #${G.roundNo}!`);
     }
 
     for (const p of G.players) {
@@ -1163,25 +1359,62 @@
       const rawPen = leftCards.reduce((s, c) => s + deadwoodValue(c), 0);
       const finalPen = rawPen * mult;
       p.score -= finalPen;
+      deltas[p.seat] = -finalPen;
       winnerGain += finalPen;
       const preview = leftCards.map(c => c.joker ? '🃏' : `${c.r}${c.s}`).join(' ');
-      lines.push(`• <strong>${esc(p.name)}</strong> został z ${leftCards.length} kartami (${preview || '—'}) → <strong>-${finalPen} pkt</strong>`);
+      roundLines.push(
+        `• <strong>${esc(p.name)}</strong> został z ${leftCards.length} kartami (${preview || '—'}) → w tej rundzie: <strong style="color:var(--warn);">-${finalPen} pkt</strong> (łącznie: <strong>${fmtSigned(p.score)} pkt</strong>)`
+      );
     }
 
     G.players[winSeat].score += winnerGain;
-    lines.unshift(`🏆 <strong>${esc(G.players[winSeat].name)}</strong> otrzymuje <strong>+${winnerGain} pkt</strong> (łącznie: ${G.players[winSeat].score} pkt).`);
+    deltas[winSeat] = winnerGain;
+
+    roundLines.unshift(
+      `🏅 <strong>${esc(G.players[winSeat].name)}</strong> zdobywa w tym rozdaniu <strong style="color:var(--ok);">+${winnerGain} pkt</strong> (łącznie ma już: <strong>${fmtSigned(G.players[winSeat].score)} pkt</strong>).`
+    );
+
+    const totals = {};
+    G.players.forEach(p => { totals[p.seat] = p.score; });
+    G.roundHistory.push({
+      roundNo: G.roundNo,
+      winnerSeat: winSeat,
+      isHandRummy,
+      deltas,
+      totals
+    });
+
+    const roundBoxHtml = `
+      <div class="round-details-box">
+        <div style="font-weight:700;color:var(--gold);margin-bottom:4px;">Rozliczenie Rozdania #${G.roundNo}:</div>
+        ${roundLines.join('<br>')}
+      </div>
+    `;
 
     if (G.roundNo >= G.maxRounds) {
       const sorted = [...G.players].sort((a, b) => b.score - a.score);
       G.phase = 'match_end';
       G.winnerSeat = sorted[0].seat;
-      G.summaryHtml = `<div style="font-size:1.05rem;color:var(--gold);margin-bottom:8px;">🏁 Koniec meczu (${G.maxRounds} rozdań)! Zwycięża ${esc(sorted[0].name)} z wynikiem ${sorted[0].score} pkt!</div>` + lines.join('<br>');
-      G.statusText = `Mecz zakończony! Wygrywa ${sorted[0].name}.`;
+      G.summaryHtml = buildMatchEndWinnerBannerHtml(G) + buildMatchStandingsHtml(G, true) + roundBoxHtml;
+      G.statusText = `Koniec meczu! Wygrywa ${sorted[0].name} z wynikiem ${fmtSigned(sorted[0].score)} pkt.`;
     } else {
+      const sorted = [...G.players].sort((a, b) => b.score - a.score);
       G.phase = 'round_end';
-      G.summaryHtml = lines.join('<br>');
-      G.statusText = `Koniec rozdania #${G.roundNo}.`;
+      G.summaryHtml = roundBoxHtml + buildMatchStandingsHtml(G, false);
+      G.statusText = `Koniec rozdania #${G.roundNo}. Liderem meczu jest ${sorted[0].name} (${fmtSigned(sorted[0].score)} pkt).`;
     }
+  }
+
+  function openLiveStandingsModal() {
+    if (!G) return;
+    if (G.phase === 'round_end' || G.phase === 'match_end') {
+      openSummaryModal();
+      return;
+    }
+    document.getElementById('sum-title').textContent = `📊 Przebieg Meczu — Rozdanie ${G.roundNo} z ${G.maxRounds}`;
+    document.getElementById('sum-body').innerHTML = buildMatchStandingsHtml(G, false);
+    document.getElementById('sum-actions').innerHTML = `<button class="btn ok" onclick="closeSummaryModal()">Wróć do stołu</button>`;
+    document.getElementById('summary-modal').classList.add('show');
   }
 
   async function actionNextRound() {
@@ -1191,6 +1424,7 @@
       for (const p of G.players) p.score = 0;
       G.roundNo = 1;
       G.starterSeat = 0;
+      G.roundHistory = [];
       scoreRecordedForMatch = false;
     } else {
       G.roundNo++;
@@ -1212,8 +1446,8 @@
         if (!me) return;
         const hasHumanOpp = G.players.some((p, idx) => idx !== mySeat && !p.isBot);
         const modeTag = hasHumanOpp ? 'online' : 'bot';
-        const res = G.winnerSeat === mySeat ? 'win' : 'loss';
-        // Konwersja salda (+/-) na dodatni wynik rankingowy
+        const topScore = Math.max(...G.players.map(p => p.score));
+        const res = me.score === topScore ? 'win' : 'loss';
         const hubPts = Math.max(10, 200 + me.score);
         window.parent.saveGameScore('rummy', modeTag, res, hubPts, {
           rawBalance: me.score,
@@ -1225,12 +1459,14 @@
 
   function openSummaryModal() {
     document.getElementById('sum-title').textContent = G.phase === 'match_end'
-      ? '🏆 Podsumowanie Meczu Remibrydża'
-      : `📋 Podsumowanie Rozdania #${G.roundNo} z ${G.maxRounds}`;
+      ? `🏆 Koniec Meczu Remibrydża (${G.maxRounds} rozdań)`
+      : `📋 Podsumowanie po Rozdaniu #${G.roundNo} z ${G.maxRounds}`;
     document.getElementById('sum-body').innerHTML = G.summaryHtml;
     const canAdv = (matchMode === 'bot' || isHost);
     document.getElementById('sum-actions').innerHTML = canAdv
-      ? `<button class="btn ok" onclick="actionNextRound()">${G.phase === 'match_end' ? '🔄 Zagraj nowy mecz' : 'Następne rozdanie →'}</button>`
+      ? (G.phase === 'match_end'
+          ? `<button class="btn" onclick="leaveToMenu()">← Menu stołów</button><button class="btn ok" onclick="actionNextRound()">🔄 Zagraj rewanż</button>`
+          : `<button class="btn ok" onclick="actionNextRound()">Następne rozdanie (#${G.roundNo + 1}) →</button>`)
       : `<span class="sub">Oczekiwanie na Hosta, aby rozpocząć kolejne rozdanie...</span>`;
     document.getElementById('summary-modal').classList.add('show');
   }
@@ -1251,7 +1487,6 @@
     }
   }
 
-  // Automatyczne wyszukiwanie układów na ręce bota (sekwensy + komplety + wykorzystanie Jokerów)
   function extractBotMelds(handInput) {
     let pool = [...handInput];
     const found = [];
@@ -1259,7 +1494,6 @@
     // 1. Naturalne sekwensy w kolorach
     for (const s of SUITS) {
       const inSuit = pool.filter(c => !c.joker && c.s === s).sort((a, b) => a.v - b.v);
-      // Usuń duplikaty tej samej figury z drugiej talii do osobnego przebiegu
       const uniq = [];
       const seenV = new Set();
       for (const c of inSuit) {
@@ -1281,7 +1515,6 @@
           run = [uniq[i]];
         }
       }
-      // Sprawdź ewentualne podpięcie Asa jako 14 do Q-K
       if (run.length >= 2 && run[run.length - 1].v === 13) {
         const ace = pool.find(c => !c.joker && c.s === s && c.v === 1 && !run.some(r => r.id === c.id));
         if (ace) run.push(ace);
@@ -1313,13 +1546,12 @@
       }
     }
 
-    // 3. Pary z Jokerem (komplet lub 2-kartowy zalążek sekwensu + Joker)
+    // 3. Pary z Jokerem
     let jokers = pool.filter(c => c.joker);
     while (jokers.length > 0 && pool.length >= 4) {
       const jk = jokers.pop();
       let paired = null;
 
-      // Szukaj najwyższej pary w różnych kolorach
       for (let v = 1; v <= 13; v++) {
         const rankCheck = v === 1 ? 1 : 14 - v;
         const cand = pool.filter(c => !c.joker && c.v === rankCheck);
@@ -1347,7 +1579,6 @@
   async function runBotTurn(seat) {
     if (!G || G.phase !== 'playing' || G.turnSeat !== seat) return;
 
-    // KROK 1 BOTA: Dobierz
     if (G.subPhase === 'draw') {
       G.hadOpenedBeforeTurn = !!G.opened[seat];
       const topDiscard = G.discard[G.discard.length - 1];
@@ -1372,7 +1603,6 @@
       G.subPhase = 'play';
     }
 
-    // KROK 2 BOTA: Wykładanie układów (z poszanowaniem progu otwarcia 30 pkt)
     const plan = extractBotMelds(G.hands[seat]);
     const totalPts = plan.melds.reduce((s, m) => s + m.points, 0);
 
@@ -1389,7 +1619,6 @@
       }
     }
 
-    // KROK 2b BOTA: Jeśli bot ma otwarcie, próbuje dokładać pojedyncze karty do stołu (zostawiając min. 1 na odrzut)
     if (G.opened[seat]) {
       let changed = true;
       while (changed && G.hands[seat].length > 1) {
@@ -1411,7 +1640,6 @@
       }
     }
 
-    // KROK 3 BOTA: Odrzuć najmniej przydatną (najcięższą bez pary, nigdy Jokera jeśli ma wybór)
     const hand = G.hands[seat];
     const scored = hand.map(c => {
       if (c.joker) return { c, dropScore: -500 };
@@ -1426,7 +1654,7 @@
     if (G.hands[seat].length === 0) {
       finishRoundWithWinner(seat, !G.hadOpenedBeforeTurn);
     } else {
-      advanceTurnFrom(seat, `${G.players[seat].name} odrzucił ${dropCard.joker ? 'Jokera 🃏' : dropCard.r + dropCard.s}.`);
+      advanceTurnFrom(seat, `${G.players[seat].name} odrzucił ${cardShortLabel(dropCard)}.`);
     }
     await pushState();
   }
@@ -1439,10 +1667,12 @@
     render();
   }
 
-  function renderCardHtml(c, cls = '', attrs = '') {
+  function renderCardHtml(c, cls = '', attrs = '', badgeText = '') {
+    const badgeHtml = badgeText ? `<span class="drawn-tag">${esc(badgeText)}</span>` : '';
     if (c.joker) {
       return `
         <div class="card joker ${cls}" ${attrs}>
+          ${badgeHtml}
           <div style="display:flex;justify-content:space-between;line-height:1;"><span>JOK</span><span>🃏</span></div>
           <div class="c-mid">🃏</div>
           <div style="text-align:right;line-height:1;">25p</div>
@@ -1451,6 +1681,7 @@
     const red = isRed(c.s) ? 'red' : '';
     return `
       <div class="card ${red} ${cls}" ${attrs}>
+        ${badgeHtml}
         <div style="display:flex;justify-content:space-between;line-height:1;"><span>${c.r}</span><span>${c.s}</span></div>
         <div class="c-mid">${c.s}</div>
         <div style="text-align:right;line-height:1;">${c.r}${c.s}</div>
@@ -1463,12 +1694,22 @@
     document.getElementById('lbl-round-meta').textContent =
       `Rozdanie ${G.roundNo} / ${G.maxRounds} • Próg otwarcia: ${G.openReq} pkt`;
 
-    // Tablica wyników
+    const history = Array.isArray(G.roundHistory) ? G.roundHistory : [];
+    const lastRoundRec = history.length ? history[history.length - 1] : null;
+    const sortedByScore = [...G.players].sort((a, b) => b.score - a.score);
+    const rankBySeat = new Map();
+    sortedByScore.forEach((p, idx) => rankBySeat.set(p.seat, idx + 1));
+
+    // Tablica wyników u góry stołu (pokazuje sumę ogólną, miejsce oraz wynik ostatniej rundy)
     document.getElementById('zone-scores').innerHTML = G.players.map(p => {
       const isTurn = G.phase === 'playing' && G.turnSeat === p.seat;
       const isOpened = G.opened[p.seat];
       const cnt = (G.hands[p.seat] || []).length;
       const meTag = p.seat === mySeat ? ' (Ty)' : '';
+      const placeTxt = history.length > 0 ? `#${rankBySeat.get(p.seat)} • ` : '';
+      const lastDelta = lastRoundRec ? (lastRoundRec.deltas?.[p.seat] ?? null) : null;
+      const lastDeltaTxt = lastDelta !== null ? ` • Ost. runda: ${fmtSigned(lastDelta)}` : '';
+
       return `
         <div class="p-card ${isTurn ? 'turn' : ''}">
           <div>
@@ -1476,9 +1717,12 @@
               <span>${p.isBot ? '🤖' : '🧑'} ${esc(p.name)}${meTag}</span>
               ${isOpened ? `<span class="badge opened">Otwarty ✓</span>` : `<span class="badge">Przed otwarciem</span>`}
             </div>
-            <div class="p-meta">Kart na ręce: <strong>${cnt}</strong></div>
+            <div class="p-meta">${placeTxt}Kart: <strong>${cnt}</strong>${lastDeltaTxt}</div>
           </div>
-          <div class="p-pts" style="color:${p.score < 0 ? 'var(--warn)' : 'var(--gold)'};">${p.score > 0 ? '+' : ''}${p.score}</div>
+          <div class="p-pts" style="color:${p.score < 0 ? 'var(--warn)' : 'var(--gold)'};">
+            <span class="p-pts-lbl">Suma</span>
+            ${fmtSigned(p.score)}
+          </div>
         </div>`;
     }).join('');
 
@@ -1513,7 +1757,7 @@
       return `
         <div class="opp-pill ${act ? 'active' : ''}">
           <div style="font-weight:700;">${o.isBot ? '🤖' : '🧑'} ${esc(o.name)}</div>
-          <div class="sub">Kart: <strong>${cnt}</strong> • ${G.opened[o.seat] ? 'Otwarty ✓' : 'Bez otwarcia'}</div>
+          <div class="sub">Kart: <strong>${cnt}</strong> • Suma: <strong>${fmtSigned(o.score)}</strong> • ${G.opened[o.seat] ? 'Otwarty ✓' : 'Bez otwarcia'}</div>
         </div>`;
     }).join('');
 
@@ -1549,10 +1793,25 @@
       }).join('');
     }
 
-    // Ręka gracza i przyciski akcji
+    // Ręka gracza i podświetlenie dobranej karty
     const hand = G.hands[mySeat] || [];
     selectedIds = selectedIds.filter(id => hand.some(c => c.id === id));
     document.getElementById('my-seat-label').textContent = `Twoja ręka (${hand.length})`;
+
+    const activeDrawnId = (G.phase === 'playing' && G.turnSeat === mySeat && G.subPhase === 'play' && G.lastDrawnBySeat === mySeat)
+      ? G.lastDrawnCardId
+      : null;
+    const drawnCardObj = activeDrawnId ? hand.find(c => c.id === activeDrawnId) : null;
+
+    const drawnInfoEl = document.getElementById('drawn-info');
+    if (drawnCardObj) {
+      const srcLabel = G.lastDrawnSource === 'discard'
+        ? 'z odrzutów'
+        : (G.lastDrawnSource === 'start' ? '14. startowa' : 'z talii');
+      drawnInfoEl.innerHTML = `<span style="color:var(--accent);font-weight:700;">• Dobrano: ${cardShortLabel(drawnCardObj)} (${srcLabel})</span>`;
+    } else {
+      drawnInfoEl.textContent = '';
+    }
 
     const pickedCards = hand.filter(c => selectedIds.includes(c.id));
     const meldPreview = pickedCards.length >= 3 ? analyzeMeld(pickedCards) : null;
@@ -1563,7 +1822,7 @@
     } else if (meldPreview) {
       selInfo.innerHTML = `<span style="color:var(--ok);font-weight:700;">✓ Poprawny ${meldPreview.type === 'run' ? 'sekwens' : 'komplet'} (${meldPreview.points} pkt)</span>`;
     } else {
-      selInfo.textContent = `Zaznaczono: ${pickedCards.length}`;
+      selInfo.textContent = `• Zaznaczono: ${pickedCards.length}`;
     }
 
     document.getElementById('btn-meld').disabled = !(myPlayTurn && meldPreview && hand.length - pickedCards.length >= 1);
@@ -1571,8 +1830,12 @@
     document.getElementById('btn-undo-turn').style.display = (myPlayTurn && turnBackupState) ? 'inline-block' : 'none';
 
     document.getElementById('player-cards').innerHTML = hand.map(c => {
-      const sel = selectedIds.includes(c.id) ? 'selected' : '';
-      return renderCardHtml(c, sel, `onclick="toggleSelectCard(${c.id})"`);
+      const isJustDrawn = (activeDrawnId && c.id === activeDrawnId);
+      const clsList = [];
+      if (selectedIds.includes(c.id)) clsList.push('selected');
+      if (isJustDrawn) clsList.push('just-drawn');
+      const badgeTxt = isJustDrawn ? (G.lastDrawnSource === 'start' ? '14. START' : 'NOWA') : '';
+      return renderCardHtml(c, clsList.join(' '), `onclick="toggleSelectCard(${c.id})"`, badgeTxt);
     }).join('');
 
     applyTutHighlight();
@@ -1620,6 +1883,46 @@
     else if (k === 'm') playerMeldSelected();
     else if (k === 'd') playerDiscardSelected();
   });
+
+  // MOSTEK ZAPISU SESJI DLA ANDREW HUB
+  window.__hubBridge = {
+    read: function () {
+      if (!G || matchMode !== 'bot' || G.phase === 'match_end') {
+        return { active: false, finished: !!(G && G.phase === 'match_end') };
+      }
+      const me = G.players?.[mySeat];
+      const myPts = me ? fmtSigned(me.score) : '0';
+      return {
+        active: true,
+        finished: false,
+        summary: `Rozdanie ${G.roundNo}/${G.maxRounds} • Twój wynik: ${myPts} pkt`,
+        payload: {
+          G,
+          mySeat,
+          sortPref
+        }
+      };
+    },
+    restore: function (_, payload) {
+      if (!payload || !payload.G) return false;
+      if (botTimer) { clearTimeout(botTimer); botTimer = null; }
+      matchMode = 'bot';
+      isHost = true;
+      mySeat = payload.mySeat ?? 0;
+      sortPref = payload.sortPref || 'suit';
+      G = payload.G;
+      if (!Array.isArray(G.roundHistory)) G.roundHistory = [];
+      selectedIds = [];
+      turnBackupState = null;
+      scoreRecordedForMatch = false;
+      closeSummaryModal();
+      switchView('view-game');
+      render();
+      checkSummaryAndRecord();
+      scheduleHostBot();
+      return true;
+    }
+  };
 
   initAuth();
   if (!localStorage.getItem('rummy_tut_seen')) startTutorial();
