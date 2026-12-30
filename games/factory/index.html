@@ -14,7 +14,7 @@
       <div class="res-pill" title="Materia konstrukcyjna (budowa maszyn i taśm)">
         <span>🧱</span><strong id="resMatter">250</strong><small id="rateMatter">+0/min</small>
       </div>
-      <div class="res-pill res-science" title="Punkty Badań (odblokowują ulepszenia w Laboratorium)">
+      <div class="res-pill res-science" title="Punkty Badań (zdobywane za dostarczanie Celu Etapu, Kontraktów i złożonych figur)">
         <span>⚙️</span><strong id="resScience">0</strong><small id="rateScience">+0/min</small>
       </div>
       <div class="res-pill res-steel" title="Stal Konstrukcyjna z Kuźni 2x2 (pomosty, magazyny, Arka)">
@@ -23,12 +23,12 @@
       <div class="res-pill res-cells" title="Ogniwa Kwantowe z Kuźni 2x2 (Reaktor Skokowy Arki)">
         <span>🔋</span><strong id="resCells">0</strong>
       </div>
-      <div class="res-pill res-cores" id="prestigePill" style="display:none;" title="Rdzenie Kwantowe ze Skoków (+25% prędkości i zysków za każdy)">
+      <div class="res-pill res-cores" id="prestigePill" style="display:none;" title="Rdzenie Kwantowe ze Skoków (+20% prędkości i zysków za każdy)">
         <span>🌌</span><strong id="resCores">0</strong>
       </div>
     </div>
 
-    <div class="power-widget" id="powerWidget" title="Bilans Sieci Energetycznej (od Etapu 5: Słupy i Elektrownie)">
+    <div class="power-widget" id="powerWidget" title="Bilans Sieci MW: Maszyny ciężkie wymagają prądu, a maszyny podstawowe w zasięgu sieci pobierają 2-4 MW za +35%/+40% prędkości!">
       <div class="power-top">
         <span>⚡ Sieć: <strong id="powerText">0 / 0 MW</strong></span>
         <span id="powerEffBadge" class="eff-ok">100%</span>
@@ -42,6 +42,8 @@
       <button type="button" id="btnOpenTutorial" class="btn btn-gold">📘 Samouczek</button>
       <button type="button" id="btnOpenLab" class="btn btn-accent">🔬 Badania <kbd>T</kbd></button>
       <button type="button" id="btnOpenWiki" class="btn">📚 Encyklopedia</button>
+      <button type="button" id="btnZoomOut" class="btn btn-icon" title="Oddal widok mapy">➖</button>
+      <button type="button" id="btnZoomIn" class="btn btn-icon" title="Przybliż widok mapy">➕</button>
       <button type="button" id="btnToggleLabels" class="btn btn-icon" title="Pokaż / ukryj podpisy złóż na mapie">🏷️</button>
       <button type="button" id="btnAudioToggle" class="btn btn-icon" title="Włącz / wyłącz dźwięki">🔊</button>
       <button type="button" id="btnCenterHub" class="btn btn-icon" title="Wyśrodkuj kamerę na Rdzeniu Bazy [Spacja]">🎯</button>
@@ -50,7 +52,7 @@
     </div>
   </header>
 
-  <!-- INTERAKTYWNY SAMOUCZEK KROK PO KROKU (NIE BLOKUJE PLANSZY) -->
+  <!-- INTERAKTYWNY SAMOUCZEK KROK PO KROKU -->
   <section id="tutorialCard" class="panel tutorial-card" style="display:none;">
     <div class="tut-head">
       <span id="tutStepBadge" class="badge-gold">SAMOUCZEK • KROK 1 / 7</span>
@@ -68,28 +70,34 @@
     </div>
   </section>
 
-  <!-- LEWA KOLUMNA: CEL POZIOMU, KONTRAKT ORBITALNY, PANEL STOCZNI ARKI -->
+  <!-- LEWA KOLUMNA: CEL POZIOMU (Z RECEPTURĄ I ZWIJANIEM), KONTRAKT ORBITALNY, ARKA -->
   <aside id="leftHud">
     <section class="panel hud-card" id="goalCard">
       <div class="card-head">
         <span class="eyebrow">Główny Cel Rdzenia</span>
-        <span id="levelBadge" class="badge-blue">ETAP 1 / 12</span>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span id="levelBadge" class="badge-blue">ETAP 1 / 12</span>
+          <button type="button" id="btnToggleLeftHud" class="collapse-btn" title="Zwiń / rozwiń panel celu (więcej miejsca na ekranie)">▾</button>
+        </div>
       </div>
-      <div class="goal-box">
-        <div class="goal-preview">
-          <canvas id="goalCanvas" width="52" height="52"></canvas>
-        </div>
-        <div class="goal-info">
-          <div id="goalTitle" class="goal-name">Dostarcz Pełne Koła</div>
-          <div id="goalSub" class="goal-sub">Wymagana dostawa do Rdzenia Bazy</div>
-          <div class="progress-bar">
-            <div id="goalProgressFill" class="progress-fill"></div>
+      <div id="goalCardBody">
+        <div class="goal-box">
+          <div class="goal-preview">
+            <canvas id="goalCanvas" width="54" height="54"></canvas>
           </div>
-          <div class="goal-meta-row">
-            <span id="goalProgressText">0 / 30</span>
-            <span id="goalRateLive" class="rate-live">Przepływ: 0/min</span>
+          <div class="goal-info">
+            <div id="goalTitle" class="goal-name">Dostarcz Pełne Koła</div>
+            <div id="goalSub" class="goal-sub">Wymagana dostawa do Rdzenia Bazy</div>
+            <div class="progress-bar">
+              <div id="goalProgressFill" class="progress-fill"></div>
+            </div>
+            <div class="goal-meta-row">
+              <span id="goalProgressText">0 / 35</span>
+              <span id="goalRateLive" class="rate-live">Przepływ: 0/min</span>
+            </div>
           </div>
         </div>
+        <div id="goalRecipeHint" class="recipe-hint-box"></div>
       </div>
     </section>
 
@@ -131,8 +139,8 @@
         <div id="arkProgressFill" class="progress-fill fill-cyan"></div>
       </div>
       <div class="goal-meta-row">
-        <span id="arkProgressText">0 / 40</span>
-        <span id="arkExtraReqText">🔩 Stal: 0/15</span>
+        <span id="arkProgressText">0 / 45</span>
+        <span id="arkExtraReqText">🔩 Stal: 0/18</span>
       </div>
       <div class="ark-actions">
         <button type="button" id="btnArkStageAdvance" class="btn btn-accent full" style="display:none;">
@@ -176,7 +184,7 @@
   <div id="hints" class="panel">
     <div id="contextHint">Wybierz narzędzie z paska lub przeciągnij LPM, aby ułożyć taśmociąg.</div>
     <div class="shortcuts-line">
-      <span style="color:#38bdf8;">■ IN (Niebieski)</span> = Wejście | <span style="color:#4ade80;">▲ OUT (Zielony)</span> = Wyjście | Obrót: <kbd>R</kbd> | Rozbiórka: <kbd>X</kbd>
+      <span style="color:#38bdf8;">■ IN</span> = Wejście | <span style="color:#4ade80;">▲ OUT</span> = Wyjście | <span style="color:#a3e635;">▲ ☣️</span> = Wylot Żużla | Obrót: <kbd>R</kbd> | Rozbiórka: <kbd>X</kbd>
     </div>
   </div>
 
@@ -199,57 +207,129 @@
     </div>
   </div>
 
-  <!-- MODAL: ENCYKLOPEDIA INŻYNIERA -->
+  <!-- MODAL: ROZBUDOWANA 6-DZIAŁOWA ENCYKLOPEDIA INŻYNIERA -->
   <div id="wikiModal" class="modal-overlay" style="display:none;">
     <div class="modal-box modal-wide panel">
       <div class="modal-header">
-        <h2>📚 Encyklopedia i Legenda Mapy</h2>
+        <h2>📚 Kompletna Encyklopedia Fabryki 2.0</h2>
         <button type="button" id="btnCloseWiki" class="close-btn">✕</button>
       </div>
       <div class="modal-tabs" id="wikiTabs">
-        <button type="button" class="tab-btn active" data-wtab="w-legend">🗺️ Legenda Mapy</button>
-        <button type="button" class="tab-btn" data-wtab="w-basics">⚙️ Porty IN/OUT i Obróbka</button>
-        <button type="button" class="tab-btn" data-wtab="w-power">⚡ Sieć MW i Teren</button>
-        <button type="button" class="tab-btn" data-wtab="w-heavy">🏭 Kuźnia 2x2 i Arka 3x3</button>
+        <button type="button" class="tab-btn active" data-wtab="w-legend">🗺️ Mapa i Ekonomia</button>
+        <button type="button" class="tab-btn" data-wtab="w-recipes">🧪 Księga Receptur</button>
+        <button type="button" class="tab-btn" data-wtab="w-machines">⚙️ Maszyny i Porty</button>
+        <button type="button" class="tab-btn" data-wtab="w-power">⚡ Prąd i Doładowanie</button>
+        <button type="button" class="tab-btn" data-wtab="w-waste">☣️ Żużel i Wysypisko</button>
+        <button type="button" class="tab-btn" data-wtab="w-ark">🚀 Budowa Arki</button>
       </div>
       <div class="modal-body">
+        <!-- 1. MAPA I EKONOMIA -->
         <div id="w-legend" class="wtab-pane">
-          <h4>Co oznaczają obiekty na planszy?</h4>
+          <h4>Złoża na mapie i zasady ekonomii Rdzenia Bazy</h4>
           <ul>
-            <li><strong>🏰 Fioletowy Rdzeń (2x2 w centrum):</strong> Twoja baza główna. Doprowadzaj tu taśmociągami gotowe kształty z dowolnej strony, aby zaliczać Etapy oraz zdobywać <strong>🧱 Materię</strong> i <strong>⚙️ Naukę</strong>.</li>
-            <li><strong>⚪ / ⬜ Złoża Kół i Kwadratów (szare płytki z obwódką):</strong> Podstawowe surowce. Postaw na nich <strong>⛏️ Ekstraktor [2]</strong> i wyprowadź taśmę z zielonego portu.</li>
-            <li><strong>🔴 / 🟢 / 🔵 Złoża Barwników RGB (kolorowe krople):</strong> Wydobywane Ekstraktorem do malowania figur w Lakierni [6] i mieszania barw w Mieszalniku [7].</li>
-            <li><strong>💎 Złoża Kryształu (błękitne diamenty):</strong> Szlachetny surowiec do wytopu Ogniw Kwantowych i warstwowania (wymaga zasilonego prądem Ekstraktora lub ulepszenia Głowic Poz. 2 w Badaniach).</li>
-            <li><strong>🌋 Szczelina Geotermalna (pomarańczowy krater lawowy):</strong> Od Etapu 5 postawisz na niej <strong>Elektrownię Geotermalną [H]</strong> dającą darmowe, stałe <strong>+18 MW</strong> prądu!</li>
-            <li><strong>⛔ Wyrwa / Rozpadlina (czarna przepaść z żółto-czarnymi pasami):</strong> Nie można po niej prowadzić zwykłych taśm. Przerzuć towar <strong>Tunelem Podziemnym [Q]→[E]</strong> albo połóż <strong>Stalowy Pomost [J]</strong>.</li>
-            <li><strong>🪨 Głazy Skalne (szare wielokątne bryły):</strong> Naturalna przeszkoda. Skruszysz je narzędziem <strong>Rozbiórki [X]</strong> po zbadaniu <em>Świdrów Diamentowych</em>.</li>
+            <li><strong>🏰 Fioletowy Rdzeń Bazy (centrum):</strong> Odbiera gotowe produkty z każdej strony.
+              <br>• Dostarczenie <strong>aktualnego Celu Etapu</strong> (lub aktywnego Kontraktu Orbitalnego) daje <strong>pełną nagrodę 🧱 Materii oraz ⚙️ Nauki</strong>.
+              <br>• Dostarczanie <strong>złożonych figur spoza celu</strong> (Gwiazdy ⭐, Kryształy 💎, Hybrydy, figury 2-warstwowe) nadal daje dodatkową Naukę i Materię.
+              <br>• Wrzucanie do Rdzenia <strong>surowych, nieprzetworzonych Kół/Kwadratów spoza celu</strong> daje wyłącznie <strong>+1 🧱 Materii z recyklingu (0 ⚙️ Nauki)</strong> — badania wymagają prawdziwej produkcji!</li>
+            <li><strong>⚪ Złoże Kół / ⬜ Złoże Kwadratów:</strong> Podstawowe surowce konstrukcyjne (wydobywane <strong>⛏️ Ekstraktorem [2]</strong>).</li>
+            <li><strong>🔴 / 🟢 / 🔵 Złoża Barwników RGB (kolorowe krople):</strong> Wydobywane Ekstraktorem [2]. Służą do malowania kształtów w Lakierni [6] i mieszania nowych kolorów w Mieszalniku [7].</li>
+            <li><strong>💎 Złoża Kryształu (błękitne diamenty):</strong> Twardy surowiec wymagany do produkcji <strong>🔋 Ogniw Kwantowych</strong> w Kuźni 2×2 oraz zaawansowanych warstw. Kopanie Kryształu wymaga <strong>podłączenia Ekstraktora do prądu ⚡</strong> lub zbadania <em>Głowic Wydobywczych Poz. 2</em>.</li>
+            <li><strong>🌋 Szczelina Geotermalna (pomarańczowy krater lawy):</strong> Jedynie na niej postawisz <strong>Geotermię [H]</strong> dającą darmowe, stałe <strong>+18 MW</strong> energii.</li>
+            <li><strong>⛔ Wyrwa / Rozpadlina (czarna przepaść w żółte pasy):</strong> Blokuje zwykłe taśmy. Przeskocz ją <strong>Tunelem Podziemnym [Q]→[E]</strong> albo przykryj <strong>Stalowym Pomostem [J]</strong> (kosztuje 1 🔩 Stal).</li>
+            <li><strong>🪨 Głazy Skalne:</strong> Przeszkoda terenowa — skruszysz je narzędziem <strong>Rozbiórki [X]</strong> po zbadaniu <em>Świdrów Diamentowych</em> w Laboratorium.</li>
           </ul>
         </div>
-        <div id="w-basics" class="wtab-pane" style="display:none;">
-          <h4>Jak czytać porty maszyn (IN / OUT)?</h4>
-          <p>Każda maszyna ma zaznaczone gniazda na krawędziach: <strong style="color:#38bdf8;">Niebieski wpust (IN)</strong> z tyłu to wlot surowca, a <strong style="color:#4ade80;">Zielona strzałka (OUT)</strong> z przodu to wylot gotowego produktu (pomarańczowo-zielony port z przodu oznacza wylot <strong>☣️ Żużla</strong>).</p>
+
+        <!-- 2. KSIĘGA RECEPTUR (CO Z CZEGO POWSTAJE) -->
+        <div id="w-recipes" class="wtab-pane" style="display:none;">
+          <h4>Wszystkie receptury produkcyjne (Co podać i co otrzymasz?)</h4>
+          <div class="wiki-recipe-list">
+            <div class="wiki-recipe-card">
+              <strong>⭐ Synteza Gwiezdna — jak zrobić Gwiazdę? (⚗️ Syntezator [8], wymaga ⚡ 12 MW)</strong>
+              <p>• <strong>Lewy wlot IN (oznaczony ⚪):</strong> Pełne, jednowarstwowe Koło.<br>
+                 • <strong>Prawy wlot IN (oznaczony ⬜):</strong> Pełny, jednowarstwowy Kwadrat.<br>
+                 • <strong>Wynik:</strong> Z lewego wylotu OUT wyjeżdża <strong>⭐ Pełna Gwiazda</strong> (jeśli Koło lub Kwadrat były pokolorowane, Gwiazda przejmie ten kolor!), a z prawego wylotu OUT wyjeżdża <strong>☣️ Toksyczny Żużel</strong>.<br>
+                 <em>Uwaga: Musisz odprowadzić Żużel z prawego wylotu taśmą do Wysypiska lub Spalarni, inaczej Syntezator stanie!</em></p>
+            </div>
+            <div class="wiki-recipe-card">
+              <strong>🎨 Mieszanie Barwników RGB (🧪 Mieszalnik [7], wymaga ⚡ 6 MW)</strong>
+              <p>• 🔴 Czerwony + 🟢 Zielony = <strong>🟡 Żółty</strong><br>
+                 • 🔴 Czerwony + 🔵 Niebieski = <strong>🟣 Fioletowy</strong><br>
+                 • 🟢 Zielony + 🔵 Niebieski = <strong>🩵 Morski (Cyan)</strong><br>
+                 • 🟡 Żółty + 🔵 Niebieski (lub 🟣+🟢 / 🩵+🔴) = <strong>⚪ Biały</strong></p>
+            </div>
+            <div class="wiki-recipe-card">
+              <strong>🖌️ Malowanie Kształtów (🎨 Lakiernia [6], wymaga ⚡ 8 MW)</strong>
+              <p>• <strong>Lewy wlot IN:</strong> Dowolny kształt (1- lub 2-warstwowy) | <strong>Prawy wlot IN:</strong> Kropla Barwnika.<br>
+                 • <strong>Wynik:</strong> Lewy wylot = Pomalowany kształt | Prawy wylot = <strong>☣️ Żużel</strong> (wymaga odbioru taśmą!).</p>
+            </div>
+            <div class="wiki-recipe-card">
+              <strong>📚 Kształty Dwuwarstwowe (📚 Piętrownik [Y], wymaga ⚡ 12 MW)</strong>
+              <p>• <strong>Lewy wlot IN (oznaczony [1]):</strong> Kształt dolny (podstawa).<br>
+                 • <strong>Prawy wlot IN (oznaczony [2]):</strong> Kształt nakładany na środek jako <strong>mniejsza górna warstwa</strong> (bez odpadu!).</p>
+            </div>
+            <div class="wiki-recipe-card">
+              <strong>🏭 Wytop Stali, Ogniw i Recykling (🏭 Kuźnia Komponentów 2×2 [F], wymaga ⚡ 24 MW)</strong>
+              <p>Surowce możesz wpiąć taśmociągiem w <strong>dowolną ścianę</strong> Kuźni 2×2 (zielona kropka na krawędzi oznacza wylot ☣️ Żużla — obróć klawiszem <kbd>R</kbd> przed budową):<br>
+                 1. <strong>Wytop Stali (🔩):</strong> 1× <em>Hybryda</em> (kształt złożony z min. 2 różnych figur, np. połówka Koła + połówka Kwadratu z Montera, lub figura 2-warstwowa) → <strong>+1 🔩 Stal</strong> + ☣️ Żużel.<br>
+                 2. <strong>Ogniwo Kwantowe (🔋 + 🔩):</strong> 1× figura z <em>Gwiazdą ⭐</em> + 1× figura z <em>Kryształem 💎</em> (doprowadzone dwiema taśmami do Kuźni) → <strong>+1 🔋 Ogniwo</strong> oraz <strong>+1 🔩 Stal</strong> + ☣️ Żużel.<br>
+                 3. <strong>Przetop Żużla (♻️ po zbadaniu w Lab):</strong> 2× <em>☣️ Żużel</em> → <strong>+8 🧱 Materii</strong> (zero odpadów!).</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. MASZYNY I PORTY -->
+        <div id="w-machines" class="wtab-pane" style="display:none;">
+          <h4>Jak czytać oznaczenia na obudowach maszyn?</h4>
           <ul>
-            <li><strong>✂️ Przecinarka [3] (2x1, nie wymaga prądu):</strong> Wepnij taśmę w <em>dowolny</em> z dwóch tylnych niebieskich portów. Z lewego przedniego portu wyjedzie <strong>Lewa połówka</strong>, a z prawego <strong>Prawa połówka</strong> (jeśli potrzebujesz tylko jednej połówki, drugi wylot może pozostać niepodłączony!).</li>
-            <li><strong>🔀 Rozdzielacz [0] (2x1):</strong> Wepnij taśmę z tyłu → dzieli strumień 50/50 na dwa przednie tory. Kliknij wybudowany Rozdzielacz, aby zmienić tryb filtracji!</li>
-            <li><strong>🔄 Rotator [4] (1x1):</strong> Obraca kształt (obie warstwy) o 90° w prawo.</li>
-            <li><strong>🧩 Monter [5] (2x1):</strong> Podaj dwie połówki do lewego i prawego tylnego wlotu → z przodu wyjedzie sklejona hybryda.</li>
-            <li><strong>📚 Piętrownik [Y] (2x1):</strong> Nakłada kształt z prawego wlotu jako <strong>górną, mniejszą warstwę</strong> na podstawę z lewego wlotu.</li>
+            <li><strong style="color:#38bdf8;">■ Niebieskie gniazdo z tyłu (IN):</strong> Tu wpinasz taśmociąg podający surowiec. Na maszynach 2×1 bezpośrednio przy gnieździe wyświetla się symbol wymaganego składnika (np. <code>⚪</code>, <code>⬜</code>, <code>💧</code>, <code>1</code>, <code>2</code>).</li>
+            <li><strong style="color:#4ade80;">▲ Zielona strzałka z przodu (OUT):</strong> Tędy wyjeżdża gotowy produkt na taśmociąg.</li>
+            <li><strong style="color:#a3e635;">▲ Limonkowa strzałka z symbolem ☣️:</strong> Wylot toksycznego Żużla (w Syntezatorze, Lakierni oraz zielony port Kuźni 2×2). Jeśli nie podepniesz tu taśmy odbiorczej, maszyna zatrzyma się po pierwszym cyklu!</li>
+            <li><strong>✂️ Przecinarka [3] (2×1):</strong> Przyjmuje kształt dowolnym z dwóch tylnych portów IN. Z lewego przodu wypuszcza <em>Lewą połówkę (◐)</em>, a z prawego <em>Prawą połówkę (◑)</em>. Jeśli potrzebujesz tylko jednej połówki, drugi wylot możesz zostawić pusty — nieużywana połówka zostanie automatycznie odrzucona.</li>
+            <li><strong>🔀 Rozdzielacz [0] (2×1) i Inspektor:</strong> Kliknij LPM lub PPM na wybudowanym Rozdzielaczu, aby otworzyć Inspektor i przełączyć tryb pracy: <em>50/50</em>, <em>Priorytet Lewo</em> lub <em>Filtr Żużla ☣️</em> (po zbadaniu w Laboratorium).</li>
+            <li><strong>🚇 Tunele Podziemne [Q] → [E]:</strong> Oba tunele muszą być skierowane strzałką <code>⟫</code> <strong>w tę samą stronę</strong> w jednej linii prostej. Znak <code>?</code> na Tunelu Wejściowym oznacza brak sparowanego wyjścia.</li>
           </ul>
         </div>
+
+        <!-- 4. PRĄD I DOŁADOWANIE -->
         <div id="w-power" class="wtab-pane" style="display:none;">
-          <h4>Sieć Energetyczna (MW) od Etapu 5</h4>
-          <p>Maszyny zaawansowane (Syntezator, Lakiernia, Mieszalnik, Piętrownik, Kuźnia 2x2 i Arka 3x3) wymagają podłączenia do sieci za pomocą <strong>🔌 Słupów Sieci [P]</strong> połączonych z Elektrowniami.</p>
+          <h4>Jak działa Sieć Energetyczna MW i które urządzenia pobierają prąd?</h4>
           <ul>
-            <li><strong>🌋 Geotermia [H]:</strong> +18 MW na Szczelinie Geotermalnej (darmowa energia na start!).</li>
-            <li><strong>🔥 Spalarnia [C]:</strong> Spala toksyczny Żużel ☣️, dając +28 MW mocy.</li>
-            <li><strong>⚡ Reaktor Gwiazdowy [9]:</strong> Spala Gwiazdy ⭐, dając +75 MW mocy.</li>
+            <li><strong>➡️ Taśmociągi (0 MW):</strong> Działają czysto mechanicznie ze stałą prędkością na całej mapie (ulepszaną w Badaniach: <em>Napęd Magnetyczny Taśm</em>). Nie pobierają mocy z sieci.</li>
+            <li><strong>⚙️ Maszyny Podstawowe — Doładowanie Elektryczne (Ekstraktor 3 MW, Przecinarka 3 MW, Rotator 2 MW, Monter 4 MW):</strong>
+              <br>• Poza siecią energetyczną pracują normalnie na <strong>100% prędkości</strong> i pobierają <strong>0 MW</strong>.
+              <br>• Gdy postawisz obok nich <strong>🔌 Słup Sieci [P]</strong> połączony z aktywną Elektrownią, automatycznie włączają <strong>Doładowanie (+35% / +40% szybciej)</strong> i zaczynają pobierać swoją moc (`2–4 MW`) widoczną w liczniku <code>⚡ Sieć</code>!</li>
+            <li><strong>🏭 Maszyny Ciężkie — Wymagają zasilania (Syntezator 12 MW, Lakiernia 8 MW, Mieszalnik 6 MW, Piętrownik 12 MW, Kuźnia 24 MW, Arka 35–120 MW):</strong> Bez podłączenia do aktywnej sieci stoją z czerwoną ikoną <code>⚡</code>.</li>
+            <li><strong>⚠️ Przeciążenie sieci (Brownout):</strong> Gdy łączny pobór przekroczy produkcję (np. <code>50 / 25 MW</code>), fabryka nie staje całkowicie — sprawność sieci spada proporcjonalnie (tu do <code>50%</code>) i wszystkie zasilane maszyny zwalniają do czasu dobudowania nowych elektrowni.</li>
+            <li><strong>Źródła energii:</strong> <strong>🌋 Geotermia [H]</strong> (+18 MW stale i za darmo na kraterze), <strong>🔥 Spalarnia [C]</strong> (+28 MW podczas spalania Żużla ☣️), <strong>⚡ Reaktor Gwiazdowy [9]</strong> (+75 MW ze spalania Gwiazd ⭐; pali się niemal 2× dłużej, jeśli figura zawiera Kryształ 💎!).</li>
           </ul>
         </div>
-        <div id="w-heavy" class="wtab-pane" style="display:none;">
-          <h4>Kuźnia Komponentów 2x2 [F] i 3 Fazy Stoczni Arki 3x3 [G]</h4>
+
+        <!-- 5. ŻUŻEL I PRZEPEŁNIENIE WYSYPISKA -->
+        <div id="w-waste" class="wtab-pane" style="display:none;">
+          <h4>Skąd bierze się ☣️ Żużel i co się stanie, gdy Wysypisko się przepełni?</h4>
+          <p>Toksyczny <strong>☣️ Żużel</strong> powstaje jako produkt uboczny w trzech maszynach: <strong>Syntezatorze [8]</strong>, <strong>Lakierni [6]</strong> oraz <strong>Kuźni 2×2 [F]</strong>. Żużel ma całkowity zakaz wjazdu do fioletowego Rdzenia Bazy.</p>
           <ul>
-            <li><strong>Kuźnia 2x2:</strong> Przyjmuje surowce z dowolnego boku. Podaj <em>Hybrydę</em> (np. Koło+Kwadrat), by wykuć <strong>+1 🔩 Stal</strong>, lub <em>Gwiazdę ⭐ + Kryształ 💎</em>, by otrzymać <strong>+1 🔋 Ogniwo</strong> oraz <strong>+1 🔩 Stal</strong>. Pamiętaj o odprowadzeniu Żużla ☣️ z oznaczonego portu wylotowego!</li>
-            <li><strong>Stocznia Arki 3x3:</strong> Finałowy projekt składający się z Fazy I (Kadłub), Fazy II (Reaktor z Ogniw) oraz Fazy III (60-sekundowy test rozruchu pod obciążeniem 120 MW).</li>
+            <li><strong>Co się dzieje po przepełnieniu Wysypiska [V] (100 / 100 ☣️)?</strong>
+              <ol style="padding-left:18px; margin-top:5px; display:flex; flex-direction:column; gap:4px;">
+                <li><strong>Zator linii produkcyjnej:</strong> Pełne Wysypisko przestaje przyjmować beczki, co cofa Żużel na taśmie i <strong>zatrzymuje Twoje Syntezatory, Lakiernie oraz Kuźnie</strong>.</li>
+                <li><strong>Toksyczne Skażenie (czerwona strefa):</strong> Wokół przepełnionego Wysypiska rozlewa się czerwona chmura skażenia o promieniu <strong>4.5 kratki</strong>. Wszystkie maszyny i ekstraktory w tej strefie pracują o <strong>50% wolniej</strong>!</li>
+                <li><strong>Blokada rozbiórki:</strong> Wysypiska zawierającego choćby 1 beczkę Żużla <strong>nie da się skasować klawiszem [X]</strong> (chroni to przed darmowym kasowaniem odpadów).</li>
+              </ol>
+            </li>
+            <li><strong>Jak opróżnić Wysypisko i zamienić odpad w zysk?</strong>
+              <br>Postaw taśmociąg przed <strong style="color:#4ade80;">zieloną strzałką wylotową (OUT)</strong> Wysypiska i poprowadź go do <strong>🔥 Spalarni [C]</strong> (każda spalona beczka daje aż <strong>+28 MW darmowego prądu</strong>!) albo po zbadaniu <em>Przetopu Żużla</em> skieruj go do <strong>🏭 Kuźni 2×2</strong>, by odzyskiwać <strong>🧱 Materię</strong>.</li>
+          </ul>
+        </div>
+
+        <!-- 6. PROJEKT ARKA -->
+        <div id="w-ark" class="wtab-pane" style="display:none;">
+          <h4>3 Fazy Konstrukcyjne Stoczni Arki 3×3 [G] i Skok Międzyplanetarny</h4>
+          <ul>
+            <li><strong>Faza I — Szkielet i Poszycie Kadłuba (pobór 35 MW):</strong> Dostarcz taśmami do dowolnej ściany Stoczni dwukolorowe Płyty Poszycia i zatwierdź montaż ze zgromadzoną <strong>🔩 Stalą</strong>.</li>
+            <li><strong>Faza II — Komora Reaktora Skokowego (pobór 65 MW):</strong> Dostarcz dwuwarstwowe Rdzenie Krystaliczne z Piętrownika i zamontuj wyprodukowane w Kuźni <strong>🔋 Ogniwa Kwantowe</strong>.</li>
+            <li><strong>Faza III — Sekwencja Rozruchu (60 s, pobór 120 MW!):</strong> Finałowy egzamin Twojej fabryki — utrzymaj przez 60 sekund sprawność sieci energetycznej powyżej <strong>90%</strong> przy pełnym obciążeniu 120 MW oraz ciągły strumień paliwa (Żółtych Gwiazd) na poziomie min. <strong>12 szt./min</strong>.</li>
+            <li><strong>Skok Międzyplanetarny vs Tryb Nieskończony:</strong> Po ukończeniu Arki możesz wykonać Skok na nową planetę (otrzymujesz na stałe <strong>+1 🌌 Rdzeń Kwantowy = +20% prędkości i zysków</strong> przy zachowaniu badań) albo pozostać na mapie i bić rekordy w <strong>Trybie Nieskończonym (Etap 13+)</strong> do tabeli rankingowej Andrew Hub!</li>
           </ul>
         </div>
       </div>
