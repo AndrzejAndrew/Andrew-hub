@@ -10,6 +10,7 @@ window.Factory.setupInput = function(canvas, hooks = {}) {
   let panMovedPx = 0;
   let lastClient = { x: 0, y: 0 };
   let hoverGrid = null;
+  let lastScannerKey = '';
   let dragStart = null;
   let dragEnd = null;
   let bpStart = null;
@@ -35,6 +36,63 @@ window.Factory.setupInput = function(canvas, hooks = {}) {
     return { x: Math.floor(wx / GRID_SIZE), y: Math.floor(wy / GRID_SIZE) };
   }
 
+  // Skaner Kafelka na żywo nad paskiem narzędzi
+  function updateTileScanner(gx, gy) {
+    const key = `${gx},${gy}`;
+    if (key === lastScannerKey) return;
+    lastScannerKey = key;
+
+    const scannerEl = document.getElementById('tileScanner');
+    if (!scannerEl) return;
+
+    const cell = state.grid.get(key);
+    if (cell) {
+      if (cell.type === 'hub') {
+        scannerEl.innerHTML = `🏰 <strong>Rdzeń Bazy</strong> (${gx}, ${gy}) — doprowadź tu taśmociąg z dowolnej strony!`;
+        return;
+      }
+      const main = cell.type.endsWith('_sec') ? state.grid.get(cell.partnerKey) : cell;
+      const def = main ? TOOL_MAP[main.type] : null;
+      if (def) {
+        const pwrTxt = def.powerMW > 0
+          ? (main.isPowered && state.powerProducedMW > 0 ? ' • ⚡ Zasilona' : ' • ⚠️ Wymaga sieci ⚡!')
+          : ' • Działa bez prądu';
+        scannerEl.innerHTML = `${def.icon} <strong>${def.name}</strong> (${gx}, ${gy})${pwrTxt} — Niebieski tył = IN, Zielony przód = OUT`;
+        return;
+      }
+    }
+
+    if (state.vents.has(key)) {
+      scannerEl.innerHTML = `🌋 <strong>Szczelina Geotermalna</strong> (${gx}, ${gy}) — od Etapu 5 postaw tu <b>Geotermię [H]</b> (+18 MW darmowego prądu!)`;
+      return;
+    }
+    if (state.chasms.has(key)) {
+      scannerEl.innerHTML = `⛔ <strong>Wyrwa / Rozpadlina</strong> (${gx}, ${gy}) — omiń ją <b>Tunelem [Q]→[E]</b> albo przykryj <b>Stalowym Pomostem [J]</b>`;
+      return;
+    }
+    if (state.rocks.has(key)) {
+      scannerEl.innerHTML = `🪨 <strong>Głazy Skalne</strong> (${gx}, ${gy}) — zbadaj <b>Świdry Diamentowe</b> w Badaniach [T], by skruszyć je klawiszem [X]`;
+      return;
+    }
+
+    const patch = state.patches.get(key);
+    if (patch) {
+      const names = {
+        circle: '⚪ Złoże Kół — postaw <b>Ekstraktor [2]</b>',
+        square: '⬜ Złoże Kwadratów — postaw <b>Ekstraktor [2]</b>',
+        crystal: '💎 Złoże Kryształów — postaw zasilony <b>Ekstraktor [2]</b> (lub zbadaj Głowice Poz. 2)',
+        red: '🔴 Złoże Czerwonego Barwnika — postaw <b>Ekstraktor [2]</b> (do Lakierni / Mieszalnika)',
+        green: '🟢 Złoże Zielonego Barwnika — postaw <b>Ekstraktor [2]</b> (do Lakierni / Mieszalnika)',
+        blue: '🔵 Złoże Niebieskiego Barwnika — postaw <b>Ekstraktor [2]</b> (do Lakierni / Mieszalnika)'
+      };
+      scannerEl.innerHTML = `📍 (${gx}, ${gy}) ${names[patch.subType] || 'Złoże surowca'}`;
+      return;
+    }
+
+    const bridged = state.bridgedChasms.has(key) ? ' (Stalowy Pomost)' : '';
+    scannerEl.innerHTML = `📍 Puste pole (${gx}, ${gy})${bridged} — gotowe pod zabudowę taśm i maszyn`;
+  }
+
   function calculateBeltPath(start, end) {
     const path = [];
     let cx = start.x, cy = start.y;
@@ -53,7 +111,6 @@ window.Factory.setupInput = function(canvas, hooks = {}) {
     return path;
   }
 
-  // Chroni Hub oraz Wysypiska z zalegającym Żużlem przed nadpisaniem lub usunięciem
   function canClearTile(gx, gy) {
     const key = `${gx},${gy}`;
     const cell = state.grid.get(key);
@@ -93,6 +150,7 @@ window.Factory.setupInput = function(canvas, hooks = {}) {
       state.inspectedKey = null;
       if (hooks.onInspect) hooks.onInspect(null);
     }
+    lastScannerKey = '';
     return true;
   }
 
@@ -101,10 +159,9 @@ window.Factory.setupInput = function(canvas, hooks = {}) {
     if (!def) return false;
     const key = `${gx},${gy}`;
 
-    // Stalowy Pomost — wyłącznie na Toksycznej Rozpadlinie
     if (toolId === 'bridge') {
       if (!state.chasms.has(key)) {
-        if (!silent) setHintWarning(`<span style="color:#fbbf24;">🌉 Stalowy Pomost</span> stawia się wyłącznie na Toksycznej Rozpadlinie / Bagnie!`);
+        if (!silent) setHintWarning(`<span style="color:#fbbf24;">🌉 Stalowy Pomost</span> stawia się wyłącznie na czarnej Wyrwie z żółto-czarnymi pasami!`);
         return false;
       }
       if (state.matter < def.costMatter || state.steelPlates < def.costSteel) return false;
@@ -112,24 +169,23 @@ window.Factory.setupInput = function(canvas, hooks = {}) {
       state.steelPlates -= def.costSteel;
       state.chasms.delete(key);
       state.bridgedChasms.add(key);
+      lastScannerKey = '';
       if (!silent) Audio.build();
+      if (hooks.onBuild) hooks.onBuild(toolId, gx, gy);
       if (hooks.onUIUpdate) hooks.onUIUpdate();
       return true;
     }
 
-    // Geotermia — wyłącznie na Szczelinie Termalnej
     if (toolId === 'geothermal' && !state.vents.has(key)) {
-      if (!silent) setHintWarning(`<span style="color:#fb923c;">🌋 Elektrownia Geotermalna</span> wymaga postawienia na pomarańczowej Szczelinie Termalnej!`);
+      if (!silent) setHintWarning(`<span style="color:#fb923c;">🌋 Elektrownia Geotermalna</span> wymaga postawienia na pomarańczowej Szczelinie Geotermalnej!`);
       return false;
     }
 
-    // Nie nadpisuj identycznego budynku z tą samą rotacją (ochrona przed drenowaniem Materii przy ruchu myszą!)
     const curCell = state.grid.get(key);
     if (curCell && curCell.type === toolId && (curCell.rot || 0) === (rot || 0)) {
       return false;
     }
 
-    // Tylko jedna Stocznia Arki 3x3 na mapie naraz
     if (toolId === 'ark') {
       for (const [k, b] of state.grid.entries()) {
         if (b.type === 'ark' && k !== key) {
@@ -168,7 +224,9 @@ window.Factory.setupInput = function(canvas, hooks = {}) {
       });
     });
 
+    lastScannerKey = '';
     if (!silent) Audio.build();
+    if (hooks.onBuild) hooks.onBuild(toolId, gx, gy);
     if (hooks.onUIUpdate) hooks.onUIUpdate();
     return true;
   }
@@ -181,9 +239,10 @@ window.Factory.setupInput = function(canvas, hooks = {}) {
         if (state.tech.rockDrill > 0) {
           state.rocks.delete(key);
           state.drilledRocks.add(key);
+          lastScannerKey = '';
           Audio.remove();
         } else if (!isDragMove) {
-          setHintWarning(`<span style="color:#fbbf24;">🪨 Skała!</span> Zbadaj <b>Świdry Diamentowe</b> w Laboratorium [T], aby kruszyć góry.`);
+          setHintWarning(`<span style="color:#fbbf24;">🪨 Głaz Skalny!</span> Zbadaj <b>Świdry Diamentowe</b> w Badaniach [T], aby kruszyć skały.`);
         }
         return;
       }
@@ -194,7 +253,6 @@ window.Factory.setupInput = function(canvas, hooks = {}) {
       return;
     }
 
-    // Kliknięcie w istniejący interaktywny budynek (bez przeciągania) otwiera jego Inspektor zamiast go burzyć
     if (!isDragMove) {
       const existing = state.grid.get(key);
       if (existing) {
@@ -219,19 +277,13 @@ window.Factory.setupInput = function(canvas, hooks = {}) {
       for (let y = minY; y <= maxY; y++) {
         const cell = state.grid.get(`${x},${y}`);
         if (!cell || cell.type === 'hub' || cell.type === 'ark' || cell.type.endsWith('_sec')) continue;
-        copied.push({
-          dx: x - minX,
-          dy: y - minY,
-          type: cell.type,
-          rot: cell.rot || 0,
-          splitterMode: cell.splitterMode || 'even'
-        });
+        copied.push({ dx: x - minX, dy: y - minY, type: cell.type, rot: cell.rot || 0, splitterMode: cell.splitterMode || 'even' });
       }
     }
     if (copied.length > 0) {
       state.blueprintClipboard = copied;
       const el = document.getElementById('contextHint');
-      if (el) el.innerHTML = `📐 Skopiowano schemat (<b>${copied.length}</b> obiektów). Kliknij LPM, aby wkleić; kliknij PPM, aby wyczyścić schowek.`;
+      if (el) el.innerHTML = `📐 Skopiowano schemat (<b>${copied.length}</b> obiektów). Kliknij LPM, aby wkleić; PPM czyści schowek.`;
       Audio.build();
     }
   }
@@ -241,16 +293,13 @@ window.Factory.setupInput = function(canvas, hooks = {}) {
     let count = 0;
     state.blueprintClipboard.forEach(item => {
       if (window.Factory.isToolUnlocked(item.type)) {
-        if (placeBuilding(item.type, gx + item.dx, gy + item.dy, item.rot, { splitterMode: item.splitterMode }, true)) {
-          count++;
-        }
+        if (placeBuilding(item.type, gx + item.dx, gy + item.dy, item.rot, { splitterMode: item.splitterMode }, true)) count++;
       }
     });
     if (count > 0) Audio.build();
     else Audio.error();
   }
 
-  // --- MYSZ ---
   window.addEventListener('contextmenu', e => e.preventDefault());
 
   canvas.addEventListener('mousedown', (e) => {
@@ -258,6 +307,7 @@ window.Factory.setupInput = function(canvas, hooks = {}) {
     const w = screenToWorld(e.clientX, e.clientY);
     const g = worldToGrid(w.x, w.y);
     hoverGrid = g;
+    updateTileScanner(g.x, g.y);
 
     if (e.button === 0) {
       isLeftDown = true;
@@ -294,6 +344,7 @@ window.Factory.setupInput = function(canvas, hooks = {}) {
     const w = screenToWorld(e.clientX, e.clientY);
     const g = worldToGrid(w.x, w.y);
     hoverGrid = g;
+    updateTileScanner(g.x, g.y);
 
     if (isLeftDown) {
       if (state.currentTool === 'belt') dragEnd = g;
@@ -321,7 +372,6 @@ window.Factory.setupInput = function(canvas, hooks = {}) {
 
     if ((e.button === 1 || e.button === 2) && isPanDown) {
       isPanDown = false;
-      // Krótkie kliknięcie PPM czyści schowek Schematu lub otwiera Inspektor budynku
       if (panMovedPx < 6) {
         if (state.currentTool === 'blueprint' && state.blueprintClipboard) {
           state.blueprintClipboard = null;
@@ -350,7 +400,7 @@ window.Factory.setupInput = function(canvas, hooks = {}) {
     state.camera.zoom = newZoom;
   }, { passive: false });
 
-  // --- DOTYK (TELEFON / TABLET: 1 palec przesuwa lub stawia tapnięciem, 2 palce pinch-zoom) ---
+  // Obsługa dotyku (mobile / tablet)
   let touchStartPos = null;
   let touchMoved = 0;
   let pinchDist = null;
@@ -363,6 +413,7 @@ window.Factory.setupInput = function(canvas, hooks = {}) {
       touchMoved = 0;
       const w = screenToWorld(t.clientX, t.clientY);
       hoverGrid = worldToGrid(w.x, w.y);
+      updateTileScanner(hoverGrid.x, hoverGrid.y);
     } else if (e.touches.length === 2) {
       pinchDist = Math.hypot(
         e.touches[0].clientX - e.touches[1].clientX,
@@ -404,23 +455,20 @@ window.Factory.setupInput = function(canvas, hooks = {}) {
     if (touchStartPos && touchMoved < 10 && e.touches.length === 0) {
       const w = screenToWorld(touchStartPos.x, touchStartPos.y);
       const g = worldToGrid(w.x, w.y);
-      if (state.currentTool === 'blueprint' && state.blueprintClipboard) {
-        pasteBlueprintAt(g.x, g.y);
-      } else {
-        applyToolAt(g.x, g.y, false);
-      }
+      if (state.currentTool === 'blueprint' && state.blueprintClipboard) pasteBlueprintAt(g.x, g.y);
+      else applyToolAt(g.x, g.y, false);
     }
     if (e.touches.length < 2) pinchDist = null;
     if (e.touches.length === 0) touchStartPos = null;
   });
 
-  // --- KLAWIATURA ---
   window.addEventListener('keydown', (e) => {
     if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
     const k = e.key.toLowerCase();
 
     if (k === 'r') {
       state.currentRotation = (state.currentRotation + 1) % 4;
+      if (hooks.onRotate) hooks.onRotate();
       return;
     }
     if (k === 't') {
@@ -438,9 +486,7 @@ window.Factory.setupInput = function(canvas, hooks = {}) {
     }
 
     const matched = window.Factory.TOOLS.find(t => t.key === k);
-    if (matched && hooks.onToolSelect) {
-      hooks.onToolSelect(matched.id);
-    }
+    if (matched && hooks.onToolSelect) hooks.onToolSelect(matched.id);
   });
 
   return {
@@ -448,12 +494,7 @@ window.Factory.setupInput = function(canvas, hooks = {}) {
       ? calculateBeltPath(dragStart, dragEnd)
       : null,
     getBlueprintRect: () => (isLeftDown && state.currentTool === 'blueprint' && bpStart && bpEnd)
-      ? {
-          minX: Math.min(bpStart.x, bpEnd.x),
-          maxX: Math.max(bpStart.x, bpEnd.x),
-          minY: Math.min(bpStart.y, bpEnd.y),
-          maxY: Math.max(bpStart.y, bpEnd.y)
-        }
+      ? { minX: Math.min(bpStart.x, bpEnd.x), maxX: Math.max(bpStart.x, bpEnd.x), minY: Math.min(bpStart.y, bpEnd.y), maxY: Math.max(bpStart.y, bpEnd.y) }
       : null,
     getHoverTile: () => hoverGrid
   };
