@@ -843,4 +843,177 @@ window.Factory = window.Factory || {};
       // Odbiór w fioletowym Rdzeniu Bazy
       if (cell.type === 'hub') {
         if (item.isWaste) {
-          item
+          itemByKey.delete(curKey);
+          state.beltItems.splice(i, 1);
+          continue;
+        }
+        const s = normalizeShape(item.shape);
+        const activeGoal = getActiveLevelGoal();
+        const isGoalMatch = !item.isDye && activeGoal && shapesEqual(s, activeGoal.targetShape);
+        const isContractMatch = !item.isDye && state.activeContract && shapesEqual(s, state.activeContract.targetShape);
+
+        const hasStar = !item.isDye && shapeHasType(s, 'star');
+        const hasCrystal = !item.isDye && shapeHasType(s, 'crystal');
+        const isLayered = !item.isDye && Boolean(s?.top);
+        const isComplex = !item.isDye && (hasStar || hasCrystal || isLayered || isHybridShape(s) || shapeIsColored(s));
+
+        const baseSci = 1 + (hasStar ? 2 : 0) + (hasCrystal ? 2 : 0) + (isLayered ? 2 : 0);
+        const baseMat = 2 + (hasStar ? 3 : 0) + (hasCrystal ? 3 : 0) + (isLayered ? 3 : 0);
+
+        if (isGoalMatch || isContractMatch) {
+          gainedScience += Math.max(1, Math.round(baseSci * prestigeMult));
+          gainedMatter += Math.max(2, Math.round(baseMat * prestigeMult));
+        } else if (isComplex) {
+          gainedScience += Math.max(1, Math.round(baseSci * 0.55 * prestigeMult));
+          gainedMatter += Math.max(1, Math.round(baseMat * 0.6 * prestigeMult));
+        } else {
+          // Surowe kształty spoza aktualnego celu dają wyłącznie +1 Materii z recyklingu (0 Nauki)
+          gainedMatter += 1;
+        }
+
+        state._totalHubDeliveries = (state._totalHubDeliveries || 0) + 1;
+        uiDirty = true;
+
+        if (!item.isDye) {
+          if (isContractMatch) {
+            state.activeContract.delivered++;
+            if (state.activeContract.delivered >= state.activeContract.required) {
+              const c = state.activeContract;
+              gainedMatter += c.rewardMatter;
+              gainedScience += c.rewardScience;
+              state.steelPlates += c.rewardSteel || 0;
+              state.activeContract = null;
+              state.contractCooldown = 45;
+              if (callbacks.onContractComplete) callbacks.onContractComplete(c);
+            }
+          }
+          if (isGoalMatch) {
+            state.goalDeliveryTimestamps.push(nowSec);
+            if (activeGoal.mode === 'count') {
+              state.currentLvlProgress++;
+              if (state.currentLvlProgress >= activeGoal.requiredCount) advanceMainLevel(callbacks);
+            }
+          }
+        }
+        itemByKey.delete(curKey);
+        state.beltItems.splice(i, 1);
+        continue;
+      }
+
+      if (cell.type !== 'belt') {
+        if (insertItemIntoMachine(cell, item)) {
+          itemByKey.delete(curKey);
+          state.beltItems.splice(i, 1);
+          uiDirty = true;
+        }
+        continue;
+      }
+
+      // Przesuwanie na taśmie (stała prędkość mechaniczna + pilnowanie odstępu od przedmiotu z przodu!)
+      const dir = DIRS[cell.rot || 0];
+      const nx = item.curX + dir.x, ny = item.curY + dir.y;
+      const nextKey = `${nx},${ny}`;
+      const nextCell = state.grid.get(nextKey);
+      const aheadItem = itemByKey.get(nextKey);
+
+      const desiredProg = item.progress + dt * baseBeltSpeed;
+
+      if (aheadItem) {
+        // Zachowaj pełny odstęp 1 kafelka za poprzedzającym przedmiotem; w korku zatrzymaj na środku (0.5)
+        const cap = (nextCell && nextCell.type === 'belt')
+          ? Math.max(0.5, Math.min(0.98, aheadItem.progress))
+          : 0.5;
+        item.progress = item.progress > cap ? item.progress : Math.min(desiredProg, cap);
+      } else if (!canEnterMachine(nextCell, item)) {
+        // Brak odbiornika lub pełna maszyna przed nami — zatrzymaj czysto na środku kafelka taśmy (0.5)
+        item.progress = item.progress > 0.5 ? item.progress : Math.min(desiredProg, 0.5);
+      } else {
+        item.progress = desiredProg;
+        if (item.progress >= 1.0) {
+          itemByKey.delete(curKey);
+          if (nextCell.type === 'belt' || nextCell.type === 'hub') {
+            item.curX = nx;
+            item.curY = ny;
+            item.enterDX = dir.x;
+            item.enterDY = dir.y;
+            item.progress = Math.min(0.45, item.progress - 1.0);
+            itemByKey.set(nextKey, item);
+          } else {
+            insertItemIntoMachine(nextCell, item);
+            state.beltItems.splice(i, 1);
+            uiDirty = true;
+          }
+        }
+      }
+    }
+
+    // Okna czasowe dla wyzwań przepustowości (szt./min) oraz Fazy III Rozruchu Arki
+    state.goalDeliveryTimestamps = state.goalDeliveryTimestamps.filter(ts => nowSec - ts <= 20);
+    const currentGoalRate = Math.round((state.goalDeliveryTimestamps.length / 20) * 60);
+    state._liveGoalRate = currentGoalRate;
+
+    const activeGoal = getActiveLevelGoal();
+    if (activeGoal && activeGoal.mode === 'rate') {
+      if (currentGoalRate >= activeGoal.requiredRate) {
+        state.rateHoldTimer = (state.rateHoldTimer || 0) + dt; uiDirty = true;
+        if (state.rateHoldTimer >= activeGoal.holdSeconds) { state.rateHoldTimer = 0; advanceMainLevel(callbacks); }
+      } else if (state.rateHoldTimer > 0) {
+        state.rateHoldTimer = Math.max(0, state.rateHoldTimer - dt * 0.6); uiDirty = true;
+      }
+    }
+
+    state.arkDeliveryTimestamps = state.arkDeliveryTimestamps.filter(ts => nowSec - ts <= 20);
+    const currentArkRate = Math.round((state.arkDeliveryTimestamps.length / 20) * 60);
+    state._liveArkRate = currentArkRate;
+
+    if (state.arkStage === 3) {
+      let arkEntity = null;
+      for (const [, b] of state.grid.entries()) if (b.type === 'ark') { arkEntity = b; break; }
+      const stg3 = ARK_STAGES[2];
+      if (arkEntity && arkEntity.isPowered && hasGridPower && state.gridEfficiency >= 0.9 && currentArkRate >= stg3.requiredRate) {
+        state.arkIgnitionTimer = Math.min(stg3.holdSeconds, (state.arkIgnitionTimer || 0) + dt); uiDirty = true;
+        if (state.arkIgnitionTimer >= stg3.holdSeconds) {
+          state.arkStage = 4;
+          if (callbacks.onArkReady) callbacks.onArkReady();
+        }
+      } else if (state.arkIgnitionTimer > 0) {
+        state.arkIgnitionTimer = Math.max(0, state.arkIgnitionTimer - dt * 0.5); uiDirty = true;
+      }
+    }
+
+    if (gainedMatter > 0 || gainedScience > 0) {
+      state.matter += gainedMatter; state.sciencePoints += gainedScience;
+      if (callbacks.onResourceGain) callbacks.onResourceGain(gainedMatter, gainedScience);
+    }
+    if (uiDirty && callbacks.onUIUpdate) callbacks.onUIUpdate();
+  };
+
+  function getActiveLevelGoal() {
+    const { state, LEVELS } = window.Factory;
+    if (state.currentLvlIndex < LEVELS.length) return LEVELS[state.currentLvlIndex];
+    if (!state.endlessTargetShape) state.endlessTargetShape = generateEndlessShape(state.endlessLevel || 13);
+    const req = 160 + ((state.endlessLevel || 13) - 12) * 45;
+    return {
+      lvl: state.endlessLevel || 13, mode: 'count', requiredCount: req,
+      title: `Zlecenie Nieskończone #${(state.endlessLevel || 13) - 12}`,
+      sub: 'Tryb Nieskończony — buduj wynik do rankingu Andrew Hub!',
+      recipeHint: '🧪 <b>Tryb Nieskończony:</b> Połącz kolorowe połówki w Monterze [5] i nałóż górną warstwę w Piętrowniku [Y].',
+      targetShape: state.endlessTargetShape
+    };
+  }
+
+  function advanceMainLevel(callbacks) {
+    const { state, LEVELS } = window.Factory;
+    const finished = getActiveLevelGoal();
+    state.currentLvlProgress = 0; state.rateHoldTimer = 0; state.goalDeliveryTimestamps = [];
+    if (state.currentLvlIndex < LEVELS.length) state.currentLvlIndex++;
+    else { state.endlessLevel = (state.endlessLevel || 13) + 1; state.endlessTargetShape = generateEndlessShape(state.endlessLevel); }
+    if (callbacks?.onLevelUp) callbacks.onLevelUp(finished, getActiveLevelGoal());
+  }
+
+  window.Factory.normalizeShape = normalizeShape;
+  window.Factory.shapesEqual = shapesEqual;
+  window.Factory.getFoundryWasteExit = getFoundryWasteExit;
+  window.Factory.getActiveLevelGoal = getActiveLevelGoal;
+  window.Factory.canEnterMachine = canEnterMachine;
+})();
