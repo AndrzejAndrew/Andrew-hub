@@ -1,16 +1,17 @@
 (function() {
   const {
     GRID_SIZE, TOOLS, TOOL_MAP, TECH_TREE, LEVELS, ARK_STAGES,
-    state, initInitialWorld, rebuildHub, saveGame, loadGame, clearGameSave,
+    state, initInitialWorld, rebuildHub, saveGame, loadGame, resetGameCompletely,
     serializeGameState, deserializeGameState, isToolUnlocked,
     updateSimulation, getActiveLevelGoal, renderWorld, drawShape, setupInput, Audio
   } = window.Factory;
 
   let activeLabBranch = 'logistics';
 
-  // 1. NATYWNY MOSTEK ZAPISU CHMUROWEGO ANDREW HUB (`window.__hubBridge`)
+  // 1. MOSTEK ZAPISU CHMUROWEGO ANDREW HUB (`window.__hubBridge`)
   window.__hubBridge = {
     read: function() {
+      if (state._isResetting) return null;
       const goal = getActiveLevelGoal();
       return {
         finished: false,
@@ -20,19 +21,19 @@
       };
     },
     restore: function(_, payload) {
-      if (!payload) return false;
+      if (!payload || state._isResetting) return false;
       const ok = deserializeGameState(payload);
       if (ok) {
         saveGame();
         centerCameraOnHub();
         buildToolbar();
+        renderTutorialCard();
         refreshAllUI();
       }
       return ok;
     }
   };
 
-  // Wysyłka wyniku do tabeli rankingowej Andrew Hub (`saveGameScore`)
   function submitFactoryScore(modeTag, resultTag) {
     const techSum = Object.values(state.tech).reduce((acc, v) => acc + (Number(v) || 0), 0);
     const totalScore = Math.round(
@@ -73,9 +74,10 @@
     state.camera.y = Math.round(canvas.height / 2 - GRID_SIZE);
   }
 
-  // Inicjalizacja świata i odczyt postępu offline
   if (!loadGame()) {
     initInitialWorld();
+    state.tutorialActive = true;
+    state.tutorialStep = 0;
   }
   rebuildHub();
   centerCameraOnHub();
@@ -91,7 +93,151 @@
     state.lastSaveTime = now;
   })();
 
-  // --- GENEROWANIE PASKA NARZĘDZI Z KATEGORIAMI ---
+  // --- INTERAKTYWNY SAMOUCZEK 7 KROKÓW ---
+  const TUTORIAL_STEPS = [
+    {
+      title: '1. Co widzisz na mapie?',
+      highlight: 'goalCard',
+      body: `W centrum stoi fioletowy <strong>🏰 Rdzeń Bazy</strong>. Wokół niego leżą złoża (możesz najechać na każde pole kursorem, by odczytać je w Skanerze na dole!):
+        <div class="tut-legend-grid">
+          <div class="tut-chip">⚪ / ⬜ <span>Koła i Kwadraty</span></div>
+          <div class="tut-chip">🔴🟢🔵 <span>Krople Barwników</span></div>
+          <div class="tut-chip">💎 <span>Kryształy</span></div>
+          <div class="tut-chip">🌋 <span>Geotermia (+18 MW)</span></div>
+          <div class="tut-chip">⛔ <span>Wyrwa (Przepaść)</span></div>
+          <div class="tut-chip">🪨 <span>Głazy Skalne</span></div>
+        </div>`,
+      task: '👉 Kliknij „Dalej →”, aby postawić swoją pierwszą kopalnię.',
+      check: () => false
+    },
+    {
+      title: '2. Postaw Ekstraktor [2] na złożu Kół',
+      highlight: 'toolbar',
+      body: `Wybierz na dolnym pasku <strong>⛏️ Ekstraktor [2]</strong>. Najedź na <strong>⚪ Złoże Kół</strong> i w razie potrzeby obróć maszynę klawiszem <kbd>R</kbd> — <strong style="color:#4ade80;">zielona strzałka OUT</strong> pokazuje, z której strony wypadnie surowiec.`,
+      task: '🎯 Zadanie: Postaw min. 1 Ekstraktor na złożu Kół.',
+      check: () => {
+        for (const [k, b] of state.grid.entries()) {
+          if (b.type === 'miner' && state.patches.get(k)?.subType === 'circle') return true;
+        }
+        return false;
+      }
+    },
+    {
+      title: '3. Poprowadź Taśmociąg [1] do Rdzenia',
+      highlight: 'toolbar',
+      body: `Wybierz <strong>➡️ Taśmociąg [1]</strong>, wciśnij lewy przycisk myszy na polu przed zieloną strzałką Ekstraktora i <strong>przeciągnij linię aż do fioletowego Rdzenia Bazy</strong>.`,
+      task: '🎯 Zadanie: Dostarcz pierwsze Koło do fioletowego Rdzenia Bazy.',
+      check: () => (state._totalHubDeliveries || 0) >= 1 || state.currentLvlProgress >= 1 || state.currentLvlIndex >= 1
+    },
+    {
+      title: '4. Skalowanie produkcji (Etap 1 → Etap 2)',
+      highlight: 'goalCard',
+      body: `Każdy dostarczony kształt daje Ci <strong>🧱 Materię</strong> (na budowę kolejnych maszyn) oraz <strong>⚙️ Naukę</strong> (na ulepszenia). Jeden Ekstraktor pracuje co 2 sekundy — dostaw obok <strong>2 lub 3 kolejne Ekstraktory</strong> i podepnij je do tej samej taśmy!`,
+      task: '🎯 Zadanie: Ukończ Etap 1 (dostarcz 30 Pełnych Kół), aby odblokować Przecinarkę.',
+      check: () => state.currentLvlIndex >= 1
+    },
+    {
+      title: '5. Jak działają porty IN / OUT w Przecinarce [3]?',
+      highlight: 'toolbar',
+      body: `Maszyny mają czytelne gniazda: <strong style="color:#38bdf8;">■ Niebieski tył (IN)</strong> to wejście, a <strong style="color:#4ade80;">▲ Zielony przód (OUT)</strong> to wyjście.<br>Postaw <strong>✂️ Przecinarkę [3]</strong> (działa bez prądu!), doprowadź Koła w jej niebieski tył, a z <strong>PRAWEGO</strong> zielonego wyjścia poprowadź taśmę z Prawą Połówką do Rdzenia!`,
+      task: '🎯 Zadanie: Postaw Przecinarkę [3] i dostarcz pierwszą Prawą Połówkę Koła.',
+      check: () => state.currentLvlIndex > 1 || (state.currentLvlIndex === 1 && state.currentLvlProgress >= 1)
+    },
+    {
+      title: '6. Laboratorium Badań [T]',
+      highlight: 'btnOpenLab',
+      body: `Zebrałeś już pierwsze punkty <strong>⚙️ Nauki</strong>! Kliknij u góry <strong>🔬 Badania [T]</strong>, aby przyspieszyć taśmociągi, kopalnie, powiększyć Rdzeń do 4×4 lub odblokować Świdry do skał i kopiowanie Schematów.`,
+      task: '🎯 Zadanie: Wykup dowolne pierwsze ulepszenie w Laboratorium Badań [T].',
+      check: () => Object.values(state.tech).some(lvl => lvl > 0)
+    },
+    {
+      title: '7. Prąd MW, Kuźnia 2x2 i Projekt Arka!',
+      highlight: 'powerWidget',
+      body: `Od <strong>Etapu 5</strong> postawisz na pomarańczowych kraterach <strong>🌋 Geotermię [H]</strong> (+18 MW darmowego prądu) i rozprowadzisz energię <strong>🔌 Słupami Sieci [P]</strong> do ciężkich fabryk, Kuźni 2×2 oraz 3-fazowej Stoczni Arki 3×3. Powodzenia, Inżynierze!`,
+      task: '✅ Samouczek ukończony! Kliknij „Zakończ”, aby zamknąć okienko (zawsze wrócisz tu przyciskiem 📘 Samouczek).',
+      check: () => false
+    }
+  ];
+
+  const tutorialCard = document.getElementById('tutorialCard');
+
+  function clearTutorialHighlights() {
+    document.querySelectorAll('.tut-highlight').forEach(el => el.classList.remove('tut-highlight'));
+  }
+
+  function renderTutorialCard() {
+    clearTutorialHighlights();
+    if (!state.tutorialActive) {
+      tutorialCard.style.display = 'none';
+      return;
+    }
+    const idx = Math.max(0, Math.min(TUTORIAL_STEPS.length - 1, state.tutorialStep || 0));
+    state.tutorialStep = idx;
+    const step = TUTORIAL_STEPS[idx];
+
+    tutorialCard.style.display = 'block';
+    document.getElementById('tutStepBadge').innerText = `SAMOUCZEK • KROK ${idx + 1} / ${TUTORIAL_STEPS.length}`;
+    document.getElementById('tutTitle').innerText = step.title;
+    document.getElementById('tutBody').innerHTML = step.body;
+    document.getElementById('tutTask').innerHTML = step.task;
+    document.getElementById('btnTutPrev').disabled = idx === 0;
+    document.getElementById('btnTutNext').innerText = idx === TUTORIAL_STEPS.length - 1 ? 'Zakończ ✓' : 'Dalej →';
+
+    if (step.highlight) {
+      const targetEl = document.getElementById(step.highlight);
+      if (targetEl) targetEl.classList.add('tut-highlight');
+    }
+  }
+
+  function checkTutorialAutoAdvance() {
+    if (!state.tutorialActive) return;
+    const step = TUTORIAL_STEPS[state.tutorialStep];
+    if (step && typeof step.check === 'function' && step.check()) {
+      if (state.tutorialStep < TUTORIAL_STEPS.length - 1) {
+        state.tutorialStep++;
+        Audio.build();
+        renderTutorialCard();
+        saveGame();
+      }
+    }
+  }
+
+  document.getElementById('btnOpenTutorial').addEventListener('click', () => {
+    state.tutorialActive = true;
+    renderTutorialCard();
+  });
+  document.getElementById('btnTutClose').addEventListener('click', () => {
+    state.tutorialActive = false;
+    state.tutorialDone = true;
+    renderTutorialCard();
+    saveGame();
+  });
+  document.getElementById('btnTutSkip').addEventListener('click', () => {
+    state.tutorialActive = false;
+    state.tutorialDone = true;
+    renderTutorialCard();
+    saveGame();
+  });
+  document.getElementById('btnTutPrev').addEventListener('click', () => {
+    if (state.tutorialStep > 0) {
+      state.tutorialStep--;
+      renderTutorialCard();
+    }
+  });
+  document.getElementById('btnTutNext').addEventListener('click', () => {
+    if (state.tutorialStep < TUTORIAL_STEPS.length - 1) {
+      state.tutorialStep++;
+      renderTutorialCard();
+      saveGame();
+    } else {
+      state.tutorialActive = false;
+      state.tutorialDone = true;
+      renderTutorialCard();
+      saveGame();
+    }
+  });
+
+  // --- PASEK NARZĘDZI ---
   const toolbarEl = document.getElementById('toolbar');
 
   function buildToolbar() {
@@ -105,9 +251,7 @@
       btn.dataset.tool = t.id;
       btn.disabled = !unlocked;
 
-      const lockTag = unlocked
-        ? `[${t.key.toUpperCase()}]`
-        : (t.requiresTech ? '🔬Lab' : `Et.${t.unlockedAtLvl}`);
+      const lockTag = unlocked ? `[${t.key.toUpperCase()}]` : (t.requiresTech ? '🔬Lab' : `Et.${t.unlockedAtLvl}`);
       const costTag = t.costMatter > 0 ? `${t.costMatter}🧱` : '';
 
       btn.innerHTML = `
@@ -136,9 +280,7 @@
       if (def.costMatter > 0) costParts.push(`${def.costMatter} 🧱`);
       if (def.costSteel > 0) costParts.push(`${def.costSteel} 🔩`);
       const pwrPart = def.powerMW > 0 ? ` • ⚡ ${def.powerMW} MW` : (def.powerMW < 0 ? ` • ⚡ +${Math.abs(def.powerMW)} MW` : '');
-      const badge = costParts.length
-        ? `<strong style="color:#4ade80;">[${costParts.join(' + ')} | ${def.size}${pwrPart}]</strong> `
-        : '';
+      const badge = costParts.length ? `<strong style="color:#4ade80;">[${costParts.join(' + ')} | ${def.size}${pwrPart}]</strong> ` : '';
       hintEl.innerHTML = badge + def.hint;
     }
   }
@@ -151,7 +293,7 @@
     });
   });
 
-  // --- INSPEKTOR KLIKNIĘTEGO BUDYNKU ---
+  // --- INSPEKTOR BUDYNKU ---
   const inspectorPanel = document.getElementById('inspectorPanel');
   const inspTitle = document.getElementById('inspTitle');
   const inspBody = document.getElementById('inspBody');
@@ -161,15 +303,9 @@
   });
 
   function renderInspector(key) {
-    if (!key) {
-      inspectorPanel.style.display = 'none';
-      return;
-    }
+    if (!key) { inspectorPanel.style.display = 'none'; return; }
     const b = state.grid.get(key);
-    if (!b) {
-      inspectorPanel.style.display = 'none';
-      return;
-    }
+    if (!b) { inspectorPanel.style.display = 'none'; return; }
     const def = TOOL_MAP[b.type];
     inspTitle.innerText = `${def ? def.icon : '🏭'} ${def ? def.name : b.type} (${b.x}, ${b.y})`;
 
@@ -199,26 +335,25 @@
       });
     } else if (b.type === 'foundry') {
       inspBody.innerHTML = `
-        <div>Zasilanie: <strong style="color:${b.isPowered ? '#4ade80' : '#f87171'}">${b.isPowered ? 'Podłączona ⚡' : 'Brak prądu!'}</strong></div>
+        <div>Zasilanie: <strong style="color:${b.isPowered && state.powerProducedMW > 0 ? '#4ade80' : '#f87171'}">${b.isPowered && state.powerProducedMW > 0 ? 'Podłączona ⚡' : 'Brak prądu!'}</strong></div>
         <div>Bufor Hybryd (→ 🔩 Stal): <strong>${b.foundryHybrids || 0} / 3</strong></div>
         <div>Bufor Gwiazd ⭐: <strong>${b.foundryStars || 0} / 3</strong></div>
         <div>Bufor Kryształów 💎: <strong>${b.foundryCrystals || 0} / 3</strong></div>
         ${state.tech.slagRecycling > 0 ? `<div>Bufor Recyklingu ☣️: <strong>${b.foundryWasteIn || 0} / 4</strong></div>` : ''}
-        <small>Wskazówka: Zielona kropka na krawędzi Kuźni oznacza port wylotu Żużla ☣️ (obróć klawiszem R przed budową).</small>
+        <small>Zielona kropka na obrysie Kuźni oznacza port wylotu Żużla ☣️.</small>
       `;
     } else if (b.type === 'landfill') {
       inspBody.innerHTML = `
         <div>Zapełnienie Żużlem: <strong>${b.storedWaste || 0} / 100 ☣️</strong></div>
-        <div>${b.storedWaste >= 100 ? '<span style="color:#f87171;">⚠️ Przepełnienie! Skażenie spowalnia sąsiednie maszyny o 50%!</span>' : 'Podłącz taśmę do strzałki wylotowej, by wypompować odpad do Spalarni.'}</div>
+        <div>${b.storedWaste >= 100 ? '<span style="color:#f87171;">⚠️ Przepełnienie! Skażenie spowalnia sąsiednie maszyny o 50%!</span>' : 'Podłącz taśmę z przodu (zielona strzałka OUT), by wypompować odpad do Spalarni.'}</div>
       `;
     } else {
       inspBody.innerHTML = `
-        <div>Status sieci: <strong>${b.isPowered ? 'W zasięgu ⚡' : 'Poza siecią'}</strong></div>
-        ${b.fuelTimer > 0 ? `<div>Pozostały czas paliwa: <strong>${b.fuelTimer.toFixed(1)} s</strong></div>` : ''}
-        ${b.bufferQueue ? `<div>Zmagazynowano: <strong>${b.bufferQueue.length} / 40 szt.</strong></div>` : ''}
+        <div>Sieć ⚡: <strong>${b.isPowered && state.powerProducedMW > 0 ? 'Zasilany' : 'Poza aktywną siecią'}</strong></div>
+        ${b.fuelTimer > 0 ? `<div>Paliwo: <strong>${b.fuelTimer.toFixed(1)} s</strong></div>` : ''}
+        ${b.bufferQueue ? `<div>Magazyn: <strong>${b.bufferQueue.length} / 40 szt.</strong></div>` : ''}
       `;
     }
-
     inspectorPanel.style.display = 'block';
   }
 
@@ -264,6 +399,7 @@
             Audio.levelUp();
             buildToolbar();
             renderLab();
+            checkTutorialAutoAdvance();
             refreshAllUI();
             saveGame();
           }
@@ -302,7 +438,7 @@
     });
   });
 
-  // --- MODAL POWIADOMIEŃ ---
+  // --- MODAL AWANSU ---
   const toastModal = document.getElementById('toastModal');
   function showToastModal(title, htmlBody) {
     document.getElementById('toastModalTitle').innerText = title;
@@ -313,6 +449,13 @@
   document.getElementById('btnOkToastModal').addEventListener('click', () => { toastModal.style.display = 'none'; });
 
   // --- AKCJE GÓRNEGO PASKA ---
+  const btnToggleLabels = document.getElementById('btnToggleLabels');
+  btnToggleLabels.addEventListener('click', () => {
+    state.showMapLabels = !state.showMapLabels;
+    btnToggleLabels.style.opacity = state.showMapLabels ? '1' : '0.45';
+    saveGame();
+  });
+
   const btnAudioToggle = document.getElementById('btnAudioToggle');
   btnAudioToggle.addEventListener('click', () => {
     state.soundEnabled = !state.soundEnabled;
@@ -322,7 +465,7 @@
   document.getElementById('btnCenterHub').addEventListener('click', centerCameraOnHub);
 
   document.getElementById('btnNewMap').addEventListener('click', () => {
-    if (confirm('Wygenerować nową planetę? Budynki znikną, ale wszystkie zbadane technologie i zasoby zostaną zachowane.')) {
+    if (confirm('Wygenerować nową losową planetę? Budynki znikną, ale Twój Etap, zasoby i zbadane technologie zostaną zachowane.')) {
       initInitialWorld(Math.floor(Math.random() * 1000000));
       centerCameraOnHub();
       saveGame();
@@ -331,23 +474,26 @@
   });
 
   document.getElementById('btnResetSave').addEventListener('click', () => {
-    if (confirm('⚠️ Czy na pewno chcesz całkowicie wyzerować postęp Fabryki?')) {
-      clearGameSave();
+    if (confirm('⚠️ Czy na pewno chcesz całkowicie wyzerować postęp Fabryki i zacząć od Etapu 1?')) {
+      resetGameCompletely();
+      centerCameraOnHub();
+      inspectorPanel.style.display = 'none';
+      buildToolbar();
+      selectTool('belt');
+      renderTutorialCard();
+      refreshAllUI();
+      Audio.remove();
     }
   });
 
-  // --- AKCJE 3-ETAPOWEJ STOCZNI ARKI ---
+  // --- AKCJE STOCZNI ARKI ---
   const btnArkStageAdvance = document.getElementById('btnArkStageAdvance');
   const btnLaunchArk = document.getElementById('btnLaunchArk');
 
   btnArkStageAdvance.addEventListener('click', () => {
     if (state.arkStage > 2) return;
     const stg = ARK_STAGES[state.arkStage - 1];
-    if (
-      state.arkDelivered >= stg.requiredItems &&
-      state.steelPlates >= stg.steelCost &&
-      state.energyCells >= stg.cellsCost
-    ) {
+    if (state.arkDelivered >= stg.requiredItems && state.steelPlates >= stg.steelCost && state.energyCells >= stg.cellsCost) {
       state.steelPlates -= stg.steelCost;
       state.energyCells -= stg.cellsCost;
       state.arkStage++;
@@ -361,7 +507,7 @@
 
   btnLaunchArk.addEventListener('click', () => {
     if (state.arkStage < 4) return;
-    if (confirm('🌌 ARKA GOTOWA DO SKOKU MIĘDZYPLANETARNEGO!\n\nSkok przeniesie Cię na nową, nieodkrytą planetę z premią +1 Rdzenia Kwantowego (+25% stałej prędkości wydobycia, maszyn i zysków) oraz zapisze wynik w rankingu Huba.\n\nWystrzelić Arkę? (Anuluj, jeśli wolisz grać dalej tutaj w Trybie Nieskończonym).')) {
+    if (confirm('🌌 ARKA GOTOWA DO SKOKU MIĘDZYPLANETARNEGO!\n\nZdobędziesz +1 Rdzeń Kwantowy (+25% stałej prędkości wydobycia, obróbki i zysków), zachowasz zbadane technologie i zapiszesz wynik w rankingu Huba.\n\nWystrzelić Arkę?')) {
       state.quantumCores = (state.quantumCores || 0) + 1;
       state.prestigeCount = (state.prestigeCount || 0) + 1;
       submitFactoryScore('ark_prestige', 'win');
@@ -379,11 +525,11 @@
       buildToolbar();
       saveGame();
       refreshAllUI();
-      showToastModal('🌌 Udany Skok Międzyplanetarny!', `<p>Dotarłeś na nowy świat! Posiadasz teraz <strong>${state.quantumCores} Rdzeni Kwantowych</strong> (+${state.quantumCores * 25}% do wydajności całego przemysłu) oraz zachowałeś swoją wiedzę inżynieryjną.</p>`);
+      showToastModal('🌌 Udany Skok Międzyplanetarny!', `<p>Dotarłeś na nowy świat! Posiadasz teraz <strong>${state.quantumCores} Rdzeni Kwantowych</strong> (+${state.quantumCores * 25}% do wydajności całego przemysłu).</p>`);
     }
   });
 
-  // --- ODŚWIEŻANIE INTERFEJSU HUD ---
+  // --- ODŚWIEŻANIE HUD ---
   function refreshAllUI() {
     document.getElementById('resMatter').innerText = Math.floor(state.matter);
     document.getElementById('rateMatter').innerText = `+${state.matterPerMinute || 0}/min`;
@@ -400,7 +546,6 @@
       prestigePill.style.display = 'none';
     }
 
-    // Widżet mocy MW
     const prod = state.powerProducedMW || 0;
     const dem = state.powerDemandMW || 0;
     const effPct = Math.round((state.gridEfficiency || 1) * 100);
@@ -414,7 +559,6 @@
     pFill.style.width = `${ratio}%`;
     pFill.classList.toggle('brownout', dem > prod);
 
-    // Główny Cel Rdzenia
     const goal = getActiveLevelGoal();
     document.getElementById('levelBadge').innerText = state.currentLvlIndex < LEVELS.length
       ? `ETAP ${goal.lvl} / ${LEVELS.length}`
@@ -436,15 +580,12 @@
     }
     document.getElementById('goalRateLive').innerText = `Przepływ: ${state._liveGoalRate || 0}/min`;
 
-    // Kontrakt Orbitalny
     const cPanel = document.getElementById('contractPanel');
     if (state.activeContract) {
       const c = state.activeContract;
       cPanel.style.display = 'block';
       const sec = Math.max(0, Math.ceil(c.timeLeft));
-      const mm = String(Math.floor(sec / 60)).padStart(2, '0');
-      const ss = String(sec % 60).padStart(2, '0');
-      document.getElementById('contractTimer').innerText = `${mm}:${ss}`;
+      document.getElementById('contractTimer').innerText = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
       document.getElementById('contractTitle').innerText = c.title;
       document.getElementById('contractFill').style.width = `${Math.min(100, (c.delivered / c.required) * 100)}%`;
       document.getElementById('contractProgressText').innerText = `${c.delivered} / ${c.required}`;
@@ -455,12 +596,10 @@
       cPanel.style.display = 'none';
     }
 
-    // Panel 3-etapowej Stoczni Arki
     const arkPanel = document.getElementById('arkPanel');
     let hasArkBuilt = false;
-    for (const [, b] of state.grid.entries()) {
-      if (b.type === 'ark') { hasArkBuilt = true; break; }
-    }
+    for (const [, b] of state.grid.entries()) if (b.type === 'ark') { hasArkBuilt = true; break; }
+
     if (state.currentLvlIndex >= 9 || hasArkBuilt || state.arkStage > 1) {
       arkPanel.style.display = 'block';
       if (state.arkStage >= 4) {
@@ -491,11 +630,8 @@
           if (stg.steelCost > 0) reqParts.push(`🔩 ${Math.floor(state.steelPlates)}/${stg.steelCost}`);
           if (stg.cellsCost > 0) reqParts.push(`🔋 ${Math.floor(state.energyCells)}/${stg.cellsCost}`);
           document.getElementById('arkExtraReqText').innerText = reqParts.join(' • ');
-
-          const readyToAdvance = state.arkDelivered >= stg.requiredItems &&
-            state.steelPlates >= stg.steelCost &&
-            state.energyCells >= stg.cellsCost;
-          btnArkStageAdvance.style.display = readyToAdvance ? 'inline-flex' : 'none';
+          const ready = state.arkDelivered >= stg.requiredItems && state.steelPlates >= stg.steelCost && state.energyCells >= stg.cellsCost;
+          btnArkStageAdvance.style.display = ready ? 'inline-flex' : 'none';
         } else {
           const pct = Math.min(100, ((state.arkIgnitionTimer || 0) / stg.holdSeconds) * 100);
           document.getElementById('arkProgressFill').style.width = `${pct}%`;
@@ -509,18 +645,18 @@
     }
 
     if (state.inspectedKey) renderInspector(state.inspectedKey);
+    checkTutorialAutoAdvance();
   }
 
-  // Konfiguracja wejścia (mysz, dotyk, klawiatura)
   const inputApi = setupInput(canvas, {
     onToolSelect: selectTool,
     onToggleLab: toggleLab,
     onCenterHub: centerCameraOnHub,
     onInspect: renderInspector,
+    onBuild: () => checkTutorialAutoAdvance(),
     onUIUpdate: refreshAllUI
   });
 
-  // Liczniki przyrostu zasobów na minutę (odświeżane co 15 sekund dla lepszej responsywności)
   let accMatter15s = 0;
   let accScience15s = 0;
   setInterval(() => {
@@ -534,7 +670,6 @@
   setInterval(() => saveGame(), 6000);
   window.addEventListener('beforeunload', () => saveGame());
 
-  // Główna pętla czasu rzeczywistego (deltaTime)
   let lastTs = performance.now();
   let uiThrottle = 0;
 
@@ -553,7 +688,7 @@
           refreshAllUI();
         }
       },
-      onContractComplete: (c) => {
+      onContractComplete: () => {
         Audio.levelUp();
         refreshAllUI();
       },
@@ -564,10 +699,10 @@
         refreshAllUI();
         showToastModal(
           '🚀 Faza III Ukończona — Arka Gotowa!',
-          '<p>Reaktor skokowy wytrzymał pełne obciążenie 120 MW! Kliknij przycisk <strong>🌌 Wystrzel Arkę</strong> w lewym panelu, aby zdobyć Rdzeń Kwantowy, lub buduj dalej rekord w Trybie Nieskończonym.</p>'
+          '<p>Reaktor skokowy wytrzymał pełne obciążenie 120 MW! Kliknij <strong>🌌 Wystrzel Arkę</strong> w lewym panelu, aby zdobyć Rdzeń Kwantowy, lub graj dalej w Trybie Nieskończonym.</p>'
         );
       },
-      onLevelUp: (finishedLvl, nextLvl) => {
+      onLevelUp: (_, nextLvl) => {
         Audio.levelUp();
         buildToolbar();
         submitFactoryScore('campaign', 'progress');
@@ -576,13 +711,8 @@
 
         const newlyUnlocked = TOOLS.filter(t => t.unlockedAtLvl === nextLvl.lvl && !t.requiresTech);
         if (newlyUnlocked.length > 0) {
-          const listHtml = newlyUnlocked
-            .map(t => `<li><strong>${t.icon} ${t.name} [${t.key.toUpperCase()}]</strong> — ${t.hint}</li>`)
-            .join('');
-          showToastModal(
-            `🎉 Awans na Etap ${nextLvl.lvl}: ${nextLvl.title}`,
-            `<p>Odblokowano nowe konstrukcje inżynieryjne:</p><ul>${listHtml}</ul>`
-          );
+          const listHtml = newlyUnlocked.map(t => `<li><strong>${t.icon} ${t.name} [${t.key.toUpperCase()}]</strong> — ${t.hint}</li>`).join('');
+          showToastModal(`🎉 Awans na Etap ${nextLvl.lvl}: ${nextLvl.title}`, `<p>Odblokowano nowe konstrukcje:</p><ul>${listHtml}</ul>`);
         }
       }
     });
@@ -593,6 +723,7 @@
 
   buildToolbar();
   selectTool('belt');
+  renderTutorialCard();
   refreshAllUI();
   requestAnimationFrame(gameLoop);
 })();
