@@ -1,111 +1,119 @@
 {
-  "updated_at": "29.12.2026 15:21",
+  "updated_at": "30.12.2026 14:38",
   "security": [
     {
-      "title": "Sekurak cyberbooster. Wbijaj na zamknięte spotkanie o ARTEX oraz innych autonomicznych atakach AI [spotkanie dla CISO/CIO/zarządzających]",
-      "link": "https://sekurak.pl/sekurak-cyberbooster-wbijaj-na-zamkniete-spotkanie-o-artex-oraz-innych-autonomicznych-atakach-ai-spotkanie-dla-ciso-cio-zarzadzajacych/",
+      "title": "Wyciek danych użytkowników parkingów w Wieluniu",
+      "link": "https://sekurak.pl/wyciek-danych-uzytkownikow-parkingow-w-wieluniu/",
       "source": "Sekurak",
       "badge": "sec",
-      "date": "28.12.2026, 15:49",
-      "timestamp": 1798472951.0
+      "date": "30.12.2026, 09:27",
+      "timestamp": 1798622864.0
     },
     {
-      "title": "Znaleziono backdoor w Anacronie w repozytorium Debiana",
-      "link": "https://sekurak.pl/znaleziono-backdoor-w-anacronie-w-repozytorium-debiana/",
+      "title": "Wyciek danych użytkowników parkingów w Wieluniu - Sekurak",
+      "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9RVzhfNHFQRVhJZF9JZ1lrc2lSdVd4d2NvX3R1cHZGNDJ2SXpJOWN4Y09JNFpPbFlERXFCLWFvcWxKVjBMWU9HY2NzZGd0VTZZMWVfcWdibmhtcFp5d3I0VHNkbGcyNG1DT0wwcDMzUHgxdXJMTkE?oc=5",
       "source": "Sekurak",
       "badge": "sec",
-      "date": "28.12.2026, 09:00",
-      "timestamp": 1798448403.0
+      "date": "30.12.2026, 09:27",
+      "timestamp": 1798622820.0
     },
     {
-      "title": "Chyba największy cyberatak na Kraków ever. “Większość elektronicznych usług magistratu pozostaje niedostępna”",
-      "link": "https://sekurak.pl/chyba-najwiekszy-cyberatak-na-krakow-ever-wiekszosc-elektronicznych-uslug-magistratu-pozostaje-niedostepna/",
+      "title": "Włamanie do infrastruktury Alwaysdata. Atakujący uzyskał dostęp do danych klientów",
+      "link": "https://sekurak.pl/wlamanie-do-infrastruktury-alwaysdata-atakujacy-uzyskal-dostep-do-danych-klientow/",
       "source": "Sekurak",
       "badge": "sec",
-      "date": "28.12.2026, 08:15",
-      "timestamp": 1798445717.0
+      "date": "30.12.2026, 09:20",
+      "timestamp": 1798622451.0
     },
     {
-      "title": "Ktoś wrzucił backdoora do jednego z pakietów w Debianie (pakiet: anacron). Na szczęście zaktualizowany pakiet wylądował tylko w testowych wersjach dystrybucji.",
-      "link": "https://sekurak.pl/ktos-wrzucil-backdoora-do-jednego-z-pakietow-w-debianie-pakiet-anacron-na-szczescie-zaktualizowany-pakiet-wyladowal-tylko-w-testowych-wersjach-dystrybucji/",
+      "title": "Czy wektorem ataku mogą być pliki konfiguracyjne agentów AI? Kulisy kampanii AI Hulud.",
+      "link": "https://sekurak.pl/czy-wektorem-ataku-moga-byc-pliki-konfiguracyjne-agentow-ai-kulisy-kampanii-ai-hulud/",
       "source": "Sekurak",
       "badge": "sec",
-      "date": "26.12.2026, 10:02",
-      "timestamp": 1798279372.0
+      "date": "30.12.2026, 09:10",
+      "timestamp": 1798621824.0
     },
     {
-      "title": "Pokazali pełne, bezprzewodowe przejęcie iPhone (przez AirDrop).",
-      "link": "https://sekurak.pl/pokazali-pelne-bezprzewodowe-przejecie-iphone-przez-airdrop/",
+      "title": "Uniwersytet Arizony odciął dostęp do części swoich systemów. Trwa dochodzenie w sprawie incydentu",
+      "link": "https://sekurak.pl/uniwersytet-arizony-odcial-dostep-do-czesci-swoich-systemow-trwa-dochodzenie-w-sprawie-incydentu/",
       "source": "Sekurak",
       "badge": "sec",
-      "date": "26.12.2026, 09:22",
-      "timestamp": 1798276962.0
+      "date": "30.12.2026, 09:05",
+      "timestamp": 1798621525.0
+    },
+    {
+      "title": "Cyberatak na polską firmę pożyczkową. Wyciekły dane klientów - CyberDefence24",
+      "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxNVE1NM2ctaktjQ3NZLTMyTVFjVk93OFpYS01lS3hVTmJBREhxLTVXMkFhM2dSNExQSjZZT2tZRm11aGh1WUZTRzd2UV9ybmhOdlEtakRaUk1pcjRWNFI3Nm55dXE0MmlReDg0X0gzSkJCc2dWeXg1aXllczBlWnk5U2ZsOEVEekQ4SnZKa0N5VnV4eW1vVmhkZ3VfWURDbVBoT1FONWNzaHlUSDVfaWx0VkZPcnk0T1lveXVvMw?oc=5",
+      "source": "CyberDefence24",
+      "badge": "sec",
+      "date": "30.12.2026, 05:56",
+      "timestamp": 1798610190.0
     }
   ],
   "it_games": [
     {
-      "title": "Sztuczna inteligencja sięga po nasze portfele. Brytyjscy eksperci ostrzegają - Portal spożywczy",
-      "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxOR3pPb2ZQak5DV2lTVmw2MVVkWm1VMHZjcTVqNGVESDl2Qm0zbkRPbk9pSXhFN0RjWGZoZTB4SlNhcmlRNmhXQXFGWmg1a1RqZXZPNF82TlpDbnh3TFZWSTU5cUU2T1RvQ1R4R09XV1dCTVcyLWdxaXZaamR1ZzlzMFprRERmR0tsSG9vMktJcmFMbzZvazdWOFFoTlRLWUtvQjJuN1RkZzJlaE5Rb2pmQ1pfeFppRU1XUFpGRDJMQ0c4X2RYQklBTGpQU1B6Uld3UEE?oc=5",
-      "source": "Portal spożywczy",
+      "title": "Takiego leku na raka jeszcze nie było. W projektowaniu pomogła sztuczna inteligencja - Co w Zdrowiu",
+      "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPcFNPeWQ1NVV6dDhPSlM4UXo4Q1VDV3dvUGtDOHNJREtWN2dyRGJMNERncV8wWFhUamxlZ0lBaDhzSi1RSTc3YU52cElJa2VUaTJqaXgwRGN5eGlxak1PRFBlNjNEVUYyUENQSS1zZ3VGWFBZT0V2d3o1MzY0cFBwSlJWNmlPaXFSN1hoNzZjaHZDWTd5R0xBZTlJU0wtNVRmNkZkY3dWbTNESnNnMjl4UFFpMjNOaHFoNnIyZmpLMA?oc=5",
+      "source": "Co w Zdrowiu",
       "badge": "sec",
-      "date": "29.12.2026, 12:47",
-      "timestamp": 1798548420.0
+      "date": "30.12.2026, 14:13",
+      "timestamp": 1798640022.0
     },
     {
-      "title": "Hollywood i sztuczna inteligencja. Jak AI może zmienić branżę filmową w 2027 roku - Euronews.com",
-      "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNaFJ4eUl2V0s5VVF0UVF1dml1emdwNkxEUTRKTHUxMDBwTFhialRWUHRYRmlsdVFxdzlEVXhmYlI1amdVcnNYZG9rX0hDcUVtYVFJcFRCYmVXMUhJY2dVMkJfWl91THRHeGIwUTViSEpYbUduRmxsUEdxVldyMDFkQU1uYkItRDExenpnN0xrcHhfbDQzZmxMUFVxb1RfTVAxbzVVWlMtZk9PWkZpN1VvSmZxSF81UQ?oc=5",
-      "source": "Euronews.com",
-      "badge": "sec",
-      "date": "29.12.2026, 12:42",
-      "timestamp": 1798548150.0
-    },
-    {
-      "title": "Sztuczna inteligencja częściej pomaga nam w domu niż w pracy. Wyniki badań Bilansu Kapitału Ludzkiego - PARP",
-      "link": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxQaGc0SE5DVXF6Q2M5VF82c1BEYlVpMlpTZmR4NFNOb2c5S1hDRmg0RExPOVRJWlQxUzU4clhSXzhLZjFPUkdwYTBaV201dmN5S2dCVDFFVktrZFE4UW55b1l0UjZzd2VrUU1CN05pWFJieC0wLTlLOG5jWmluWTQ0VktIMkYzZ0NEdWVIbzhHR01iSXktOG1CQkc4MTR1OGQ5THV1MjdVSXNVQmtNbnBKWThfRkI3bXp0SkRxaXRFM3dYVzFZM1NzNFJ0UTREaWt4WVFodHJXUjlFVWFDcjJkVm1NYTUwSERfWjZRQg?oc=5",
-      "source": "PARP",
-      "badge": "sec",
-      "date": "29.12.2026, 12:31",
-      "timestamp": 1798547504.0
-    },
-    {
-      "title": "Sztuczna inteligencja na ekranie LED, a przed nim żywi aktorzy. Tak BRV Group chce demokratyzować produkcję wideo - MamStartup",
-      "link": "https://news.google.com/rss/articles/CBMizwFBVV95cUxPbXlWQzVFRXhocmwxNmhEdnpRSXVsRWJPcGNSWEtaVTN2TFI4eENlMEdNSjBDSTV3TUNrTXUyNjJKLUtWRGlvY3l6STh6ZlpXMFB2UExDa0VmMG90d1dCbWVOT3ppeGczeVBiUDY0MU5ERk1aaGdxSFQwdVhPaEVRVXBkRGc5d054bjVQTTZ4TFZWRlZURExaUDl2NWQ0Zm1QMDhrTzNucG9TZFhiWUdvMG5KZE96aTZGMVY3NFFNVWdyZVRUV1pmT2VubC1Bc28?oc=5",
-      "source": "MamStartup",
-      "badge": "sec",
-      "date": "29.12.2026, 11:27",
-      "timestamp": 1798543630.0
-    },
-    {
-      "title": "Warszawa. Ukradł auto z parkingu. Tłumaczył, że nakłoniła go sztuczna inteligencja | TVN Warszawa - TVN24",
-      "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxNeU5aR1ViZGZzTHFObW5WaThENnNmTFhrNEsyLWlfUjJvMDBIS1FvMk84RFJha1JIMGZTcmFCd1lSVDJGNVJNTWVZOXV2QUtvVmZIaG5zY081ZW5hVDNqd2lCOTItMktteHRYek9pVHoyU3FwUVdFREpFcW5WbkdVOGZmenc3YWlPeEoxSHdrS0VIWGN1YnpVTUZkR0d0U1dWVlhDNkZ4d1FJUjVtUjYyWXE4WVhPYlhYVFQxMkh4NU9WSDhH?oc=5",
-      "source": "TVN24",
-      "badge": "sec",
-      "date": "29.12.2026, 10:17",
-      "timestamp": 1798539448.0
-    },
-    {
-      "title": "Sztuczna inteligencja (AI) w ochronie zdrowia - Zwrotnikraka.pl",
-      "link": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5YdGUtbXliX2R1TnByQjRhYk1VV05USHN1R1RNNGlSRjBmeWFhNjRGUGYtcWNGZEZmUW1WMktYNEdzdVNCOEhycUY5aXhrVElDWVplb3dpTGVXalZ3bkxwQWtDdkl3Q2JZZ1M0bXdEM2JIekFSZTVaWU9CWjQ?oc=5",
-      "source": "Zwrotnikraka.pl",
-      "badge": "sec",
-      "date": "26.12.2026, 09:35",
-      "timestamp": 1798277709.0
-    },
-    {
-      "title": "Tak powinno wyglądać Expeditions! Mocarna premiera nowej off-roadowej gry - PPE",
-      "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxON2MwQzFZQzJTeXZNOTBiYWtNckw4LUJBbmhyVGtxUmxrTWhOdDVRd01IdlFGYnZnX01NWmFJcmZSXzRpc3FwSlJ1R2pBNTRDUjB0NzJodUpmbHNyR0dsX2FYOUZ3ZEZSNkJGaUQ3bW1YYVg3dzdoRXBWaXdpMjB4NGVKM08yVGp4Q1VWUXJ3YmJjVmZLVGdXS2RLeUJIOU1tTVhSNmdDSmFyWVZ2?oc=5",
+      "title": "Kiedy premiera Tomb Raider Calatyst? Wydawca zdradza nowe szczegóły - PPE",
+      "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNWElVY0ZjSlJ6RlM3eGNzcTl0aXoxZXV2V2lQTlZ4TlU4VS0wN1M0a1JFZzl5dkJxLVdTMW5uTmNHUm9xbWc0OXNKNEgwdngxanRfR0V5blFRU3ZlSF9jdHZBczZ3SWY5SnlZX1R5Si1KYzdIWEVPM1JSV3VGcTNTejFRR1c1aDBVQ25Bb2hvRWtuMzVIQXVqaXZDS2JuakhORW1yNw?oc=5",
       "source": "PPE",
       "badge": "sec",
-      "date": "24.12.2026, 12:18",
-      "timestamp": 1798114733.0
+      "date": "30.12.2026, 11:19",
+      "timestamp": 1798629564.0
     },
     {
-      "title": "Marrakesz – premiera gry od wydawnictwa Lucrum Games! - Planszowe Newsy",
-      "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPemtvS19DODZYNElWakVwMEV6UGpRMlRvSWlSMFp2aTNqakVJTFJpRFJNOVNhb1BETWIwdTgwY3dRb3ZkNTY2RDZzaHYtMEhPZ3dCZFh0TXFoNUlIQUd6eC1MYVVrOG5PUnVHV3MycDQzWmZ3ZE12Ujl4c3dmRll2RUlXVk9qbUczb0pqdjA3UFBBRUZXeFE?oc=5",
-      "source": "Planszowe Newsy",
+      "title": "Sztuczna inteligencja zastąpi pracowników? Ujawniono rozmowę dyrektora AI w Meta - Next Gazeta.pl",
+      "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNajhhMVdoaERnVlg5WGJKQlhONURkanQ1YUE2UWtvVlQtWUcycEpOTVJqaDNfLTBuZ1JpdUgzRWw3Z05xMVcxU0szU0lyd2JhVVpENkFvcElRbkJtZnNoMTY0RWJiYkFob3VSRl9SLUZXbGdZOXBvQkFXQk9GNXg0QlBhYkFFVEFnYkdWOE1qQWhlODBUejlhLVB0QkllUE9ydzV3YTYyaTVTQQ?oc=5",
+      "source": "Next Gazeta.pl",
       "badge": "sec",
-      "date": "22.12.2026, 18:02",
-      "timestamp": 1797962558.0
+      "date": "30.12.2026, 09:49",
+      "timestamp": 1798624162.0
+    },
+    {
+      "title": "Słowa człowieka Zuckerberga wywołały burzę, mówił o AI. \"Jesteśmy kretynami\" - Interia Wydarzenia",
+      "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxOaWFhTzktWmdrdWdmOWRJeXNvWHhXY3BRZl96cVdrSGUtQ2hwT0JYY3pnOGY4M0F0a1R0WGJPVFctbTJTWXNnOHFyN3ZmdXY0bzk2QWphd0N0NExTc2Rsem9SSUNhclBtUF9JajlPYXU0YkRYNUw4YlhnNDhtTjMtWWRlWV9aa3ZuRDFFNVhDTWNwcFd6S3hwZkVlaFRKSVZkLWJuYWU1al9mTG9FdkVyOFdOOW5PSEJ4cWc?oc=5",
+      "source": "Interia Wydarzenia",
+      "badge": "sec",
+      "date": "30.12.2026, 09:09",
+      "timestamp": 1798621792.0
+    },
+    {
+      "title": "Energetyka na celowniku hakerów. Sztuczna inteligencja zmieniła reguły cyberwojny. PB BRIEF - Puls Biznesu",
+      "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQUGhVTGpiRnRFc0Z0MjhsRjFEbTlEUGpvTjlCajRSTFNoX1BDUnVGd1JOMV9RY0VGR3hwVXdoR3oyd21Oc3JlVV91T1h4eFZjWkxGSVVWUWNxU2lWb2pQYTlUbDN2azYwUTJScm1zSlVpNmxzaklPUnZRX2M0eDNWaF92VGhZdnpHdW5xNVh0cUc3WFpWYUlSTi1RVTNoRVUzZ1VSQXIteXhsT0FhcVp1ZzlIYnBBUQ?oc=5",
+      "source": "Puls Biznesu",
+      "badge": "sec",
+      "date": "30.12.2026, 06:00",
+      "timestamp": 1798610400.0
+    },
+    {
+      "title": "ChatGPT, czyli ubogi krewny sztucznej inteligencji - Komputer Świat",
+      "link": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxNWS1Zazc1MFZHU1dJV0h2YU45M3k0OS1VZTNUM1dMV3NuN01vVmFtZF9rN3Zod2pXMGFSM2Jvb0Z6bjRBN1dPNlFzUXB2QTJrbElDT2pQN015RnQ1Ym5OdzlNeWpBRXdKVWpzS1I3MmVleG92TFVBbzAtTFVyZVgzUEcyek5HWkFzbldSamlHNlBneHljdWZnTzRpRzBLUXl0Uzd1RXV6dTFsYmRUcWpFb3dwTXJCa2N2SDl5S0d0OVg3RGJHaGloSVUtMGVPWHZXT3RhTTYybWhSRVJqZlE?oc=5",
+      "source": "Komputer Świat",
+      "badge": "sec",
+      "date": "30.12.2026, 05:00",
+      "timestamp": 1798606800.0
+    },
+    {
+      "title": "Twórcy gry \"Metro 2039\" na celowniku Rosji. Premiera już niedługo - Benchmark.pl",
+      "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOdFVMdVNsTk9UVTIwYVZLWTlWVExWLXFoMDRpREVlUEd1Y1RRa2ZkeWUzWHVMZFM0S2t0VTF6bDZfU01LOV9nMEJTQ3pIUF9qREdOeU5Wdkkwai1DNDE1S0wzRU12TFE1bFRWRTA2bTBIckwtdDh5U0liMlpwVGVMbWhoQW9FRFFaVXR5WWF3Z2NJc2RydWN4OUtJbU5VVzN5THNKbWxEb1I?oc=5",
+      "source": "Benchmark.pl",
+      "badge": "sec",
+      "date": "29.12.2026, 20:26",
+      "timestamp": 1798575980.0
+    },
+    {
+      "title": "Premiera serialu \"Harry Potter\" zdominowała HBO. Lepiej wypadł tylko finał \"Gry o tron\" - IGN Polska",
+      "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQdU1Ec2x0WmgtVnd6VFdhUUd3dGp3RXdkLVl0UW1DcW5nbzZNUmlsaW9iWDJGaTJ1MGdqc0REQnp4ZTQwS2JTY05qYTJjWWRRQm5kR21BNjJhbmJxaExMNjg4TmxVUlNiWHFmQzA1dmtEMkR2SncweVJDVlItdmx3c0VydXhHUGRKelNDbVFmZk1LelBObGNzT2tWLXVyVVFHeGF6UVJDZjNxaWN5TFE?oc=5",
+      "source": "IGN Polska",
+      "badge": "sec",
+      "date": "29.12.2026, 18:44",
+      "timestamp": 1798569889.0
     }
   ],
   "leclerc": [
@@ -150,12 +158,12 @@
       "timestamp": 1797847657.0
     },
     {
-      "title": "E.Leclerc obniża ceny AGD. Sprzęty Tefal z dodatkowym zwrotem pieniędzy - Biznes Wprost",
-      "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOM1VvdFEzVUFnVXF1amZURzdBY012bThpUUQtcVZzYUhpOThSckFKSEYtTHVENElpRTVpNGFSVV9qaTVKWjRldkRkUjB6aW1JV0hWVHM3U056MHpCQ1Y1LTVleGhhQS1TUVliNzNKTTdqa3JPSUZwNUlYM2ZqcE5SV1hxN2RnMmR2Sy0zY05qUFRuMjdCTDVpTnNka1NtZmJxRk5JTWg5bUlUNDFqUXVFZ3Yzbl9hbTRxeS1YclFR0gGyAUFVX3lxTE9JTjdhZUJ1OTFjcE5xNXYyVWNrMG5hVnJHeTFlc0tvb0hUVHd4V2FzZ1pMWU4ycktib1RvSE85MFFZV2ZfbGxjbktBelU1d0FoTExoVDhITnBRdU9lNDVRbjl5TTBNWHBaS0lsUDlFMEc0Y1JiMUp3bjBrT1JXNkhfTFMydWFsVDJIeWR0N3ZhU05QMkN0VHYxVlU3dGtsVjNwU2V5b0swY01EZW1ZWFFjOEE?oc=5",
-      "source": "Biznes Wprost",
+      "title": "Świąteczna akcja E.Leclerc. Bombki od 1,99 zł, nietypowe ozdoby i gotowe prezenty - Portal spożywczy",
+      "link": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxQQnNtX19TQ0NIZHY0Wkkyd21md1BRTVRDOG52OEtZWmxMRllNTHRMZ3IzRVRIcE9fbkdUbjAtVEVNcHg4Y2VkQkNxY0JBbUlFQWZtR0dma1dnVENHM2VOUmlqeG1nQVRrSWtDZDhBYnNkSmpaWEV0YW93NkVTMHZZVHFFNlhocG56WlB1eG0wdXNHNjFUUnctUlBlcVZJejdtODdNOVduVHh1RlowY2U4NEJLVks5c2xSZTdmRDY2emN3YWg4b3N6Nk1GTUhHTi0xejV0ZlUxRQ?oc=5",
+      "source": "Portal spożywczy",
       "badge": "sec",
-      "date": "15.12.2026, 07:25",
-      "timestamp": 1797319500.0
+      "date": "15.12.2026, 08:00",
+      "timestamp": 1797321600.0
     }
   ]
 }
