@@ -96,7 +96,6 @@ window.Factory = window.Factory || {};
     ctx.restore();
   };
 
-  // Prawdziwa kropla barwnika (odróżnia się kształtem od Koła!)
   function traceDropletPath(ctx, r) {
     ctx.beginPath();
     ctx.moveTo(0, -r * 1.25);
@@ -143,12 +142,9 @@ window.Factory = window.Factory || {};
     const { GRID_SIZE, COLOR_MAP, state } = window.Factory;
     const key = `${gx},${gy}`;
     const G = GRID_SIZE;
-    const px = gx * G;
-    const py = gy * G;
-    const cx = px + G / 2;
-    const cy = py + G / 2;
+    const px = gx * G, py = gy * G;
+    const cx = px + G / 2, cy = py + G / 2;
 
-    // 1. Stalowy Pomost nad Wyrwą
     if (state.bridgedChasms.has(key)) {
       ctx.fillStyle = '#1e293b';
       ctx.fillRect(px + 1, py + 1, G - 2, G - 2);
@@ -161,7 +157,6 @@ window.Factory = window.Factory || {};
       ctx.stroke();
     }
 
-    // 2. Wyrwa / Rozpadlina (czarna przepaść z żółto-czarną ramką ostrzegawczą)
     if (state.chasms.has(key)) {
       ctx.fillStyle = '#05080f';
       ctx.fillRect(px, py, G, G);
@@ -173,7 +168,6 @@ window.Factory = window.Factory || {};
       return;
     }
 
-    // 3. Szczelina Geotermalna (krater skalny z pęknięciami lawy zamiast zwykłej kropki!)
     if (state.vents.has(key)) {
       const pulse = 0.65 + 0.32 * Math.sin(nowSec * 3.2 + gx * 0.7 + gy);
       ctx.fillStyle = '#231610';
@@ -182,13 +176,11 @@ window.Factory = window.Factory || {};
       ctx.lineWidth = 1.8;
       ctx.strokeRect(px + 2, py + 2, G - 4, G - 4);
 
-      // Pierścień krateru
       ctx.fillStyle = '#3b180c';
       ctx.beginPath();
       ctx.arc(cx, cy, G * 0.35, 0, Math.PI * 2);
       ctx.fill();
 
-      // Pęknięcia magmy
       ctx.strokeStyle = `rgba(251, 146, 60, ${pulse})`;
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -196,7 +188,6 @@ window.Factory = window.Factory || {};
       ctx.moveTo(cx + 8, cy - 8); ctx.lineTo(cx - 7, cy + 9);
       ctx.stroke();
 
-      // Żarzące jądro
       ctx.fillStyle = `rgba(253, 186, 116, ${pulse})`;
       ctx.beginPath();
       ctx.arc(cx, cy, G * 0.16, 0, Math.PI * 2);
@@ -204,7 +195,6 @@ window.Factory = window.Factory || {};
       return;
     }
 
-    // 4. Złoża Surowców
     const patch = state.patches.get(key);
     if (patch) {
       ctx.fillStyle = '#172234';
@@ -257,7 +247,6 @@ window.Factory = window.Factory || {};
       }
     }
 
-    // 5. Głaz Skalny (z fasetami 3D)
     if (state.rocks.has(key)) {
       ctx.fillStyle = '#2b3545';
       ctx.strokeStyle = '#4b5b73';
@@ -290,14 +279,12 @@ window.Factory = window.Factory || {};
     ctx.fillRect(x, y, w * Math.min(1, prog), 4);
   }
 
-  // Rysuje czytelny niebieski wpust wejściowy (IN) na dolnej/tylnej krawędzi maszyny
   function drawInputSocket(ctx, centerX, halfG) {
     ctx.fillStyle = '#0ea5e9';
     ctx.strokeStyle = '#bae6fd';
     ctx.lineWidth = 1;
     ctx.fillRect(centerX - 7, halfG - 6, 14, 5);
     ctx.strokeRect(centerX - 7, halfG - 6, 14, 5);
-    // Mały grot pokazujący kierunek wjazdu do środka maszyny
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
     ctx.moveTo(centerX - 3.5, halfG - 2);
@@ -307,7 +294,6 @@ window.Factory = window.Factory || {};
     ctx.fill();
   }
 
-  // Rysuje wyraźną zieloną (lub żużlową) strzałkę wyjściową (OUT) na przedniej krawędzi maszyny
   function drawOutputPort(ctx, centerX, halfG, color = '#4ade80') {
     ctx.fillStyle = color;
     ctx.strokeStyle = '#090d16';
@@ -319,6 +305,19 @@ window.Factory = window.Factory || {};
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+  }
+
+  // Mała podpowiedź symbolu składnika/produktu przy konkretnym porcie na obudowie maszyny 2x1
+  function drawUprightGlyph(ctx, lx, ly, rotAngle, text, color = '#e2e8f0', fontSize = 9) {
+    ctx.save();
+    ctx.translate(lx, ly);
+    ctx.rotate(-rotAngle);
+    ctx.fillStyle = color;
+    ctx.font = `bold ${fontSize}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, 0, 0);
+    ctx.restore();
   }
 
   function drawNoPowerBadge(ctx, x, y) {
@@ -333,9 +332,19 @@ window.Factory = window.Factory || {};
     ctx.fillText('⚡', x, y);
   }
 
+  function isTunnelLinked(b, state, DIRS, maxRange) {
+    if (!b || b.type !== 'tunnel_in') return true;
+    const dir = DIRS[b.rot || 0];
+    for (let d = 1; d <= maxRange; d++) {
+      const t = state.grid.get(`${b.x + dir.x * d},${b.y + dir.y * d}`);
+      if (t && t.type === 'tunnel_out' && t.rot === b.rot) return true;
+    }
+    return false;
+  }
+
   window.Factory.drawBuilding = function(ctx, gx, gy, type, rot, alpha = 1.0, bObj = null, nowSec = 0) {
     if (!type || type.endsWith('_sec') || type === 'delete' || type === 'blueprint') return;
-    const { GRID_SIZE, DIRS, TOOL_MAP, state, getFoundryWasteExit } = window.Factory;
+    const { GRID_SIZE, DIRS, TOOL_MAP, state, getFoundryWasteExit, getTunnelMaxRange } = window.Factory;
     const G = GRID_SIZE;
     const dirObj = DIRS[rot || 0] || DIRS[0];
 
@@ -353,14 +362,14 @@ window.Factory = window.Factory || {};
       const activeGlow = bObj && bObj.isPowered && state.powerProducedMW > 0;
       ctx.fillStyle = activeGlow ? '#f59e0b' : '#334155';
       ctx.beginPath();
-      ctx.arc(px + sz / 2, py + sz / 2 - 4, 17, 0, Math.PI * 2);
+      ctx.arc(px + sz / 2, py + sz / 2 - 5, 17, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = '#0b0e14';
       ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('🏭 2x2', px + sz / 2, py + sz / 2 - 4);
+      ctx.fillText('🏭 2x2', px + sz / 2, py + sz / 2 - 5);
 
       if (bObj) {
         ctx.fillStyle = '#e2e8f0';
@@ -369,13 +378,19 @@ window.Factory = window.Factory || {};
         drawProgressStrip(ctx, px + 8, py + sz - 8, sz - 16, bObj.craftProgress, '#fb923c');
       }
 
+      // Wyraźny port wylotu Żużla z symbolem ☣️
       const exitTile = getFoundryWasteExit({ x: gx, y: gy, rot: rot || 0 });
-      const exCx = Math.max(px + 10, Math.min(px + sz - 10, exitTile.x * G + G / 2));
-      const exCy = Math.max(py + 10, Math.min(py + sz - 10, exitTile.y * G + G / 2));
+      const exCx = Math.max(px + 11, Math.min(px + sz - 11, exitTile.x * G + G / 2));
+      const exCy = Math.max(py + 11, Math.min(py + sz - 11, exitTile.y * G + G / 2));
       ctx.fillStyle = '#84cc16';
       ctx.beginPath();
-      ctx.arc(exCx, exCy, 6.5, 0, Math.PI * 2);
+      ctx.arc(exCx, exCy, 7.5, 0, Math.PI * 2);
       ctx.fill();
+      ctx.fillStyle = '#090d16';
+      ctx.font = 'bold 9px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('☣', exCx, exCy + 0.5);
 
       if (bObj && (!bObj.isPowered || state.powerProducedMW <= 0)) {
         drawNoPowerBadge(ctx, px + sz - 13, py + 13);
@@ -436,17 +451,17 @@ window.Factory = window.Factory || {};
 
     if (type === 'belt') {
       ctx.fillStyle = '#1b2434';
-      ctx.strokeStyle = (bObj && bObj.isPowered && state.powerProducedMW > 0) ? '#38bdf8' : '#334155';
+      ctx.strokeStyle = '#334155';
       ctx.lineWidth = 1.6;
       ctx.fillRect(-halfG + 2, -halfG + 2, G - 4, G - 4);
       ctx.strokeRect(-halfG + 2, -halfG + 2, G - 4, G - 4);
 
-      const shift = ((nowSec * 14) % 10) - 5;
+      const shift = ((nowSec * 9) % 10) - 5;
       ctx.fillStyle = '#94a3b8';
       ctx.beginPath();
-      ctx.moveTo(0, -G * 0.23 + shift * 0.4);
-      ctx.lineTo(G * 0.18, G * 0.12 + shift * 0.4);
-      ctx.lineTo(-G * 0.18, G * 0.12 + shift * 0.4);
+      ctx.moveTo(0, -G * 0.22 + shift * 0.35);
+      ctx.lineTo(G * 0.17, G * 0.12 + shift * 0.35);
+      ctx.lineTo(-G * 0.17, G * 0.12 + shift * 0.35);
       ctx.closePath();
       ctx.fill();
     } else if (type === 'hub') {
@@ -490,76 +505,104 @@ window.Factory = window.Factory || {};
         stacker: ['#134e4a', '#2dd4bf']
       };
       const [bg, border] = palette[type] || ['#1e293b', '#64748b'];
+      const isBoostedNow = bObj && def && (def.boostMW || 0) > 0 && bObj.isPowered && state.powerProducedMW > 0;
 
       ctx.fillStyle = bg;
-      ctx.strokeStyle = border;
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = isBoostedNow ? '#fde047' : border;
+      ctx.lineWidth = isBoostedNow ? 2.4 : 2;
       ctx.fillRect(-halfG + 2, -halfG + 2, wSpan, G - 4);
       ctx.strokeRect(-halfG + 2, -halfG + 2, wSpan, G - 4);
 
-      // --- CZYTELNE GNIAZDA WEJŚCIOWE (NIEBIESKIE IN Z TYŁU) ---
+      // Gniazda IN (niebieski tył)
       if (['rotator', 'tunnel_in', 'buffer', 'landfill', 'incinerator', 'generator'].includes(type)) {
         drawInputSocket(ctx, 0, halfG);
       } else if (is2x1) {
-        // Wszystkie maszyny 2x1 mają wyraźne gniazda IN na obu tylnych kafelkach
         drawInputSocket(ctx, 0, halfG);
         drawInputSocket(ctx, G, halfG);
       }
 
-      // --- CZYTELNE STRZAŁKI WYJŚCIOWE (ZIELONE OUT Z PRZODU) ---
+      // Strzałki OUT (zielony przód + limonkowy wylot Żużla)
       if (!['geothermal', 'incinerator', 'generator', 'bridge', 'tunnel_in'].includes(type)) {
         drawOutputPort(ctx, 0, halfG, '#4ade80');
       }
       if (['cutter', 'splitter'].includes(type)) {
         drawOutputPort(ctx, G, halfG, '#4ade80');
       } else if (['painter', 'synthesizer'].includes(type)) {
-        // Prawy wylot Żużla oznaczony kolorem limonkowo-ostrzegawczym
         drawOutputPort(ctx, G, halfG, '#a3e635');
       }
 
-      // Linia lasera tnącego na Przecinarce + oznaczenie L / P
+      // Oznaczenia receptur bezpośrednio przy gniazdach IN/OUT maszyn 2x1!
       if (type === 'cutter') {
-        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+        ctx.strokeStyle = 'rgba(255,255,255,0.42)';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(halfG, -halfG + 6);
         ctx.lineTo(halfG, halfG - 6);
         ctx.stroke();
+        drawUprightGlyph(ctx, 0, -halfG + 14, dirObj.angle, '◐', '#fde68a', 9);
+        drawUprightGlyph(ctx, G, -halfG + 14, dirObj.angle, '◑', '#fde68a', 9);
+      } else if (type === 'synthesizer') {
+        drawUprightGlyph(ctx, 0, halfG - 12, dirObj.angle, '⚪', '#e2e8f0', 8.5);
+        drawUprightGlyph(ctx, G, halfG - 12, dirObj.angle, '⬜', '#e2e8f0', 8.5);
+        drawUprightGlyph(ctx, 0, -halfG + 14, dirObj.angle, '⭐', '#fde047', 9);
+        drawUprightGlyph(ctx, G, -halfG + 14, dirObj.angle, '☣', '#bef264', 9.5);
+      } else if (type === 'painter') {
+        drawUprightGlyph(ctx, 0, halfG - 12, dirObj.angle, '◈', '#e2e8f0', 9);
+        drawUprightGlyph(ctx, G, halfG - 12, dirObj.angle, '💧', '#93c5fd', 8.5);
+        drawUprightGlyph(ctx, G, -halfG + 14, dirObj.angle, '☣', '#bef264', 9.5);
+      } else if (type === 'stacker') {
+        drawUprightGlyph(ctx, 0, halfG - 12, dirObj.angle, '1', '#99f6e4', 9);
+        drawUprightGlyph(ctx, G, halfG - 12, dirObj.angle, '2', '#fde047', 9);
+      }
+
+      // Wyraźne szewrony kierunku przesyłu podziemnego na Tunelach
+      if (type === 'tunnel_in' || type === 'tunnel_out') {
+        ctx.strokeStyle = '#e9d5ff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-6, -2); ctx.lineTo(0, -9); ctx.lineTo(6, -2);
+        ctx.moveTo(-6, 5);  ctx.lineTo(0, -2); ctx.lineTo(6, 5);
+        ctx.stroke();
       }
 
       // Ikona główna maszyny
-      ctx.save();
-      ctx.translate(is2x1 ? G * 0.5 : 0, 0);
-      ctx.rotate(-dirObj.angle);
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = '14px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      if (type === 'landfill' && bObj) {
-        ctx.font = 'bold 10px sans-serif';
-        ctx.fillText(`${bObj.storedWaste || 0}/100`, 0, 0);
-      } else if (type === 'buffer' && bObj) {
-        ctx.font = 'bold 10px sans-serif';
-        ctx.fillText(`📦${bObj.bufferQueue?.length || 0}`, 0, 0);
-      } else {
-        ctx.fillText(def ? def.icon : '⚙️', 0, 0);
+      if (type !== 'tunnel_in' && type !== 'tunnel_out') {
+        ctx.save();
+        ctx.translate(is2x1 ? G * 0.5 : 0, 0);
+        ctx.rotate(-dirObj.angle);
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '14px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        if (type === 'landfill' && bObj) {
+          ctx.font = 'bold 10px sans-serif';
+          ctx.fillText(`${bObj.storedWaste || 0}/100`, 0, 0);
+        } else if (type === 'buffer' && bObj) {
+          ctx.font = 'bold 10px sans-serif';
+          ctx.fillText(`📦${bObj.bufferQueue?.length || 0}`, 0, 0);
+        } else {
+          ctx.fillText(def ? def.icon : '⚙️', 0, 0);
+        }
+        ctx.restore();
       }
-      ctx.restore();
 
       if (bObj) {
         if ((type === 'generator' || type === 'incinerator') && bObj.fuelTimer > 0) {
-          drawProgressStrip(ctx, -halfG + 5, halfG - 11, wSpan - 6, bObj.fuelTimer / (bObj.fuelMax || 15), '#facc15');
+          drawProgressStrip(ctx, -halfG + 5, halfG - 11, wSpan - 6, bObj.fuelTimer / (bObj.fuelMax || 16), '#facc15');
         } else if (bObj.craftProgress > 0) {
-          drawProgressStrip(ctx, -halfG + 5, halfG - 11, wSpan - 6, bObj.craftProgress, '#38bdf8');
+          drawProgressStrip(ctx, -halfG + 5, halfG - 11, wSpan - 6, bObj.craftProgress, isBoostedNow ? '#fde047' : '#38bdf8');
         }
       }
 
+      // Znaczek braku zasilania dla maszyn ciężkich lub braku pary dla Tunelu Wejściowego
       if (bObj && def && def.powerMW > 0 && (!bObj.isPowered || state.powerProducedMW <= 0)) {
         ctx.save();
         ctx.translate(is2x1 ? G * 0.5 : 0, -G * 0.25);
         ctx.rotate(-dirObj.angle);
         drawNoPowerBadge(ctx, 0, 0);
         ctx.restore();
+      } else if (bObj && type === 'tunnel_in' && !isTunnelLinked(bObj, state, DIRS, getTunnelMaxRange())) {
+        drawUprightGlyph(ctx, 11, -11, dirObj.angle, '?', '#fbbf24', 11);
       }
     }
 
@@ -578,8 +621,7 @@ window.Factory = window.Factory || {};
 
     for (const lbl of state.clusterLabels) {
       if (lbl.x < startCol - 2 || lbl.x > endCol + 2 || lbl.y < startRow - 2 || lbl.y > endRow + 2) continue;
-      const px = lbl.x * G;
-      const py = lbl.y * G;
+      const px = lbl.x * G, py = lbl.y * G;
       const w = ctx.measureText(lbl.text).width + 14;
       ctx.fillStyle = 'rgba(13, 19, 31, 0.84)';
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.32)';
@@ -621,7 +663,6 @@ window.Factory = window.Factory || {};
       }
     }
 
-    // Czytelna siatka inżynieryjna (co 4 kratki lekko mocniejsza linia sekcyjna)
     ctx.lineWidth = 1;
     for (let x = startCol; x <= endCol; x++) {
       ctx.strokeStyle = (x % 4 === 0) ? 'rgba(71, 85, 105, 0.42)' : 'rgba(51, 65, 85, 0.25)';
@@ -638,10 +679,8 @@ window.Factory = window.Factory || {};
       ctx.stroke();
     }
 
-    // Etykiety złóż na mapie
     drawMapClusterLabels(ctx, startCol, endCol, startRow, endRow);
 
-    // Strefy zasilania i skażenia
     const showPowerZones = ['pylon', 'geothermal', 'incinerator', 'generator'].includes(state.currentTool);
     state.grid.forEach(b => {
       if (b.type.endsWith('_sec')) return;
@@ -656,9 +695,9 @@ window.Factory = window.Factory || {};
         ctx.stroke();
       }
       if (b.type === 'landfill' && (b.storedWaste || 0) >= 100) {
-        ctx.fillStyle = 'rgba(239, 68, 68, 0.1)';
-        ctx.strokeStyle = 'rgba(239, 68, 68, 0.42)';
-        ctx.lineWidth = 1.5;
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.12)';
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.48)';
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
         ctx.arc(b.x * G + G / 2, b.y * G + G / 2, 4.5 * G, 0, Math.PI * 2);
         ctx.fill();
@@ -666,7 +705,6 @@ window.Factory = window.Factory || {};
       }
     });
 
-    // Połączenia tuneli
     const maxTunnel = getTunnelMaxRange();
     state.grid.forEach(b => {
       if (b.type === 'tunnel_in') {
@@ -675,8 +713,8 @@ window.Factory = window.Factory || {};
           const tx = b.x + dir.x * d, ty = b.y + dir.y * d;
           const tCell = state.grid.get(`${tx},${ty}`);
           if (tCell && tCell.type === 'tunnel_out' && tCell.rot === b.rot) {
-            ctx.strokeStyle = 'rgba(192, 132, 252, 0.6)';
-            ctx.lineWidth = 2;
+            ctx.strokeStyle = 'rgba(192, 132, 252, 0.65)';
+            ctx.lineWidth = 2.2;
             ctx.setLineDash([4, 4]);
             ctx.beginPath();
             ctx.moveTo(b.x * G + G / 2, b.y * G + G / 2);
@@ -689,7 +727,6 @@ window.Factory = window.Factory || {};
       }
     });
 
-    // Budynki + podpis RDZEŃ BAZY nad Hubem
     state.grid.forEach(b => {
       if (b.x < startCol - 3 || b.x > endCol + 3 || b.y < startRow - 3 || b.y > endRow + 3) return;
       drawBuilding(ctx, b.x, b.y, b.type, b.rot, 1.0, b, nowSec);
@@ -701,10 +738,9 @@ window.Factory = window.Factory || {};
       ctx.fillText('🏰 RDZEŃ BAZY (Wloty z każdej strony)', G, -8);
     }
 
-    // Przewody energetyczne
     if (Array.isArray(state._powerLinks)) {
       state._powerLinks.forEach(lnk => {
-        ctx.strokeStyle = lnk.live ? 'rgba(250, 204, 21, 0.7)' : 'rgba(100, 116, 139, 0.38)';
+        ctx.strokeStyle = lnk.live ? 'rgba(250, 204, 21, 0.72)' : 'rgba(100, 116, 139, 0.38)';
         ctx.lineWidth = lnk.live ? 2.1 : 1.2;
         ctx.beginPath();
         ctx.moveTo(lnk.x1 * G + G / 2, lnk.y1 * G + G / 2);
@@ -713,24 +749,36 @@ window.Factory = window.Factory || {};
       });
     }
 
-    // Przedmioty na taśmach
+    // Przedmioty na taśmach z dwuetapową interpolacją (wejście -> środek -> wyjście)
     for (let i = 0; i < state.beltItems.length; i++) {
       const item = state.beltItems[i];
       if (item.curX < startCol - 1 || item.curX > endCol + 1 || item.curY < startRow - 1 || item.curY > endRow + 1) continue;
       const cell = state.grid.get(`${item.curX},${item.curY}`);
-      let px = item.curX * G + G / 2;
-      let py = item.curY * G + G / 2;
+      const cx = item.curX * G + G / 2;
+      const cy = item.curY * G + G / 2;
+      let px = cx, py = cy;
+
       if (cell && cell.type === 'belt') {
-        const dir = DIRS[cell.rot || 0];
-        px += dir.x * (item.progress - 0.5) * G;
-        py += dir.y * (item.progress - 0.5) * G;
+        const outDir = DIRS[cell.rot || 0];
+        const inDX = typeof item.enterDX === 'number' ? item.enterDX : outDir.x;
+        const inDY = typeof item.enterDY === 'number' ? item.enterDY : outDir.y;
+
+        if (item.progress < 0.5) {
+          const t = item.progress / 0.5; // 0..1 od krawędzi wejścia do środka kafelka
+          px = (cx - inDX * 0.5 * G) + inDX * 0.5 * G * t;
+          py = (cy - inDY * 0.5 * G) + inDY * 0.5 * G * t;
+        } else {
+          const t = (item.progress - 0.5) / 0.5; // 0..1 od środka kafelka do krawędzi wyjścia
+          px = cx + outDir.x * 0.5 * G * t;
+          py = cy + outDir.y * 0.5 * G * t;
+        }
       }
-      if (item.isWaste) drawWaste(ctx, px, py, G * 0.4);
-      else if (item.isDye) drawDyeDrop(ctx, px, py, item.dyeColor, G * 0.4);
-      else drawShape(ctx, px, py, item.shape, G * 0.42);
+
+      if (item.isWaste) drawWaste(ctx, px, py, G * 0.39);
+      else if (item.isDye) drawDyeDrop(ctx, px, py, item.dyeColor, G * 0.39);
+      else drawShape(ctx, px, py, item.shape, G * 0.40);
     }
 
-    // Podgląd budowy pod kursorem
     if (inputApi) {
       const beltDrag = inputApi.getDragPreview();
       const bpRect = inputApi.getBlueprintRect();
