@@ -48,7 +48,7 @@ html, body {
 /* Górny pasek HUD */
 .hud-top {
   position: fixed;
-  top: 10px;
+  top: 52px;
   left: 12px;
   right: 12px;
   display: flex;
