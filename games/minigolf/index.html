@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Mini-Golf 3D — Andrew Hub</title>
+  <title>Mini-Golf 3D // Andrew Hub</title>
   <link rel="stylesheet" href="style.css" />
   <!-- Babylon.js + Havok Physics (WASM) z oficjalnego CDN -->
   <script src="https://cdn.babylonjs.com/babylon.js"></script>
@@ -12,71 +12,97 @@
 <body>
   <canvas id="renderCanvas"></canvas>
 
-  <!-- Górny pasek HUD -->
-  <header class="hud-top">
+  <!-- Górny pasek HUD (klasy kompatybilne z mostkiem motywów Andrew Hub) -->
+  <header class="topbar hud-top">
     <div class="hud-group">
-      <div class="hud-pill">
+      <div class="hud-pill panel">
         <span class="label">DOŁEK</span>
-        <strong id="hudHole">1 / 3</strong>
+        <strong id="hudHole">1 / 9</strong>
       </div>
-      <div class="hud-pill">
+      <div class="hud-pill panel wide-pill">
+        <span class="label">TOR</span>
+        <strong id="hudHoleName">Prosty Start</strong>
+      </div>
+      <div class="hud-pill panel">
         <span class="label">PAR</span>
         <strong id="hudPar">2</strong>
       </div>
-      <div class="hud-pill accent">
+      <div class="hud-pill panel accent">
         <span class="label">UDERZENIA</span>
         <strong id="hudStrokes">0</strong>
       </div>
-      <div class="hud-pill">
+      <div class="hud-pill panel">
         <span class="label">SUMA</span>
         <strong id="hudTotal">0</strong>
       </div>
     </div>
 
     <div class="hud-group">
-      <button id="btnResetBall" class="hud-btn" title="Resetuj piłkę na start dołka">↺ Reset</button>
-      <button id="btnToggleSound" class="hud-btn" title="Włącz/Wyłącz dźwięk">🔊</button>
-      <button id="btnScorecard" class="hud-btn" title="Tabela wyników">📊</button>
+      <button id="btnCamView" class="btn" title="Przełącz kamerę (zza piłki / z góry)">🎥 Kamera</button>
+      <button id="btnResetBall" class="btn" title="Cofnij piłkę na start dołka">↺ Reset</button>
+      <button id="btnScorecard" class="btn" title="Karta wyników 9 dołków">📊 Wyniki</button>
+      <button id="btnToggleSound" class="btn" title="Włącz / wyłącz dźwięk">🔊</button>
+      <button id="btnRules" class="btn" title="Zasady i sterowanie">❓</button>
     </div>
   </header>
 
-  <!-- Dolny pasek celowania / statusu -->
+  <!-- Dolny pasek celowania i mocy strzału -->
   <div class="hud-bottom">
-    <div id="aimHint" class="aim-hint">
-      Przeciągnij od piłki (LPM / palec), aby wycelować i ustawić siłę
-    </div>
-    <div id="powerBarWrap" class="power-wrap" style="display:none;">
+    <div id="powerBarWrap" class="power-wrap panel" style="display:none;">
       <div id="powerBarFill" class="power-fill"></div>
+      <span id="powerBarText" class="power-text">0%</span>
+    </div>
+    <div id="aimHint" class="aim-hint panel">
+      Przeciągnij od piłki, aby wycelować • Przeciągnij tło, aby obrócić kamerę
     </div>
   </div>
 
   <!-- Ekran ładowania Havok WASM -->
   <div id="loadingOverlay" class="overlay">
-    <div class="modal-card">
+    <div class="modal panel">
       <h2>⛳ Mini-Golf 3D</h2>
       <p id="loadingText">Inicjalizacja silnika fizyki Havok WASM…</p>
     </div>
   </div>
 
-  <!-- Modal końca dołka / turnieju -->
+  <!-- Modal ukończenia dołka / całego pola -->
   <div id="holeModal" class="overlay" style="display:none;">
-    <div class="modal-card">
+    <div class="modal panel">
       <h2 id="holeModalTitle">W dołku!</h2>
       <p id="holeModalSub">PAR (0)</p>
+      <div id="holeModalExtra" class="modal-extra" style="display:none;"></div>
       <div class="modal-actions">
-        <button id="btnNextHole" class="hud-btn primary">Następny dołek →</button>
+        <button id="btnReplayHole" class="btn">↻ Powtórz dołek</button>
+        <button id="btnNextHole" class="btn ok">Następny dołek →</button>
       </div>
     </div>
   </div>
 
   <!-- Modal karty wyników -->
   <div id="scoreModal" class="overlay" style="display:none;">
-    <div class="modal-card wide">
-      <h2>📊 Karta wyników</h2>
+    <div class="modal panel wide">
+      <h2>📊 Karta wyników (9 dołków)</h2>
+      <p id="bestRecordBanner" class="record-banner">Najlepszy wynik w Hubie: —</p>
       <div id="scoreTableWrap"></div>
       <div class="modal-actions">
-        <button id="btnRestartCourse" class="hud-btn">Zagraj od nowa</button>
-        <button id="btnCloseScore" class="hud-btn primary">Zamknij</button>
+        <button id="btnRestartCourse" class="btn">↻ Nowa gra (Dołek 1)</button>
+        <button id="btnCloseScore" class="btn ok">Wróć na tor</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal zasad i sterowania -->
+  <div id="rulesModal" class="overlay" style="display:none;">
+    <div class="modal panel wide left-align">
+      <h2>⛳ Zasady i sterowanie — Mini-Golf 3D</h2>
+      <ul>
+        <li><strong>Celowanie i strzał (Slingshot):</strong> najedź na białą piłkę (LPM lub palcem), przeciągnij do tyłu jak procę i puść. Aby anulować zamach, wróć kursorem na piłkę.</li>
+        <li><strong>Kamera 3D:</strong> przeciągaj w dowolnym miejscu poza piłką (lub PPM), aby obracać kamerę. Kółko myszy / gest szczypania przybliża widok.</li>
+        <li><strong>Woda i wypadnięcie z toru:</strong> jeśli piłka spadnie z mostku lub skoczni, wraca automatycznie na miejsce ostatniego uderzenia.</li>
+        <li><strong>Punktacja golfowa:</strong> im mniej uderzeń względem normy <strong>PAR</strong>, tym lepiej (<em>Hole-in-One</em>, <em>Birdie -1</em>, <em>Par 0</em>, <em>Bogey +1</em>). Po 9. dołku wynik zapisuje się w rankingu Andrew Hub!</li>
+      </ul>
+      <div class="modal-actions">
+        <button id="btnCloseRules" class="btn ok">Gramy!</button>
       </div>
     </div>
   </div>
