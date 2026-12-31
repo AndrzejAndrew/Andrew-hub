@@ -50,7 +50,6 @@ window.OutpostGame = (function () {
     scoreSubmitted: false
   };
 
-  // Skróty do elementów DOM
   const el = (id) => document.getElementById(id);
 
   function showBanner(msg, durationMs = 3200) {
@@ -136,23 +135,32 @@ window.OutpostGame = (function () {
   function rebuildWorld3D() {
     clearRuntimeMeshes();
 
-    // Złoża i skały
+    // Złoża i skały (zamrażamy macierze statycznych brył dla wysokiego FPS na PC i Mobile)
     for (let gz = 0; gz < C.GRID_SIZE; gz++) {
       for (let gx = 0; gx < C.GRID_SIZE; gx++) {
         const kind = state.terrain[S.idx(gx, gz)];
         if (!kind) continue;
         const w = C.gridToWorld(gx, gz);
-        runtime.terrainNodes.push(M.createTerrainNode(scene, kind, w.x, w.z));
+        const node = M.createTerrainNode(scene, kind, w.x, w.z);
+        node.computeWorldMatrix(true);
+        node.getChildMeshes().forEach(m => {
+          m.isPickable = false;
+          m.computeWorldMatrix(true);
+          m.freezeWorldMatrix();
+        });
+        runtime.terrainNodes.push(node);
       }
     }
 
     // Rdzeń 3x3 w (19, 19)
     const cw = C.gridToWorld(19, 19);
     coreMesh = M.createCoreMesh(scene, cw.x, cw.z);
+    coreMesh.getChildMeshes().forEach(m => { m.isPickable = false; });
 
     // Mech gracza
     mechMesh = M.createMechMesh(scene);
     mechMesh.position.set(state.mech.x, 0, state.mech.z);
+    mechMesh.getChildMeshes().forEach(m => { m.isPickable = false; });
 
     // Budynki
     for (const b of Object.values(state.buildings)) {
@@ -163,6 +171,7 @@ window.OutpostGame = (function () {
     for (const en of state.enemies) {
       const em = M.createEnemyMesh(scene, en.kind);
       em.position.set(en.x, 0, en.z);
+      em.getChildMeshes().forEach(m => { m.isPickable = false; });
       runtime.enemyMeshes.set(en.id, em);
     }
 
@@ -267,7 +276,7 @@ window.OutpostGame = (function () {
       dir: def.rotatable ? dirToUse : 0,
       hp: maxHp,
       maxHp,
-      ammo: def.ammoMax ? Math.min(6, def.ammoMax) : 0, // mały pakiet startowy w magazynku!
+      ammo: def.ammoMax ? Math.min(6, def.ammoMax) : 0,
       ammoType: def.ammoTypes ? def.ammoTypes[0] : null,
       timer: 0,
       cd: 0
@@ -283,7 +292,6 @@ window.OutpostGame = (function () {
 
   // --- RUCH MECHA, LASER GÓRNICZO-NAPRAWCZY I DZIAŁKO ---
   function updateMechAndActions(dt) {
-    // 1. Wektor ruchu dopasowany do kąta kamery izometrycznej
     let rawX = input.joyX;
     let rawY = input.joyY;
     if (input.keys['KeyW'] || input.keys['ArrowUp']) rawY += 1;
@@ -291,7 +299,6 @@ window.OutpostGame = (function () {
     if (input.keys['KeyD'] || input.keys['ArrowRight']) rawX += 1;
     if (input.keys['KeyA'] || input.keys['ArrowLeft']) rawX -= 1;
 
-    // Przy kamerze alpha = -PI/2 + camQuarter*(PI/2), przód na ekranie to kierunek od kamery do celu
     const camAngle = -Math.PI / 2 + input.camQuarter * (Math.PI / 2);
     const fwdX = -Math.cos(camAngle);
     const fwdZ = -Math.sin(camAngle);
@@ -314,7 +321,7 @@ window.OutpostGame = (function () {
         if (state.terrain[S.idx(g.gx, g.gz)] === 'rock') return false;
         if (S.isCoreTile(g.gx, g.gz)) return false;
         const b = state.buildings[S.bKey(g.gx, g.gz)];
-        if (b && b.type !== 'belt') return false; // po taśmociągach mech może swobodnie przechodzić!
+        if (b && b.type !== 'belt') return false;
         return true;
       };
 
@@ -325,14 +332,13 @@ window.OutpostGame = (function () {
       state.mech.angle = Math.atan2(moveX, moveZ);
     }
 
-    // Celowanie torsem mecha w stronę kursora
     if (input.hoverGrid && !moveLen) {
       state.mech.angle = Math.atan2(input.hoverGrid.wx - state.mech.x, input.hoverGrid.wz - state.mech.z);
     }
 
     if (state.mech.gunCd > 0) state.mech.gunCd = Math.max(0, state.mech.gunCd - dt);
 
-    // 2. Strzał z działka pokładowego Mecha (LPM bez wybranego narzędzia lub przycisk mobilny 🔥)
+    // Strzał z działka pokładowego Mecha
     const wantsShoot = (input.lmbDown && !input.selectedTool) || input.mobShooting;
     if (wantsShoot && state.mech.gunCd <= 0) {
       const wepMult = 1 + (state.tech.mechWeapons || 0) * 0.28;
@@ -360,13 +366,12 @@ window.OutpostGame = (function () {
       }
     }
 
-    // 3. Laser górniczo-naprawczy Mecha (PPM lub przycisk mobilny ⛏️)
+    // Laser górniczo-naprawczy Mecha
     const wantsMine = (input.rmbDown && !input.selectedTool) || input.mobMining;
     if (wantsMine) {
       const engMult = 1 + (state.tech.mechEngineering || 0) * 0.35;
       const maxR = C.MECH.mineRange + (state.tech.mechEngineering || 0) * 1.2;
 
-      // Szukaj uszkodzonego budynku lub złoża pod kursorem albo najbliżej mecha
       let targetTile = null;
       if (input.hoverGrid && !input.mobMining) {
         const d = Math.hypot(input.hoverGrid.wx - state.mech.x, input.hoverGrid.wz - state.mech.z);
@@ -374,7 +379,6 @@ window.OutpostGame = (function () {
       }
 
       if (!targetTile) {
-        // Automatyczne wyszukanie najbliższego uszkodzonego budynku lub rudy (wygodne na telefonie!)
         const mg = C.worldToGrid(state.mech.x, state.mech.z);
         let bestD = maxR;
         for (let dz = -5; dz <= 5; dz++) {
@@ -423,7 +427,6 @@ window.OutpostGame = (function () {
       }
     }
 
-    // Aktualizacja wizualna modelu Mecha
     if (mechMesh) {
       mechMesh.position.set(state.mech.x, 0, state.mech.z);
       if (mechMesh.metadata && mechMesh.metadata.torsoNode) {
@@ -437,6 +440,7 @@ window.OutpostGame = (function () {
     onEnemySpawned(enemy) {
       const m = M.createEnemyMesh(scene, enemy.kind);
       m.position.set(enemy.x, 0, enemy.z);
+      m.getChildMeshes().forEach(cm => { cm.isPickable = false; });
       runtime.enemyMeshes.set(enemy.id, m);
     },
     onEnemyKilled(enemy) {
@@ -499,14 +503,12 @@ window.OutpostGame = (function () {
   };
 
   function updateVisuals3D(dt, timeSec) {
-    // Animacja kuli Rdzenia
     if (coreMesh && coreMesh.metadata) {
       coreMesh.metadata.orb.rotation.y += 1.4 * dt;
       coreMesh.metadata.ring.rotation.z = Math.sin(timeSec * 2) * 0.25;
       coreMesh.metadata.ring.rotation.y -= 0.9 * dt;
     }
 
-    // Budynki: wirujące wiertła, rdzenie reaktorów, głowice wieżyczek i przedmioty na taśmach
     for (const [key, b] of Object.entries(state.buildings)) {
       const node = runtime.buildingMeshes.get(key);
       if (node && node.metadata) {
@@ -539,7 +541,6 @@ window.OutpostGame = (function () {
       }
     }
 
-    // Pozycje wrogów
     for (const en of state.enemies) {
       const m = runtime.enemyMeshes.get(en.id);
       if (m) {
@@ -548,7 +549,6 @@ window.OutpostGame = (function () {
       }
     }
 
-    // Pociski
     for (let i = runtime.projectiles.length - 1; i >= 0; i--) {
       const p = runtime.projectiles[i];
       p.ttl -= dt;
@@ -584,7 +584,6 @@ window.OutpostGame = (function () {
       }
     }
 
-    // Wiązki laserowe i cząsteczki
     for (let i = runtime.fxBeams.length - 1; i >= 0; i--) {
       runtime.fxBeams[i].ttl -= dt;
       if (runtime.fxBeams[i].ttl <= 0) {
@@ -606,7 +605,6 @@ window.OutpostGame = (function () {
       }
     }
 
-    // Duch budynku pod kursorem
     if (input.ghostMesh) {
       if (input.hoverGrid && input.selectedTool && input.selectedTool !== 'delete') {
         input.ghostMesh.setEnabled(true);
@@ -618,7 +616,6 @@ window.OutpostGame = (function () {
       }
     }
 
-    // Płynne podążanie kamery izometrycznej za mechem
     if (camera) {
       const targetAlpha = -Math.PI / 2 + input.camQuarter * (Math.PI / 2);
       camera.alpha += (targetAlpha - camera.alpha) * Math.min(1, 10 * dt);
@@ -688,7 +685,6 @@ window.OutpostGame = (function () {
       el('btnNextWave').disabled = false;
     }
 
-    // Lekkie odświeżanie dostępności przycisków budowy
     document.querySelectorAll('.tool-btn[data-tool]').forEach(btn => {
       const tid = btn.getAttribute('data-tool');
       if (tid === 'delete') return;
@@ -696,7 +692,6 @@ window.OutpostGame = (function () {
       btn.classList.toggle('unaffordable', !S.canAfford(state, def.cost));
     });
 
-    // Inspektor wybranego budynku
     const insp = el('inspectorPanel');
     const b = input.inspectedKey ? state.buildings[input.inspectedKey] : null;
     if (!b) {
@@ -871,6 +866,9 @@ window.OutpostGame = (function () {
     if (pick && pick.hit && pick.pickedPoint) {
       const g = C.worldToGrid(pick.pickedPoint.x, pick.pickedPoint.z);
       if (S.inBounds(g.gx, g.gz)) {
+        if (input.hoverGrid && input.hoverGrid.gx === g.gx && input.hoverGrid.gz === g.gz) {
+          return;
+        }
         const w = C.gridToWorld(g.gx, g.gz);
         input.hoverGrid = { gx: g.gx, gz: g.gz, wx: w.x, wz: w.z };
 
@@ -890,11 +888,23 @@ window.OutpostGame = (function () {
   }
 
   function bindEvents() {
+    // Odsunięcie górnego paska od przycisków powrotu / pełnego ekranu w iframe Andrew Hub
+    if (window.self !== window.top) {
+      document.documentElement.classList.add('in-hub');
+    }
+
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
+    let lastPickX = -999;
+    let lastPickY = -999;
+
     canvas.addEventListener('pointermove', () => {
+      if (Math.abs(scene.pointerX - lastPickX) + Math.abs(scene.pointerY - lastPickY) < 3) return;
+      lastPickX = scene.pointerX;
+      lastPickY = scene.pointerY;
+
       updateHoverFromPointer();
-      // Przeciąganie linii taśmociągów lub murów z automatycznym kierunkiem!
+      // Przeciąganie linii taśmociągów lub murów z automatycznym kierunkiem
       if (input.lmbDown && input.hoverGrid && input.selectedTool) {
         const cur = input.hoverGrid;
         if (!input.lastDragGrid || cur.gx !== input.lastDragGrid.gx || cur.gz !== input.lastDragGrid.gz) {
@@ -908,7 +918,6 @@ window.OutpostGame = (function () {
               input.buildDir = match.id;
               el('btnRotateDir').textContent = `🔄 Kierunek: ${match.label}`;
               if (input.ghostMesh) input.ghostMesh.rotation.y = match.angle;
-              // Obróć także poprzedni kafelek taśmy w stronę ruchu kursora
               tryApplyToolAt(input.lastDragGrid.gx, input.lastDragGrid.gz, match.id);
             }
           }
@@ -922,7 +931,7 @@ window.OutpostGame = (function () {
       updateHoverFromPointer();
       if (e.button === 2) {
         if (input.selectedTool) {
-          setGhostTool(null); // PPM anuluje wybrane narzędzie budowy
+          setGhostTool(null);
         } else {
           input.rmbDown = true;
         }
@@ -981,7 +990,6 @@ window.OutpostGame = (function () {
       input.keys[e.code] = false;
     });
 
-    // Przyciski górnego paska i modali
     el('btnRotateDir').addEventListener('click', rotateBuildDirection);
     el('btnNextWave').addEventListener('click', () => {
       S.triggerNextWave(state, true);
@@ -1059,22 +1067,31 @@ window.OutpostGame = (function () {
     el('btnMobRotate').addEventListener('click', rotateBuildDirection);
     el('btnMobCancel').addEventListener('click', () => setGhostTool(null));
 
-    // Mostek motywów Andrew Hub (dark / light / terminal)
-    const syncTheme = () => {
-      const th = document.documentElement.getAttribute('data-hub-theme')
-        || document.body.getAttribute('data-hub-theme')
-        || 'dark';
-      document.documentElement.setAttribute('data-hub-theme', th);
+    // Bezpieczny mostek motywów Andrew Hub (bez pętli zwrotnej MutationObserver!)
+    let appliedTheme = null;
+    const syncTheme = (forcedTheme) => {
+      const th = (typeof forcedTheme === 'string' && forcedTheme)
+        ? forcedTheme
+        : (document.body.getAttribute('data-hub-theme')
+          || document.documentElement.getAttribute('data-hub-theme')
+          || 'dark');
+
+      if (th === appliedTheme) return;
+      appliedTheme = th;
+
+      if (document.documentElement.getAttribute('data-hub-theme') !== th) {
+        document.documentElement.setAttribute('data-hub-theme', th);
+      }
       M.applyTheme(scene, th);
     };
     syncTheme();
 
-    const obs = new MutationObserver(syncTheme);
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-hub-theme'] });
+    // Obserwujemy wyłącznie body (gdzie app.js Huba ustawia motyw), a zapisujemy na documentElement z blokadą zmiany
+    const obs = new MutationObserver(() => syncTheme());
     obs.observe(document.body, { attributes: true, attributeFilter: ['data-hub-theme'] });
     window.addEventListener('message', (ev) => {
       if (ev.data && ev.data.type === 'HUB_THEME_SYNC' && ev.data.theme) {
-        document.documentElement.setAttribute('data-hub-theme', ev.data.theme);
+        syncTheme(ev.data.theme);
       }
     });
   }
@@ -1095,7 +1112,6 @@ window.OutpostGame = (function () {
       scene.fogStart = 48;
       scene.fogEnd = 96;
 
-      // Kamera izometryczna pod stałym kątem nachylenia (beta ~ 0.88 rad ~ 50 stopni)
       camera = new BABYLON.ArcRotateCamera('isoCam', -Math.PI / 2, 0.88, input.camZoom, BABYLON.Vector3.Zero(), scene);
 
       const hemi = new BABYLON.HemisphericLight('hemi', new BABYLON.Vector3(0.2, 1, 0.1), scene);
@@ -1107,8 +1123,9 @@ window.OutpostGame = (function () {
 
       M.initMaterials(scene);
       groundMesh = M.createGround(scene);
+      groundMesh.computeWorldMatrix(true);
+      groundMesh.freezeWorldMatrix();
 
-      // Próba odtworzenia zapisanej gry z localStorage
       let loaded = null;
       try {
         const raw = localStorage.getItem(SAVE_KEY);
