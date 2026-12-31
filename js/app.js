@@ -44,7 +44,7 @@ const CLEANUP_TS_KEY = 'andrew_hub_last_cleanup_ts';
 const SAVEABLE_GAMES = new Set([
   'solitaire', 'rummy', 'tysiac', 'hearts', 'blackjack', 'hanza',
   'checkers', 'maze', 'snake', 'breaker', 'space_impact',
-  'tetris', 'highway', 'stratego', 'bowman', 'archery', 'speedway', 'factory'
+  'tetris', 'highway', 'stratego', 'bowman', 'archery', 'speedway', 'factory', 'minigolf'
 ]);
 
 // =========================================================
@@ -1806,6 +1806,7 @@ function getGameIcon(game) {
   if (key.includes('bowman')) return '🏹';
   if (key.includes('speedway') || key.includes('żużel') || key.includes('czarny sport')) return '🏍️';
   if (key.includes('factory') || key.includes('fabryka')) return '🏭';
+  if (key.includes('minigolf') || key.includes('golf')) return '⛳';
   return '🎮';
 }
 
@@ -2644,7 +2645,7 @@ function getInvitableGamesList() {
     'leaderboard', 'feedback',
     'snake', 'space-impact', 'space_impact', 'memory',
     'evolve', 'vallheru', 'kittens', 'dark-room', 'bitburner', '2048', 'minesweeper',
-    'solitaire', 'blackjack', 'hanza', 'breaker', 'maze', 'tetris', 'highway', 'speedway', 'factory'
+    'solitaire', 'blackjack', 'hanza', 'breaker', 'maze', 'tetris', 'highway', 'speedway', 'factory', 'minigolf'
   ]);
   const excludedTitlePattern = /(wąż|snake|space impact|pamięci|memory|evolve|vallheru|kittens|dark room|bitburner|2048|saper|pasjans|blackjack|hanzeatycki|tetris|highway)/i;
 
