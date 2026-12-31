@@ -77,7 +77,7 @@ html, body {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
 }
 
-/* GÓRNY PASEK */
+/* GÓRNY PASEK (z automatycznym miejscem na przyciski pełnego ekranu Andrew Hub) */
 .topbar {
   position: fixed;
   top: 8px;
@@ -90,6 +90,10 @@ html, body {
   gap: 10px;
   padding: 7px 12px;
   flex-wrap: wrap;
+}
+
+html.in-hub .topbar {
+  top: 50px;
 }
 
 .hud-section {
@@ -270,6 +274,10 @@ html, body {
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
 }
 
+html.in-hub .wave-banner {
+  top: 108px;
+}
+
 /* BOCZNY PANEL SKANERA I INSPEKTORA */
 .side-hud {
   position: fixed;
@@ -281,6 +289,10 @@ html, body {
   gap: 8px;
   max-width: 280px;
   pointer-events: none;
+}
+
+html.in-hub .side-hud {
+  top: 108px;
 }
 
 .status-card,
@@ -331,7 +343,7 @@ html, body {
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  width: min(96vw, 880px);
+  width: min(98vw, 980px);
   pointer-events: none;
 }
 
@@ -351,16 +363,31 @@ html, body {
   pointer-events: auto;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  padding: 6px 8px;
+  padding: 6px 10px;
   width: 100%;
   overflow-x: auto;
   scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.build-bar::-webkit-scrollbar {
+  height: 5px;
+}
+
+.build-bar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.build-bar::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 99px;
 }
 
 .tool-btn {
   flex: 0 0 auto;
-  min-width: 72px;
+  min-width: 74px;
   padding: 6px 8px;
   border-radius: 10px;
   border: 1px solid var(--border);
@@ -400,7 +427,7 @@ html, body {
 }
 
 .tool-icon {
-  font-size: 19px;
+  font-size: 18px;
   line-height: 1.1;
 }
 
@@ -420,7 +447,7 @@ html, body {
 .mobile-controls {
   display: none;
   position: fixed;
-  bottom: 118px;
+  bottom: 96px;
   left: 12px;
   right: 12px;
   z-index: 18;
@@ -471,12 +498,18 @@ html, body {
   font-size: 12px;
 }
 
-@media (pointer: coarse), (max-width: 820px) {
+@media (pointer: coarse), (max-width: 880px) {
   .mobile-controls {
     display: flex;
   }
+  .build-bar {
+    justify-content: flex-start;
+  }
   .side-hud {
     max-width: 220px;
+  }
+  html.in-hub .side-hud {
+    top: 142px;
   }
   .dock-meta {
     display: none;
