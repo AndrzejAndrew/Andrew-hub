@@ -1,4 +1,4 @@
-// Fabryka proceduralnych tekstur, brył 3D z fizyką Havok oraz dźwięków WebAudio dla Mini-Golf 3D
+// Fabryka proceduralnych tekstur, brył 3D z fizyką Havok oraz dźwięków WebAudio dla Mini-Golf 3D (v2)
 window.GolfAudio = (function () {
   let ctx = null;
   let muted = false;
@@ -110,7 +110,6 @@ window.GolfAudio = (function () {
     const ac = ensureCtx();
     if (!ac) return;
     const now = ac.currentTime;
-    // Grzechot wpadnięcia do kubka + krótki akord zwycięstwa
     const notes = [523.25, 659.25, 783.99, 1046.5];
     notes.forEach((freq, idx) => {
       const osc = ac.createOscillator();
@@ -148,184 +147,311 @@ window.GolfAudio = (function () {
 
 window.GolfModels = (function () {
   const BALL_RADIUS = 0.20;
+  const WATER_Y = -1.15;
 
-  // --- 1. PROCEDURALNE TEKSTURY I MATERIAŁY ---
-  function makeTurfTexture(scene) {
-    const tex = new BABYLON.DynamicTexture('turfTex', { width: 256, height: 256 }, scene, true);
-    const ctx = tex.getContext();
-
-    // Szachownica strzyżonej murawy
-    ctx.fillStyle = '#1f7a44';
-    ctx.fillRect(0, 0, 256, 256);
-    ctx.fillStyle = '#258b4e';
-    ctx.fillRect(0, 0, 128, 128);
-    ctx.fillRect(128, 128, 128, 128);
-
-    // Drobne źdźbła
-    for (let i = 0; i < 3200; i++) {
-      const x = Math.random() * 256;
-      const y = Math.random() * 256;
-      ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.045)' : 'rgba(0,0,0,0.055)';
-      ctx.fillRect(x, y, 2, 2);
-    }
-
-    tex.update();
+  // --- 1. NIEZAWODNY GENERATOR TEKSTUR Z CANVAS DATA-URI (ZERO BŁĘDÓW CLONE) ---
+  function canvasToTexture(scene, name, width, height, drawFn) {
+    const c = document.createElement('canvas');
+    c.width = width;
+    c.height = height;
+    const ctx = c.getContext('2d');
+    drawFn(ctx, width, height);
+    const tex = new BABYLON.Texture(
+      c.toDataURL('image/png'),
+      scene,
+      false,
+      true,
+      BABYLON.Texture.TRILINEAR_SAMPLINGMODE
+    );
+    tex.name = name;
     tex.wrapU = BABYLON.Texture.WRAP_ADDRESSMODE;
     tex.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE;
     return tex;
   }
 
-  function makeWoodTexture(scene) {
-    const tex = new BABYLON.DynamicTexture('woodTex', { width: 256, height: 128 }, scene, true);
-    const ctx = tex.getContext();
-    ctx.fillStyle = '#854d27';
-    ctx.fillRect(0, 0, 256, 128);
-
-    for (let y = 0; y < 128; y += 4) {
-      ctx.fillStyle = y % 8 === 0 ? 'rgba(52, 24, 9, 0.22)' : 'rgba(255, 208, 155, 0.08)';
-      ctx.fillRect(0, y, 256, 2);
-    }
-    tex.update();
-    tex.wrapU = BABYLON.Texture.WRAP_ADDRESSMODE;
-    tex.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE;
-    return tex;
-  }
-
-  function makeGolfBallTexture(scene) {
-    const tex = new BABYLON.DynamicTexture('ballTex', { width: 128, height: 128 }, scene, true);
-    const ctx = tex.getContext();
-    ctx.fillStyle = '#f8fafc';
-    ctx.fillRect(0, 0, 128, 128);
-
-    // WGŁĘBIENIA (dimples) piłeczki golfowej
-    ctx.fillStyle = '#cbd5e1';
-    for (let r = 8; r < 128; r += 16) {
-      const offset = (r / 16) % 2 === 0 ? 0 : 8;
-      for (let c = 8; c < 128; c += 16) {
-        ctx.beginPath();
-        ctx.arc((c + offset) % 128, r, 3.2, 0, Math.PI * 2);
-        ctx.fill();
+  // Jednolite mapowanie UV murawy w przestrzeni świata — szachownica trawy styka się bez szwów
+  function applyWorldPlanarUV(mesh, scale = 0.42, ox = 0, oy = 0, oz = 0) {
+    const pos = mesh.getVerticesData(BABYLON.VertexBuffer.PositionKind);
+    const norm = mesh.getVerticesData(BABYLON.VertexBuffer.NormalKind);
+    if (!pos) return;
+    const count = pos.length / 3;
+    const uvs = new Float32Array(count * 2);
+    for (let i = 0; i < count; i++) {
+      const wx = pos[i * 3] + ox;
+      const wy = pos[i * 3 + 1] + oy;
+      const wz = pos[i * 3 + 2] + oz;
+      const ny = norm ? Math.abs(norm[i * 3 + 1]) : 1;
+      if (ny > 0.45) {
+        uvs[i * 2] = wx * scale;
+        uvs[i * 2 + 1] = wz * scale;
+      } else {
+        uvs[i * 2] = (wx + wz) * scale;
+        uvs[i * 2 + 1] = wy * scale;
       }
     }
-    tex.update();
-    return tex;
+    mesh.setVerticesData(BABYLON.VertexBuffer.UVKind, uvs, true);
+  }
+
+  // Mapowanie UV na pochyłych podjazdach — wyśrodkowuje strzałki ▲ wzdłuż kierunku jazdy
+  function applyRampUV(mesh, width, length, goingUp = true) {
+    const pos = mesh.getVerticesData(BABYLON.VertexBuffer.PositionKind);
+    const norm = mesh.getVerticesData(BABYLON.VertexBuffer.NormalKind);
+    if (!pos) return;
+    const count = pos.length / 3;
+    const uvs = new Float32Array(count * 2);
+    const dirSign = goingUp ? 1 : -1;
+    for (let i = 0; i < count; i++) {
+      const lx = pos[i * 3];
+      const ly = pos[i * 3 + 1];
+      const lz = pos[i * 3 + 2];
+      const ny = norm ? norm[i * 3 + 1] : 1;
+      if (ny > 0.45) {
+        uvs[i * 2] = lx / Math.max(0.5, width) + 0.5;
+        uvs[i * 2 + 1] = (lz / 1.35) * dirSign + 0.5;
+      } else {
+        uvs[i * 2] = (lx + lz) * 0.5;
+        uvs[i * 2 + 1] = ly * 0.5;
+      }
+    }
+    mesh.setVerticesData(BABYLON.VertexBuffer.UVKind, uvs, true);
   }
 
   function createMaterials(scene) {
-    const turfTex = makeTurfTexture(scene);
+    // 1. Soczysta zielona murawa w szachownicę
+    const turfTex = canvasToTexture(scene, 'turfTex', 256, 256, (ctx) => {
+      ctx.fillStyle = '#1f8a4c';
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.fillStyle = '#279e59';
+      ctx.fillRect(0, 0, 128, 128);
+      ctx.fillRect(128, 128, 128, 128);
+
+      // Subtelne linie koszenia
+      ctx.fillStyle = 'rgba(255,255,255,0.04)';
+      for (let x = 0; x < 256; x += 16) {
+        ctx.fillRect(x, 0, 6, 256);
+      }
+
+      for (let i = 0; i < 2600; i++) {
+        const x = Math.random() * 256;
+        const y = Math.random() * 256;
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
+        ctx.fillRect(x, y, 2, 2);
+      }
+    });
+
     const turfMat = new BABYLON.StandardMaterial('turfMat', scene);
     turfMat.diffuseTexture = turfTex;
-    turfMat.specularColor = new BABYLON.Color3(0.06, 0.08, 0.06);
+    turfMat.specularColor = new BABYLON.Color3(0.05, 0.08, 0.05);
 
-    const earthMat = new BABYLON.StandardMaterial('earthMat', scene);
-    earthMat.diffuseColor = new BABYLON.Color3(0.24, 0.19, 0.15);
-    earthMat.specularColor = new BABYLON.Color3(0.03, 0.03, 0.03);
+    // 2. Tekstura podjazdów i skoczni ze strzałkami ▲ pokazującymi wzniesienie
+    const rampTex = canvasToTexture(scene, 'rampTex', 256, 256, (ctx) => {
+      ctx.fillStyle = '#166d3b';
+      ctx.fillRect(0, 0, 256, 256);
+
+      // Boczne pasy prowadzące
+      ctx.fillStyle = '#eab308';
+      ctx.fillRect(0, 0, 16, 256);
+      ctx.fillRect(240, 0, 16, 256);
+
+      // Wyraźny jasny szewron (strzałka w górę stoku)
+      ctx.strokeStyle = 'rgba(190, 242, 100, 0.82)';
+      ctx.lineWidth = 20;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      // Uwaga: na płaszczyźnie UV v rośnie w górę stoku (oś Y canvasu jest odwrócona przez invertY=true)
+      ctx.beginPath();
+      ctx.moveTo(54, 178);
+      ctx.lineTo(128, 76);
+      ctx.lineTo(202, 178);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+      ctx.lineWidth = 6;
+      ctx.stroke();
+    });
+
+    const rampMat = new BABYLON.StandardMaterial('rampMat', scene);
+    rampMat.diffuseTexture = rampTex;
+    rampMat.specularColor = new BABYLON.Color3(0.08, 0.1, 0.08);
+
+    // 3. Deski drewniane na mostki i bandy
+    const woodTex = canvasToTexture(scene, 'woodTex', 256, 128, (ctx) => {
+      ctx.fillStyle = '#8b5229';
+      ctx.fillRect(0, 0, 256, 128);
+      for (let y = 0; y < 128; y += 16) {
+        ctx.fillStyle = (y / 16) % 2 === 0 ? '#7c4722' : '#94592e';
+        ctx.fillRect(0, y, 256, 15);
+        ctx.fillStyle = 'rgba(38, 18, 6, 0.35)';
+        ctx.fillRect(0, y + 15, 256, 1);
+      }
+    });
 
     const woodMat = new BABYLON.StandardMaterial('woodMat', scene);
-    woodMat.diffuseTexture = makeWoodTexture(scene);
-    woodMat.specularColor = new BABYLON.Color3(0.18, 0.14, 0.1);
+    woodMat.diffuseTexture = woodTex;
+    woodMat.specularColor = new BABYLON.Color3(0.16, 0.12, 0.08);
+
+    const darkWoodMat = new BABYLON.StandardMaterial('darkWoodMat', scene);
+    darkWoodMat.diffuseColor = new BABYLON.Color3(0.34, 0.2, 0.11);
+    darkWoodMat.specularColor = new BABYLON.Color3(0.06, 0.05, 0.04);
+
+    // 4. Żółto-czarny próg skoczni
+    const launchTex = canvasToTexture(scene, 'launchTex', 256, 64, (ctx) => {
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(0, 0, 256, 64);
+      ctx.fillStyle = '#1e293b';
+      for (let x = -64; x < 320; x += 48) {
+        ctx.beginPath();
+        ctx.moveTo(x, 64);
+        ctx.lineTo(x + 24, 0);
+        ctx.lineTo(x + 44, 0);
+        ctx.lineTo(x + 20, 64);
+        ctx.closePath();
+        ctx.fill();
+      }
+    });
+    const launchMat = new BABYLON.StandardMaterial('launchMat', scene);
+    launchMat.diffuseTexture = launchTex;
+    launchMat.emissiveColor = new BABYLON.Color3(0.15, 0.12, 0.02);
+
+    // 5. Teksturowana tafla wody z falami (daje od razu głębię i widoczność przerw)
+    const waterTex = canvasToTexture(scene, 'waterTex', 256, 256, (ctx) => {
+      ctx.fillStyle = '#0c5a8a';
+      ctx.fillRect(0, 0, 256, 256);
+
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.22)';
+      ctx.lineWidth = 3;
+      for (let y = 16; y < 256; y += 32) {
+        ctx.beginPath();
+        for (let x = 0; x <= 256; x += 16) {
+          const wy = y + Math.sin((x / 256) * Math.PI * 4) * 5;
+          if (x === 0) ctx.moveTo(x, wy);
+          else ctx.lineTo(x, wy);
+        }
+        ctx.stroke();
+      }
+    });
+    waterTex.uScale = 22;
+    waterTex.vScale = 22;
+
+    const waterMat = new BABYLON.StandardMaterial('waterMat', scene);
+    waterMat.diffuseTexture = waterTex;
+    waterMat.specularColor = new BABYLON.Color3(0.35, 0.48, 0.58);
+
+    const earthMat = new BABYLON.StandardMaterial('earthMat', scene);
+    earthMat.diffuseColor = new BABYLON.Color3(0.31, 0.24, 0.18);
+    earthMat.specularColor = new BABYLON.Color3(0.03, 0.03, 0.03);
+
+    const shoreMat = new BABYLON.StandardMaterial('shoreMat', scene);
+    shoreMat.diffuseColor = new BABYLON.Color3(0.76, 0.72, 0.61);
+    shoreMat.specularColor = new BABYLON.Color3(0.08, 0.08, 0.08);
 
     const stoneMat = new BABYLON.StandardMaterial('stoneMat', scene);
-    stoneMat.diffuseColor = new BABYLON.Color3(0.82, 0.85, 0.9);
+    stoneMat.diffuseColor = new BABYLON.Color3(0.78, 0.82, 0.87);
     stoneMat.specularColor = new BABYLON.Color3(0.12, 0.12, 0.12);
 
+    const curbMat = new BABYLON.StandardMaterial('curbMat', scene);
+    curbMat.diffuseColor = new BABYLON.Color3(0.91, 0.93, 0.96);
+    curbMat.emissiveColor = new BABYLON.Color3(0.08, 0.09, 0.1);
+
     const roofMat = new BABYLON.StandardMaterial('roofMat', scene);
-    roofMat.diffuseColor = new BABYLON.Color3(0.76, 0.2, 0.18);
+    roofMat.diffuseColor = new BABYLON.Color3(0.78, 0.2, 0.18);
     roofMat.specularColor = new BABYLON.Color3(0.15, 0.1, 0.1);
 
     const hazardMat = new BABYLON.StandardMaterial('hazardMat', scene);
-    hazardMat.diffuseColor = new BABYLON.Color3(0.92, 0.58, 0.12);
+    hazardMat.diffuseColor = new BABYLON.Color3(0.94, 0.58, 0.12);
     hazardMat.emissiveColor = new BABYLON.Color3(0.18, 0.08, 0.0);
 
     const bumperMat = new BABYLON.StandardMaterial('bumperMat', scene);
     bumperMat.diffuseColor = new BABYLON.Color3(0.95, 0.24, 0.42);
-    bumperMat.emissiveColor = new BABYLON.Color3(0.35, 0.06, 0.15);
+    bumperMat.emissiveColor = new BABYLON.Color3(0.32, 0.05, 0.14);
     bumperMat.specularColor = new BABYLON.Color3(0.6, 0.6, 0.6);
 
     const bumperRingMat = new BABYLON.StandardMaterial('bumperRingMat', scene);
     bumperRingMat.diffuseColor = new BABYLON.Color3(1, 0.88, 0.25);
-    bumperRingMat.emissiveColor = new BABYLON.Color3(0.45, 0.35, 0.05);
-
-    const waterMat = new BABYLON.StandardMaterial('waterMat', scene);
-    waterMat.diffuseColor = new BABYLON.Color3(0.06, 0.38, 0.62);
-    waterMat.specularColor = new BABYLON.Color3(0.45, 0.55, 0.65);
-    waterMat.alpha = 0.92;
+    bumperRingMat.emissiveColor = new BABYLON.Color3(0.42, 0.32, 0.05);
 
     const cupDarkMat = new BABYLON.StandardMaterial('cupDarkMat', scene);
-    cupDarkMat.diffuseColor = new BABYLON.Color3(0.05, 0.07, 0.1);
+    cupDarkMat.diffuseColor = new BABYLON.Color3(0.06, 0.08, 0.11);
     cupDarkMat.specularColor = BABYLON.Color3.Black();
 
-    const cupRimMat = new BABYLON.StandardMaterial('cupRimMat', scene);
-    cupRimMat.diffuseColor = new BABYLON.Color3(0.94, 0.96, 0.98);
-    cupRimMat.emissiveColor = new BABYLON.Color3(0.15, 0.16, 0.18);
+    const cupSleeveMat = new BABYLON.StandardMaterial('cupSleeveMat', scene);
+    cupSleeveMat.diffuseColor = new BABYLON.Color3(0.88, 0.91, 0.94);
+    cupSleeveMat.emissiveColor = new BABYLON.Color3(0.1, 0.11, 0.12);
+    cupSleeveMat.specularColor = new BABYLON.Color3(0.15, 0.15, 0.15);
 
     const poleMat = new BABYLON.StandardMaterial('poleMat', scene);
     poleMat.diffuseColor = new BABYLON.Color3(0.92, 0.94, 0.98);
     poleMat.specularColor = new BABYLON.Color3(0.5, 0.5, 0.5);
 
     const flagMat = new BABYLON.StandardMaterial('flagMat', scene);
-    flagMat.diffuseColor = new BABYLON.Color3(0.94, 0.24, 0.24);
+    flagMat.diffuseColor = new BABYLON.Color3(0.94, 0.22, 0.22);
     flagMat.emissiveColor = new BABYLON.Color3(0.25, 0.04, 0.04);
     flagMat.backFaceCulling = false;
 
+    const ballTex = canvasToTexture(scene, 'ballTex', 128, 128, (ctx) => {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, 128, 128);
+      ctx.fillStyle = '#cbd5e1';
+      for (let r = 8; r < 128; r += 16) {
+        const offset = (r / 16) % 2 === 0 ? 0 : 8;
+        for (let c = 8; c < 128; c += 16) {
+          ctx.beginPath();
+          ctx.arc((c + offset) % 128, r, 3.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    });
+
     const ballMat = new BABYLON.StandardMaterial('ballMat', scene);
-    ballMat.diffuseTexture = makeGolfBallTexture(scene);
+    ballMat.diffuseTexture = ballTex;
     ballMat.specularColor = new BABYLON.Color3(0.55, 0.55, 0.55);
     ballMat.specularPower = 48;
 
     return {
-      turfTex,
       turfMat,
-      earthMat,
+      rampMat,
       woodMat,
+      darkWoodMat,
+      launchMat,
+      waterTex,
+      waterMat,
+      earthMat,
+      shoreMat,
       stoneMat,
+      curbMat,
       roofMat,
       hazardMat,
       bumperMat,
       bumperRingMat,
-      waterMat,
       cupDarkMat,
-      cupRimMat,
+      cupSleeveMat,
       poleMat,
       flagMat,
       ballMat
     };
   }
 
-  // Reakcja sceny 3D na zmianę motywu w Andrew Hub (default / dark / light / terminal)
   function applyTheme(scene, mats, themeName) {
     if (!scene || !mats) return;
     if (themeName === 'light') {
-      scene.clearColor = new BABYLON.Color4(0.82, 0.91, 0.98, 1);
-      scene.fogColor = new BABYLON.Color3(0.82, 0.91, 0.98);
-      mats.waterMat.diffuseColor = new BABYLON.Color3(0.16, 0.56, 0.84);
+      scene.clearColor = new BABYLON.Color4(0.76, 0.88, 0.98, 1);
+      scene.fogColor = new BABYLON.Color3(0.76, 0.88, 0.98);
       mats.turfMat.emissiveColor = new BABYLON.Color3(0.02, 0.05, 0.02);
       mats.woodMat.emissiveColor = BABYLON.Color3.Black();
     } else if (themeName === 'terminal') {
-      scene.clearColor = new BABYLON.Color4(0.01, 0.03, 0.01, 1);
-      scene.fogColor = new BABYLON.Color3(0.01, 0.03, 0.01);
-      mats.waterMat.diffuseColor = new BABYLON.Color3(0.01, 0.14, 0.06);
-      mats.turfMat.emissiveColor = new BABYLON.Color3(0.0, 0.14, 0.04);
-      mats.woodMat.emissiveColor = new BABYLON.Color3(0.0, 0.22, 0.07);
+      scene.clearColor = new BABYLON.Color4(0.01, 0.04, 0.02, 1);
+      scene.fogColor = new BABYLON.Color3(0.01, 0.04, 0.02);
+      mats.turfMat.emissiveColor = new BABYLON.Color3(0.0, 0.16, 0.05);
+      mats.woodMat.emissiveColor = new BABYLON.Color3(0.0, 0.2, 0.06);
     } else {
-      scene.clearColor = new BABYLON.Color4(0.05, 0.09, 0.16, 1);
-      scene.fogColor = new BABYLON.Color3(0.05, 0.09, 0.16);
-      mats.waterMat.diffuseColor = new BABYLON.Color3(0.06, 0.36, 0.58);
+      scene.clearColor = new BABYLON.Color4(0.05, 0.11, 0.2, 1);
+      scene.fogColor = new BABYLON.Color3(0.05, 0.11, 0.2);
       mats.turfMat.emissiveColor = BABYLON.Color3.Black();
       mats.woodMat.emissiveColor = BABYLON.Color3.Black();
     }
   }
 
-  // --- 2. POMOCNICY BUDOWY PŁYT I FIZYKI HAVOK ---
-  function makeTiledTurfMat(scene, baseMats, w, d, idx) {
-    const m = baseMats.turfMat.clone('turfClone_' + idx);
-    const t = baseMats.turfTex.clone();
-    t.uScale = Math.max(1, w / 2.2);
-    t.vScale = Math.max(1, d / 2.2);
-    m.diffuseTexture = t;
-    return m;
-  }
-
+  // --- 2. POMOCNICY FIZYKI I FUNDAMENTÓW WYSPO-MOSTÓW ---
   function addStaticBox(scene, runtime, name, opts, mat, physProps, shadowGen) {
     const mesh = BABYLON.MeshBuilder.CreateBox(name, {
       width: opts.w,
@@ -333,16 +459,16 @@ window.GolfModels = (function () {
       depth: opts.d
     }, scene);
     mesh.position.set(opts.x, opts.y, opts.z);
-    if (opts.rotY) {
-      mesh.rotation.y = opts.rotY;
-    }
-    if (opts.quat) {
-      mesh.rotationQuaternion = opts.quat;
-    }
-    mesh.material = mat;
-    mesh.receiveShadows = true;
-    if (shadowGen && opts.castShadow) {
-      shadowGen.addShadowCaster(mesh);
+    if (opts.rotY) mesh.rotation.y = opts.rotY;
+    if (opts.quat) mesh.rotationQuaternion = opts.quat;
+    if (mat) mesh.material = mat;
+    if (opts.invisible) {
+      mesh.isVisible = false;
+    } else {
+      mesh.receiveShadows = true;
+      if (shadowGen && opts.castShadow) {
+        shadowGen.addShadowCaster(mesh);
+      }
     }
     mesh.parent = runtime.root;
 
@@ -360,7 +486,73 @@ window.GolfModels = (function () {
     return { mesh, agg };
   }
 
-  // Rozcina płytę podłogi wokół otworu dołka na gładki ośmiokąt + buduje kubek, kołnierz i flagę
+  // Buduje solidny fundament pod płytą podłogi (ziemny cokół z brzegiem, pale mostku albo kamienny bastion)
+  function buildSlabSupport(scene, runtime, mats, f, idx, shadowGen) {
+    const topY = f.y + f.h / 2;
+    const botY = f.y - f.h / 2;
+
+    if (topY > 0.15 && f.w <= 3.5) {
+      // Wąska podwyższona kładka mostku (np. Dołek 4): drewniane pale wbite w wodę + jasne krawężniki boczne
+      const postH = Math.max(0.4, botY - WATER_Y + 0.1);
+      const postY = WATER_Y + postH / 2 - 0.05;
+      const pxOff = Math.max(0.4, f.w / 2 - 0.22);
+      const pzOff = Math.max(0.5, f.d / 2 - 0.35);
+
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz], pIdx) => {
+        const post = BABYLON.MeshBuilder.CreateCylinder(`bridgePost_${idx}_${pIdx}`, {
+          diameter: 0.28,
+          height: postH,
+          tessellation: 10
+        }, scene);
+        post.position.set(f.x + sx * pxOff, postY, f.z + sz * pzOff);
+        post.material = mats.darkWoodMat;
+        post.parent = runtime.root;
+        if (shadowGen) shadowGen.addShadowCaster(post);
+      });
+
+      // Krawężniki obrysowe kładki (wizualne — pokazują dokładnie szerokość mostku)
+      [-1, 1].forEach((side, sIdx) => {
+        const curb = BABYLON.MeshBuilder.CreateBox(`bridgeCurb_${idx}_${sIdx}`, {
+          width: 0.12,
+          height: f.h + 0.03,
+          depth: f.d
+        }, scene);
+        curb.position.set(f.x + side * (f.w / 2 + 0.04), f.y + 0.015, f.z);
+        curb.material = mats.curbMat;
+        curb.isPickable = false;
+        curb.parent = runtime.root;
+      });
+      return;
+    }
+
+    // Poszerzamy cokół o +0.84, aby podpierał również zewnętrzne drewniane bandy (brak wiszącej ramki!)
+    const baseW = f.w + 0.84;
+    const baseD = f.d + 0.84;
+    const subH = Math.max(0.3, botY - WATER_Y);
+    const subY = WATER_Y + subH / 2;
+
+    const pedestal = BABYLON.MeshBuilder.CreateBox(`pedestal_${idx}`, {
+      width: baseW,
+      height: subH,
+      depth: baseD
+    }, scene);
+    pedestal.position.set(f.x, subY, f.z);
+    pedestal.material = topY > 0.15 ? mats.stoneMat : mats.earthMat;
+    pedestal.receiveShadows = true;
+    pedestal.parent = runtime.root;
+
+    // Kamienno-piaskowa opaska linii brzegowej na styku z wodą
+    const shore = BABYLON.MeshBuilder.CreateBox(`shoreline_${idx}`, {
+      width: baseW + 0.24,
+      height: 0.1,
+      depth: baseD + 0.24
+    }, scene);
+    shore.position.set(f.x, WATER_Y + 0.03, f.z);
+    shore.material = mats.shoreMat;
+    shore.parent = runtime.root;
+  }
+
+  // --- 3. PRAWDZIWY WPUSZCZONY DOŁEK 3D (CSG + UKRYTE KOLIDERY HAVOK) ---
   function buildFloorWithCupCutout(scene, runtime, mats, f, cup, shadowGen) {
     const minX = f.x - f.w / 2;
     const maxX = f.x + f.w / 2;
@@ -369,6 +561,41 @@ window.GolfModels = (function () {
     const topY = f.y + f.h / 2;
     const r = cup.radius || 0.44;
 
+    // A. Gładka wizualna płyta murawy z wyciętym okrągłym otworem CSG
+    let csgOk = false;
+    try {
+      if (BABYLON.CSG) {
+        const boxTmp = BABYLON.MeshBuilder.CreateBox('csgBoxTmp', {
+          width: f.w,
+          height: f.h,
+          depth: f.d
+        }, scene);
+        boxTmp.position.set(f.x, f.y, f.z);
+        boxTmp.computeWorldMatrix(true);
+
+        const cylTmp = BABYLON.MeshBuilder.CreateCylinder('csgCylTmp', {
+          diameter: r * 2,
+          height: f.h + 0.4,
+          tessellation: 32
+        }, scene);
+        cylTmp.position.set(cup.x, f.y, cup.z);
+        cylTmp.computeWorldMatrix(true);
+
+        const carved = BABYLON.CSG.FromMesh(boxTmp).subtract(BABYLON.CSG.FromMesh(cylTmp));
+        const visualMesh = carved.toMesh('floorWithCupVisual', mats.turfMat, scene, false);
+        applyWorldPlanarUV(visualMesh, 0.42, 0, 0, 0);
+        visualMesh.receiveShadows = true;
+        visualMesh.parent = runtime.root;
+
+        boxTmp.dispose();
+        cylTmp.dispose();
+        csgOk = true;
+      }
+    } catch (e) {
+      console.warn('CSG cutout fallback:', e);
+    }
+
+    // B. Niewidoczne kolidery fizyczne Havok wokół otworu (szybkie i niezawodne bryły BOX)
     const hx1 = cup.x - r;
     const hx2 = cup.x + r;
     const hz1 = cup.z - r;
@@ -379,30 +606,29 @@ window.GolfModels = (function () {
       const sw = x2 - x1;
       const sd = z2 - z1;
       if (sw <= 0.02 || sd <= 0.02) return;
-      const mat = makeTiledTurfMat(scene, mats, sw, sd, 'cup_' + (partIdx++));
-      runtime.clonedMaterials.push(mat);
-      addStaticBox(scene, runtime, 'floorCupStrip_' + partIdx, {
-        x: (x1 + x2) / 2,
+      const cx = (x1 + x2) / 2;
+      const cz = (z1 + z2) / 2;
+      const res = addStaticBox(scene, runtime, 'floorCupStrip_' + (++partIdx), {
+        x: cx,
         y: f.y,
-        z: (z1 + z2) / 2,
+        z: cz,
         w: sw,
         h: f.h,
-        d: sd
-      }, mat, { restitution: 0.15, friction: 0.6 }, shadowGen);
+        d: sd,
+        invisible: csgOk
+      }, mats.turfMat, { restitution: 0.15, friction: 0.6 }, shadowGen);
+      if (!csgOk) applyWorldPlanarUV(res.mesh, 0.42, cx, f.y, cz);
     };
 
-    // 4 główne pasy wokół kwadratowego wycięcia
     addStrip(minX, hx1, minZ, maxZ);
     addStrip(hx2, maxX, minZ, maxZ);
     addStrip(hx1, hx2, minZ, hz1);
     addStrip(hx1, hx2, hz2, maxZ);
 
-    // 4 narożne kliny pod kątem 45°, zamieniające kwadrat w okrągły otwór o promieniu r
     const wedgeThick = r * 0.45;
     const wedgeWidth = r * 0.95;
     const radialCenter = r + wedgeThick / 2;
-    const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
-    corners.forEach(([sx, sz], i) => {
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz], i) => {
       addStaticBox(scene, runtime, 'cupCorner_' + i, {
         x: cup.x + sx * (radialCenter / Math.SQRT2),
         y: f.y - 0.001,
@@ -410,86 +636,107 @@ window.GolfModels = (function () {
         w: wedgeWidth,
         h: f.h - 0.002,
         d: wedgeThick,
-        rotY: (sx * sz > 0) ? -Math.PI / 4 : Math.PI / 4
+        rotY: (sx * sz > 0) ? -Math.PI / 4 : Math.PI / 4,
+        invisible: csgOk
       }, mats.turfMat, { restitution: 0.1, friction: 0.6 }, null);
     });
 
-    // Podstawa ziemna z wycięciem pod kubkiem (wizualny cokół wyspy)
-    const skirt = BABYLON.MeshBuilder.CreateBox('islandSkirtCup', {
-      width: f.w - 0.15,
-      height: 0.9,
-      depth: f.d - 0.15
-    }, scene);
-    skirt.position.set(f.x, f.y - f.h / 2 - 0.45, f.z);
-    skirt.material = mats.earthMat;
-    skirt.parent = runtime.root;
+    // Fundament całej wyspy pod płytą z dołkiem
+    buildSlabSupport(scene, runtime, mats, f, 'cup', shadowGen);
 
-    // Fizyczne dno kubka (0.36 poniżej poziomu trawy) + ścianki boczne studzienki
-    const pitDepth = 0.36;
-    addStaticBox(scene, runtime, 'cupBottom', {
+    // C. Fizyczna studzienka dołka (100% ukryta: invisible = true, mieści się wewnątrz grubości płyty 0.50m)
+    const pitDepth = 0.34;
+    addStaticBox(scene, runtime, 'cupBottomPhys', {
       x: cup.x,
-      y: topY - pitDepth - 0.08,
+      y: topY - pitDepth - 0.06,
       z: cup.z,
-      w: r * 2.5,
-      h: 0.16,
-      d: r * 2.5
-    }, mats.cupDarkMat, { restitution: 0.05, friction: 0.9 }, null);
+      w: r * 2.4,
+      h: 0.12,
+      d: r * 2.4,
+      invisible: true
+    }, null, { restitution: 0.04, friction: 0.92 }, null);
 
-    const wallOff = r + 0.07;
-    const pitWalls = [
-      { x: cup.x - wallOff, z: cup.z, w: 0.14, d: r * 2.3 },
-      { x: cup.x + wallOff, z: cup.z, w: 0.14, d: r * 2.3 },
-      { x: cup.x, z: cup.z - wallOff, w: r * 2.3, d: 0.14 },
-      { x: cup.x, z: cup.z + wallOff, w: r * 2.3, d: 0.14 }
-    ];
-    pitWalls.forEach((pw, idx) => {
-      addStaticBox(scene, runtime, 'cupPitWall_' + idx, {
+    const wallOff = r + 0.06;
+    [
+      { x: cup.x - wallOff, z: cup.z, w: 0.12, d: r * 2.2 },
+      { x: cup.x + wallOff, z: cup.z, w: 0.12, d: r * 2.2 },
+      { x: cup.x, z: cup.z - wallOff, w: r * 2.2, d: 0.12 },
+      { x: cup.x, z: cup.z + wallOff, w: r * 2.2, d: 0.12 }
+    ].forEach((pw, idx) => {
+      addStaticBox(scene, runtime, 'cupPitWallPhys_' + idx, {
         x: pw.x,
         y: topY - pitDepth / 2,
         z: pw.z,
         w: pw.w,
         h: pitDepth,
-        d: pw.d
-      }, mats.cupDarkMat, { restitution: 0.05, friction: 0.8 }, null);
+        d: pw.d,
+        invisible: true
+      }, null, { restitution: 0.04, friction: 0.85 }, null);
     });
 
-    // Wizualny ciemny cylinder wnętrza kubka oraz biały pierścień na krawędzi trawy
-    const liner = BABYLON.MeshBuilder.CreateCylinder('cupLiner', {
-      diameter: r * 1.98,
-      height: pitDepth,
-      tessellation: 28,
-      sideOrientation: BABYLON.Mesh.BACKSIDE
+    // D. Wizualne wnętrze kubka golfowego (wszystko poniżej poziomu trawy topY!)
+    // Górna jasna tulejka golfowa wpuszczona lekko poniżej krawędzi darni
+    const upperSleeve = BABYLON.MeshBuilder.CreateTube('cupUpperSleeve', {
+      path: [
+        new BABYLON.Vector3(cup.x, topY - 0.006, cup.z),
+        new BABYLON.Vector3(cup.x, topY - 0.11, cup.z)
+      ],
+      radius: r * 0.992,
+      tessellation: 32,
+      sideOrientation: BABYLON.Mesh.DOUBLESIDE
     }, scene);
-    liner.position.set(cup.x, topY - pitDepth / 2 - 0.005, cup.z);
-    liner.material = mats.cupDarkMat;
-    liner.parent = runtime.root;
+    upperSleeve.material = mats.cupSleeveMat;
+    upperSleeve.parent = runtime.root;
 
-    const rim = BABYLON.MeshBuilder.CreateTorus('cupRim', {
-      diameter: r * 2.02,
-      thickness: 0.038,
+    // Głębsza ciemna część kubka + dno
+    const lowerSleeve = BABYLON.MeshBuilder.CreateTube('cupLowerSleeve', {
+      path: [
+        new BABYLON.Vector3(cup.x, topY - 0.11, cup.z),
+        new BABYLON.Vector3(cup.x, topY - pitDepth, cup.z)
+      ],
+      radius: r * 0.99,
+      tessellation: 32,
+      sideOrientation: BABYLON.Mesh.DOUBLESIDE
+    }, scene);
+    lowerSleeve.material = mats.cupDarkMat;
+    lowerSleeve.parent = runtime.root;
+
+    const cupFloorDisc = BABYLON.MeshBuilder.CreateCylinder('cupFloorDisc', {
+      diameter: r * 1.98,
+      height: 0.02,
       tessellation: 32
     }, scene);
-    rim.position.set(cup.x, topY + 0.004, cup.z);
-    rim.material = mats.cupRimMat;
-    rim.parent = runtime.root;
+    cupFloorDisc.position.set(cup.x, topY - pitDepth + 0.01, cup.z);
+    cupFloorDisc.material = mats.cupDarkMat;
+    cupFloorDisc.parent = runtime.root;
 
-    // Chorągiewka na maszcie (unosi się automatycznie, gdy piłka zbliża się do dołka)
+    // Subtelny, zlicowany z trawą kołnierz otworu (y <= topY, zero wystawania!)
+    const flushRim = BABYLON.MeshBuilder.CreateTorus('cupFlushRim', {
+      diameter: r * 1.985,
+      thickness: 0.018,
+      tessellation: 32
+    }, scene);
+    flushRim.position.set(cup.x, topY - 0.003, cup.z);
+    flushRim.material = mats.cupSleeveMat;
+    flushRim.parent = runtime.root;
+
+    // E. Chorągiewka osadzona na dnie kubka
     const pinRoot = new BABYLON.TransformNode('flagPinRoot', scene);
     pinRoot.position.set(cup.x, topY, cup.z);
     pinRoot.parent = runtime.root;
 
     const pole = BABYLON.MeshBuilder.CreateCylinder('flagPole', {
-      diameter: 0.055,
-      height: 2.35,
+      diameter: 0.052,
+      height: 2.55,
       tessellation: 10
     }, scene);
-    pole.position.y = 1.0;
+    pole.position.y = 0.96; // dół tyczki sięga do topY - 0.315 (na samo dno kubka)
     pole.material = mats.poleMat;
     pole.parent = pinRoot;
     if (shadowGen) shadowGen.addShadowCaster(pole);
 
     const finial = BABYLON.MeshBuilder.CreateSphere('flagFinial', { diameter: 0.13 }, scene);
-    finial.position.y = 2.18;
+    finial.position.y = 2.25;
     finial.material = mats.bumperRingMat;
     finial.parent = pinRoot;
 
@@ -497,7 +744,7 @@ window.GolfModels = (function () {
       width: 0.78,
       height: 0.46
     }, scene);
-    cloth.position.set(0.41, 1.9, 0);
+    cloth.position.set(0.41, 1.96, 0);
     cloth.material = mats.flagMat;
     cloth.parent = pinRoot;
     if (shadowGen) shadowGen.addShadowCaster(cloth);
@@ -511,42 +758,39 @@ window.GolfModels = (function () {
     };
   }
 
-  // --- 3. BUDOWA CAŁEGO DOŁKA ---
+  // --- 4. BUDOWA KOMPLETNEGO TORU ---
   function buildCourse(scene, mats, courseDef, shadowGen) {
     const runtime = {
       root: new BABYLON.TransformNode('courseRoot_' + courseDef.id, scene),
       aggregates: [],
       animated: [],
       bumpers: [],
-      clonedMaterials: [],
       flagPin: null,
+      waterTex: mats.waterTex,
       cup: courseDef.cup,
       dispose() {
         for (const agg of this.aggregates) {
           try { agg.dispose(); } catch (_) {}
         }
         this.aggregates.length = 0;
-        for (const cm of this.clonedMaterials) {
-          try { cm.dispose(false, true); } catch (_) {}
-        }
-        this.clonedMaterials.length = 0;
         try { this.root.dispose(); } catch (_) {}
       }
     };
 
-    // Otaczająca tafla wody (poniżej toru, na y = -1.15)
+    // Teksturowana tafla wody
     const water = BABYLON.MeshBuilder.CreateGround('waterPlane', {
-      width: 90,
-      height: 90
+      width: 110,
+      height: 110
     }, scene);
-    water.position.y = -1.15;
+    water.position.y = WATER_Y;
     water.material = mats.waterMat;
     water.parent = runtime.root;
 
     const cup = courseDef.cup;
+    const floors = courseDef.floors || [];
 
-    // 1. Płyty murawy (z wycięciem otworu na płycie zawierającej cup)
-    (courseDef.floors || []).forEach((f, idx) => {
+    // 1. Płyty murawy / kładki mostków + solidne cokoły
+    floors.forEach((f, idx) => {
       const topY = f.y + f.h / 2;
       const hasCup =
         cup &&
@@ -559,26 +803,21 @@ window.GolfModels = (function () {
       if (hasCup) {
         buildFloorWithCupCutout(scene, runtime, mats, f, cup, shadowGen);
       } else {
-        const mat = makeTiledTurfMat(scene, mats, f.w, f.d, idx);
-        runtime.clonedMaterials.push(mat);
-        addStaticBox(scene, runtime, 'floor_' + idx, f, mat, {
+        const isNarrowBridge = topY > 0.15 && f.w <= 3.5;
+        const slabMat = isNarrowBridge ? mats.woodMat : mats.turfMat;
+        const res = addStaticBox(scene, runtime, 'floor_' + idx, f, slabMat, {
           restitution: 0.15,
           friction: 0.6
         }, shadowGen);
 
-        // Ziemny cokół pod płytą
-        const skirt = BABYLON.MeshBuilder.CreateBox('skirt_' + idx, {
-          width: Math.max(0.4, f.w - 0.14),
-          height: 0.85,
-          depth: Math.max(0.4, f.d - 0.14)
-        }, scene);
-        skirt.position.set(f.x, f.y - f.h / 2 - 0.42, f.z);
-        skirt.material = mats.earthMat;
-        skirt.parent = runtime.root;
+        if (!isNarrowBridge) {
+          applyWorldPlanarUV(res.mesh, 0.42, f.x, f.y, f.z);
+        }
+        buildSlabSupport(scene, runtime, mats, f, idx, shadowGen);
       }
     });
 
-    // 2. Gładkie podjazdy / skocznie (ramps)
+    // 2. Czytelne podjazdy i skocznie (strzałki nachylenia + krawężniki + podpory skoczni)
     (courseDef.ramps || []).forEach((r, idx) => {
       const dz = r.z2 - r.z1;
       const dy = r.y2 - r.y1;
@@ -594,28 +833,28 @@ window.GolfModels = (function () {
       const topMid = new BABYLON.Vector3(r.x, (r.y1 + r.y2) / 2, (r.z1 + r.z2) / 2);
       const center = topMid.subtract(up.scale(thickness / 2));
 
-      const mat = makeTiledTurfMat(scene, mats, r.w, len, 'ramp_' + idx);
-      runtime.clonedMaterials.push(mat);
-
-      addStaticBox(scene, runtime, 'ramp_' + idx, {
+      const goingUp = r.y2 >= r.y1;
+      const rampRes = addStaticBox(scene, runtime, 'ramp_' + idx, {
         x: center.x,
         y: center.y,
         z: center.z,
         w: r.w,
         h: thickness,
         d: len,
-        quat
-      }, mat, { restitution: 0.12, friction: 0.55 }, shadowGen);
+        quat,
+        castShadow: true
+      }, mats.rampMat, { restitution: 0.12, friction: 0.55 }, shadowGen);
 
-      // Opcjonalne barierki boczne biegnące idealnie pod kątem podjazdu
+      applyRampUV(rampRes.mesh, r.w, len, goingUp);
+
       if (r.sideWalls) {
         const railW = 0.32;
-        const railH = 0.48;
+        const railH = 0.52;
         [-1, 1].forEach((side, sIdx) => {
           const sideOffset = side * (r.w / 2 + railW / 2);
           const railCenter = topMid
             .add(new BABYLON.Vector3(sideOffset, 0, 0))
-            .add(up.scale(railH / 2 - 0.06));
+            .add(up.scale(railH / 2 - 0.08));
           addStaticBox(scene, runtime, `rampRail_${idx}_${sIdx}`, {
             x: railCenter.x,
             y: railCenter.y,
@@ -623,18 +862,86 @@ window.GolfModels = (function () {
             w: railW,
             h: railH,
             d: len,
-            quat: quat.clone()
+            quat: quat.clone(),
+            castShadow: true
           }, mats.woodMat, { restitution: 0.68, friction: 0.2 }, shadowGen);
+        });
+      } else {
+        // Niskie jasne krawężniki obrysowe (nie blokują spadnięcia piłki z wąskiego podjazdu, ale rysują wyraźną bryłę 3D)
+        [-1, 1].forEach((side, sIdx) => {
+          const trimCenter = topMid
+            .add(new BABYLON.Vector3(side * (r.w / 2 + 0.04), 0, 0))
+            .subtract(up.scale(thickness / 2 - 0.015));
+          const trim = BABYLON.MeshBuilder.CreateBox(`rampTrim_${idx}_${sIdx}`, {
+            width: 0.1,
+            height: thickness + 0.03,
+            depth: len
+          }, scene);
+          trim.position.copyFrom(trimCenter);
+          trim.rotationQuaternion = quat.clone();
+          trim.material = mats.curbMat;
+          trim.isPickable = false;
+          trim.parent = runtime.root;
+        });
+      }
+
+      // Sprawdź, czy górny koniec rampy wisi nad wodą (skocznia, np. Dołek 6)
+      const highZ = r.y2 >= r.y1 ? r.z2 : r.z1;
+      const highY = Math.max(r.y1, r.y2);
+      const touchesUpperFloor = floors.some(f =>
+        Math.abs((f.y + f.h / 2) - highY) < 0.12 &&
+        highZ >= f.z - f.d / 2 - 0.25 &&
+        highZ <= f.z + f.d / 2 + 0.25
+      );
+
+      if (!touchesUpperFloor && highY > 0.2) {
+        // Żółto-czarna belka progu skoczni + pionowe drewniane podpory aż do wody
+        const lipStrip = BABYLON.MeshBuilder.CreateBox(`jumpLip_${idx}`, {
+          width: r.w + 0.04,
+          height: 0.08,
+          depth: 0.36
+        }, scene);
+        const lipPos = new BABYLON.Vector3(r.x, highY, highZ - signZ * 0.18).subtract(up.scale(0.03));
+        lipStrip.position.copyFrom(lipPos);
+        lipStrip.rotationQuaternion = quat.clone();
+        lipStrip.material = mats.launchMat;
+        lipStrip.isPickable = false;
+        lipStrip.parent = runtime.root;
+
+        const legH = highY - WATER_Y - 0.15;
+        [-1, 1].forEach((side, lIdx) => {
+          const leg = BABYLON.MeshBuilder.CreateCylinder(`jumpLeg_${idx}_${lIdx}`, {
+            diameter: 0.3,
+            height: legH,
+            tessellation: 10
+          }, scene);
+          leg.position.set(r.x + side * (r.w / 2 - 0.25), WATER_Y + legH / 2, highZ - signZ * 0.22);
+          leg.material = mats.darkWoodMat;
+          leg.parent = runtime.root;
+          if (shadowGen) shadowGen.addShadowCaster(leg);
         });
       }
     });
 
-    // 3. Bandy drewniane (walls)
+    // 3. Drewniane bandy ze zlicowanym cokołem dolnym (zero szpary między ramką a podłożem!)
     (courseDef.walls || []).forEach((w, idx) => {
       addStaticBox(scene, runtime, 'wall_' + idx, {
         ...w,
         castShadow: true
       }, mats.woodMat, { restitution: 0.72, friction: 0.18 }, shadowGen);
+
+      // Dolna listwa maskująca, która łączy spód bandy ze spodem płyty murawy i cokołem wyspy
+      const skirtH = 0.43;
+      const fascia = BABYLON.MeshBuilder.CreateBox('wallFascia_' + idx, {
+        width: w.w,
+        height: skirtH,
+        depth: w.d
+      }, scene);
+      fascia.position.set(w.x, w.y - w.h / 2 - skirtH / 2 + 0.01, w.z);
+      if (w.rotY) fascia.rotation.y = w.rotY;
+      fascia.material = mats.darkWoodMat;
+      fascia.isPickable = false;
+      fascia.parent = runtime.root;
     });
 
     // 4. Przeszkody specjalne (slider, windmill, bumper)
@@ -672,12 +979,10 @@ window.GolfModels = (function () {
           phase: obs.phase ?? 0
         });
       } else if (obs.type === 'windmill') {
-        // Wieża wiatraka z otwartym tunelem pośrodku (prześwit X: -0.52 .. +0.52, Y: 0 .. 0.62)
         const bx = obs.x;
         const by = obs.y || 0;
         const bz = obs.z;
 
-        // Dwa filary boczne tunelu
         [-0.74, 0.74].forEach((dx, pIdx) => {
           addStaticBox(scene, runtime, `wmPillar_${idx}_${pIdx}`, {
             x: bx + dx,
@@ -690,7 +995,6 @@ window.GolfModels = (function () {
           }, mats.stoneMat, { restitution: 0.65, friction: 0.25 }, shadowGen);
         });
 
-        // Górny korpus wieży nad tunelem
         addStaticBox(scene, runtime, `wmTower_${idx}`, {
           x: bx,
           y: by + 1.48,
@@ -701,7 +1005,6 @@ window.GolfModels = (function () {
           castShadow: true
         }, mats.stoneMat, { restitution: 0.5, friction: 0.3 }, shadowGen);
 
-        // Stożkowy czerwony dach
         const roof = BABYLON.MeshBuilder.CreateCylinder(`wmRoof_${idx}`, {
           diameterTop: 0.08,
           diameterBottom: 2.25,
@@ -713,7 +1016,6 @@ window.GolfModels = (function () {
         roof.parent = runtime.root;
         if (shadowGen) shadowGen.addShadowCaster(roof);
 
-        // Piasta wirnika
         const pivotY = by + 1.48;
         const pivotZ = bz - 0.52;
         const hub = BABYLON.MeshBuilder.CreateCylinder(`wmHub_${idx}`, {
@@ -726,7 +1028,6 @@ window.GolfModels = (function () {
         hub.material = mats.woodMat;
         hub.parent = runtime.root;
 
-        // 4 kinematyczne łopaty Havok (omiatają wejście do tunelu tuż nad trawą)
         const armLen = Math.min(1.26, (obs.bladeLen || 1.85) * 0.68);
         const armCenterOffset = 0.18 + armLen / 2;
         const blades = [];
@@ -801,14 +1102,18 @@ window.GolfModels = (function () {
     return runtime;
   }
 
-  // Aktualizacja ruchomych przeszkód, rozbłysku bumperów oraz unoszenia flagi
   function updateObstacles(runtime, timeSec, dt, ballPos) {
     if (!runtime) return;
 
+    // Delikatny ruch fal na wodzie
+    if (runtime.waterTex) {
+      runtime.waterTex.uOffset = (timeSec * 0.035) % 1;
+      runtime.waterTex.vOffset = (Math.sin(timeSec * 0.4) * 0.04) % 1;
+    }
+
     for (const item of runtime.animated) {
       if (item.kind === 'slider') {
-        const nx = item.baseX + Math.sin(timeSec * item.speed + item.phase) * item.rangeX;
-        item.mesh.position.x = nx;
+        item.mesh.position.x = item.baseX + Math.sin(timeSec * item.speed + item.phase) * item.rangeX;
       } else if (item.kind === 'windmill') {
         const baseAngle = timeSec * item.speed;
         for (let i = 0; i < item.blades.length; i++) {
@@ -824,7 +1129,6 @@ window.GolfModels = (function () {
       }
     }
 
-    // Sprężysta animacja odbicia bumpera po kontakcie
     for (const bmp of runtime.bumpers) {
       if (bmp.metadata && bmp.metadata.pulse > 0) {
         bmp.metadata.pulse = Math.max(0, bmp.metadata.pulse - dt * 5.5);
@@ -833,7 +1137,6 @@ window.GolfModels = (function () {
       }
     }
 
-    // Lekkie uniesienie chorągiewki, gdy piłka jest blisko dołka + powiewanie na wietrze
     if (runtime.flagPin) {
       const fp = runtime.flagPin;
       fp.cloth.rotation.y = Math.sin(timeSec * 4.2) * 0.16;
@@ -848,7 +1151,7 @@ window.GolfModels = (function () {
     }
   }
 
-  // --- 4. PIŁKA GOLFOWA + CELOWNIK SLINGSHOT 3D ---
+  // --- 5. PIŁKA GOLFOWA + CELOWNIK SLINGSHOT 3D ---
   function createBall(scene, mats, startPos, shadowGen) {
     const mesh = BABYLON.MeshBuilder.CreateSphere('golfBall', {
       diameter: BALL_RADIUS * 2,
@@ -871,7 +1174,6 @@ window.GolfModels = (function () {
     );
     agg.body.setLinearDamping(0.68);
     agg.body.setAngularDamping(0.74);
-    // Włączamy zdarzenia kolizji Havok, aby odgrywać dźwięk odbić od band i bumperów
     agg.body.setCollisionCallbackEnabled(true);
 
     return { mesh, agg, radius: BALL_RADIUS };
@@ -885,7 +1187,6 @@ window.GolfModels = (function () {
     ringMat.diffuseColor = BABYLON.Color3.Black();
     ringMat.alpha = 0.85;
 
-    // Pulsujący pierścień wokół nieruchomej piłki informujący, że można uderzać
     const readyRing = BABYLON.MeshBuilder.CreateTorus('readyRing', {
       diameter: 0.66,
       thickness: 0.04,
@@ -895,7 +1196,6 @@ window.GolfModels = (function () {
     readyRing.isPickable = false;
     readyRing.parent = root;
 
-    // Strzałka kierunku strzału (kropkowana linia trajektorii + grot)
     const arrowMat = new BABYLON.StandardMaterial('aimArrowMat', scene);
     arrowMat.emissiveColor = new BABYLON.Color3(0.13, 0.77, 0.37);
     arrowMat.diffuseColor = BABYLON.Color3.Black();
@@ -943,7 +1243,6 @@ window.GolfModels = (function () {
       return;
     }
 
-    // Kolor strzałki przechodzi płynnie od zielonego przez złoty do czerwonego
     const r = Math.min(1, power01 * 1.8);
     const g = Math.min(1, (1 - power01) * 1.7 + 0.15);
     rig.arrowMat.emissiveColor.set(r, g, 0.14);
@@ -973,7 +1272,6 @@ window.GolfModels = (function () {
     rig.head.setEnabled(true);
   }
 
-  // Lekki rozbłysk konfetti 3D po trafieniu do dołka
   function spawnCupCelebration(scene, pos) {
     const colors = [
       new BABYLON.Color3(0.22, 0.74, 0.97),
