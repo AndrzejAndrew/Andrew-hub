@@ -450,7 +450,7 @@
     const isLastHole = state.holeIndex >= courses.length - 1;
 
     setTimeout(async () => {
-      if (allDone && isLastHole) {
+    if (allDone) {
         const totalStrokes = state.scorecard.reduce((a, b) => a + (b || 0), 0);
         const totalPar = getTotalPar();
         const diff = totalStrokes - totalPar;
@@ -458,23 +458,22 @@
         const points = calcTournamentPoints();
         const isNewBest = saveBestRecordIfBetter(totalStrokes, points);
 
-        ui.holeModalTitle.textContent = '🏆 Pole 9 dołków ukończone!';
-        ui.holeModalSub.textContent = `Dołek 9: ${term} (${state.strokes} uderzeń)`;
+        ui.holeModalTitle.textContent = isLastHole ? '🏆 Pole 9 dołków ukończone!' : `⛳ Poprawiono wynik pola! (${term})`;
+        ui.holeModalSub.textContent = `Dołek ${state.holeIndex + 1}: ${term} (${state.strokes} uderzeń)`;
         ui.holeModalExtra.style.display = 'block';
         ui.holeModalExtra.innerHTML =
-          `Łączny wynik: <strong>${totalStrokes} uderzeń</strong> (${diffLabel} względem PAR ${totalPar})<br/>` +
+          `Łączny wynik (9 dołków): <strong>${totalStrokes} uderzeń</strong> (${diffLabel} względem PAR ${totalPar})<br/>` +
           `Punkty rankingowe Hub: <strong>${points} pkt</strong>` +
           (isNewBest ? `<br/><span style="color:var(--gold);font-weight:700;">★ Nowy rekord osobisty!</span>` : '');
-        ui.btnNextHole.textContent = '📊 Pełna karta wyników';
+        ui.btnNextHole.textContent = isLastHole ? '📊 Pełna karta wyników' : 'Następny dołek →';
 
-        // Zapis do tabeli wyników Andrew Hub (Supabase)
-        if (!state.scoreSubmitted && window.parent && typeof window.parent.saveGameScore === 'function') {
+        if ((!state.scoreSubmitted || isNewBest) && window.parent && typeof window.parent.saveGameScore === 'function') {
           state.scoreSubmitted = true;
           persistLocalState();
           try {
             await window.parent.saveGameScore(
               'minigolf',
-              '9-holes',
+              'solo',
               diff <= 0 ? 'win' : 'finish',
               points,
               {
