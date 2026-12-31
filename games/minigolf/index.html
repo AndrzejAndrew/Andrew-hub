@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mini-Golf 3D — Andrew Hub</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Babylon.js + Havok Physics (WASM) z oficjalnego CDN -->
+  <script src="https://cdn.babylonjs.com/babylon.js"></script>
+  <script src="https://cdn.babylonjs.com/havok/HavokPhysics_umd.js"></script>
+</head>
+<body>
+  <canvas id="renderCanvas"></canvas>
+
+  <!-- Górny pasek HUD -->
+  <header class="hud-top">
+    <div class="hud-group">
+      <div class="hud-pill">
+        <span class="label">DOŁEK</span>
+        <strong id="hudHole">1 / 3</strong>
+      </div>
+      <div class="hud-pill">
+        <span class="label">PAR</span>
+        <strong id="hudPar">2</strong>
+      </div>
+      <div class="hud-pill accent">
+        <span class="label">UDERZENIA</span>
+        <strong id="hudStrokes">0</strong>
+      </div>
+      <div class="hud-pill">
+        <span class="label">SUMA</span>
+        <strong id="hudTotal">0</strong>
+      </div>
+    </div>
+
+    <div class="hud-group">
+      <button id="btnResetBall" class="hud-btn" title="Resetuj piłkę na start dołka">↺ Reset</button>
+      <button id="btnToggleSound" class="hud-btn" title="Włącz/Wyłącz dźwięk">🔊</button>
+      <button id="btnScorecard" class="hud-btn" title="Tabela wyników">📊</button>
+    </div>
+  </header>
+
+  <!-- Dolny pasek celowania / statusu -->
+  <div class="hud-bottom">
+    <div id="aimHint" class="aim-hint">
+      Przeciągnij od piłki (LPM / palec), aby wycelować i ustawić siłę
+    </div>
+    <div id="powerBarWrap" class="power-wrap" style="display:none;">
+      <div id="powerBarFill" class="power-fill"></div>
+    </div>
+  </div>
+
+  <!-- Ekran ładowania Havok WASM -->
+  <div id="loadingOverlay" class="overlay">
+    <div class="modal-card">
+      <h2>⛳ Mini-Golf 3D</h2>
+      <p id="loadingText">Inicjalizacja silnika fizyki Havok WASM…</p>
+    </div>
+  </div>
+
+  <!-- Modal końca dołka / turnieju -->
+  <div id="holeModal" class="overlay" style="display:none;">
+    <div class="modal-card">
+      <h2 id="holeModalTitle">W dołku!</h2>
+      <p id="holeModalSub">PAR (0)</p>
+      <div class="modal-actions">
+        <button id="btnNextHole" class="hud-btn primary">Następny dołek →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal karty wyników -->
+  <div id="scoreModal" class="overlay" style="display:none;">
+    <div class="modal-card wide">
+      <h2>📊 Karta wyników</h2>
+      <div id="scoreTableWrap"></div>
+      <div class="modal-actions">
+        <button id="btnRestartCourse" class="hud-btn">Zagraj od nowa</button>
+        <button id="btnCloseScore" class="hud-btn primary">Zamknij</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/courses.js"></script>
+  <script src="js/models.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
