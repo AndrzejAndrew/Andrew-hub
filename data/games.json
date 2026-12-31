@@ -360,13 +360,13 @@
   "icon": "⛳",
   "mode": "fullscreen"
 },
-  {
-  "id": "minigolf",
-  "title": "Mini-Golf 3D",
-  "category": "Sport / Zręcznościowe",
-  "description": "9 trójwymiarowych torów z fizyką Havok WASM: wiatraki, skocznie, mostki i sprężyste bumpery.",
-  "url": "games/minigolf/index.html",
-  "icon": "⛳",
-  "mode": "fullscreen"
+ {
+  "id": "outpost3d",
+  "title": "Posterunek 3D",
+  "icon": "🤖",
+  "category": "Strategia / 3D",
+  "mode": "fullscreen",
+  "url": "games/outpost3d/index.html",
+  "description": "Izometryczna obrona i automatyzacja bazy 3D (Babylon.js). Steruj mechem, buduj ekstraktory, zasilaj wieżyczki amunicją z taśmociągów i odpieraj fale."
 }
 ]
