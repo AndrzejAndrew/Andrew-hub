@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Posterunek 3D — Andrew Hub</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🤖</text></svg>" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- Silnik 3D Babylon.js z oficjalnego CDN -->
+  <script src="https://cdn.babylonjs.com/babylon.js"></script>
+</head>
+<body>
+  <canvas id="renderCanvas"></canvas>
+
+  <!-- GÓRNY PASEK DOWODZENIA (kompatybilny z mostkiem motywów Huba) -->
+  <header class="topbar panel">
+    <div class="hud-section">
+      <div class="core-status" title="Wytrzymałość Rdzenia Bazy">
+        <span class="core-label">🛡️ RDZEŃ</span>
+        <div class="core-bar-track">
+          <div id="hudCoreBar" class="core-bar-fill" style="width: 100%;"></div>
+        </div>
+        <strong id="hudCoreHp">1000 / 1000</strong>
+      </div>
+
+      <div class="res-group">
+        <div class="res-pill" title="Żelazo — budowa struktur i amunicja kinetyczna">
+          <span>🔩 Żelazo</span>
+          <strong id="resIron">120</strong>
+        </div>
+        <div class="res-pill" title="Miedź — energetyka, elektronika i cewki">
+          <span>🟠 Miedź</span>
+          <strong id="resCopper">60</strong>
+        </div>
+        <div class="res-pill" title="Kryształ — badania, lasery i ciężkie reaktory">
+          <span>💎 Kryształ</span>
+          <strong id="resCrystal">0</strong>
+        </div>
+        <div id="hudPowerPill" class="res-pill power-ok" title="Bilans sieci energetycznej (Produkcja / Pobór)">
+          <span>⚡ Sieć</span>
+          <strong id="hudPowerText">20 / 0 MW</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-section">
+      <div class="wave-box">
+        <div class="wave-meta">
+          <span class="wave-label">FALA <strong id="hudWaveNum">1</strong></span>
+          <span id="hudWaveTimer" class="wave-timer">01:15</span>
+        </div>
+        <button id="btnNextWave" class="btn btn-accent" title="Wywołaj następną falę natychmiast (+premia surowców)">
+          ⚔️ Wyzwij
+        </button>
+      </div>
+
+      <div class="action-group">
+        <button id="btnOpenTech" class="btn" title="Laboratorium Badań [T]">🔬 Badania</button>
+        <button id="btnToggleCam" class="btn" title="Obróć kamerę izometryczną o 90° [Q/E]">🎥 Obróć</button>
+        <button id="btnToggleSound" class="btn" title="Dźwięk Wł./Wył. [M]">🔊</button>
+        <button id="btnHelp" class="btn" title="Instrukcja i sterowanie [H]">❓</button>
+        <button id="btnResetGame" class="btn btn-danger" title="Nowa mapa (Reset)">↺</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- POWIADOMIENIE O FALI / ALARMACH -->
+  <div id="waveBanner" class="wave-banner" style="display: none;"></div>
+
+  <!-- BOCZNY INSPEKTOR BUDYNKU I STATUS MECHA -->
+  <aside class="side-hud">
+    <div class="status-card panel">
+      <div id="mechStatusText" class="status-line">🤖 Mech gotowy • WASD ruch • PPM laser górniczy</div>
+      <div id="tileScannerText" class="scanner-line">Skaner: Najedź na pole mapy</div>
+    </div>
+
+    <div id="inspectorPanel" class="inspector-card panel" style="display: none;">
+      <div class="insp-header">
+        <strong id="inspTitle">Budynek</strong>
+        <span id="inspHp" class="insp-hp">100%</span>
+      </div>
+      <div id="inspBody" class="insp-body"></div>
+      <button id="btnInspAction" class="btn btn-small" style="display: none;"></button>
+    </div>
+  </aside>
+
+  <!-- KONTROLKI DOTYKOWE NA TELEFON / TABLET -->
+  <div id="mobileControls" class="mobile-controls">
+    <div id="joyZone" class="joy-zone">
+      <div id="joyBase" class="joy-base">
+        <div id="joyStick" class="joy-stick"></div>
+      </div>
+    </div>
+    <div class="mob-actions">
+      <button id="btnMobMine" class="btn mob-btn">⛏️ Laser</button>
+      <button id="btnMobShoot" class="btn mob-btn btn-accent">🔥 Działko</button>
+      <button id="btnMobRotate" class="btn mob-btn">🔄 Kierunek</button>
+      <button id="btnMobCancel" class="btn mob-btn">✖ Anuluj</button>
+    </div>
+  </div>
+
+  <!-- DOLNY DOK BUDOWY -->
+  <footer class="bottom-dock">
+    <div class="dock-meta panel">
+      <span id="buildHintBar">Wybierz budynek z paska (1–9) lub kliknij PPM na złoże, aby wydobywać ręcznie mechem.</span>
+      <button id="btnRotateDir" class="btn btn-small" title="Obróć kierunek budowania [R]">🔄 Kierunek: N ↑</button>
+    </div>
+    <div id="buildBar" class="build-bar panel">
+      <!-- Wypełniane dynamicznie z js/config.js -->
+    </div>
+  </footer>
+
+  <!-- EKRAN ŁADOWANIA -->
+  <div id="loadingOverlay" class="overlay">
+    <div class="modal panel">
+      <h2>🤖 Posterunek 3D</h2>
+      <p id="loadingText">Inicjalizacja sektora izometrycznego Babylon.js…</p>
+    </div>
+  </div>
+
+  <!-- MODAL LABORATORIUM BADAŃ -->
+  <div id="techModal" class="overlay" style="display: none;">
+    <div class="modal panel modal-wide">
+      <div class="modal-head">
+        <h2>🔬 Laboratorium Inżynieryjne</h2>
+        <button id="btnCloseTech" class="btn btn-small">✖ Zamknij</button>
+      </div>
+      <p class="modal-sub">Ulepszenia są kupowane za surowce zgromadzone w Rdzeniu Bazy.</p>
+      <div id="techListWrap" class="tech-grid"></div>
+    </div>
+  </div>
+
+  <!-- MODAL ZASAD I STEROWANIA -->
+  <div id="helpModal" class="overlay" style="display: none;">
+    <div class="modal panel modal-wide">
+      <div class="modal-head">
+        <h2>📘 Instrukcja Operacyjna — Posterunek 3D</h2>
+        <button id="btnCloseHelp" class="btn btn-small">✖ Zamknij</button>
+      </div>
+      <div class="help-content">
+        <div class="help-block">
+          <h3>1. Rola Mecha Inżynieryjnego</h3>
+          <p>Poruszasz się mechem (<strong>WASD / Strzałki</strong> lub lewy dżojstik na telefonie). Budować możesz w zasięgu ramienia konstrukcyjnego wokół mecha. Przytrzymaj <strong>PPM</strong> (lub przycisk <em>⛏️ Laser</em>) na złożu, aby ręcznie kopać surowce albo naprawiać uszkodzone struktury.</p>
+        </div>
+        <div class="help-block">
+          <h3>2. Logistyka i Rdzeń Bazy</h3>
+          <p>Postaw <strong>Ekstraktory</strong> na złożach Żelaza 🔩, Miedzi 🟠 lub Kryształu 💎 i poprowadź <strong>Taśmociągi</strong> (przeciągnij LPM) do centralnego <strong>Rdzenia 3×3</strong>, aby powiększać zapasy budowlane i badawcze.</p>
+        </div>
+        <div class="help-block">
+          <h3>3. Zasilanie Wieżyczek i Sieć MW</h3>
+          <p><strong>Działka Kinetyczne</strong> wymagają dostaw amunicji — podłącz do nich taśmociąg z Żelazem lub Miedzią (mają wewnętrzny magazynek!). <strong>Wieże Laserowe</strong> nie potrzebują pocisków z taśm, ale wymagają mocnej sieci <strong>⚡ MW</strong> (Panele Słoneczne, Reaktory Kryształowe i Słupy Energetyczne).</p>
+        </div>
+        <div class="help-block">
+          <h3>4. Skróty Klawiszowe</h3>
+          <p><strong>LPM:</strong> Buduj / Strzelaj z działka mecha (gdy brak wybranego narzędzia) • <strong>PPM:</strong> Anuluj narzędzie / Ręczny laser górniczy i naprawczy • <strong>R:</strong> Obróć budynek • <strong>Q / E:</strong> Obróć kamerę • <strong>Kółko myszy:</strong> Zoom • <strong>T:</strong> Badania • <strong>X:</strong> Rozbiórka (zwrot 60%).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KOŃCA GRY / REKORDU -->
+  <div id="endModal" class="overlay" style="display: none;">
+    <div class="modal panel">
+      <h2 id="endModalTitle">Rdzeń Zniszczony!</h2>
+      <p id="endModalSummary">Przetrwano fal: 0</p>
+      <div class="modal-actions">
+        <button id="btnContinueEndless" class="btn btn-accent" style="display: none;">Graj dalej (Tryb Nieskończony)</button>
+        <button id="btnRestartEnd" class="btn">Nowa Misja</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/models.js"></script>
+  <script src="js/sim.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
