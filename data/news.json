@@ -1,6 +1,38 @@
 {
-  "updated_at": "30.12.2026 14:38",
+  "updated_at": "31.12.2026 14:49",
   "security": [
+    {
+      "title": "Wyciek danych medycznych 19 mln Polaków i fala cyberataków: rok 2026 pod znakiem AI - Rynek Zdrowia",
+      "link": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxOU0E3TVZZc2NQTmd5bUhWWkJMUUNHZ2Y2TExCTDVNUHh3cEVkODNpTE5tYXllZVFPX2V0OUJ0Z2xYZXVhbUxCbXRVbll3YXgyX1BMOFllQWpnZkVhVEZLQjFEc21iQ1A2RlQ4bDJKaGh1RkM1UTYxTFAwWHNCSmpQTWdrQ08wVE00SHZ0d1drQkNwRENpcnVJdm5EZjA4WTcxcFRxYmlQeGlSdFp1SGQ4anRZUW0yZk1FWk5HQVQxZldrd05xdEZJbTFaekp0Vy0xWFlhbVlwRQ?oc=5",
+      "source": "Rynek Zdrowia",
+      "badge": "sec",
+      "date": "31.12.2026, 12:15",
+      "timestamp": 1798719300.0
+    },
+    {
+      "title": "Cyberbezpieczeństwo bankowości internetowej i mobilnej według raportu Banku Pekao",
+      "link": "https://sekurak.pl/cyberbezpieczenstwo-bankowosci-internetowej-i-mobilnej-wedlug-raportu-banku-pekao/",
+      "source": "Sekurak",
+      "badge": "sec",
+      "date": "31.12.2026, 09:45",
+      "timestamp": 1798710347.0
+    },
+    {
+      "title": "Wyciek danych z firmy pożyczkowej. Numery PESEL, dowodów i kont - Money.pl",
+      "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxOeGphLU1iVkNQU3ZxdS1DaGMzMkpUbnVJUjhhd1VCWmhnTkxXMzlqMjgyQjNIUzZmWGJPSFJaOFV5T3dMb3ExV2R5ZDVrRjNXMHFkT2NCQndOaXhwMlNxUDN3cVBudFo3UTlmM0lMV2xVeXVxcDJaZFRLTGJzalZSSXhBVzBPNHNtZGFta2pTMjdHOFJBRkk3em80NlNrRWdEby1EN2V0dm5XcFFXcTQ2aENTM2pmeVk?oc=5",
+      "source": "Money.pl",
+      "badge": "sec",
+      "date": "30.12.2026, 15:42",
+      "timestamp": 1798645362.0
+    },
+    {
+      "title": "Wyciekły dane klientów firmy pożyczkowej. Ważny komunikat - TVN24",
+      "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxNWDFiVkRvVmp6dFVlRUxEZmZaVVVVQjNNWnhtMmU3WHlyWUZ0VjZyUlFHaF90dUl4aFRJRllrN01uRlhQWEZmaE9GWU5peG9UMXZYOXVJUnl2UF9nWHlCa1Fwa0VyUVVhRVlGa1FwMlZfc244YlVoN3RiRW9kRjF3cUNoN242MWVlOWg4ZTdOd0lhT2NmQnB1M2Z6dlRudFl4akVaYlRLeDhGaXBJUXVUcnoyc2JwQUQzTElMdmxwaHM1c00?oc=5",
+      "source": "TVN24",
+      "badge": "sec",
+      "date": "30.12.2026, 15:29",
+      "timestamp": 1798644585.0
+    },
     {
       "title": "Wyciek danych użytkowników parkingów w Wieluniu",
       "link": "https://sekurak.pl/wyciek-danych-uzytkownikow-parkingow-w-wieluniu/",
@@ -16,80 +48,48 @@
       "badge": "sec",
       "date": "30.12.2026, 09:27",
       "timestamp": 1798622820.0
-    },
-    {
-      "title": "Włamanie do infrastruktury Alwaysdata. Atakujący uzyskał dostęp do danych klientów",
-      "link": "https://sekurak.pl/wlamanie-do-infrastruktury-alwaysdata-atakujacy-uzyskal-dostep-do-danych-klientow/",
-      "source": "Sekurak",
-      "badge": "sec",
-      "date": "30.12.2026, 09:20",
-      "timestamp": 1798622451.0
-    },
-    {
-      "title": "Czy wektorem ataku mogą być pliki konfiguracyjne agentów AI? Kulisy kampanii AI Hulud.",
-      "link": "https://sekurak.pl/czy-wektorem-ataku-moga-byc-pliki-konfiguracyjne-agentow-ai-kulisy-kampanii-ai-hulud/",
-      "source": "Sekurak",
-      "badge": "sec",
-      "date": "30.12.2026, 09:10",
-      "timestamp": 1798621824.0
-    },
-    {
-      "title": "Uniwersytet Arizony odciął dostęp do części swoich systemów. Trwa dochodzenie w sprawie incydentu",
-      "link": "https://sekurak.pl/uniwersytet-arizony-odcial-dostep-do-czesci-swoich-systemow-trwa-dochodzenie-w-sprawie-incydentu/",
-      "source": "Sekurak",
-      "badge": "sec",
-      "date": "30.12.2026, 09:05",
-      "timestamp": 1798621525.0
-    },
-    {
-      "title": "Cyberatak na polską firmę pożyczkową. Wyciekły dane klientów - CyberDefence24",
-      "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxNVE1NM2ctaktjQ3NZLTMyTVFjVk93OFpYS01lS3hVTmJBREhxLTVXMkFhM2dSNExQSjZZT2tZRm11aGh1WUZTRzd2UV9ybmhOdlEtakRaUk1pcjRWNFI3Nm55dXE0MmlReDg0X0gzSkJCc2dWeXg1aXllczBlWnk5U2ZsOEVEekQ4SnZKa0N5VnV4eW1vVmhkZ3VfWURDbVBoT1FONWNzaHlUSDVfaWx0VkZPcnk0T1lveXVvMw?oc=5",
-      "source": "CyberDefence24",
-      "badge": "sec",
-      "date": "30.12.2026, 05:56",
-      "timestamp": 1798610190.0
     }
   ],
   "it_games": [
     {
-      "title": "Takiego leku na raka jeszcze nie było. W projektowaniu pomogła sztuczna inteligencja - Co w Zdrowiu",
-      "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPcFNPeWQ1NVV6dDhPSlM4UXo4Q1VDV3dvUGtDOHNJREtWN2dyRGJMNERncV8wWFhUamxlZ0lBaDhzSi1RSTc3YU52cElJa2VUaTJqaXgwRGN5eGlxak1PRFBlNjNEVUYyUENQSS1zZ3VGWFBZT0V2d3o1MzY0cFBwSlJWNmlPaXFSN1hoNzZjaHZDWTd5R0xBZTlJU0wtNVRmNkZkY3dWbTNESnNnMjl4UFFpMjNOaHFoNnIyZmpLMA?oc=5",
-      "source": "Co w Zdrowiu",
+      "title": "AI w pracy. Jak wiele zadań przejmuje sztuczna inteligencja? - Magazyn MANAGER+",
+      "link": "https://news.google.com/rss/articles/CBMifEFVX3lxTFBvVWlBellLR1MxOXM5VGYtUk1PeDVFdGZMZ1pxQmV1X05wQzRGWmdoMVc2NERVZ0hoUTVtcWdqakUxY3VxSE9PdUZ2RjZ0QnMxTmhNTmJ4dWNfRXBBLWNFRHJrSHhzdnBaMjdJamtjZno3WnBJOS1YVnNsdHE?oc=5",
+      "source": "Magazyn MANAGER+",
       "badge": "sec",
-      "date": "30.12.2026, 14:13",
-      "timestamp": 1798640022.0
+      "date": "31.12.2026, 14:00",
+      "timestamp": 1798725651.0
     },
     {
-      "title": "Kiedy premiera Tomb Raider Calatyst? Wydawca zdradza nowe szczegóły - PPE",
-      "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNWElVY0ZjSlJ6RlM3eGNzcTl0aXoxZXV2V2lQTlZ4TlU4VS0wN1M0a1JFZzl5dkJxLVdTMW5uTmNHUm9xbWc0OXNKNEgwdngxanRfR0V5blFRU3ZlSF9jdHZBczZ3SWY5SnlZX1R5Si1KYzdIWEVPM1JSV3VGcTNTejFRR1c1aDBVQ25Bb2hvRWtuMzVIQXVqaXZDS2JuakhORW1yNw?oc=5",
-      "source": "PPE",
+      "title": "Na Warhammera 40,000: Dark Heresy poczekamy cztery tygodnie dłużej, do 25 lutego - Interia Gry",
+      "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxObHNsWDdsa2xNbktaTWsyVmhWZlJlclZ1UmdyS1pUazZoTVBTYm1SbjROOXhpVFkxVXJ3Q3VDUklESGM5ZE1FVkEzTHJ4dklyQmRvMlU2SmNzZFBleTdhRktLT3dPQTFFZ1J2TXUwZUlQM09CdXVCRjN1QmV1RXZQdVpmOWRNWk9NLVRuNE5qWEIzUkg3NUFMRlBMdzI4MEwzNXY4am4teHBqZno1MVFRSDVzanM0ajZCdy1F?oc=5",
+      "source": "Interia Gry",
       "badge": "sec",
-      "date": "30.12.2026, 11:19",
-      "timestamp": 1798629564.0
+      "date": "31.12.2026, 11:23",
+      "timestamp": 1798716201.0
     },
     {
-      "title": "Sztuczna inteligencja zastąpi pracowników? Ujawniono rozmowę dyrektora AI w Meta - Next Gazeta.pl",
-      "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNajhhMVdoaERnVlg5WGJKQlhONURkanQ1YUE2UWtvVlQtWUcycEpOTVJqaDNfLTBuZ1JpdUgzRWw3Z05xMVcxU0szU0lyd2JhVVpENkFvcElRbkJtZnNoMTY0RWJiYkFob3VSRl9SLUZXbGdZOXBvQkFXQk9GNXg0QlBhYkFFVEFnYkdWOE1qQWhlODBUejlhLVB0QkllUE9ydzV3YTYyaTVTQQ?oc=5",
-      "source": "Next Gazeta.pl",
+      "title": "Szef AI w Mecie uważa, że sztuczna inteligencja może wydrążyć gospodarkę - ITwiz",
+      "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxNWXYybDhOWGZlM05FbzAtN21LUTNOOWpXSW5TcG8xemt0cEZDdDBpXzE5ZTlvZVV4U09QRXRmeGZ0dDBTV2MyYVNQc3dTYXFlUEtKYWRKbmhtQ2pjeXBRMS03VzJTcExub0ZmZVhvWUNVc1pWU0VoUHRTSUhFSGVkUnV1dWF2YWc2dDJweDZ1UTdSMVE?oc=5",
+      "source": "ITwiz",
       "badge": "sec",
-      "date": "30.12.2026, 09:49",
-      "timestamp": 1798624162.0
+      "date": "31.12.2026, 10:36",
+      "timestamp": 1798713409.0
     },
     {
-      "title": "Słowa człowieka Zuckerberga wywołały burzę, mówił o AI. \"Jesteśmy kretynami\" - Interia Wydarzenia",
-      "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxOaWFhTzktWmdrdWdmOWRJeXNvWHhXY3BRZl96cVdrSGUtQ2hwT0JYY3pnOGY4M0F0a1R0WGJPVFctbTJTWXNnOHFyN3ZmdXY0bzk2QWphd0N0NExTc2Rsem9SSUNhclBtUF9JajlPYXU0YkRYNUw4YlhnNDhtTjMtWWRlWV9aa3ZuRDFFNVhDTWNwcFd6S3hwZkVlaFRKSVZkLWJuYWU1al9mTG9FdkVyOFdOOW5PSEJ4cWc?oc=5",
-      "source": "Interia Wydarzenia",
+      "title": "AI już zabiera pracę. W Polsce też zaczyna się robić gorąco - Spider's Web",
+      "link": "https://news.google.com/rss/articles/CBMickFVX3lxTE1DY2l2UkRPREhTUUIzUmlPaTByd1BRZ1BlQy1rQ3NqOXlMSUVaa1k1REpPV2FaRmgyT01xUVhCUWl6dWdNTHBVMG40MGlKNm1FaXJBQzcxNEU3R1ZKTlMtRUNGVDJ6eFBocEhfbThzdGJZdw?oc=5",
+      "source": "Spider's Web",
       "badge": "sec",
-      "date": "30.12.2026, 09:09",
-      "timestamp": 1798621792.0
+      "date": "30.12.2026, 20:34",
+      "timestamp": 1798662840.0
     },
     {
-      "title": "Energetyka na celowniku hakerów. Sztuczna inteligencja zmieniła reguły cyberwojny. PB BRIEF - Puls Biznesu",
-      "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQUGhVTGpiRnRFc0Z0MjhsRjFEbTlEUGpvTjlCajRSTFNoX1BDUnVGd1JOMV9RY0VGR3hwVXdoR3oyd21Oc3JlVV91T1h4eFZjWkxGSVVWUWNxU2lWb2pQYTlUbDN2azYwUTJScm1zSlVpNmxzaklPUnZRX2M0eDNWaF92VGhZdnpHdW5xNVh0cUc3WFpWYUlSTi1RVTNoRVUzZ1VSQXIteXhsT0FhcVp1ZzlIYnBBUQ?oc=5",
-      "source": "Puls Biznesu",
+      "title": "Topmodelka za 4 zł. Sztuczna inteligencja przeorała biznes piękna - Kobieta Onet",
+      "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPVEtEa3pzenlKSG1lRmdaWkgxS0tJY00tOTR6ZlplWG80X0VMMl9lWjJFWGxpRFY1dFBTZnNER3JONnpKOFdsT2VpMUtDUV9pT0hVa3NSZHFhcTViSXlDWk1LNURCVm5DandKVDVrUkRCdzFJY05PaWRaZEFLRFBmS0JVNFpNVElGWnBVeFhMeENuRk0zQkVlakRNdlY?oc=5",
+      "source": "Kobieta Onet",
       "badge": "sec",
-      "date": "30.12.2026, 06:00",
-      "timestamp": 1798610400.0
+      "date": "30.12.2026, 19:48",
+      "timestamp": 1798660122.0
     },
     {
       "title": "ChatGPT, czyli ubogi krewny sztucznej inteligencji - Komputer Świat",
@@ -108,12 +108,12 @@
       "timestamp": 1798575980.0
     },
     {
-      "title": "Premiera serialu \"Harry Potter\" zdominowała HBO. Lepiej wypadł tylko finał \"Gry o tron\" - IGN Polska",
-      "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQdU1Ec2x0WmgtVnd6VFdhUUd3dGp3RXdkLVl0UW1DcW5nbzZNUmlsaW9iWDJGaTJ1MGdqc0REQnp4ZTQwS2JTY05qYTJjWWRRQm5kR21BNjJhbmJxaExMNjg4TmxVUlNiWHFmQzA1dmtEMkR2SncweVJDVlItdmx3c0VydXhHUGRKelNDbVFmZk1LelBObGNzT2tWLXVyVVFHeGF6UVJDZjNxaWN5TFE?oc=5",
-      "source": "IGN Polska",
+      "title": "2 dzień tygodnia i 2 premiera. 3 gry od dzisiaj w Xbox Game Pass - PPE",
+      "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNSGlFYWhJQ0Nwd2pvbUctanVvdVplYWtfQzdhTXNkQlp5SXFieEw2OVJRU3hmc2xSekZuLTNwMGJDZXQtUGFoWE9mSl85bVpZWGtTVU5DWE9mMEN3bVoyM1hwSUF3T1N0WmU4NHpMLURCMGI1NXYxN2hWaHRRLVMyY21VeDVJUWd0c1Z5SFQwMGZFeEV5UUFkSHlKak51bzVG?oc=5",
+      "source": "PPE",
       "badge": "sec",
-      "date": "29.12.2026, 18:44",
-      "timestamp": 1798569889.0
+      "date": "29.12.2026, 12:59",
+      "timestamp": 1798549180.0
     }
   ],
   "leclerc": [
