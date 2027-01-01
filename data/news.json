@@ -1,14 +1,6 @@
 {
-  "updated_at": "31.12.2026 14:49",
+  "updated_at": "01.01.2027 15:16",
   "security": [
-    {
-      "title": "Wyciek danych medycznych 19 mln Polaków i fala cyberataków: rok 2026 pod znakiem AI - Rynek Zdrowia",
-      "link": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxOU0E3TVZZc2NQTmd5bUhWWkJMUUNHZ2Y2TExCTDVNUHh3cEVkODNpTE5tYXllZVFPX2V0OUJ0Z2xYZXVhbUxCbXRVbll3YXgyX1BMOFllQWpnZkVhVEZLQjFEc21iQ1A2RlQ4bDJKaGh1RkM1UTYxTFAwWHNCSmpQTWdrQ08wVE00SHZ0d1drQkNwRENpcnVJdm5EZjA4WTcxcFRxYmlQeGlSdFp1SGQ4anRZUW0yZk1FWk5HQVQxZldrd05xdEZJbTFaekp0Vy0xWFlhbVlwRQ?oc=5",
-      "source": "Rynek Zdrowia",
-      "badge": "sec",
-      "date": "31.12.2026, 12:15",
-      "timestamp": 1798719300.0
-    },
     {
       "title": "Cyberbezpieczeństwo bankowości internetowej i mobilnej według raportu Banku Pekao",
       "link": "https://sekurak.pl/cyberbezpieczenstwo-bankowosci-internetowej-i-mobilnej-wedlug-raportu-banku-pekao/",
@@ -16,22 +8,6 @@
       "badge": "sec",
       "date": "31.12.2026, 09:45",
       "timestamp": 1798710347.0
-    },
-    {
-      "title": "Wyciek danych z firmy pożyczkowej. Numery PESEL, dowodów i kont - Money.pl",
-      "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxOeGphLU1iVkNQU3ZxdS1DaGMzMkpUbnVJUjhhd1VCWmhnTkxXMzlqMjgyQjNIUzZmWGJPSFJaOFV5T3dMb3ExV2R5ZDVrRjNXMHFkT2NCQndOaXhwMlNxUDN3cVBudFo3UTlmM0lMV2xVeXVxcDJaZFRLTGJzalZSSXhBVzBPNHNtZGFta2pTMjdHOFJBRkk3em80NlNrRWdEby1EN2V0dm5XcFFXcTQ2aENTM2pmeVk?oc=5",
-      "source": "Money.pl",
-      "badge": "sec",
-      "date": "30.12.2026, 15:42",
-      "timestamp": 1798645362.0
-    },
-    {
-      "title": "Wyciekły dane klientów firmy pożyczkowej. Ważny komunikat - TVN24",
-      "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxNWDFiVkRvVmp6dFVlRUxEZmZaVVVVQjNNWnhtMmU3WHlyWUZ0VjZyUlFHaF90dUl4aFRJRllrN01uRlhQWEZmaE9GWU5peG9UMXZYOXVJUnl2UF9nWHlCa1Fwa0VyUVVhRVlGa1FwMlZfc244YlVoN3RiRW9kRjF3cUNoN242MWVlOWg4ZTdOd0lhT2NmQnB1M2Z6dlRudFl4akVaYlRLeDhGaXBJUXVUcnoyc2JwQUQzTElMdmxwaHM1c00?oc=5",
-      "source": "TVN24",
-      "badge": "sec",
-      "date": "30.12.2026, 15:29",
-      "timestamp": 1798644585.0
     },
     {
       "title": "Wyciek danych użytkowników parkingów w Wieluniu",
@@ -42,54 +18,70 @@
       "timestamp": 1798622864.0
     },
     {
-      "title": "Wyciek danych użytkowników parkingów w Wieluniu - Sekurak",
-      "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9RVzhfNHFQRVhJZF9JZ1lrc2lSdVd4d2NvX3R1cHZGNDJ2SXpJOWN4Y09JNFpPbFlERXFCLWFvcWxKVjBMWU9HY2NzZGd0VTZZMWVfcWdibmhtcFp5d3I0VHNkbGcyNG1DT0wwcDMzUHgxdXJMTkE?oc=5",
+      "title": "Włamanie do infrastruktury Alwaysdata. Atakujący uzyskał dostęp do danych klientów",
+      "link": "https://sekurak.pl/wlamanie-do-infrastruktury-alwaysdata-atakujacy-uzyskal-dostep-do-danych-klientow/",
       "source": "Sekurak",
       "badge": "sec",
-      "date": "30.12.2026, 09:27",
-      "timestamp": 1798622820.0
+      "date": "30.12.2026, 09:20",
+      "timestamp": 1798622451.0
+    },
+    {
+      "title": "Czy wektorem ataku mogą być pliki konfiguracyjne agentów AI? Kulisy kampanii AI Hulud.",
+      "link": "https://sekurak.pl/czy-wektorem-ataku-moga-byc-pliki-konfiguracyjne-agentow-ai-kulisy-kampanii-ai-hulud/",
+      "source": "Sekurak",
+      "badge": "sec",
+      "date": "30.12.2026, 09:10",
+      "timestamp": 1798621824.0
+    },
+    {
+      "title": "Uniwersytet Arizony odciął dostęp do części swoich systemów. Trwa dochodzenie w sprawie incydentu",
+      "link": "https://sekurak.pl/uniwersytet-arizony-odcial-dostep-do-czesci-swoich-systemow-trwa-dochodzenie-w-sprawie-incydentu/",
+      "source": "Sekurak",
+      "badge": "sec",
+      "date": "30.12.2026, 09:05",
+      "timestamp": 1798621525.0
     }
   ],
   "it_games": [
     {
-      "title": "AI w pracy. Jak wiele zadań przejmuje sztuczna inteligencja? - Magazyn MANAGER+",
-      "link": "https://news.google.com/rss/articles/CBMifEFVX3lxTFBvVWlBellLR1MxOXM5VGYtUk1PeDVFdGZMZ1pxQmV1X05wQzRGWmdoMVc2NERVZ0hoUTVtcWdqakUxY3VxSE9PdUZ2RjZ0QnMxTmhNTmJ4dWNfRXBBLWNFRHJrSHhzdnBaMjdJamtjZno3WnBJOS1YVnNsdHE?oc=5",
-      "source": "Magazyn MANAGER+",
+      "title": "Czy sztuczna inteligencja może osłabić zdolność naukowców do dokonywania odkryć? - Wszystko co najważniejsze",
+      "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQUUxkSlF3Mm1iZFFCMFN4b0ZxRENZZGhLcDNkYkplNEZaSmdWeDVxVU81OF82WkVpMmVkeXJsM2ppZ0E0ZkdtR3FyenBWM2pEVlhWSGJ0elMyTDVWanV1TU5jUUVoVmc4blVxWDBJX0UwZzdvbF9PcXNoNTMyYkVoMXE1YVY1M0xFRjNFRzhJRTFRSFBacF9UMUh2MF9QcXFZVHZ1YVF2R0ZtV2EzRnNqdUFiV3VpQXYwcWcwR08xclM?oc=5",
+      "source": "Wszystko co najważniejsze",
       "badge": "sec",
-      "date": "31.12.2026, 14:00",
-      "timestamp": 1798725651.0
+      "date": "01.01.2027, 13:41",
+      "timestamp": 1798810876.0
     },
     {
-      "title": "Na Warhammera 40,000: Dark Heresy poczekamy cztery tygodnie dłużej, do 25 lutego - Interia Gry",
-      "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxObHNsWDdsa2xNbktaTWsyVmhWZlJlclZ1UmdyS1pUazZoTVBTYm1SbjROOXhpVFkxVXJ3Q3VDUklESGM5ZE1FVkEzTHJ4dklyQmRvMlU2SmNzZFBleTdhRktLT3dPQTFFZ1J2TXUwZUlQM09CdXVCRjN1QmV1RXZQdVpmOWRNWk9NLVRuNE5qWEIzUkg3NUFMRlBMdzI4MEwzNXY4am4teHBqZno1MVFRSDVzanM0ajZCdy1F?oc=5",
-      "source": "Interia Gry",
+      "title": "Sztuczna inteligencja w 2027 roku. Eksperci przewidują utratę pracy i humanoidalne roboty - Euronews.com",
+      "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxNZFNfc1VlTjlGYmZ3dnVBMFg2OE80a3lhcHlnTmRueWdnTllFQjRrN1FaaWpxbWFLb3hyd0FTaGFvbUlRV08tWUVzd0Zrb1hVbnlickYzUWNxakFkUk5hNWJIVFFLTlhQcHF1SDBuZ3BLSnc5bndyU1F4a1E1U2x6MGdJZUI3ZVd2M1pSOV9vUkw5SnFRWVJTOFJaa0hzYXlCZDZCeVBab2ZMWG9PekhGVXVuQWN0TUJjekY2REpNTzg?oc=5",
+      "source": "Euronews.com",
       "badge": "sec",
-      "date": "31.12.2026, 11:23",
-      "timestamp": 1798716201.0
+      "date": "01.01.2027, 13:13",
+      "timestamp": 1798809198.0
     },
     {
-      "title": "Szef AI w Mecie uważa, że sztuczna inteligencja może wydrążyć gospodarkę - ITwiz",
-      "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxNWXYybDhOWGZlM05FbzAtN21LUTNOOWpXSW5TcG8xemt0cEZDdDBpXzE5ZTlvZVV4U09QRXRmeGZ0dDBTV2MyYVNQc3dTYXFlUEtKYWRKbmhtQ2pjeXBRMS03VzJTcExub0ZmZVhvWUNVc1pWU0VoUHRTSUhFSGVkUnV1dWF2YWc2dDJweDZ1UTdSMVE?oc=5",
-      "source": "ITwiz",
+      "title": "Sztuczna inteligencja w służbie diety - Radio Gdańsk",
+      "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOSFBhNkNkeHVlWWJUTU1hdnpqcHd6V1hRdGNmSEJOMF9IR0xrV1FaUVRnenVhQlBQNS10WEtDWl81bTlCaEFSRG4tdUtzLXFzTm9HczFkMVk1U2JNRk1abXcySlZ4bm54anpMOGQ0UUhPWVZvRkpZLXlVYzIyYk9FTFkxMHZ5aXdnSUxvNDFVR29WRl9IWWxmT1VGb2pnUU44OHVDcw?oc=5",
+      "source": "Radio Gdańsk",
       "badge": "sec",
-      "date": "31.12.2026, 10:36",
-      "timestamp": 1798713409.0
+      "date": "01.01.2027, 13:10",
+      "timestamp": 1798809017.0
     },
     {
-      "title": "AI już zabiera pracę. W Polsce też zaczyna się robić gorąco - Spider's Web",
-      "link": "https://news.google.com/rss/articles/CBMickFVX3lxTE1DY2l2UkRPREhTUUIzUmlPaTByd1BRZ1BlQy1rQ3NqOXlMSUVaa1k1REpPV2FaRmgyT01xUVhCUWl6dWdNTHBVMG40MGlKNm1FaXJBQzcxNEU3R1ZKTlMtRUNGVDJ6eFBocEhfbThzdGJZdw?oc=5",
-      "source": "Spider's Web",
+      "title": "Sztuczna inteligencja i nowy wyścig zbrojeń. Papież ogłosił Orędzie na Światowy Dzień Pokoju - opoka.org.pl",
+      "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPOFFsZUh0eWh0ZXFkUm01QUt4b2p2VFVXbG5iRVMtdEd1b2VtVDlkQ3dIbWJQQnBPS3hvdG01Tlc5UWdzVVkyeGZkalFDWWN5WlNhS3o3NkE5QUg2aVluWXRtbDMyR3NzSDBRUDk5R1hVSzN2R25KRmdZRzl4ZzdSU2hLQnZQY0lrRTFsUzVOTEJONERzclRfYk5xdw?oc=5",
+      "source": "opoka.org.pl",
       "badge": "sec",
-      "date": "30.12.2026, 20:34",
-      "timestamp": 1798662840.0
+      "date": "01.01.2027, 08:23",
+      "timestamp": 1798791780.0
     },
     {
-      "title": "Topmodelka za 4 zł. Sztuczna inteligencja przeorała biznes piękna - Kobieta Onet",
-      "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPVEtEa3pzenlKSG1lRmdaWkgxS0tJY00tOTR6ZlplWG80X0VMMl9lWjJFWGxpRFY1dFBTZnNER3JONnpKOFdsT2VpMUtDUV9pT0hVa3NSZHFhcTViSXlDWk1LNURCVm5DandKVDVrUkRCdzFJY05PaWRaZEFLRFBmS0JVNFpNVElGWnBVeFhMeENuRk0zQkVlakRNdlY?oc=5",
-      "source": "Kobieta Onet",
+      "title": "Sztuczna inteligencja (AI) w ochronie zdrowia - Zwrotnikraka.pl",
+      "link": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5YdGUtbXliX2R1TnByQjRhYk1VV05USHN1R1RNNGlSRjBmeWFhNjRGUGYtcWNGZEZmUW1WMktYNEdzdVNCOEhycUY5aXhrVElDWVplb3dpTGVXalZ3bkxwQWtDdkl3Q2JZZ1M0bXdEM2JIekFSZTVaWU9CWjQ?oc=5",
+      "source": "Zwrotnikraka.pl",
       "badge": "sec",
-      "date": "30.12.2026, 19:48",
-      "timestamp": 1798660122.0
+      "date": "31.12.2026, 20:32",
+      "timestamp": 1798749159.0
     },
     {
       "title": "ChatGPT, czyli ubogi krewny sztucznej inteligencji - Komputer Świat",
@@ -98,32 +90,24 @@
       "badge": "sec",
       "date": "30.12.2026, 05:00",
       "timestamp": 1798606800.0
-    },
-    {
-      "title": "Twórcy gry \"Metro 2039\" na celowniku Rosji. Premiera już niedługo - Benchmark.pl",
-      "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOdFVMdVNsTk9UVTIwYVZLWTlWVExWLXFoMDRpREVlUEd1Y1RRa2ZkeWUzWHVMZFM0S2t0VTF6bDZfU01LOV9nMEJTQ3pIUF9qREdOeU5Wdkkwai1DNDE1S0wzRU12TFE1bFRWRTA2bTBIckwtdDh5U0liMlpwVGVMbWhoQW9FRFFaVXR5WWF3Z2NJc2RydWN4OUtJbU5VVzN5THNKbWxEb1I?oc=5",
-      "source": "Benchmark.pl",
-      "badge": "sec",
-      "date": "29.12.2026, 20:26",
-      "timestamp": 1798575980.0
-    },
-    {
-      "title": "2 dzień tygodnia i 2 premiera. 3 gry od dzisiaj w Xbox Game Pass - PPE",
-      "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNSGlFYWhJQ0Nwd2pvbUctanVvdVplYWtfQzdhTXNkQlp5SXFieEw2OVJRU3hmc2xSekZuLTNwMGJDZXQtUGFoWE9mSl85bVpZWGtTVU5DWE9mMEN3bVoyM1hwSUF3T1N0WmU4NHpMLURCMGI1NXYxN2hWaHRRLVMyY21VeDVJUWd0c1Z5SFQwMGZFeEV5UUFkSHlKak51bzVG?oc=5",
-      "source": "PPE",
-      "badge": "sec",
-      "date": "29.12.2026, 12:59",
-      "timestamp": 1798549180.0
     }
   ],
   "leclerc": [
     {
-      "title": "Sylwester 2026 w Ostrowcu Świętokrzyskim. Discotruck wyjedzie na osiedla, finał na parkingu przy E.Leclerc - ostrowiecka.pl",
-      "link": "https://news.google.com/rss/articles/CBMic0FVX3lxTE5oTEs0cUUtZHpCdlB3ZU9SNG9lX1NNRGhSSy0tNmdYLWcwLXlna2ZYRnpMSEZzNnlCZGFTWUNRMkZiMmhzdU1vV3M5dlpsOGhLaGxXRDd2VW5BU0I4bURTWHhkN005QllfX3pCVUttTVJULWc?oc=5",
+      "title": "Deszcz nie przestraszył ostrowczan. Tłumy powitały Nowy Rok pod E.Leclerc - ostrowiecka.pl",
+      "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE82ZGtrYnAzZXRlSHBwQzhRcnlXazVwMzFqaHQyQWw4QVJ3QWlNLWhVbmdjcWppNjctRFk0RWV2WEREWFNER3pscEVIZTZQRGY3Yi1oRVFGLUNBQlR5UVNEeEhLY09Tb3Uwb05GTjJfTVo?oc=5",
       "source": "ostrowiecka.pl",
       "badge": "sec",
-      "date": "29.12.2026, 13:04",
-      "timestamp": 1798549451.0
+      "date": "01.01.2027, 07:08",
+      "timestamp": 1798787310.0
+    },
+    {
+      "title": "Zdjęcia z Deszcz nie przestraszył ostrowczan. Tłumy powitały Nowy Rok pod E.Leclerc - zdjęcie - 2027-01-01 08:08:30 - ostrowiecka.pl",
+      "link": "https://news.google.com/rss/articles/CBMib0FVX3lxTE9kSXFaZUFUMS1qUWlGUDBvWVR0cWVLX2VJTTdPOFJKVVhmYTVKYWxtbzR3amlvMmhnWEFXcXlwTGRUQm8wTnlYcjhxcXNrSjlYY1pBdktoQmVEVTU5NGVCZTFhRWJRSWRYNmc3V05vSQ?oc=5",
+      "source": "ostrowiecka.pl",
+      "badge": "sec",
+      "date": "01.01.2027, 07:08",
+      "timestamp": 1798787310.0
     },
     {
       "title": "Wesołych Świąt życzy zarząd E. Leclerc w Ostrołęce - Moja Ostrołęka",
@@ -138,8 +122,8 @@
       "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPZS1VS2ZxTS12M3hibUNJRHRoNF9hd01UNmxTNjhFMWtkdDVVazhtVWZod0oxd2c2WF9hTGs0d2YzRHlkS3NWZTUtM2VwbEN1VTNVejNiaDNlYjM0azFRSFNnQXE5T3h2R0UyV1ZvbTdSdVJZbW00WGJnTTlpcTJ2ZS1lVUFxVFlnSi0xTE9Wd3JSYWxmMHZYYlMxb3pNcXl0dlVZTzUtVk1jWDZUYjU1eEZsQTRPLWvSAasBQVVfeXFMTm5Bak1zVDgtR0dqQ3lKdHBGd0ZncTRvazZWYjVlM1NjYkhSNml5dUtLWE41ZGs4SUdVaVREYy02d0hSTlRRRHh5cTQ4NnB0YmFadkw1S1pqdHlCQldSbEhNM2tjRlBRZmYyUDBTbm9Kc2I0WE43T2RuY2NZLVhTc2tfdXpURWlfcEVrd01OcHllVzlNeTMyNVlGUllOeUh1MXpkSjYwcFZnVk8w?oc=5",
       "source": "Biznes Wprost",
       "badge": "sec",
-      "date": "23.12.2026, 04:48",
-      "timestamp": 1798001280.0
+      "date": "23.12.2026, 08:00",
+      "timestamp": 1798012800.0
     },
     {
       "title": "E. Leclerc - roztocze.net",
@@ -154,16 +138,8 @@
       "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxNbjFrZ3N5VzVvYUpLUUZNUjFMSktFQklheFZGSHVSenQ2NnRWYXJHbFZqM25EMlFET3ZBOVBEeHZEUzgzZlZaRXJuRFNzY0NtMml0VWNFOTBCOEhjMzI0aUpHTVY2bTNnWE1GN2NRUFpvUkI4LUdGeGVsMWVEUGlkQ3pxZldaendMWGMtZlhtSU00VEdfclF2RHNuMW5Lc2RuWVNuVFV2c3l3eVdlOWxGX21ZQjFURVdpRUNPZUJkZUd6a2RMZGhr?oc=5",
       "source": "Wiadomości handlowe",
       "badge": "sec",
-      "date": "21.12.2026, 10:07",
-      "timestamp": 1797847657.0
-    },
-    {
-      "title": "Świąteczna akcja E.Leclerc. Bombki od 1,99 zł, nietypowe ozdoby i gotowe prezenty - Portal spożywczy",
-      "link": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxQQnNtX19TQ0NIZHY0Wkkyd21md1BRTVRDOG52OEtZWmxMRllNTHRMZ3IzRVRIcE9fbkdUbjAtVEVNcHg4Y2VkQkNxY0JBbUlFQWZtR0dma1dnVENHM2VOUmlqeG1nQVRrSWtDZDhBYnNkSmpaWEV0YW93NkVTMHZZVHFFNlhocG56WlB1eG0wdXNHNjFUUnctUlBlcVZJejdtODdNOVduVHh1RlowY2U4NEJLVks5c2xSZTdmRDY2emN3YWg4b3N6Nk1GTUhHTi0xejV0ZlUxRQ?oc=5",
-      "source": "Portal spożywczy",
-      "badge": "sec",
-      "date": "15.12.2026, 08:00",
-      "timestamp": 1797321600.0
+      "date": "21.12.2026, 08:00",
+      "timestamp": 1797840000.0
     }
   ]
 }
