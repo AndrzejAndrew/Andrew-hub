@@ -323,12 +323,17 @@
       ball = null;
     }
 
-    ball = window.GolfModels.createBall(scene, mats, pos, shadowGen);
+   ball = window.GolfModels.createBall(scene, mats, pos, shadowGen);
     sim.ballMoving = false;
     sim.restTimer = 0;
     sim.inCupTimer = 0;
     updateSurfaceBadge('turf');
     orientAimTowardsCup(pos);
+    sim.swingPending = false;
+    if (golfer && golfer.swingAnim) {
+      golfer.swingAnim.active = false;
+      golfer.swingAnim.onImpact = null;
+    }
 
     const obs = ball.agg.body.getCollisionObservable();
     obs.add((ev) => {
@@ -519,7 +524,10 @@
   }
 
   function shootBall() {
-    if (!ball || sim.holeCompleted || sim.ballMoving || aim.power01 <= 0.015) return;
+    if (!ball || sim.holeCompleted || sim.ballMoving || sim.swingPending || aim.power01 <= 0.015) return;
+
+    const powerSnapshot = aim.power01;
+    const dirSnapshot = aim.dir.clone();
 
     state.lastSafePos = {
       x: ball.mesh.position.x,
@@ -527,24 +535,29 @@
       z: ball.mesh.position.z
     };
 
-    const curvedPower = Math.pow(aim.power01, 1.22);
-    const speed = curvedPower * MAX_SHOT_SPEED;
-    const impulse = aim.dir.scale(speed);
+    sim.swingPending = true;
 
-    // Wyzwolenie animacji uderzenia kijem przez Avatara 3D
-    window.GolfModels.triggerGolferSwing(golfer, aim.power01);
+    // Piłka startuje dokładnie w chwili, gdy łopatka puttera trafia w nią na dole zamachu (po 95 ms)
+    window.GolfModels.triggerGolferSwing(golfer, powerSnapshot, () => {
+      sim.swingPending = false;
+      if (!ball || sim.holeCompleted) return;
 
-    ball.agg.body.setLinearVelocity(impulse);
-    ball.agg.body.setAngularVelocity(BABYLON.Vector3.Zero());
+      const curvedPower = Math.pow(powerSnapshot, 1.22);
+      const speed = curvedPower * MAX_SHOT_SPEED;
+      const impulse = dirSnapshot.scale(speed);
 
-    state.strokes += 1;
-    sim.ballMoving = true;
-    sim.restTimer = 0;
-    sim.inCupTimer = 0;
+      ball.agg.body.setLinearVelocity(impulse);
+      ball.agg.body.setAngularVelocity(BABYLON.Vector3.Zero());
 
-    window.GolfAudio.playPutt(aim.power01);
-    updateHud();
-    persistLocalState();
+      state.strokes += 1;
+      sim.ballMoving = true;
+      sim.restTimer = 0;
+      sim.inCupTimer = 0;
+
+      window.GolfAudio.playPutt(powerSnapshot);
+      updateHud();
+      persistLocalState();
+    });
   }
 
   function bindPointerControls() {
