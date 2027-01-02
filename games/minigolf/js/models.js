@@ -1,4 +1,4 @@
-// Fabryka proceduralnych tekstur, brył 3D z fizyką Havok oraz dźwięków WebAudio dla Mini-Golf 3D (v2)
+// Fabryka proceduralnych tekstur, brył 3D Havok, Avatara Gracza (On/Ona/Kij) i WebAudio (v3 — 18 dołków)
 window.GolfAudio = (function () {
   let ctx = null;
   let muted = false;
@@ -76,6 +76,74 @@ window.GolfAudio = (function () {
     osc.stop(now + 0.2);
   }
 
+  function playBoost() {
+    const ac = ensureCtx();
+    if (!ac) return;
+    const now = ac.currentTime;
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(240, now);
+    osc.frequency.exponentialRampToValueAtTime(860, now + 0.16);
+
+    gain.gain.setValueAtTime(0.14, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+    osc.connect(gain);
+    gain.connect(ac.destination);
+    osc.start(now);
+    osc.stop(now + 0.19);
+  }
+
+  function playPipe() {
+    const ac = ensureCtx();
+    if (!ac) return;
+    const now = ac.currentTime;
+    const notes = [360, 540, 760];
+    notes.forEach((f, idx) => {
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = 'sine';
+      const t0 = now + idx * 0.045;
+      osc.frequency.setValueAtTime(f, t0);
+      osc.frequency.exponentialRampToValueAtTime(f * 1.35, t0 + 0.08);
+      gain.gain.setValueAtTime(0.16, t0);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.1);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(t0);
+      osc.stop(t0 + 0.11);
+    });
+  }
+
+  function playSand() {
+    const ac = ensureCtx();
+    if (!ac) return;
+    const now = ac.currentTime;
+    const len = Math.floor(ac.sampleRate * 0.14);
+    const buf = ac.createBuffer(1, len, ac.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.45));
+    }
+    const src = ac.createBufferSource();
+    src.buffer = buf;
+
+    const filter = ac.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1400, now);
+    filter.Q.value = 1.8;
+
+    const gain = ac.createGain();
+    gain.gain.setValueAtTime(0.14, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(ac.destination);
+    src.start(now);
+  }
+
   function playSplash() {
     const ac = ensureCtx();
     if (!ac) return;
@@ -130,6 +198,9 @@ window.GolfAudio = (function () {
     playPutt,
     playWallHit,
     playBumper,
+    playBoost,
+    playPipe,
+    playSand,
     playSplash,
     playCupDrop,
     toggleMute() {
@@ -149,7 +220,7 @@ window.GolfModels = (function () {
   const BALL_RADIUS = 0.20;
   const WATER_Y = -1.15;
 
-  // --- 1. NIEZAWODNY GENERATOR TEKSTUR Z CANVAS DATA-URI (ZERO BŁĘDÓW CLONE) ---
+  // --- 1. GENERATOR TEKSTUR Z CANVAS DATA-URI ---
   function canvasToTexture(scene, name, width, height, drawFn) {
     const c = document.createElement('canvas');
     c.width = width;
@@ -169,7 +240,6 @@ window.GolfModels = (function () {
     return tex;
   }
 
-  // Jednolite mapowanie UV murawy w przestrzeni świata — szachownica trawy styka się bez szwów
   function applyWorldPlanarUV(mesh, scale = 0.42, ox = 0, oy = 0, oz = 0) {
     const pos = mesh.getVerticesData(BABYLON.VertexBuffer.PositionKind);
     const norm = mesh.getVerticesData(BABYLON.VertexBuffer.NormalKind);
@@ -192,7 +262,6 @@ window.GolfModels = (function () {
     mesh.setVerticesData(BABYLON.VertexBuffer.UVKind, uvs, true);
   }
 
-  // Mapowanie UV na pochyłych podjazdach — wyśrodkowuje strzałki ▲ wzdłuż kierunku jazdy
   function applyRampUV(mesh, width, length, goingUp = true) {
     const pos = mesh.getVerticesData(BABYLON.VertexBuffer.PositionKind);
     const norm = mesh.getVerticesData(BABYLON.VertexBuffer.NormalKind);
@@ -217,7 +286,7 @@ window.GolfModels = (function () {
   }
 
   function createMaterials(scene) {
-    // 1. Soczysta zielona murawa w szachownicę
+    // 1. Zielona murawa w szachownicę
     const turfTex = canvasToTexture(scene, 'turfTex', 256, 256, (ctx) => {
       ctx.fillStyle = '#1f8a4c';
       ctx.fillRect(0, 0, 256, 256);
@@ -225,13 +294,12 @@ window.GolfModels = (function () {
       ctx.fillRect(0, 0, 128, 128);
       ctx.fillRect(128, 128, 128, 128);
 
-      // Subtelne linie koszenia
       ctx.fillStyle = 'rgba(255,255,255,0.04)';
       for (let x = 0; x < 256; x += 16) {
         ctx.fillRect(x, 0, 6, 256);
       }
 
-      for (let i = 0; i < 2600; i++) {
+      for (let i = 0; i < 2400; i++) {
         const x = Math.random() * 256;
         const y = Math.random() * 256;
         ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
@@ -243,22 +311,18 @@ window.GolfModels = (function () {
     turfMat.diffuseTexture = turfTex;
     turfMat.specularColor = new BABYLON.Color3(0.05, 0.08, 0.05);
 
-    // 2. Tekstura podjazdów i skoczni ze strzałkami ▲ pokazującymi wzniesienie
+    // 2. Tekstura podjazdów i skoczni
     const rampTex = canvasToTexture(scene, 'rampTex', 256, 256, (ctx) => {
       ctx.fillStyle = '#166d3b';
       ctx.fillRect(0, 0, 256, 256);
-
-      // Boczne pasy prowadzące
       ctx.fillStyle = '#eab308';
       ctx.fillRect(0, 0, 16, 256);
       ctx.fillRect(240, 0, 16, 256);
 
-      // Wyraźny jasny szewron (strzałka w górę stoku)
       ctx.strokeStyle = 'rgba(190, 242, 100, 0.82)';
       ctx.lineWidth = 20;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
-      // Uwaga: na płaszczyźnie UV v rośnie w górę stoku (oś Y canvasu jest odwrócona przez invertY=true)
       ctx.beginPath();
       ctx.moveTo(54, 178);
       ctx.lineTo(128, 76);
@@ -274,7 +338,120 @@ window.GolfModels = (function () {
     rampMat.diffuseTexture = rampTex;
     rampMat.specularColor = new BABYLON.Color3(0.08, 0.1, 0.08);
 
-    // 3. Deski drewniane na mostki i bandy
+    // 3. Bunkier piaskowy (grabiony złoty piasek)
+    const sandTex = canvasToTexture(scene, 'sandTex', 256, 256, (ctx) => {
+      ctx.fillStyle = '#eab66a';
+      ctx.fillRect(0, 0, 256, 256);
+
+      ctx.strokeStyle = 'rgba(180, 120, 45, 0.28)';
+      ctx.lineWidth = 4;
+      for (let y = 10; y < 256; y += 18) {
+        ctx.beginPath();
+        for (let x = 0; x <= 256; x += 16) {
+          const wy = y + Math.sin((x / 256) * Math.PI * 4) * 3.5;
+          if (x === 0) ctx.moveTo(x, wy);
+          else ctx.lineTo(x, wy);
+        }
+        ctx.stroke();
+      }
+
+      for (let i = 0; i < 1800; i++) {
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,248,220,0.18)' : 'rgba(146,92,28,0.14)';
+        ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+      }
+    });
+    const sandMat = new BABYLON.StandardMaterial('sandMat', scene);
+    sandMat.diffuseTexture = sandTex;
+    sandMat.specularColor = new BABYLON.Color3(0.04, 0.04, 0.03);
+
+    const sandRimMat = new BABYLON.StandardMaterial('sandRimMat', scene);
+    sandRimMat.diffuseColor = new BABYLON.Color3(0.68, 0.53, 0.31);
+    sandRimMat.specularColor = new BABYLON.Color3(0.04, 0.04, 0.04);
+
+    // 4. Tafla lodu
+    const iceTex = canvasToTexture(scene, 'iceTex', 256, 256, (ctx) => {
+      const grad = ctx.createLinearGradient(0, 0, 256, 256);
+      grad.addColorStop(0, '#bae6fd');
+      grad.addColorStop(0.5, '#7dd3fc');
+      grad.addColorStop(1, '#e0f2fe');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 256, 256);
+
+      // Rysy i refleksy mrozu
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 18; i++) {
+        const x0 = Math.random() * 256;
+        const y0 = Math.random() * 256;
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x0 + (Math.random() - 0.5) * 90, y0 + (Math.random() - 0.5) * 90);
+        ctx.stroke();
+      }
+    });
+    const iceMat = new BABYLON.StandardMaterial('iceMat', scene);
+    iceMat.diffuseTexture = iceTex;
+    iceMat.emissiveColor = new BABYLON.Color3(0.08, 0.22, 0.32);
+    iceMat.specularColor = new BABYLON.Color3(0.85, 0.95, 1.0);
+    iceMat.specularPower = 96;
+
+    // 5. Pas przyspieszający (Boost) z przewijanymi neonowymi szewronami
+    const boostTex = canvasToTexture(scene, 'boostTex', 256, 256, (ctx) => {
+      ctx.fillStyle = '#06281e';
+      ctx.fillRect(0, 0, 256, 256);
+
+      ctx.fillStyle = '#10b981';
+      ctx.fillRect(0, 0, 14, 256);
+      ctx.fillRect(242, 0, 14, 256);
+
+      for (const cy of [82, 198]) {
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 22;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(46, cy + 44);
+        ctx.lineTo(128, cy - 34);
+        ctx.lineTo(210, cy + 44);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#ecfdf5';
+        ctx.lineWidth = 7;
+        ctx.stroke();
+      }
+    });
+    const boostMat = new BABYLON.StandardMaterial('boostMat', scene);
+    boostMat.diffuseTexture = boostTex;
+    boostMat.emissiveColor = new BABYLON.Color3(0.08, 0.42, 0.26);
+    boostMat.specularColor = new BABYLON.Color3(0.2, 0.5, 0.3);
+
+    // 6. Strefa pochyłości greenu (Slope) ze strzałkami znoszenia bocznego
+    const slopeTex = canvasToTexture(scene, 'slopeTex', 256, 256, (ctx) => {
+      ctx.fillStyle = 'rgba(20, 83, 45, 0.52)';
+      ctx.fillRect(0, 0, 256, 256);
+
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.72)';
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      for (const cx of [72, 184]) {
+        for (const cy of [84, 188]) {
+          ctx.beginPath();
+          ctx.moveTo(cx - 26, cy + 22);
+          ctx.lineTo(cx, cy - 20);
+          ctx.lineTo(cx + 26, cy + 22);
+          ctx.stroke();
+        }
+      }
+    });
+    const slopeMat = new BABYLON.StandardMaterial('slopeMat', scene);
+    slopeMat.diffuseTexture = slopeTex;
+    slopeMat.diffuseTexture.hasAlpha = true;
+    slopeMat.useAlphaFromDiffuseTexture = true;
+    slopeMat.alpha = 0.78;
+    slopeMat.emissiveColor = new BABYLON.Color3(0.12, 0.14, 0.03);
+
+    // 7. Drewno, woda i materiały konstrukcyjne
     const woodTex = canvasToTexture(scene, 'woodTex', 256, 128, (ctx) => {
       ctx.fillStyle = '#8b5229';
       ctx.fillRect(0, 0, 256, 128);
@@ -294,7 +471,6 @@ window.GolfModels = (function () {
     darkWoodMat.diffuseColor = new BABYLON.Color3(0.34, 0.2, 0.11);
     darkWoodMat.specularColor = new BABYLON.Color3(0.06, 0.05, 0.04);
 
-    // 4. Żółto-czarny próg skoczni
     const launchTex = canvasToTexture(scene, 'launchTex', 256, 64, (ctx) => {
       ctx.fillStyle = '#facc15';
       ctx.fillRect(0, 0, 256, 64);
@@ -313,11 +489,9 @@ window.GolfModels = (function () {
     launchMat.diffuseTexture = launchTex;
     launchMat.emissiveColor = new BABYLON.Color3(0.15, 0.12, 0.02);
 
-    // 5. Teksturowana tafla wody z falami (daje od razu głębię i widoczność przerw)
     const waterTex = canvasToTexture(scene, 'waterTex', 256, 256, (ctx) => {
       ctx.fillStyle = '#0c5a8a';
       ctx.fillRect(0, 0, 256, 256);
-
       ctx.strokeStyle = 'rgba(125, 211, 252, 0.22)';
       ctx.lineWidth = 3;
       for (let y = 16; y < 256; y += 32) {
@@ -349,6 +523,10 @@ window.GolfModels = (function () {
     stoneMat.diffuseColor = new BABYLON.Color3(0.78, 0.82, 0.87);
     stoneMat.specularColor = new BABYLON.Color3(0.12, 0.12, 0.12);
 
+    const darkSteelMat = new BABYLON.StandardMaterial('darkSteelMat', scene);
+    darkSteelMat.diffuseColor = new BABYLON.Color3(0.2, 0.25, 0.33);
+    darkSteelMat.specularColor = new BABYLON.Color3(0.55, 0.6, 0.68);
+
     const curbMat = new BABYLON.StandardMaterial('curbMat', scene);
     curbMat.diffuseColor = new BABYLON.Color3(0.91, 0.93, 0.96);
     curbMat.emissiveColor = new BABYLON.Color3(0.08, 0.09, 0.1);
@@ -361,6 +539,11 @@ window.GolfModels = (function () {
     hazardMat.diffuseColor = new BABYLON.Color3(0.94, 0.58, 0.12);
     hazardMat.emissiveColor = new BABYLON.Color3(0.18, 0.08, 0.0);
 
+    const spinnerArmMat = new BABYLON.StandardMaterial('spinnerArmMat', scene);
+    spinnerArmMat.diffuseColor = new BABYLON.Color3(0.96, 0.75, 0.14);
+    spinnerArmMat.emissiveColor = new BABYLON.Color3(0.16, 0.11, 0.01);
+    spinnerArmMat.specularColor = new BABYLON.Color3(0.4, 0.4, 0.3);
+
     const bumperMat = new BABYLON.StandardMaterial('bumperMat', scene);
     bumperMat.diffuseColor = new BABYLON.Color3(0.95, 0.24, 0.42);
     bumperMat.emissiveColor = new BABYLON.Color3(0.32, 0.05, 0.14);
@@ -371,7 +554,7 @@ window.GolfModels = (function () {
     bumperRingMat.emissiveColor = new BABYLON.Color3(0.42, 0.32, 0.05);
 
     const cupDarkMat = new BABYLON.StandardMaterial('cupDarkMat', scene);
-    cupDarkMat.diffuseColor = new BABYLON.Color3(0.06, 0.08, 0.11);
+    cupDarkMat.diffuseColor = new BABYLON.Color3(0.05, 0.07, 0.1);
     cupDarkMat.specularColor = BABYLON.Color3.Black();
 
     const cupSleeveMat = new BABYLON.StandardMaterial('cupSleeveMat', scene);
@@ -410,6 +593,12 @@ window.GolfModels = (function () {
     return {
       turfMat,
       rampMat,
+      sandMat,
+      sandRimMat,
+      iceMat,
+      boostTex,
+      boostMat,
+      slopeMat,
       woodMat,
       darkWoodMat,
       launchMat,
@@ -418,9 +607,11 @@ window.GolfModels = (function () {
       earthMat,
       shoreMat,
       stoneMat,
+      darkSteelMat,
       curbMat,
       roofMat,
       hazardMat,
+      spinnerArmMat,
       bumperMat,
       bumperRingMat,
       cupDarkMat,
@@ -486,13 +677,11 @@ window.GolfModels = (function () {
     return { mesh, agg };
   }
 
-  // Buduje solidny fundament pod płytą podłogi (ziemny cokół z brzegiem, pale mostku albo kamienny bastion)
   function buildSlabSupport(scene, runtime, mats, f, idx, shadowGen) {
     const topY = f.y + f.h / 2;
     const botY = f.y - f.h / 2;
 
     if (topY > 0.15 && f.w <= 3.5) {
-      // Wąska podwyższona kładka mostku (np. Dołek 4): drewniane pale wbite w wodę + jasne krawężniki boczne
       const postH = Math.max(0.4, botY - WATER_Y + 0.1);
       const postY = WATER_Y + postH / 2 - 0.05;
       const pxOff = Math.max(0.4, f.w / 2 - 0.22);
@@ -510,7 +699,6 @@ window.GolfModels = (function () {
         if (shadowGen) shadowGen.addShadowCaster(post);
       });
 
-      // Krawężniki obrysowe kładki (wizualne — pokazują dokładnie szerokość mostku)
       [-1, 1].forEach((side, sIdx) => {
         const curb = BABYLON.MeshBuilder.CreateBox(`bridgeCurb_${idx}_${sIdx}`, {
           width: 0.12,
@@ -525,7 +713,6 @@ window.GolfModels = (function () {
       return;
     }
 
-    // Poszerzamy cokół o +0.84, aby podpierał również zewnętrzne drewniane bandy (brak wiszącej ramki!)
     const baseW = f.w + 0.84;
     const baseD = f.d + 0.84;
     const subH = Math.max(0.3, botY - WATER_Y);
@@ -541,7 +728,6 @@ window.GolfModels = (function () {
     pedestal.receiveShadows = true;
     pedestal.parent = runtime.root;
 
-    // Kamienno-piaskowa opaska linii brzegowej na styku z wodą
     const shore = BABYLON.MeshBuilder.CreateBox(`shoreline_${idx}`, {
       width: baseW + 0.24,
       height: 0.1,
@@ -552,7 +738,7 @@ window.GolfModels = (function () {
     shore.parent = runtime.root;
   }
 
-  // --- 3. PRAWDZIWY WPUSZCZONY DOŁEK 3D (CSG + UKRYTE KOLIDERY HAVOK) ---
+  // --- 3. WPUSZCZONY DOŁEK 3D (CSG + UKRYTE KOLIDERY HAVOK) ---
   function buildFloorWithCupCutout(scene, runtime, mats, f, cup, shadowGen) {
     const minX = f.x - f.w / 2;
     const maxX = f.x + f.w / 2;
@@ -561,7 +747,6 @@ window.GolfModels = (function () {
     const topY = f.y + f.h / 2;
     const r = cup.radius || 0.44;
 
-    // A. Gładka wizualna płyta murawy z wyciętym okrągłym otworem CSG
     let csgOk = false;
     try {
       if (BABYLON.CSG) {
@@ -595,7 +780,6 @@ window.GolfModels = (function () {
       console.warn('CSG cutout fallback:', e);
     }
 
-    // B. Niewidoczne kolidery fizyczne Havok wokół otworu (szybkie i niezawodne bryły BOX)
     const hx1 = cup.x - r;
     const hx2 = cup.x + r;
     const hz1 = cup.z - r;
@@ -641,10 +825,8 @@ window.GolfModels = (function () {
       }, mats.turfMat, { restitution: 0.1, friction: 0.6 }, null);
     });
 
-    // Fundament całej wyspy pod płytą z dołkiem
     buildSlabSupport(scene, runtime, mats, f, 'cup', shadowGen);
 
-    // C. Fizyczna studzienka dołka (100% ukryta: invisible = true, mieści się wewnątrz grubości płyty 0.50m)
     const pitDepth = 0.34;
     addStaticBox(scene, runtime, 'cupBottomPhys', {
       x: cup.x,
@@ -674,8 +856,6 @@ window.GolfModels = (function () {
       }, null, { restitution: 0.04, friction: 0.85 }, null);
     });
 
-    // D. Wizualne wnętrze kubka golfowego (wszystko poniżej poziomu trawy topY!)
-    // Górna jasna tulejka golfowa wpuszczona lekko poniżej krawędzi darni
     const upperSleeve = BABYLON.MeshBuilder.CreateTube('cupUpperSleeve', {
       path: [
         new BABYLON.Vector3(cup.x, topY - 0.006, cup.z),
@@ -688,7 +868,6 @@ window.GolfModels = (function () {
     upperSleeve.material = mats.cupSleeveMat;
     upperSleeve.parent = runtime.root;
 
-    // Głębsza ciemna część kubka + dno
     const lowerSleeve = BABYLON.MeshBuilder.CreateTube('cupLowerSleeve', {
       path: [
         new BABYLON.Vector3(cup.x, topY - 0.11, cup.z),
@@ -710,7 +889,6 @@ window.GolfModels = (function () {
     cupFloorDisc.material = mats.cupDarkMat;
     cupFloorDisc.parent = runtime.root;
 
-    // Subtelny, zlicowany z trawą kołnierz otworu (y <= topY, zero wystawania!)
     const flushRim = BABYLON.MeshBuilder.CreateTorus('cupFlushRim', {
       diameter: r * 1.985,
       thickness: 0.018,
@@ -720,7 +898,6 @@ window.GolfModels = (function () {
     flushRim.material = mats.cupSleeveMat;
     flushRim.parent = runtime.root;
 
-    // E. Chorągiewka osadzona na dnie kubka
     const pinRoot = new BABYLON.TransformNode('flagPinRoot', scene);
     pinRoot.position.set(cup.x, topY, cup.z);
     pinRoot.parent = runtime.root;
@@ -730,7 +907,7 @@ window.GolfModels = (function () {
       height: 2.55,
       tessellation: 10
     }, scene);
-    pole.position.y = 0.96; // dół tyczki sięga do topY - 0.315 (na samo dno kubka)
+    pole.position.y = 0.96;
     pole.material = mats.poleMat;
     pole.parent = pinRoot;
     if (shadowGen) shadowGen.addShadowCaster(pole);
@@ -758,29 +935,245 @@ window.GolfModels = (function () {
     };
   }
 
-  // --- 4. BUDOWA KOMPLETNEGO TORU ---
+  // --- 4. STREFY TERENOWE (PIASEK, LÓD, BOOST, POCHYLNIA) I RURY TELEPORTÓW ---
+  function buildZones(scene, runtime, mats, zonesList) {
+    (zonesList || []).forEach((z, idx) => {
+      const topY = z.y || 0;
+      if (z.type === 'sand') {
+        const pad = BABYLON.MeshBuilder.CreateBox('sandPad_' + idx, {
+          width: z.w,
+          height: 0.022,
+          depth: z.d
+        }, scene);
+        pad.position.set(z.x, topY + 0.011, z.z);
+        pad.material = mats.sandMat;
+        applyWorldPlanarUV(pad, 0.55, z.x, topY, z.z);
+        pad.receiveShadows = true;
+        pad.isPickable = false;
+        pad.parent = runtime.root;
+
+        // Niska obwódka bunkra piaskowego
+        const borderThick = 0.07;
+        const borders = [
+          { x: z.x, z: z.z - z.d / 2, w: z.w + borderThick, d: borderThick },
+          { x: z.x, z: z.z + z.d / 2, w: z.w + borderThick, d: borderThick },
+          { x: z.x - z.w / 2, z: z.z, w: borderThick, d: z.d },
+          { x: z.x + z.w / 2, z: z.z, w: borderThick, d: z.d }
+        ];
+        borders.forEach((b, bIdx) => {
+          const rim = BABYLON.MeshBuilder.CreateBox(`sandRim_${idx}_${bIdx}`, {
+            width: b.w,
+            height: 0.032,
+            depth: b.d
+          }, scene);
+          rim.position.set(b.x, topY + 0.014, b.z);
+          rim.material = mats.sandRimMat;
+          rim.isPickable = false;
+          rim.parent = runtime.root;
+        });
+      } else if (z.type === 'ice') {
+        const pad = BABYLON.MeshBuilder.CreateBox('icePad_' + idx, {
+          width: z.w,
+          height: 0.024,
+          depth: z.d
+        }, scene);
+        pad.position.set(z.x, topY + 0.012, z.z);
+        pad.material = mats.iceMat;
+        applyWorldPlanarUV(pad, 0.35, z.x, topY, z.z);
+        pad.receiveShadows = true;
+        pad.isPickable = false;
+        pad.parent = runtime.root;
+      } else if (z.type === 'boost') {
+        const pad = BABYLON.MeshBuilder.CreateGround('boostPad_' + idx, {
+          width: z.w,
+          height: z.d
+        }, scene);
+        pad.position.set(z.x, topY + 0.018, z.z);
+        pad.rotation.y = Math.atan2(z.dirX || 0, z.dirZ || 1);
+        pad.material = mats.boostMat;
+        pad.isPickable = false;
+        pad.parent = runtime.root;
+      } else if (z.type === 'slope') {
+        const pad = BABYLON.MeshBuilder.CreateGround('slopePad_' + idx, {
+          width: z.w,
+          height: z.d
+        }, scene);
+        pad.position.set(z.x, topY + 0.016, z.z);
+        pad.rotation.y = Math.atan2(z.forceX || 0, z.forceZ || 0);
+        pad.material = mats.slopeMat;
+        pad.isPickable = false;
+        pad.parent = runtime.root;
+      }
+
+      runtime.zones.push({
+        ...z,
+        y: topY,
+        minX: z.x - z.w / 2,
+        maxX: z.x + z.w / 2,
+        minZ: z.z - z.d / 2,
+        maxZ: z.z + z.d / 2
+      });
+    });
+  }
+
+  function buildPipes(scene, runtime, mats, pipesList, shadowGen) {
+    (pipesList || []).forEach((p, idx) => {
+      const col = BABYLON.Color3.FromHexString(p.color || '#38bdf8');
+      const pipeMat = new BABYLON.StandardMaterial(`pipeMat_${idx}`, scene);
+      pipeMat.diffuseColor = col;
+      pipeMat.emissiveColor = col.scale(0.28);
+      pipeMat.specularColor = new BABYLON.Color3(0.6, 0.65, 0.7);
+      runtime.tempMaterials.push(pipeMat);
+
+      const glowMat = new BABYLON.StandardMaterial(`pipeGlow_${idx}`, scene);
+      glowMat.diffuseColor = BABYLON.Color3.Black();
+      glowMat.emissiveColor = col.scale(0.95);
+      runtime.tempMaterials.push(glowMat);
+
+      // A. Wlot rury (inX, inY, inZ) — poziomy kielich tunelu + pulsujący pierścień
+      const inRoot = new BABYLON.TransformNode(`pipeIn_${idx}`, scene);
+      inRoot.position.set(p.inX, p.inY || 0, p.inZ);
+      inRoot.parent = runtime.root;
+
+      const inTube = BABYLON.MeshBuilder.CreateCylinder(`pipeInTube_${idx}`, {
+        diameter: 0.92,
+        height: 0.78,
+        tessellation: 20
+      }, scene);
+      inTube.rotation.x = Math.PI / 2;
+      inTube.position.y = 0.34;
+      inTube.material = pipeMat;
+      inTube.parent = inRoot;
+      if (shadowGen) shadowGen.addShadowCaster(inTube);
+
+      const inCore = BABYLON.MeshBuilder.CreateCylinder(`pipeInCore_${idx}`, {
+        diameter: 0.72,
+        height: 0.82,
+        tessellation: 18
+      }, scene);
+      inCore.rotation.x = Math.PI / 2;
+      inCore.position.y = 0.34;
+      inCore.material = mats.cupDarkMat;
+      inCore.parent = inRoot;
+
+      const inRing = BABYLON.MeshBuilder.CreateTorus(`pipeInRing_${idx}`, {
+        diameter: 0.96,
+        thickness: 0.11,
+        tessellation: 24
+      }, scene);
+      inRing.rotation.x = Math.PI / 2;
+      inRing.position.set(0, 0.34, -0.39);
+      inRing.material = glowMat;
+      inRing.parent = inRoot;
+
+      const inRingBack = inRing.clone(`pipeInRingBack_${idx}`);
+      inRingBack.position.z = 0.39;
+      inRingBack.parent = inRoot;
+
+      // B. Wylot rury (outX, outY, outZ) — skierowany zgodnie z (dirX, dirZ)
+      const outYaw = Math.atan2(p.dirX || 0, p.dirZ || 1);
+      const outRoot = new BABYLON.TransformNode(`pipeOut_${idx}`, scene);
+      outRoot.position.set(p.outX, p.outY || 0, p.outZ);
+      outRoot.rotation.y = outYaw;
+      outRoot.parent = runtime.root;
+
+      const outTube = BABYLON.MeshBuilder.CreateCylinder(`pipeOutTube_${idx}`, {
+        diameterTop: 0.82,
+        diameterBottom: 0.94,
+        height: 0.72,
+        tessellation: 20
+      }, scene);
+      outTube.rotation.x = Math.PI / 2;
+      outTube.position.set(0, 0.32, -0.22);
+      outTube.material = pipeMat;
+      outTube.parent = outRoot;
+      if (shadowGen) shadowGen.addShadowCaster(outTube);
+
+      const outCore = BABYLON.MeshBuilder.CreateCylinder(`pipeOutCore_${idx}`, {
+        diameter: 0.66,
+        height: 0.75,
+        tessellation: 18
+      }, scene);
+      outCore.rotation.x = Math.PI / 2;
+      outCore.position.set(0, 0.32, -0.21);
+      outCore.material = mats.cupDarkMat;
+      outCore.parent = outRoot;
+
+      const outRing = BABYLON.MeshBuilder.CreateTorus(`pipeOutRing_${idx}`, {
+        diameter: 0.88,
+        thickness: 0.1,
+        tessellation: 24
+      }, scene);
+      outRing.rotation.x = Math.PI / 2;
+      outRing.position.set(0, 0.32, 0.14);
+      outRing.material = glowMat;
+      outRing.parent = outRoot;
+
+      // Strzałka kierunku wystrzału przed wylotem rury
+      const outArrow = BABYLON.MeshBuilder.CreateCylinder(`pipeOutArrow_${idx}`, {
+        diameterTop: 0.02,
+        diameterBottom: 0.46,
+        height: 0.48,
+        tessellation: 3
+      }, scene);
+      outArrow.rotation.x = Math.PI / 2;
+      outArrow.scaling.set(1.1, 1.0, 0.18);
+      outArrow.position.set(0, 0.03, 0.62);
+      outArrow.material = glowMat;
+      outArrow.isPickable = false;
+      outArrow.parent = outRoot;
+
+      runtime.animated.push({
+        kind: 'pipeRing',
+        rings: [inRing, inRingBack, outRing]
+      });
+
+      const dLen = Math.hypot(p.dirX || 0, p.dirZ || 1) || 1;
+      runtime.pipes.push({
+        inX: p.inX,
+        inY: p.inY || 0,
+        inZ: p.inZ,
+        outX: p.outX,
+        outY: p.outY || 0,
+        outZ: p.outZ,
+        dirX: (p.dirX || 0) / dLen,
+        dirZ: (p.dirZ || 1) / dLen,
+        exitSpeed: p.exitSpeed || 6.5
+      });
+    });
+  }
+
+  // --- 5. BUDOWA KOMPLETNEGO TORU ---
   function buildCourse(scene, mats, courseDef, shadowGen) {
     const runtime = {
+      courseDef,
       root: new BABYLON.TransformNode('courseRoot_' + courseDef.id, scene),
       aggregates: [],
       animated: [],
       bumpers: [],
+      zones: [],
+      pipes: [],
+      tempMaterials: [],
       flagPin: null,
       waterTex: mats.waterTex,
+      boostTex: mats.boostTex,
       cup: courseDef.cup,
       dispose() {
         for (const agg of this.aggregates) {
           try { agg.dispose(); } catch (_) {}
         }
         this.aggregates.length = 0;
+        for (const tm of this.tempMaterials) {
+          try { tm.dispose(); } catch (_) {}
+        }
+        this.tempMaterials.length = 0;
         try { this.root.dispose(); } catch (_) {}
       }
     };
 
-    // Teksturowana tafla wody
     const water = BABYLON.MeshBuilder.CreateGround('waterPlane', {
-      width: 110,
-      height: 110
+      width: 120,
+      height: 120
     }, scene);
     water.position.y = WATER_Y;
     water.material = mats.waterMat;
@@ -789,7 +1182,7 @@ window.GolfModels = (function () {
     const cup = courseDef.cup;
     const floors = courseDef.floors || [];
 
-    // 1. Płyty murawy / kładki mostków + solidne cokoły
+    // 1. Płyty murawy / kładki mostków
     floors.forEach((f, idx) => {
       const topY = f.y + f.h / 2;
       const hasCup =
@@ -817,7 +1210,7 @@ window.GolfModels = (function () {
       }
     });
 
-    // 2. Czytelne podjazdy i skocznie (strzałki nachylenia + krawężniki + podpory skoczni)
+    // 2. Podjazdy i skocznie
     (courseDef.ramps || []).forEach((r, idx) => {
       const dz = r.z2 - r.z1;
       const dy = r.y2 - r.y1;
@@ -867,7 +1260,6 @@ window.GolfModels = (function () {
           }, mats.woodMat, { restitution: 0.68, friction: 0.2 }, shadowGen);
         });
       } else {
-        // Niskie jasne krawężniki obrysowe (nie blokują spadnięcia piłki z wąskiego podjazdu, ale rysują wyraźną bryłę 3D)
         [-1, 1].forEach((side, sIdx) => {
           const trimCenter = topMid
             .add(new BABYLON.Vector3(side * (r.w / 2 + 0.04), 0, 0))
@@ -885,7 +1277,6 @@ window.GolfModels = (function () {
         });
       }
 
-      // Sprawdź, czy górny koniec rampy wisi nad wodą (skocznia, np. Dołek 6)
       const highZ = r.y2 >= r.y1 ? r.z2 : r.z1;
       const highY = Math.max(r.y1, r.y2);
       const touchesUpperFloor = floors.some(f =>
@@ -893,9 +1284,13 @@ window.GolfModels = (function () {
         highZ >= f.z - f.d / 2 - 0.25 &&
         highZ <= f.z + f.d / 2 + 0.25
       );
+      const touchesOtherRamp = (courseDef.ramps || []).some((other, oIdx) =>
+        oIdx !== idx &&
+        ((Math.abs(other.z1 - highZ) < 0.1 && Math.abs(other.y1 - highY) < 0.1) ||
+         (Math.abs(other.z2 - highZ) < 0.1 && Math.abs(other.y2 - highY) < 0.1))
+      );
 
-      if (!touchesUpperFloor && highY > 0.2) {
-        // Żółto-czarna belka progu skoczni + pionowe drewniane podpory aż do wody
+      if (!touchesUpperFloor && !touchesOtherRamp && highY > 0.2) {
         const lipStrip = BABYLON.MeshBuilder.CreateBox(`jumpLip_${idx}`, {
           width: r.w + 0.04,
           height: 0.08,
@@ -923,14 +1318,13 @@ window.GolfModels = (function () {
       }
     });
 
-    // 3. Drewniane bandy ze zlicowanym cokołem dolnym (zero szpary między ramką a podłożem!)
+    // 3. Bandy drewniane ze zlicowanym cokołem
     (courseDef.walls || []).forEach((w, idx) => {
       addStaticBox(scene, runtime, 'wall_' + idx, {
         ...w,
         castShadow: true
       }, mats.woodMat, { restitution: 0.72, friction: 0.18 }, shadowGen);
 
-      // Dolna listwa maskująca, która łączy spód bandy ze spodem płyty murawy i cokołem wyspy
       const skirtH = 0.43;
       const fascia = BABYLON.MeshBuilder.CreateBox('wallFascia_' + idx, {
         width: w.w,
@@ -944,7 +1338,11 @@ window.GolfModels = (function () {
       fascia.parent = runtime.root;
     });
 
-    // 4. Przeszkody specjalne (slider, windmill, bumper)
+    // 4. Strefy nawierzchni (sand, ice, boost, slope) i rury teleportujące
+    buildZones(scene, runtime, mats, courseDef.zones);
+    buildPipes(scene, runtime, mats, courseDef.pipes, shadowGen);
+
+    // 5. Przeszkody dynamiczne i statyczne (slider, windmill, bumper, spinner, gate)
     (courseDef.obstacles || []).forEach((obs, idx) => {
       if (obs.type === 'slider') {
         const mesh = BABYLON.MeshBuilder.CreateBox('slider_' + idx, {
@@ -976,6 +1374,117 @@ window.GolfModels = (function () {
           z: obs.z,
           rangeX: obs.rangeX ?? 2.0,
           speed: obs.speed ?? 1.8,
+          phase: obs.phase ?? 0
+        });
+      } else if (obs.type === 'spinner') {
+        // Obrotowy krzyżak na powierzchni obs.y (2 lub 4 ramiona)
+        const baseTopY = obs.y || 0;
+        const rad = obs.radius || 1.25;
+        const numBars = (obs.blades || 2) >= 4 ? 2 : 1;
+
+        const hub = BABYLON.MeshBuilder.CreateCylinder(`spinHub_${idx}`, {
+          diameter: 0.44,
+          height: 0.54,
+          tessellation: 16
+        }, scene);
+        hub.position.set(obs.x, baseTopY + 0.27, obs.z);
+        hub.material = mats.darkSteelMat;
+        hub.parent = runtime.root;
+        if (shadowGen) shadowGen.addShadowCaster(hub);
+
+        const cap = BABYLON.MeshBuilder.CreateSphere(`spinCap_${idx}`, { diameter: 0.36 }, scene);
+        cap.position.set(obs.x, baseTopY + 0.56, obs.z);
+        cap.material = mats.hazardMat;
+        cap.parent = runtime.root;
+
+        const bars = [];
+        for (let b = 0; b < numBars; b++) {
+          const bar = BABYLON.MeshBuilder.CreateBox(`spinner_${idx}_${b}`, {
+            width: rad * 2,
+            height: 0.34,
+            depth: 0.24
+          }, scene);
+          bar.position.set(obs.x, baseTopY + 0.22, obs.z);
+          bar.rotationQuaternion = BABYLON.Quaternion.Identity();
+          bar.material = mats.spinnerArmMat;
+          bar.parent = runtime.root;
+          if (shadowGen) shadowGen.addShadowCaster(bar);
+
+          const agg = new BABYLON.PhysicsAggregate(
+            bar,
+            BABYLON.PhysicsShapeType.BOX,
+            { mass: 1, restitution: 0.82, friction: 0.15 },
+            scene
+          );
+          agg.body.setMotionType(BABYLON.PhysicsMotionType.ANIMATED);
+          agg.body.disablePreStep = false;
+          runtime.aggregates.push(agg);
+          bars.push(bar);
+        }
+
+        runtime.animated.push({
+          kind: 'spinner',
+          bars,
+          speed: obs.speed ?? 1.8,
+          phase: obs.phase ?? 0
+        });
+      } else if (obs.type === 'gate') {
+        // Podnoszona pionowa brama czasowa w kamiennej ramie
+        const baseTopY = obs.y || 0;
+        const gw = obs.w || 2.1;
+        const gh = obs.h || 0.65;
+        const gd = obs.d || 0.45;
+        const liftH = obs.liftH || 0.85;
+        const postH = gh + liftH + 0.32;
+
+        [-1, 1].forEach((side, pIdx) => {
+          addStaticBox(scene, runtime, `gatePost_${idx}_${pIdx}`, {
+            x: obs.x + side * (gw / 2 + 0.18),
+            y: baseTopY + postH / 2,
+            z: obs.z,
+            w: 0.32,
+            h: postH,
+            d: gd + 0.16,
+            castShadow: true
+          }, mats.darkSteelMat, { restitution: 0.6, friction: 0.25 }, shadowGen);
+        });
+
+        const lintel = BABYLON.MeshBuilder.CreateBox(`gateLintel_${idx}`, {
+          width: gw + 0.72,
+          height: 0.22,
+          depth: gd + 0.2
+        }, scene);
+        lintel.position.set(obs.x, baseTopY + postH + 0.11, obs.z);
+        lintel.material = mats.darkSteelMat;
+        lintel.parent = runtime.root;
+
+        const door = BABYLON.MeshBuilder.CreateBox(`gate_${idx}`, {
+          width: gw - 0.04,
+          height: gh,
+          depth: gd
+        }, scene);
+        door.position.set(obs.x, baseTopY + gh / 2, obs.z);
+        door.rotationQuaternion = BABYLON.Quaternion.Identity();
+        door.material = mats.hazardMat;
+        door.parent = runtime.root;
+        if (shadowGen) shadowGen.addShadowCaster(door);
+
+        const agg = new BABYLON.PhysicsAggregate(
+          door,
+          BABYLON.PhysicsShapeType.BOX,
+          { mass: 1, restitution: 0.72, friction: 0.2 },
+          scene
+        );
+        agg.body.setMotionType(BABYLON.PhysicsMotionType.ANIMATED);
+        agg.body.disablePreStep = false;
+        runtime.aggregates.push(agg);
+
+        runtime.animated.push({
+          kind: 'gate',
+          mesh: door,
+          closedY: baseTopY + gh / 2,
+          liftH,
+          speed: obs.speed ?? 1.9,
           phase: obs.phase ?? 0
         });
       } else if (obs.type === 'windmill') {
@@ -1105,15 +1614,34 @@ window.GolfModels = (function () {
   function updateObstacles(runtime, timeSec, dt, ballPos) {
     if (!runtime) return;
 
-    // Delikatny ruch fal na wodzie
     if (runtime.waterTex) {
       runtime.waterTex.uOffset = (timeSec * 0.035) % 1;
       runtime.waterTex.vOffset = (Math.sin(timeSec * 0.4) * 0.04) % 1;
     }
 
+    if (runtime.boostTex) {
+      runtime.boostTex.vOffset = (-timeSec * 1.35) % 1;
+    }
+
     for (const item of runtime.animated) {
       if (item.kind === 'slider') {
         item.mesh.position.x = item.baseX + Math.sin(timeSec * item.speed + item.phase) * item.rangeX;
+      } else if (item.kind === 'spinner') {
+        const baseYaw = timeSec * item.speed + item.phase;
+        for (let i = 0; i < item.bars.length; i++) {
+          const yaw = baseYaw + (i * Math.PI) / 2;
+          BABYLON.Quaternion.RotationAxisToRef(BABYLON.Axis.Y, yaw, item.bars[i].rotationQuaternion);
+        }
+      } else if (item.kind === 'gate') {
+        // Trapezowy profil otwierania: chwila pełnego otwarcia i chwila pełnego zamknięcia
+        const raw = Math.sin(timeSec * item.speed + item.phase);
+        const factor = Math.max(0, Math.min(1, raw * 1.15 + 0.5));
+        item.mesh.position.y = item.closedY + factor * item.liftH;
+      } else if (item.kind === 'pipeRing') {
+        const s = 1 + Math.sin(timeSec * 5.2) * 0.06;
+        for (const r of item.rings) {
+          r.scaling.set(s, s, 1);
+        }
       } else if (item.kind === 'windmill') {
         const baseAngle = timeSec * item.speed;
         for (let i = 0; i < item.blades.length; i++) {
@@ -1151,7 +1679,543 @@ window.GolfModels = (function () {
     }
   }
 
-  // --- 5. PIŁKA GOLFOWA + CELOWNIK SLINGSHOT 3D ---
+  // --- 6. AVATAR GRACZA 3D (ON / ONA / SAM KIJ) Z ANIMACJĄ NACIĄGU I UDERZENIA ---
+  function createGolferAvatar(scene, shadowGen) {
+    const mkMat = (name, hex, spec = 0.15) => {
+      const m = new BABYLON.StandardMaterial(name, scene);
+      m.diffuseColor = BABYLON.Color3.FromHexString(hex);
+      m.specularColor = new BABYLON.Color3(spec, spec, spec);
+      return m;
+    };
+
+    const avatarMats = {
+      skin: mkMat('avSkin', '#f4c29f', 0.12),
+      shoe: mkMat('avShoe', '#f8fafc', 0.25),
+      shoeSole: mkMat('avSole', '#1e293b', 0.1),
+      glove: mkMat('avGlove', '#ffffff', 0.2),
+      eye: mkMat('avEye', '#0f172a', 0.3),
+      // Mężczyzna (On)
+      malePolo: mkMat('avMalePolo', '#0284c7', 0.15),
+      malePants: mkMat('avMalePants', '#d6c7b2', 0.1),
+      maleCap: mkMat('avMaleCap', '#0f172a', 0.2),
+      maleHair: mkMat('avMaleHair', '#452715', 0.1),
+      // Kobieta (Ona)
+      femPolo: mkMat('avFemPolo', '#f43f5e', 0.18),
+      femSkirt: mkMat('avFemSkirt', '#f8fafc', 0.15),
+      femVisor: mkMat('avFemVisor', '#f8fafc', 0.22),
+      femHair: mkMat('avFemHair', '#854d0e', 0.22),
+      // Putter 3D
+      clubGrip: mkMat('avClubGrip', '#0f172a', 0.2),
+      clubShaft: mkMat('avClubShaft', '#cbd5e1', 0.85),
+      clubHead: mkMat('avClubHead', '#475569', 0.75)
+    };
+
+    const humanMeshes = [];
+    const maleMeshes = [];
+    const femaleMeshes = [];
+    const clubMeshes = [];
+
+    const reg = (mesh, list) => {
+      mesh.isPickable = false;
+      list.push(mesh);
+      if (shadowGen) shadowGen.addShadowCaster(mesh);
+      return mesh;
+    };
+
+    // Węzeł główny ustawiany w punkcie pod piłką, obrócony w stronę strzału (+Z = cel)
+    const root = new BABYLON.TransformNode('golferRoot', scene);
+    const bodyRoot = new BABYLON.TransformNode('golferBodyRoot', scene);
+    bodyRoot.parent = root;
+
+    // 1. Stopy i buty golfowe
+    [-0.17, 0.17].forEach((lx, i) => {
+      const shoe = reg(BABYLON.MeshBuilder.CreateBox('avShoe_' + i, {
+        width: 0.15,
+        height: 0.1,
+        depth: 0.3
+      }, scene), humanMeshes);
+      shoe.position.set(lx, 0.05, 0.04);
+      shoe.material = avatarMats.shoe;
+      shoe.parent = bodyRoot;
+
+      // Spodnie (On)
+      const pantLeg = reg(BABYLON.MeshBuilder.CreateCylinder('avMaleLeg_' + i, {
+        diameterTop: 0.18,
+        diameterBottom: 0.145,
+        height: 0.68,
+        tessellation: 12
+      }, scene), maleMeshes);
+      pantLeg.position.set(lx, 0.43, 0);
+      pantLeg.material = avatarMats.malePants;
+      pantLeg.parent = bodyRoot;
+
+      // Nogi i skarpetki (Ona)
+      const bareLeg = reg(BABYLON.MeshBuilder.CreateCylinder('avFemLeg_' + i, {
+        diameterTop: 0.15,
+        diameterBottom: 0.115,
+        height: 0.62,
+        tessellation: 12
+      }, scene), femaleMeshes);
+      bareLeg.position.set(lx, 0.41, 0);
+      bareLeg.material = avatarMats.skin;
+      bareLeg.parent = bodyRoot;
+    });
+
+    // Biodra (On) vs Plisowana spódniczka (Ona)
+    const malePelvis = reg(BABYLON.MeshBuilder.CreateCylinder('avMalePelvis', {
+      diameterTop: 0.42,
+      diameterBottom: 0.4,
+      height: 0.2,
+      tessellation: 14
+    }, scene), maleMeshes);
+    malePelvis.position.set(0, 0.78, 0);
+    malePelvis.material = avatarMats.malePants;
+    malePelvis.parent = bodyRoot;
+
+    const belt = reg(BABYLON.MeshBuilder.CreateCylinder('avMaleBelt', {
+      diameter: 0.43,
+      height: 0.05,
+      tessellation: 14
+    }, scene), maleMeshes);
+    belt.position.set(0, 0.86, 0);
+    belt.material = avatarMats.shoeSole;
+    belt.parent = bodyRoot;
+
+    const femSkirt = reg(BABYLON.MeshBuilder.CreateCylinder('avFemSkirt', {
+      diameterTop: 0.36,
+      diameterBottom: 0.54,
+      height: 0.32,
+      tessellation: 16
+    }, scene), femaleMeshes);
+    femSkirt.position.set(0, 0.73, 0);
+    femSkirt.material = avatarMats.femSkirt;
+    femSkirt.parent = bodyRoot;
+
+    // 2. Kręgosłup pochylony w pozycji golfowej (spinePivot)
+    const spinePivot = new BABYLON.TransformNode('avSpinePivot', scene);
+    spinePivot.position.set(0, 0.84, 0);
+    spinePivot.rotation.x = 0.26;
+    spinePivot.parent = bodyRoot;
+
+    // Tułów męski (polo + kołnierzyk + rękawki)
+    const maleTorso = reg(BABYLON.MeshBuilder.CreateCylinder('avMaleTorso', {
+      diameterTop: 0.49,
+      diameterBottom: 0.41,
+      height: 0.54,
+      tessellation: 14
+    }, scene), maleMeshes);
+    maleTorso.scaling.set(1.06, 1, 0.76);
+    maleTorso.position.set(0, 0.27, 0);
+    maleTorso.material = avatarMats.malePolo;
+    maleTorso.parent = spinePivot;
+
+    const maleCollar = reg(BABYLON.MeshBuilder.CreateTorus('avMaleCollar', {
+      diameter: 0.23,
+      thickness: 0.05,
+      tessellation: 16
+    }, scene), maleMeshes);
+    maleCollar.position.set(0, 0.54, 0.01);
+    maleCollar.material = avatarMats.shoe;
+    maleCollar.parent = spinePivot;
+
+    // Tułów damski (taliowany top polo)
+    const femTorso = reg(BABYLON.MeshBuilder.CreateCylinder('avFemTorso', {
+      diameterTop: 0.42,
+      diameterBottom: 0.34,
+      height: 0.52,
+      tessellation: 14
+    }, scene), femaleMeshes);
+    femTorso.scaling.set(1.02, 1, 0.76);
+    femTorso.position.set(0, 0.26, 0);
+    femTorso.material = avatarMats.femPolo;
+    femTorso.parent = spinePivot;
+
+    const femCollar = reg(BABYLON.MeshBuilder.CreateTorus('avFemCollar', {
+      diameter: 0.21,
+      thickness: 0.045,
+      tessellation: 16
+    }, scene), femaleMeshes);
+    femCollar.position.set(0, 0.52, 0.01);
+    femCollar.material = avatarMats.femSkirt;
+    femCollar.parent = spinePivot;
+
+    // 3. Głowa skierowana wzrokiem na piłkę
+    const headNode = new BABYLON.TransformNode('avHeadNode', scene);
+    headNode.position.set(0, 0.68, 0.04);
+    headNode.rotation.x = 0.34;
+    headNode.parent = spinePivot;
+
+    const headSphere = reg(BABYLON.MeshBuilder.CreateSphere('avHead', {
+      diameter: 0.31,
+      segments: 14
+    }, scene), humanMeshes);
+    headSphere.material = avatarMats.skin;
+    headSphere.parent = headNode;
+
+    [-0.058, 0.058].forEach((ex, i) => {
+      const eye = reg(BABYLON.MeshBuilder.CreateSphere('avEye_' + i, {
+        diameter: 0.036,
+        segments: 8
+      }, scene), humanMeshes);
+      eye.position.set(ex, 0.015, 0.142);
+      eye.material = avatarMats.eye;
+      eye.parent = headNode;
+    });
+
+    // Czapka z daszkiem i krótkie włosy (On)
+    const maleHairBack = reg(BABYLON.MeshBuilder.CreateSphere('avMaleHair', {
+      diameter: 0.318,
+      slice: 0.55,
+      segments: 12
+    }, scene), maleMeshes);
+    maleHairBack.rotation.x = -0.35;
+    maleHairBack.material = avatarMats.maleHair;
+    maleHairBack.parent = headNode;
+
+    const maleCapCrown = reg(BABYLON.MeshBuilder.CreateSphere('avMaleCap', {
+      diameter: 0.328,
+      slice: 0.52,
+      segments: 14
+    }, scene), maleMeshes);
+    maleCapCrown.position.y = 0.02;
+    maleCapCrown.material = avatarMats.maleCap;
+    maleCapCrown.parent = headNode;
+
+    const maleBrim = reg(BABYLON.MeshBuilder.CreateCylinder('avMaleBrim', {
+      diameter: 0.31,
+      height: 0.022,
+      tessellation: 16
+    }, scene), maleMeshes);
+    maleBrim.scaling.set(0.92, 1, 1.15);
+    maleBrim.position.set(0, 0.035, 0.11);
+    maleBrim.rotation.x = 0.14;
+    maleBrim.material = avatarMats.maleCap;
+    maleBrim.parent = headNode;
+
+    // Fryzura, daszek sportowy i animowany kucyk (Ona)
+    const femHairTop = reg(BABYLON.MeshBuilder.CreateSphere('avFemHair', {
+      diameter: 0.33,
+      slice: 0.62,
+      segments: 14
+    }, scene), femaleMeshes);
+    femHairTop.position.y = 0.015;
+    femHairTop.rotation.x = -0.22;
+    femHairTop.material = avatarMats.femHair;
+    femHairTop.parent = headNode;
+
+    const femVisorBand = reg(BABYLON.MeshBuilder.CreateTorus('avFemVisorBand', {
+      diameter: 0.32,
+      thickness: 0.042,
+      tessellation: 18
+    }, scene), femaleMeshes);
+    femVisorBand.position.y = 0.04;
+    femVisorBand.material = avatarMats.femVisor;
+    femVisorBand.parent = headNode;
+
+    const femVisorBrim = reg(BABYLON.MeshBuilder.CreateCylinder('avFemBrim', {
+      diameter: 0.31,
+      height: 0.02,
+      tessellation: 16
+    }, scene), femaleMeshes);
+    femVisorBrim.scaling.set(0.92, 1, 1.18);
+    femVisorBrim.position.set(0, 0.038, 0.115);
+    femVisorBrim.rotation.x = 0.14;
+    femVisorBrim.material = avatarMats.femPolo;
+    femVisorBrim.parent = headNode;
+
+    const ponytailPivot = new BABYLON.TransformNode('avPonytailPivot', scene);
+    ponytailPivot.position.set(0, 0.04, -0.155);
+    ponytailPivot.parent = headNode;
+
+    const ponytail = reg(BABYLON.MeshBuilder.CreateCylinder('avPonytail', {
+      diameterTop: 0.085,
+      diameterBottom: 0.04,
+      height: 0.32,
+      tessellation: 10
+    }, scene), femaleMeshes);
+    ponytail.position.set(0, -0.13, -0.06);
+    ponytail.rotation.x = 0.42;
+    ponytail.material = avatarMats.femHair;
+    ponytail.parent = ponytailPivot;
+
+    // 4. Wahadło ramion i kija golfowego (swingPivot)
+    const swingPivot = new BABYLON.TransformNode('avSwingPivot', scene);
+    swingPivot.position.set(0, 0.48, 0.11);
+    swingPivot.rotation.x = 0.17;
+    swingPivot.parent = spinePivot;
+
+    // Dwa ramiona schodzące się z barków do wspólnego uchwytu kija
+    [-0.21, 0.21].forEach((sx, i) => {
+      const arm = reg(BABYLON.MeshBuilder.CreateCylinder('avArm_' + i, {
+        diameterTop: 0.11,
+        diameterBottom: 0.085,
+        height: 0.56,
+        tessellation: 10
+      }, scene), humanMeshes);
+      arm.position.set(sx * 0.5, -0.25, 0.02);
+      arm.rotation.z = sx > 0 ? 0.36 : -0.36;
+      arm.material = avatarMats.skin;
+      arm.parent = swingPivot;
+
+      const sleeveMale = reg(BABYLON.MeshBuilder.CreateCylinder('avMaleSleeve_' + i, {
+        diameterTop: 0.135,
+        diameterBottom: 0.125,
+        height: 0.18,
+        tessellation: 10
+      }, scene), maleMeshes);
+      sleeveMale.position.set(sx * 0.82, -0.07, 0.01);
+      sleeveMale.rotation.z = sx > 0 ? 0.36 : -0.36;
+      sleeveMale.material = avatarMats.malePolo;
+      sleeveMale.parent = swingPivot;
+    });
+
+    const gloveHand = reg(BABYLON.MeshBuilder.CreateSphere('avGloveHand', {
+      diameter: 0.115,
+      segments: 10
+    }, scene), humanMeshes);
+    gloveHand.position.set(0, -0.5, 0.03);
+    gloveHand.material = avatarMats.glove;
+    gloveHand.parent = swingPivot;
+
+    const bareHand = reg(BABYLON.MeshBuilder.CreateSphere('avBareHand', {
+      diameter: 0.11,
+      segments: 10
+    }, scene), humanMeshes);
+    bareHand.position.set(0, -0.57, 0.032);
+    bareHand.material = avatarMats.skin;
+    bareHand.parent = swingPivot;
+
+    // 5. Kij golfowy (Putter — zostaje widoczny także w trybie 'club')
+    const clubNode = new BABYLON.TransformNode('avClubNode', scene);
+    clubNode.parent = swingPivot;
+
+    const grip = reg(BABYLON.MeshBuilder.CreateCylinder('avPutterGrip', {
+      diameter: 0.048,
+      height: 0.28,
+      tessellation: 10
+    }, scene), clubMeshes);
+    grip.position.set(0, -0.54, 0.03);
+    grip.material = avatarMats.clubGrip;
+    grip.parent = clubNode;
+
+    const shaft = reg(BABYLON.MeshBuilder.CreateCylinder('avPutterShaft', {
+      diameterTop: 0.028,
+      diameterBottom: 0.022,
+      height: 0.62,
+      tessellation: 10
+    }, scene), clubMeshes);
+    shaft.position.set(0, -0.95, 0.03);
+    shaft.material = avatarMats.clubShaft;
+    shaft.parent = clubNode;
+
+    const bladeHolder = new BABYLON.TransformNode('avBladeHolder', scene);
+    bladeHolder.position.set(0, -1.25, 0.04);
+    bladeHolder.parent = clubNode;
+
+    const blade = reg(BABYLON.MeshBuilder.CreateBox('avPutterBlade', {
+      width: 0.11,
+      height: 0.085,
+      depth: 0.32
+    }, scene), clubMeshes);
+    blade.material = avatarMats.clubHead;
+    blade.parent = bladeHolder;
+
+    const sightLine = reg(BABYLON.MeshBuilder.CreateBox('avPutterSight', {
+      width: 0.09,
+      height: 0.09,
+      depth: 0.03
+    }, scene), clubMeshes);
+    sightLine.material = avatarMats.shoe;
+    sightLine.parent = bladeHolder;
+
+    const avatar = {
+      root,
+      bodyRoot,
+      spinePivot,
+      headNode,
+      ponytailPivot,
+      swingPivot,
+      bladeHolder,
+      mats: avatarMats,
+      humanMeshes,
+      maleMeshes,
+      femaleMeshes,
+      clubMeshes,
+      mode: 'male',
+      sideSign: 1,
+      currentAlpha: 1,
+      swingAnim: {
+        active: false,
+        timer: 0,
+        startPower: 0
+      },
+      celebrateTimer: 0
+    };
+
+    setGolferMode(avatar, 'male');
+    return avatar;
+  }
+
+  function setGolferMode(avatar, mode) {
+    if (!avatar) return;
+    avatar.mode = mode || 'male';
+    const showHuman = avatar.mode !== 'club';
+    const showMale = avatar.mode === 'male';
+    const showFemale = avatar.mode === 'female';
+
+    avatar.humanMeshes.forEach(m => m.setEnabled(showHuman));
+    avatar.maleMeshes.forEach(m => m.setEnabled(showMale));
+    avatar.femaleMeshes.forEach(m => m.setEnabled(showFemale));
+    avatar.clubMeshes.forEach(m => m.setEnabled(true));
+  }
+
+  function triggerGolferSwing(avatar, power01 = 0.5) {
+    if (!avatar) return;
+    avatar.swingAnim.active = true;
+    avatar.swingAnim.timer = 0;
+    avatar.swingAnim.startPower = Math.max(0.12, power01);
+  }
+
+  function triggerGolferCelebrate(avatar) {
+    if (!avatar) return;
+    avatar.celebrateTimer = 1.1;
+  }
+
+  // Sprawdza, czy za plecami praworęcznego golfisty stoi bliska banda — jeśli tak, przełącza na lewą stronę
+  function chooseStanceSide(courseDef, ballPos, dirVec) {
+    if (!courseDef || !courseDef.walls || !ballPos || !dirVec) return 1;
+    // Wektor "w lewo" od linii celowania (gdzie domyślnie stoi praworęczny golfista: x = -0.74 w root)
+    const leftX = -dirVec.z;
+    const leftZ = dirVec.x;
+    const testX = ballPos.x + leftX * 0.78;
+    const testZ = ballPos.z + leftZ * 0.78;
+
+    for (const w of courseDef.walls) {
+      if (w.rotY) continue;
+      if (Math.abs(w.y - ballPos.y) > 0.65) continue;
+      const halfW = w.w / 2 + 0.28;
+      const halfD = w.d / 2 + 0.28;
+      if (testX >= w.x - halfW && testX <= w.x + halfW && testZ >= w.z - halfD && testZ <= w.z + halfD) {
+        return -1;
+      }
+    }
+    return 1;
+  }
+
+  function applyAvatarAlpha(avatar, targetAlpha) {
+    if (Math.abs(avatar.currentAlpha - targetAlpha) < 0.02) return;
+    avatar.currentAlpha = targetAlpha;
+    for (const m of Object.values(avatar.mats)) {
+      m.alpha = targetAlpha;
+    }
+  }
+
+  function updateGolferAvatar(avatar, opts) {
+    if (!avatar || !opts || !opts.ballPos) return;
+    const {
+      ballPos,
+      canShoot,
+      isAiming,
+      dirVec,
+      power01,
+      timeSec,
+      dt,
+      cameraPos,
+      courseDef
+    } = opts;
+
+    if (avatar.celebrateTimer > 0) {
+      avatar.celebrateTimer = Math.max(0, avatar.celebrateTimer - dt);
+    }
+
+    // Czy postać ma być aktualnie widoczna na torze?
+    const swinging = avatar.swingAnim.active;
+    const visible = canShoot || swinging || avatar.celebrateTimer > 0;
+    avatar.root.setEnabled(visible);
+    if (!visible) return;
+
+    // Orientacja i pozycja względem stojącej piłki (podczas zamachu zamrażamy pozycję uderzenia)
+    if (canShoot) {
+      const groundY = ballPos.y - BALL_RADIUS;
+      avatar.root.position.set(ballPos.x, groundY, ballPos.z);
+      if (dirVec && (dirVec.x !== 0 || dirVec.z !== 0)) {
+        avatar.root.rotation.y = Math.atan2(dirVec.x, dirVec.z);
+        avatar.sideSign = chooseStanceSide(courseDef, ballPos, dirVec);
+      }
+    }
+
+    const s = avatar.sideSign;
+    avatar.bodyRoot.position.x = -0.74 * s;
+    avatar.bodyRoot.rotation.y = s * (Math.PI / 2);
+    // Łopatka puttera spoczywa tuż za piłką po stronie przeciwnej do celu (+0.23 * s w osi X bodyRoot)
+    avatar.bladeHolder.position.x = 0.23 * s;
+
+    // Wyliczenie kąta wahadła zamachu (dodatni = odprowadzenie kija w tył, ujemny = uderzenie i wykończenie)
+    let swingTheta = 0;
+    let bodyBobY = Math.sin(timeSec * 3.1) * 0.012;
+
+    if (swinging) {
+      avatar.swingAnim.timer += dt;
+      const t = avatar.swingAnim.timer;
+      const p = avatar.swingAnim.startPower;
+      const backMax = 0.18 + p * 1.25;
+      const followMax = -(0.45 + p * 0.82);
+
+      if (t < 0.09) {
+        // Błyskawiczny downswing przez piłkę
+        const k = t / 0.09;
+        swingTheta = backMax + (followMax * 0.65 - backMax) * (k * k);
+      } else if (t < 0.24) {
+        // Wykończenie zamachu (follow-through)
+        const k = (t - 0.09) / 0.15;
+        swingTheta = followMax * (0.65 + 0.35 * Math.sin(k * Math.PI * 0.5));
+      } else if (t < 0.68) {
+        // Przytrzymanie klasycznej pozy golfowej podczas odprowadzania piłki wzrokiem
+        swingTheta = followMax;
+      } else {
+        avatar.swingAnim.active = false;
+        swingTheta = 0;
+      }
+    } else if (avatar.celebrateTimer > 0) {
+      // Krótki podskok radości po trafieniu do dołka
+      bodyBobY = Math.abs(Math.sin(avatar.celebrateTimer * 9.5)) * 0.18;
+      swingTheta = -0.65;
+    } else if (isAiming && power01 > 0.01) {
+      // Płynny naciąg proporcjonalny do mocy 0..100%
+      swingTheta = 0.12 + power01 * 1.28;
+    } else {
+      // Delikatny ruch przymiarki (waggle) przed strzałem
+      swingTheta = Math.sin(timeSec * 2.4) * 0.035;
+    }
+
+    avatar.bodyRoot.position.y = bodyBobY;
+    avatar.swingPivot.rotation.z = s * swingTheta;
+    avatar.spinePivot.rotation.y = s * swingTheta * 0.34;
+    avatar.headNode.rotation.y = -s * Math.min(0.45, Math.max(-0.55, swingTheta * 0.28));
+
+    if (avatar.mode === 'female' && avatar.ponytailPivot) {
+      avatar.ponytailPivot.rotation.z = -s * swingTheta * 0.48 + Math.sin(timeSec * 3.8) * 0.05;
+    }
+
+    // Ochrona widoczności: jeśli kamera patrzy prosto przez plecy golfisty, zrób go półprzezroczystym
+    let desiredAlpha = 1.0;
+    if (cameraPos && avatar.mode !== 'club') {
+      const golferWorld = avatar.bodyRoot.getAbsolutePosition();
+      const dCamGolfer = BABYLON.Vector3.Distance(cameraPos, golferWorld);
+      const dCamBall = BABYLON.Vector3.Distance(cameraPos, ballPos);
+      if (dCamGolfer < dCamBall + 0.35) {
+        const toBall = ballPos.subtract(cameraPos).normalize();
+        const toGolfer = golferWorld.subtract(cameraPos).normalize();
+        const dot = BABYLON.Vector3.Dot(toBall, toGolfer);
+        if (dot > 0.94 || dCamGolfer < 2.2) {
+          desiredAlpha = 0.32;
+        }
+      }
+    }
+    applyAvatarAlpha(avatar, desiredAlpha);
+  }
+
+  // --- 7. PIŁKA GOLFOWA, CELOWNIK SLINGSHOT 3D I KONFETTI ---
   function createBall(scene, mats, startPos, shadowGen) {
     const mesh = BABYLON.MeshBuilder.CreateSphere('golfBall', {
       diameter: BALL_RADIUS * 2,
@@ -1330,6 +2394,11 @@ window.GolfModels = (function () {
     applyTheme,
     buildCourse,
     updateObstacles,
+    createGolferAvatar,
+    setGolferMode,
+    triggerGolferSwing,
+    triggerGolferCelebrate,
+    updateGolferAvatar,
     createBall,
     createAimingRig,
     updateAimingRig,
