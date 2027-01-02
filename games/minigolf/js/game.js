@@ -611,6 +611,7 @@
 
     canvas.addEventListener('pointerup', finishPointer);
     canvas.addEventListener('pointercancel', finishPointer);
+    if (sim.holeCompleted || sim.ballMoving || sim.swingPending || !ball) return;
   }
 
   // --- ZAKOŃCZENIE DOŁKA I CAŁEGO POLA ---
@@ -998,6 +999,7 @@
       cameraPos: camera ? camera.position : null,
       courseDef: courses[state.holeIndex]
     });
+    const canShoot = Boolean(ball && !sim.ballMoving && !sim.swingPending && !sim.holeCompleted);
   }
 
   // --- PODPIĘCIE PRZYCISKÓW UI I KLAWIATURY ---
