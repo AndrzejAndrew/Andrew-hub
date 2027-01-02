@@ -1,4 +1,4 @@
-// Główny kontroler Mini-Golf 3D v3 (18 dołków, Avatar On/Ona/Kij, Strefy i Rury, Babylon.js + Havok WASM)
+// Główny kontroler Mini-Golf 3D v4 (18 dołków, Avatar IK On/Ona/Kij, Strefy i Rury, Babylon.js + Havok WASM)
 (function () {
   const STORAGE_SAVE_KEY = 'andrew_hub_minigolf3d_save_v2';
   const STORAGE_BEST_PREFIX = 'andrew_hub_minigolf3d_best_';
@@ -9,9 +9,9 @@
   const CANCEL_DRAG_PX = 16;
 
   const COURSE_MODES = {
-    classic: { id: 'classic', startIdx: 0, endIdx: 8, label: 'Klasyczne (1–9)', shortBtn: '🗺️ Pole: 1–9', basePts: 2000 },
+    classic: { id: 'classic', startIdx: 0, endIdx: 8,  label: 'Klasyczne (1–9)',      shortBtn: '🗺️ Pole: 1–9',   basePts: 2000 },
     pro:     { id: 'pro',     startIdx: 9, endIdx: 17, label: 'Mistrzowskie (10–18)', shortBtn: '🗺️ Pole: 10–18', basePts: 2500 },
-    full:    { id: 'full',    startIdx: 0, endIdx: 17, label: 'Pełny Turniej (1–18)', shortBtn: '🗺️ Pole: 1–18', basePts: 4600 }
+    full:    { id: 'full',    startIdx: 0, endIdx: 17, label: 'Pełny Turniej (1–18)', shortBtn: '🗺️ Pole: 1–18',  basePts: 4600 }
   };
 
   const AVATAR_ORDER = ['male', 'female', 'club'];
@@ -88,13 +88,13 @@
     lastSafePos: { x: 0, y: 0.21, z: -6.5 }
   };
 
-  // Stan podglądu zakładki w Karcie Wyników
   let viewedScoreMode = 'classic';
 
   // Stan symulacji bieżącego dołka
   let sim = {
     elapsedSec: 0,
     ballMoving: false,
+    swingPending: false,
     holeCompleted: false,
     restTimer: 0,
     inCupTimer: 0,
@@ -196,7 +196,6 @@
     try {
       const raw = localStorage.getItem(STORAGE_BEST_PREFIX + modeId);
       if (raw) return JSON.parse(raw);
-      // Kompatybilność wsteczna ze starym kluczem z wersji 9-dołkowej
       if (modeId === 'classic') {
         const legacy = localStorage.getItem('andrew_hub_minigolf3d_best_v1');
         if (legacy) return JSON.parse(legacy);
@@ -323,17 +322,17 @@
       ball = null;
     }
 
-   ball = window.GolfModels.createBall(scene, mats, pos, shadowGen);
+    ball = window.GolfModels.createBall(scene, mats, pos, shadowGen);
     sim.ballMoving = false;
+    sim.swingPending = false;
     sim.restTimer = 0;
     sim.inCupTimer = 0;
-    updateSurfaceBadge('turf');
-    orientAimTowardsCup(pos);
-    sim.swingPending = false;
     if (golfer && golfer.swingAnim) {
       golfer.swingAnim.active = false;
       golfer.swingAnim.onImpact = null;
     }
+    updateSurfaceBadge('turf');
+    orientAimTowardsCup(pos);
 
     const obs = ball.agg.body.getCollisionObservable();
     obs.add((ev) => {
@@ -410,6 +409,7 @@
     }
     sim.holeCompleted = false;
     sim.pipeCooldown = 0;
+    sim.swingPending = false;
     cancelAiming();
     ui.holeModal.style.display = 'none';
 
@@ -537,7 +537,7 @@
 
     sim.swingPending = true;
 
-    // Piłka startuje dokładnie w chwili, gdy łopatka puttera trafia w nią na dole zamachu (po 95 ms)
+    // Impuls fizyczny odpala dokładnie w chwili zetknięcia główki kija z piłką (po 95 ms downswingu)
     window.GolfModels.triggerGolferSwing(golfer, powerSnapshot, () => {
       sim.swingPending = false;
       if (!ball || sim.holeCompleted) return;
@@ -563,7 +563,7 @@
   function bindPointerControls() {
     canvas.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 && e.pointerType === 'mouse') return;
-      if (sim.holeCompleted || sim.ballMoving || !ball) return;
+      if (sim.holeCompleted || sim.ballMoving || sim.swingPending || !ball) return;
 
       const grabRadius = e.pointerType === 'touch' ? 70 : 50;
       const distToBall = getBallScreenDistancePx(e.clientX, e.clientY);
@@ -611,7 +611,6 @@
 
     canvas.addEventListener('pointerup', finishPointer);
     canvas.addEventListener('pointercancel', finishPointer);
-    if (sim.holeCompleted || sim.ballMoving || sim.swingPending || !ball) return;
   }
 
   // --- ZAKOŃCZENIE DOŁKA I CAŁEGO POLA ---
@@ -619,6 +618,7 @@
     if (sim.holeCompleted) return;
     sim.holeCompleted = true;
     sim.ballMoving = false;
+    sim.swingPending = false;
     cancelAiming();
 
     const course = courses[state.holeIndex];
@@ -868,7 +868,6 @@
       }
     }
 
-    // Dopasowanie oporu toczenia Havok do aktywnej nawierzchni
     if (detectedSurface === 'sand') {
       body.setLinearDamping(4.2);
     } else if (detectedSurface === 'ice') {
@@ -908,7 +907,6 @@
       // 2. Strefy specjalne i portale rurowe
       const surf = applyZonesAndPipes(dt, ballPos, body, vel);
       if (surf === 'pipe') {
-        // Piłka została przeniesiona do wylotu rury w tej klatce
         return;
       }
 
@@ -934,7 +932,7 @@
         sim.inCupTimer = 0;
       }
 
-      // 4. Naturalne wyhamowanie pełzającej piłki (na lodzie pozwalamy jej sunąć dłużej)
+      // 4. Naturalne wyhamowanie pełzającej piłki
       if (sim.ballMoving && !insideCupPit) {
         const crawlLimit = surf === 'ice' ? 0.24 : 0.85;
         const stopThreshold = surf === 'ice' ? 0.06 : 0.11;
@@ -963,7 +961,7 @@
         } else {
           sim.restTimer = 0;
         }
-      } else if (!sim.ballMoving && speed > 0.35) {
+      } else if (!sim.ballMoving && !sim.swingPending && speed > 0.35) {
         sim.ballMoving = true;
       }
     }
@@ -975,7 +973,7 @@
     }
 
     // 6. Aktualizacja celownika 3D oraz Avatara Gracza (On / Ona / Kij)
-    const canShoot = Boolean(ball && !sim.ballMoving && !sim.holeCompleted);
+    const canShoot = Boolean(ball && !sim.ballMoving && !sim.swingPending && !sim.holeCompleted);
     const activeBallPos = ball ? ball.mesh.position : null;
 
     window.GolfModels.updateAimingRig(
@@ -999,7 +997,6 @@
       cameraPos: camera ? camera.position : null,
       courseDef: courses[state.holeIndex]
     });
-    const canShoot = Boolean(ball && !sim.ballMoving && !sim.swingPending && !sim.holeCompleted);
   }
 
   // --- PODPIĘCIE PRZYCISKÓW UI I KLAWIATURY ---
@@ -1257,7 +1254,6 @@
       bindPointerControls();
       bindUiEvents();
 
-      // Odtworzenie sesji lokalnej (lub migracja z v1)
       let restored = false;
       try {
         const raw = localStorage.getItem(STORAGE_SAVE_KEY) || localStorage.getItem('andrew_hub_minigolf3d_save_v1');
