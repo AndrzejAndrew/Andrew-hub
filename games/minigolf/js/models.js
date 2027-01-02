@@ -1,4 +1,4 @@
-// Fabryka proceduralnych tekstur, brył 3D Havok, Avatara Gracza (On/Ona/Kij) i WebAudio (v3 — 18 dołków)
+// Fabryka proceduralnych tekstur, brył 3D Havok, Avatara IK (On/Ona/Kij) i WebAudio (v4)
 window.GolfAudio = (function () {
   let ctx = null;
   let muted = false;
@@ -286,7 +286,6 @@ window.GolfModels = (function () {
   }
 
   function createMaterials(scene) {
-    // 1. Zielona murawa w szachownicę
     const turfTex = canvasToTexture(scene, 'turfTex', 256, 256, (ctx) => {
       ctx.fillStyle = '#1f8a4c';
       ctx.fillRect(0, 0, 256, 256);
@@ -311,7 +310,6 @@ window.GolfModels = (function () {
     turfMat.diffuseTexture = turfTex;
     turfMat.specularColor = new BABYLON.Color3(0.05, 0.08, 0.05);
 
-    // 2. Tekstura podjazdów i skoczni
     const rampTex = canvasToTexture(scene, 'rampTex', 256, 256, (ctx) => {
       ctx.fillStyle = '#166d3b';
       ctx.fillRect(0, 0, 256, 256);
@@ -338,7 +336,6 @@ window.GolfModels = (function () {
     rampMat.diffuseTexture = rampTex;
     rampMat.specularColor = new BABYLON.Color3(0.08, 0.1, 0.08);
 
-    // 3. Bunkier piaskowy (grabiony złoty piasek)
     const sandTex = canvasToTexture(scene, 'sandTex', 256, 256, (ctx) => {
       ctx.fillStyle = '#eab66a';
       ctx.fillRect(0, 0, 256, 256);
@@ -368,7 +365,6 @@ window.GolfModels = (function () {
     sandRimMat.diffuseColor = new BABYLON.Color3(0.68, 0.53, 0.31);
     sandRimMat.specularColor = new BABYLON.Color3(0.04, 0.04, 0.04);
 
-    // 4. Tafla lodu
     const iceTex = canvasToTexture(scene, 'iceTex', 256, 256, (ctx) => {
       const grad = ctx.createLinearGradient(0, 0, 256, 256);
       grad.addColorStop(0, '#bae6fd');
@@ -377,7 +373,6 @@ window.GolfModels = (function () {
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 256, 256);
 
-      // Rysy i refleksy mrozu
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
       ctx.lineWidth = 2;
       for (let i = 0; i < 18; i++) {
@@ -395,7 +390,6 @@ window.GolfModels = (function () {
     iceMat.specularColor = new BABYLON.Color3(0.85, 0.95, 1.0);
     iceMat.specularPower = 96;
 
-    // 5. Pas przyspieszający (Boost) z przewijanymi neonowymi szewronami
     const boostTex = canvasToTexture(scene, 'boostTex', 256, 256, (ctx) => {
       ctx.fillStyle = '#06281e';
       ctx.fillRect(0, 0, 256, 256);
@@ -425,7 +419,6 @@ window.GolfModels = (function () {
     boostMat.emissiveColor = new BABYLON.Color3(0.08, 0.42, 0.26);
     boostMat.specularColor = new BABYLON.Color3(0.2, 0.5, 0.3);
 
-    // 6. Strefa pochyłości greenu (Slope) ze strzałkami znoszenia bocznego
     const slopeTex = canvasToTexture(scene, 'slopeTex', 256, 256, (ctx) => {
       ctx.fillStyle = 'rgba(20, 83, 45, 0.52)';
       ctx.fillRect(0, 0, 256, 256);
@@ -451,7 +444,6 @@ window.GolfModels = (function () {
     slopeMat.alpha = 0.78;
     slopeMat.emissiveColor = new BABYLON.Color3(0.12, 0.14, 0.03);
 
-    // 7. Drewno, woda i materiały konstrukcyjne
     const woodTex = canvasToTexture(scene, 'woodTex', 256, 128, (ctx) => {
       ctx.fillStyle = '#8b5229';
       ctx.fillRect(0, 0, 256, 128);
@@ -935,7 +927,7 @@ window.GolfModels = (function () {
     };
   }
 
-  // --- 4. STREFY TERENOWE (PIASEK, LÓD, BOOST, POCHYLNIA) I RURY TELEPORTÓW ---
+  // --- 4. STREFY TERENOWE I RURY TELEPORTÓW ---
   function buildZones(scene, runtime, mats, zonesList) {
     (zonesList || []).forEach((z, idx) => {
       const topY = z.y || 0;
@@ -952,7 +944,6 @@ window.GolfModels = (function () {
         pad.isPickable = false;
         pad.parent = runtime.root;
 
-        // Niska obwódka bunkra piaskowego
         const borderThick = 0.07;
         const borders = [
           { x: z.x, z: z.z - z.d / 2, w: z.w + borderThick, d: borderThick },
@@ -1030,7 +1021,6 @@ window.GolfModels = (function () {
       glowMat.emissiveColor = col.scale(0.95);
       runtime.tempMaterials.push(glowMat);
 
-      // A. Wlot rury (inX, inY, inZ) — poziomy kielich tunelu + pulsujący pierścień
       const inRoot = new BABYLON.TransformNode(`pipeIn_${idx}`, scene);
       inRoot.position.set(p.inX, p.inY || 0, p.inZ);
       inRoot.parent = runtime.root;
@@ -1070,7 +1060,6 @@ window.GolfModels = (function () {
       inRingBack.position.z = 0.39;
       inRingBack.parent = inRoot;
 
-      // B. Wylot rury (outX, outY, outZ) — skierowany zgodnie z (dirX, dirZ)
       const outYaw = Math.atan2(p.dirX || 0, p.dirZ || 1);
       const outRoot = new BABYLON.TransformNode(`pipeOut_${idx}`, scene);
       outRoot.position.set(p.outX, p.outY || 0, p.outZ);
@@ -1109,7 +1098,6 @@ window.GolfModels = (function () {
       outRing.material = glowMat;
       outRing.parent = outRoot;
 
-      // Strzałka kierunku wystrzału przed wylotem rury
       const outArrow = BABYLON.MeshBuilder.CreateCylinder(`pipeOutArrow_${idx}`, {
         diameterTop: 0.02,
         diameterBottom: 0.46,
@@ -1182,7 +1170,6 @@ window.GolfModels = (function () {
     const cup = courseDef.cup;
     const floors = courseDef.floors || [];
 
-    // 1. Płyty murawy / kładki mostków
     floors.forEach((f, idx) => {
       const topY = f.y + f.h / 2;
       const hasCup =
@@ -1210,7 +1197,6 @@ window.GolfModels = (function () {
       }
     });
 
-    // 2. Podjazdy i skocznie
     (courseDef.ramps || []).forEach((r, idx) => {
       const dz = r.z2 - r.z1;
       const dy = r.y2 - r.y1;
@@ -1318,7 +1304,6 @@ window.GolfModels = (function () {
       }
     });
 
-    // 3. Bandy drewniane ze zlicowanym cokołem
     (courseDef.walls || []).forEach((w, idx) => {
       addStaticBox(scene, runtime, 'wall_' + idx, {
         ...w,
@@ -1338,11 +1323,9 @@ window.GolfModels = (function () {
       fascia.parent = runtime.root;
     });
 
-    // 4. Strefy nawierzchni (sand, ice, boost, slope) i rury teleportujące
     buildZones(scene, runtime, mats, courseDef.zones);
     buildPipes(scene, runtime, mats, courseDef.pipes, shadowGen);
 
-    // 5. Przeszkody dynamiczne i statyczne (slider, windmill, bumper, spinner, gate)
     (courseDef.obstacles || []).forEach((obs, idx) => {
       if (obs.type === 'slider') {
         const mesh = BABYLON.MeshBuilder.CreateBox('slider_' + idx, {
@@ -1377,7 +1360,6 @@ window.GolfModels = (function () {
           phase: obs.phase ?? 0
         });
       } else if (obs.type === 'spinner') {
-        // Obrotowy krzyżak na powierzchni obs.y (2 lub 4 ramiona)
         const baseTopY = obs.y || 0;
         const rad = obs.radius || 1.25;
         const numBars = (obs.blades || 2) >= 4 ? 2 : 1;
@@ -1429,7 +1411,6 @@ window.GolfModels = (function () {
           phase: obs.phase ?? 0
         });
       } else if (obs.type === 'gate') {
-        // Podnoszona pionowa brama czasowa w kamiennej ramie
         const baseTopY = obs.y || 0;
         const gw = obs.w || 2.1;
         const gh = obs.h || 0.65;
@@ -1633,7 +1614,6 @@ window.GolfModels = (function () {
           BABYLON.Quaternion.RotationAxisToRef(BABYLON.Axis.Y, yaw, item.bars[i].rotationQuaternion);
         }
       } else if (item.kind === 'gate') {
-        // Trapezowy profil otwierania: chwila pełnego otwarcia i chwila pełnego zamknięcia
         const raw = Math.sin(timeSec * item.speed + item.phase);
         const factor = Math.max(0, Math.min(1, raw * 1.15 + 0.5));
         item.mesh.position.y = item.closedY + factor * item.liftH;
@@ -1679,7 +1659,103 @@ window.GolfModels = (function () {
     }
   }
 
-  // --- 6. AVATAR GRACZA 3D (ON / ONA / SAM KIJ) Z ANIMACJĄ NACIĄGU I UDERZENIA ---
+  // --- 6. AVATAR GRACZA 3D v2 (2-BONE IK RAMION + WAHADŁO PUTTERA PRZEZ ŚRODEK PIŁKI) ---
+  // Ustawia obiekt z osią +Y pomiędzy punktami pStart i pEnd w układzie rodzica
+  function orientSegmentBetween(node, pStart, pEnd, baseSpan) {
+    const dx = pEnd.x - pStart.x;
+    const dy = pEnd.y - pStart.y;
+    const dz = pEnd.z - pStart.z;
+    const len = Math.hypot(dx, dy, dz);
+    if (len < 0.0001) return;
+
+    node.position.set(
+      (pStart.x + pEnd.x) * 0.5,
+      (pStart.y + pEnd.y) * 0.5,
+      (pStart.z + pEnd.z) * 0.5
+    );
+
+    const inv = 1 / len;
+    const dir = new BABYLON.Vector3(dx * inv, dy * inv, dz * inv);
+    const axis = BABYLON.Vector3.Cross(BABYLON.Axis.Y, dir);
+    const dot = Math.max(-1, Math.min(1, dir.y));
+
+    if (!node.rotationQuaternion) {
+      node.rotationQuaternion = BABYLON.Quaternion.Identity();
+    }
+    if (axis.lengthSquared() > 0.00001) {
+      axis.normalize();
+      BABYLON.Quaternion.RotationAxisToRef(axis, Math.acos(dot), node.rotationQuaternion);
+    } else if (dot < 0) {
+      BABYLON.Quaternion.RotationAxisToRef(BABYLON.Axis.X, Math.PI, node.rotationQuaternion);
+    } else {
+      node.rotationQuaternion.copyFromFloats(0, 0, 0, 1);
+    }
+
+    if (baseSpan && baseSpan > 0) {
+      node.scaling.y = len / baseSpan;
+    }
+  }
+
+  // Rozwiązuje pozycję 3D łokcia dla dwusegmentowego ramienia (Bark -> Łokieć -> Dłoń na kiju)
+  function solveTwoBoneIK(shoulderPos, handPos, lenUpper, lenLower, bendHintVec) {
+    const diff = handPos.subtract(shoulderPos);
+    const rawDist = diff.length();
+    if (rawDist < 0.001) {
+      return shoulderPos.add(new BABYLON.Vector3(0, -lenUpper, 0));
+    }
+
+    const dir = diff.scale(1 / rawDist);
+    const maxReach = lenUpper + lenLower - 0.004;
+    const minReach = Math.abs(lenUpper - lenLower) + 0.02;
+    const d = Math.max(minReach, Math.min(maxReach, rawDist));
+
+    const a = (lenUpper * lenUpper - lenLower * lenLower + d * d) / (2 * d);
+    const h = Math.sqrt(Math.max(0, lenUpper * lenUpper - a * a));
+
+    // Rzutowanie podpowiedzi kierunku zgięcia łokcia na płaszczyznę prostopadłą do linii Bark->Dłoń
+    const proj = bendHintVec.subtract(dir.scale(BABYLON.Vector3.Dot(bendHintVec, dir)));
+    let perp;
+    if (proj.lengthSquared() > 0.0001) {
+      perp = proj.normalize();
+    } else {
+      perp = BABYLON.Vector3.Cross(dir, BABYLON.Axis.Y).normalize();
+    }
+
+    return shoulderPos.add(dir.scale(a)).add(perp.scale(h));
+  }
+
+  // Mały błysk pierścienia w chwili kontaktu główki kija z piłką
+  function spawnStrikeFlash(scene, worldPos) {
+    if (!scene || !worldPos) return;
+    const mat = new BABYLON.StandardMaterial('strikeFlashMat', scene);
+    mat.emissiveColor = new BABYLON.Color3(0.95, 0.98, 1.0);
+    mat.diffuseColor = BABYLON.Color3.Black();
+    mat.alpha = 0.9;
+
+    const ring = BABYLON.MeshBuilder.CreateTorus('strikeFlashRing', {
+      diameter: 0.24,
+      thickness: 0.035,
+      tessellation: 24
+    }, scene);
+    ring.position.set(worldPos.x, worldPos.y + 0.06, worldPos.z);
+    ring.material = mat;
+    ring.isPickable = false;
+
+    let t = 0;
+    const obs = scene.onBeforeRenderObservable.add(() => {
+      const dt = Math.min(0.05, scene.getEngine().getDeltaTime() / 1000);
+      t += dt;
+      const s = 1 + t * 8.5;
+      ring.scaling.set(s, 1, s);
+      mat.alpha = Math.max(0, 0.9 * (1 - t / 0.18));
+      if (t >= 0.18) {
+        scene.onBeforeRenderObservable.remove(obs);
+        ring.dispose();
+        mat.dispose();
+      }
+    });
+  }
+
   function createGolferAvatar(scene, shadowGen) {
     const mkMat = (name, hex, spec = 0.15) => {
       const m = new BABYLON.StandardMaterial(name, scene);
@@ -1689,25 +1765,26 @@ window.GolfModels = (function () {
     };
 
     const avatarMats = {
-      skin: mkMat('avSkin', '#f4c29f', 0.12),
-      shoe: mkMat('avShoe', '#f8fafc', 0.25),
+      skin: mkMat('avSkin', '#f2be9b', 0.12),
+      shoeWhite: mkMat('avShoe', '#f8fafc', 0.24),
       shoeSole: mkMat('avSole', '#1e293b', 0.1),
-      glove: mkMat('avGlove', '#ffffff', 0.2),
-      eye: mkMat('avEye', '#0f172a', 0.3),
+      glove: mkMat('avGlove', '#ffffff', 0.22),
+      eye: mkMat('avEye', '#0f172a', 0.35),
       // Mężczyzna (On)
-      malePolo: mkMat('avMalePolo', '#0284c7', 0.15),
-      malePants: mkMat('avMalePants', '#d6c7b2', 0.1),
-      maleCap: mkMat('avMaleCap', '#0f172a', 0.2),
-      maleHair: mkMat('avMaleHair', '#452715', 0.1),
+      malePolo: mkMat('avMalePolo', '#0284c7', 0.16),
+      malePants: mkMat('avMalePants', '#cfc0aa', 0.1),
+      maleCap: mkMat('avMaleCap', '#0f172a', 0.22),
+      maleHair: mkMat('avMaleHair', '#3f2312', 0.12),
+      beltBuckle: mkMat('avBeltBuckle', '#fbbf24', 0.65),
       // Kobieta (Ona)
-      femPolo: mkMat('avFemPolo', '#f43f5e', 0.18),
-      femSkirt: mkMat('avFemSkirt', '#f8fafc', 0.15),
-      femVisor: mkMat('avFemVisor', '#f8fafc', 0.22),
-      femHair: mkMat('avFemHair', '#854d0e', 0.22),
+      femPolo: mkMat('avFemPolo', '#e11d48', 0.18),
+      femSkirt: mkMat('avFemSkirt', '#f8fafc', 0.16),
+      femHair: mkMat('avFemHair', '#7c3f12', 0.24),
       // Putter 3D
-      clubGrip: mkMat('avClubGrip', '#0f172a', 0.2),
-      clubShaft: mkMat('avClubShaft', '#cbd5e1', 0.85),
-      clubHead: mkMat('avClubHead', '#475569', 0.75)
+      clubGrip: mkMat('avClubGrip', '#111827', 0.22),
+      clubShaft: mkMat('avClubShaft', '#e2e8f0', 0.92),
+      clubHead: mkMat('avClubHead', '#334155', 0.78),
+      clubFace: mkMat('avClubFace', '#cbd5e1', 0.88)
     };
 
     const humanMeshes = [];
@@ -1715,327 +1792,616 @@ window.GolfModels = (function () {
     const femaleMeshes = [];
     const clubMeshes = [];
 
-    const reg = (mesh, list) => {
+    const reg = (mesh, list, castShad = true) => {
       mesh.isPickable = false;
       list.push(mesh);
-      if (shadowGen) shadowGen.addShadowCaster(mesh);
+      if (shadowGen && castShad) shadowGen.addShadowCaster(mesh);
       return mesh;
     };
 
-    // Węzeł główny ustawiany w punkcie pod piłką, obrócony w stronę strzału (+Z = cel)
+    // Węzeł główny stoi na murawie dokładnie pod środkiem piłki, oś +Z celuje prosto w stronę strzału
     const root = new BABYLON.TransformNode('golferRoot', scene);
-    const bodyRoot = new BABYLON.TransformNode('golferBodyRoot', scene);
-    bodyRoot.parent = root;
 
-    // 1. Stopy i buty golfowe
-    [-0.17, 0.17].forEach((lx, i) => {
-      const shoe = reg(BABYLON.MeshBuilder.CreateBox('avShoe_' + i, {
-        width: 0.15,
-        height: 0.1,
-        depth: 0.3
+    // Subtelny cień kontaktowy pod stopami postaci
+    const groundShadowMat = new BABYLON.StandardMaterial('avGroundShadowMat', scene);
+    groundShadowMat.diffuseColor = BABYLON.Color3.Black();
+    groundShadowMat.specularColor = BABYLON.Color3.Black();
+    groundShadowMat.alpha = 0.26;
+
+    const stanceShadow = BABYLON.MeshBuilder.CreateDisc('avStanceShadow', {
+      radius: 0.34,
+      tessellation: 20
+    }, scene);
+    stanceShadow.rotation.x = Math.PI / 2;
+    stanceShadow.scaling.set(0.85, 1.35, 1);
+    stanceShadow.material = groundShadowMat;
+    stanceShadow.isPickable = false;
+    stanceShadow.parent = root;
+    humanMeshes.push(stanceShadow);
+
+    // --- A. ZAOKRĄGLONE BUTY SPORTOWE I PRZEGUBOWE NOGI (UDA + KOLANA + ŁYDKI) ---
+    const shoes = [];
+    const maleThighs = [];
+    const maleCalves = [];
+    const maleKnees = [];
+    const femThighs = [];
+    const femCalves = [];
+    const femKnees = [];
+    const femSocks = [];
+
+    for (let i = 0; i < 2; i++) {
+      const shoeNode = new BABYLON.TransformNode('avShoeNode_' + i, scene);
+      shoeNode.parent = root;
+
+      const sole = reg(BABYLON.MeshBuilder.CreateCapsule('avShoeSole_' + i, {
+        radius: 0.058,
+        height: 0.27,
+        tessellation: 14
       }, scene), humanMeshes);
-      shoe.position.set(lx, 0.05, 0.04);
-      shoe.material = avatarMats.shoe;
-      shoe.parent = bodyRoot;
+      sole.rotation.x = Math.PI / 2;
+      sole.scaling.set(1.05, 1.0, 0.38);
+      sole.position.set(0, 0.022, 0.03);
+      sole.material = avatarMats.shoeSole;
+      sole.parent = shoeNode;
 
-      // Spodnie (On)
-      const pantLeg = reg(BABYLON.MeshBuilder.CreateCylinder('avMaleLeg_' + i, {
-        diameterTop: 0.18,
-        diameterBottom: 0.145,
-        height: 0.68,
+      const upper = reg(BABYLON.MeshBuilder.CreateCapsule('avShoeUpper_' + i, {
+        radius: 0.056,
+        height: 0.25,
+        tessellation: 14
+      }, scene), humanMeshes);
+      upper.rotation.x = Math.PI / 2;
+      upper.scaling.set(1.0, 1.0, 0.72);
+      upper.position.set(0, 0.052, 0.025);
+      upper.material = avatarMats.shoeWhite;
+      upper.parent = shoeNode;
+
+      const maleStripe = reg(BABYLON.MeshBuilder.CreateBox('avShoeMStripe_' + i, {
+        width: 0.116,
+        height: 0.028,
+        depth: 0.09
+      }, scene), maleMeshes, false);
+      maleStripe.position.set(0, 0.058, -0.02);
+      maleStripe.material = avatarMats.malePolo;
+      maleStripe.parent = shoeNode;
+
+      const femStripe = reg(BABYLON.MeshBuilder.CreateBox('avShoeFStripe_' + i, {
+        width: 0.116,
+        height: 0.028,
+        depth: 0.09
+      }, scene), femaleMeshes, false);
+      femStripe.position.set(0, 0.058, -0.02);
+      femStripe.material = avatarMats.femPolo;
+      femStripe.parent = shoeNode;
+
+      const sock = reg(BABYLON.MeshBuilder.CreateCylinder('avFemSock_' + i, {
+        diameterTop: 0.098,
+        diameterBottom: 0.104,
+        height: 0.09,
+        tessellation: 12
+      }, scene), femaleMeshes, false);
+      sock.position.set(0, 0.10, -0.03);
+      sock.material = avatarMats.shoeWhite;
+      sock.parent = shoeNode;
+      femSocks.push(sock);
+
+      shoes.push(shoeNode);
+
+      // Spodnie (On): udo + kolano + łydka
+      const mThigh = reg(BABYLON.MeshBuilder.CreateCapsule('avMThigh_' + i, {
+        radius: 0.078,
+        height: 0.44,
         tessellation: 12
       }, scene), maleMeshes);
-      pantLeg.position.set(lx, 0.43, 0);
-      pantLeg.material = avatarMats.malePants;
-      pantLeg.parent = bodyRoot;
+      mThigh.material = avatarMats.malePants;
+      mThigh.parent = root;
+      maleThighs.push(mThigh);
 
-      // Nogi i skarpetki (Ona)
-      const bareLeg = reg(BABYLON.MeshBuilder.CreateCylinder('avFemLeg_' + i, {
-        diameterTop: 0.15,
-        diameterBottom: 0.115,
-        height: 0.62,
+      const mCalf = reg(BABYLON.MeshBuilder.CreateCapsule('avMCalf_' + i, {
+        radius: 0.066,
+        height: 0.42,
+        tessellation: 12
+      }, scene), maleMeshes);
+      mCalf.material = avatarMats.malePants;
+      mCalf.parent = root;
+      maleCalves.push(mCalf);
+
+      const mKnee = reg(BABYLON.MeshBuilder.CreateSphere('avMKnee_' + i, {
+        diameter: 0.142,
+        segments: 10
+      }, scene), maleMeshes);
+      mKnee.material = avatarMats.malePants;
+      mKnee.parent = root;
+      maleKnees.push(mKnee);
+
+      // Nogi (Ona): udo + kolano + łydka
+      const fThigh = reg(BABYLON.MeshBuilder.CreateCapsule('avFThigh_' + i, {
+        radius: 0.064,
+        height: 0.40,
         tessellation: 12
       }, scene), femaleMeshes);
-      bareLeg.position.set(lx, 0.41, 0);
-      bareLeg.material = avatarMats.skin;
-      bareLeg.parent = bodyRoot;
-    });
+      fThigh.material = avatarMats.skin;
+      fThigh.parent = root;
+      femThighs.push(fThigh);
 
-    // Biodra (On) vs Plisowana spódniczka (Ona)
-    const malePelvis = reg(BABYLON.MeshBuilder.CreateCylinder('avMalePelvis', {
-      diameterTop: 0.42,
-      diameterBottom: 0.4,
-      height: 0.2,
-      tessellation: 14
+      const fCalf = reg(BABYLON.MeshBuilder.CreateCapsule('avFCalf_' + i, {
+        radius: 0.052,
+        height: 0.40,
+        tessellation: 12
+      }, scene), femaleMeshes);
+      fCalf.material = avatarMats.skin;
+      fCalf.parent = root;
+      femCalves.push(fCalf);
+
+      const fKnee = reg(BABYLON.MeshBuilder.CreateSphere('avFKnee_' + i, {
+        diameter: 0.114,
+        segments: 10
+      }, scene), femaleMeshes);
+      fKnee.material = avatarMats.skin;
+      fKnee.parent = root;
+      femKnees.push(fKnee);
+    }
+
+    // --- B. BIODRA / SPÓDNICZKA ORAZ PROFILOWANY TUŁÓW Z BARKAMI ---
+    const pelvisNode = new BABYLON.TransformNode('avPelvisNode', scene);
+    pelvisNode.rotationQuaternion = BABYLON.Quaternion.Identity();
+    pelvisNode.parent = root;
+
+    const malePelvis = reg(BABYLON.MeshBuilder.CreateSphere('avMalePelvis', {
+      diameterX: 0.36,
+      diameterY: 0.24,
+      diameterZ: 0.25,
+      segments: 14
     }, scene), maleMeshes);
-    malePelvis.position.set(0, 0.78, 0);
     malePelvis.material = avatarMats.malePants;
-    malePelvis.parent = bodyRoot;
+    malePelvis.parent = pelvisNode;
 
     const belt = reg(BABYLON.MeshBuilder.CreateCylinder('avMaleBelt', {
-      diameter: 0.43,
-      height: 0.05,
-      tessellation: 14
+      diameterTop: 0.355,
+      diameterBottom: 0.36,
+      height: 0.045,
+      tessellation: 16
     }, scene), maleMeshes);
-    belt.position.set(0, 0.86, 0);
+    belt.scaling.set(1.0, 1, 0.72);
+    belt.position.y = 0.07;
     belt.material = avatarMats.shoeSole;
-    belt.parent = bodyRoot;
+    belt.parent = pelvisNode;
+
+    const buckle = reg(BABYLON.MeshBuilder.CreateBox('avBeltBuckleMesh', {
+      width: 0.055,
+      height: 0.05,
+      depth: 0.03
+    }, scene), maleMeshes, false);
+    buckle.position.set(0, 0.07, 0.128);
+    buckle.material = avatarMats.beltBuckle;
+    buckle.parent = pelvisNode;
 
     const femSkirt = reg(BABYLON.MeshBuilder.CreateCylinder('avFemSkirt', {
-      diameterTop: 0.36,
-      diameterBottom: 0.54,
-      height: 0.32,
-      tessellation: 16
+      diameterTop: 0.30,
+      diameterBottom: 0.48,
+      height: 0.29,
+      tessellation: 22
     }, scene), femaleMeshes);
-    femSkirt.position.set(0, 0.73, 0);
+    femSkirt.scaling.set(1.0, 1, 0.78);
+    femSkirt.position.y = -0.04;
     femSkirt.material = avatarMats.femSkirt;
-    femSkirt.parent = bodyRoot;
+    femSkirt.parent = pelvisNode;
 
-    // 2. Kręgosłup pochylony w pozycji golfowej (spinePivot)
-    const spinePivot = new BABYLON.TransformNode('avSpinePivot', scene);
-    spinePivot.position.set(0, 0.84, 0);
-    spinePivot.rotation.x = 0.26;
-    spinePivot.parent = bodyRoot;
+    const femSkirtTrim = reg(BABYLON.MeshBuilder.CreateTorus('avFemSkirtTrim', {
+      diameter: 0.47,
+      thickness: 0.022,
+      tessellation: 22
+    }, scene), femaleMeshes, false);
+    femSkirtTrim.scaling.set(1.0, 1, 0.78);
+    femSkirtTrim.position.y = -0.175;
+    femSkirtTrim.material = avatarMats.femPolo;
+    femSkirtTrim.parent = pelvisNode;
 
-    // Tułów męski (polo + kołnierzyk + rękawki)
-    const maleTorso = reg(BABYLON.MeshBuilder.CreateCylinder('avMaleTorso', {
-      diameterTop: 0.49,
-      diameterBottom: 0.41,
-      height: 0.54,
-      tessellation: 14
+    // Kręgosłup (+Y wzdłuż pleców, +Z przód klatki piersiowej, ±X barki)
+    const spineNode = new BABYLON.TransformNode('avSpineNode', scene);
+    spineNode.rotationQuaternion = BABYLON.Quaternion.Identity();
+    spineNode.parent = root;
+
+    // Tułów męski (atletyczny kształt polo z zaokrągloną górą klatki i plisą guzików)
+    const maleTorsoLow = reg(BABYLON.MeshBuilder.CreateCylinder('avMaleTorsoLow', {
+      diameterTop: 0.41,
+      diameterBottom: 0.34,
+      height: 0.42,
+      tessellation: 16
     }, scene), maleMeshes);
-    maleTorso.scaling.set(1.06, 1, 0.76);
-    maleTorso.position.set(0, 0.27, 0);
-    maleTorso.material = avatarMats.malePolo;
-    maleTorso.parent = spinePivot;
+    maleTorsoLow.scaling.set(1.0, 1, 0.68);
+    maleTorsoLow.position.y = 0.24;
+    maleTorsoLow.material = avatarMats.malePolo;
+    maleTorsoLow.parent = spineNode;
+
+    const maleChestTop = reg(BABYLON.MeshBuilder.CreateSphere('avMaleChestTop', {
+      diameterX: 0.43,
+      diameterY: 0.22,
+      diameterZ: 0.29,
+      segments: 14
+    }, scene), maleMeshes);
+    maleChestTop.position.y = 0.43;
+    maleChestTop.material = avatarMats.malePolo;
+    maleChestTop.parent = spineNode;
 
     const maleCollar = reg(BABYLON.MeshBuilder.CreateTorus('avMaleCollar', {
-      diameter: 0.23,
-      thickness: 0.05,
+      diameter: 0.17,
+      thickness: 0.036,
       tessellation: 16
-    }, scene), maleMeshes);
-    maleCollar.position.set(0, 0.54, 0.01);
-    maleCollar.material = avatarMats.shoe;
-    maleCollar.parent = spinePivot;
+    }, scene), maleMeshes, false);
+    maleCollar.position.set(0, 0.51, 0.01);
+    maleCollar.material = avatarMats.shoeWhite;
+    maleCollar.parent = spineNode;
 
-    // Tułów damski (taliowany top polo)
-    const femTorso = reg(BABYLON.MeshBuilder.CreateCylinder('avFemTorso', {
-      diameterTop: 0.42,
-      diameterBottom: 0.34,
-      height: 0.52,
-      tessellation: 14
+    const malePlacket = reg(BABYLON.MeshBuilder.CreateBox('avMalePlacket', {
+      width: 0.042,
+      height: 0.14,
+      depth: 0.02
+    }, scene), maleMeshes, false);
+    malePlacket.position.set(0, 0.43, 0.142);
+    malePlacket.material = avatarMats.shoeWhite;
+    malePlacket.parent = spineNode;
+
+    // Tułów damski (taliowane sportowe polo)
+    const femTorsoLow = reg(BABYLON.MeshBuilder.CreateCylinder('avFemTorsoLow', {
+      diameterTop: 0.35,
+      diameterBottom: 0.285,
+      height: 0.40,
+      tessellation: 16
     }, scene), femaleMeshes);
-    femTorso.scaling.set(1.02, 1, 0.76);
-    femTorso.position.set(0, 0.26, 0);
-    femTorso.material = avatarMats.femPolo;
-    femTorso.parent = spinePivot;
+    femTorsoLow.scaling.set(1.0, 1, 0.68);
+    femTorsoLow.position.y = 0.23;
+    femTorsoLow.material = avatarMats.femPolo;
+    femTorsoLow.parent = spineNode;
+
+    const femChestTop = reg(BABYLON.MeshBuilder.CreateSphere('avFemChestTop', {
+      diameterX: 0.36,
+      diameterY: 0.21,
+      diameterZ: 0.26,
+      segments: 14
+    }, scene), femaleMeshes);
+    femChestTop.position.y = 0.41;
+    femChestTop.material = avatarMats.femPolo;
+    femChestTop.parent = spineNode;
 
     const femCollar = reg(BABYLON.MeshBuilder.CreateTorus('avFemCollar', {
-      diameter: 0.21,
-      thickness: 0.045,
+      diameter: 0.155,
+      thickness: 0.032,
       tessellation: 16
-    }, scene), femaleMeshes);
-    femCollar.position.set(0, 0.52, 0.01);
+    }, scene), femaleMeshes, false);
+    femCollar.position.set(0, 0.49, 0.01);
     femCollar.material = avatarMats.femSkirt;
-    femCollar.parent = spinePivot;
+    femCollar.parent = spineNode;
 
-    // 3. Głowa skierowana wzrokiem na piłkę
+    const femPlacket = reg(BABYLON.MeshBuilder.CreateBox('avFemPlacket', {
+      width: 0.036,
+      height: 0.12,
+      depth: 0.02
+    }, scene), femaleMeshes, false);
+    femPlacket.position.set(0, 0.41, 0.126);
+    femPlacket.material = avatarMats.femSkirt;
+    femPlacket.parent = spineNode;
+
+    // Szyja łącząca tułów z głową
+    const neck = reg(BABYLON.MeshBuilder.CreateCylinder('avNeck', {
+      diameterTop: 0.105,
+      diameterBottom: 0.12,
+      height: 0.12,
+      tessellation: 12
+    }, scene), humanMeshes, false);
+    neck.position.set(0, 0.54, 0.01);
+    neck.material = avatarMats.skin;
+    neck.parent = spineNode;
+
+    // Markery barków w przestrzeni spineNode (do odczytu dokładnych pozycji 3D dla IK)
+    const shoulderMarkerL = new BABYLON.TransformNode('avShoulderMarkerL', scene);
+    shoulderMarkerL.parent = spineNode;
+    const shoulderMarkerR = new BABYLON.TransformNode('avShoulderMarkerR', scene);
+    shoulderMarkerR.parent = spineNode;
+
+    // Zaokrąglone główki barków (rękawki na styku z tułowiem)
+    const maleShoulderCaps = [-1, 1].map((side, i) => {
+      const cap = reg(BABYLON.MeshBuilder.CreateSphere('avMShCap_' + i, {
+        diameter: 0.138,
+        segments: 10
+      }, scene), maleMeshes);
+      cap.position.set(side * 0.20, 0.44, 0);
+      cap.material = avatarMats.malePolo;
+      cap.parent = spineNode;
+      return cap;
+    });
+
+    const femShoulderCaps = [-1, 1].map((side, i) => {
+      const cap = reg(BABYLON.MeshBuilder.CreateSphere('avFShCap_' + i, {
+        diameter: 0.118,
+        segments: 10
+      }, scene), femaleMeshes);
+      cap.position.set(side * 0.172, 0.42, 0);
+      cap.material = avatarMats.femPolo;
+      cap.parent = spineNode;
+      return cap;
+    });
+
+    // --- C. GŁOWA, TWARZ, CZAPKA / DASZEK I KUCYK ---
     const headNode = new BABYLON.TransformNode('avHeadNode', scene);
-    headNode.position.set(0, 0.68, 0.04);
-    headNode.rotation.x = 0.34;
-    headNode.parent = spinePivot;
+    headNode.position.set(0, 0.65, 0.02);
+    headNode.parent = spineNode;
 
     const headSphere = reg(BABYLON.MeshBuilder.CreateSphere('avHead', {
-      diameter: 0.31,
-      segments: 14
+      diameterX: 0.265,
+      diameterY: 0.285,
+      diameterZ: 0.275,
+      segments: 16
     }, scene), humanMeshes);
     headSphere.material = avatarMats.skin;
     headSphere.parent = headNode;
 
-    [-0.058, 0.058].forEach((ex, i) => {
+    const nose = reg(BABYLON.MeshBuilder.CreateSphere('avNose', {
+      diameter: 0.042,
+      segments: 8
+    }, scene), humanMeshes, false);
+    nose.position.set(0, -0.01, 0.138);
+    nose.material = avatarMats.skin;
+    nose.parent = headNode;
+
+    [-0.048, 0.048].forEach((ex, i) => {
       const eye = reg(BABYLON.MeshBuilder.CreateSphere('avEye_' + i, {
-        diameter: 0.036,
+        diameter: 0.032,
         segments: 8
-      }, scene), humanMeshes);
-      eye.position.set(ex, 0.015, 0.142);
+      }, scene), humanMeshes, false);
+      eye.position.set(ex, 0.014, 0.128);
       eye.material = avatarMats.eye;
       eye.parent = headNode;
     });
 
-    // Czapka z daszkiem i krótkie włosy (On)
-    const maleHairBack = reg(BABYLON.MeshBuilder.CreateSphere('avMaleHair', {
-      diameter: 0.318,
-      slice: 0.55,
-      segments: 12
+    // Czapka i fryzura męska (włosy z tyłu i po bokach pod czapką)
+    const maleHairCup = reg(BABYLON.MeshBuilder.CreateSphere('avMaleHairCup', {
+      diameter: 0.282,
+      slice: 0.62,
+      segments: 14
     }, scene), maleMeshes);
-    maleHairBack.rotation.x = -0.35;
-    maleHairBack.material = avatarMats.maleHair;
-    maleHairBack.parent = headNode;
+    maleHairCup.rotation.x = -0.52;
+    maleHairCup.position.set(0, 0.01, -0.008);
+    maleHairCup.material = avatarMats.maleHair;
+    maleHairCup.parent = headNode;
 
     const maleCapCrown = reg(BABYLON.MeshBuilder.CreateSphere('avMaleCap', {
-      diameter: 0.328,
+      diameter: 0.292,
       slice: 0.52,
       segments: 14
     }, scene), maleMeshes);
-    maleCapCrown.position.y = 0.02;
+    maleCapCrown.position.y = 0.024;
+    maleCapCrown.rotation.x = -0.08;
     maleCapCrown.material = avatarMats.maleCap;
     maleCapCrown.parent = headNode;
 
     const maleBrim = reg(BABYLON.MeshBuilder.CreateCylinder('avMaleBrim', {
-      diameter: 0.31,
-      height: 0.022,
+      diameter: 0.27,
+      height: 0.02,
       tessellation: 16
     }, scene), maleMeshes);
-    maleBrim.scaling.set(0.92, 1, 1.15);
-    maleBrim.position.set(0, 0.035, 0.11);
-    maleBrim.rotation.x = 0.14;
+    maleBrim.scaling.set(0.88, 1, 1.15);
+    maleBrim.position.set(0, 0.038, 0.105);
+    maleBrim.rotation.x = 0.16;
     maleBrim.material = avatarMats.maleCap;
     maleBrim.parent = headNode;
 
-    // Fryzura, daszek sportowy i animowany kucyk (Ona)
-    const femHairTop = reg(BABYLON.MeshBuilder.CreateSphere('avFemHair', {
-      diameter: 0.33,
-      slice: 0.62,
-      segments: 14
+    // Fryzura damska, sportowy daszek i dwuczęściowy kucyk
+    const femHairCrown = reg(BABYLON.MeshBuilder.CreateSphere('avFemHairCrown', {
+      diameter: 0.294,
+      slice: 0.68,
+      segments: 16
     }, scene), femaleMeshes);
-    femHairTop.position.y = 0.015;
-    femHairTop.rotation.x = -0.22;
-    femHairTop.material = avatarMats.femHair;
-    femHairTop.parent = headNode;
+    femHairCrown.position.set(0, 0.014, -0.006);
+    femHairCrown.rotation.x = -0.36;
+    femHairCrown.material = avatarMats.femHair;
+    femHairCrown.parent = headNode;
 
     const femVisorBand = reg(BABYLON.MeshBuilder.CreateTorus('avFemVisorBand', {
-      diameter: 0.32,
-      thickness: 0.042,
-      tessellation: 18
+      diameter: 0.286,
+      thickness: 0.036,
+      tessellation: 20
     }, scene), femaleMeshes);
-    femVisorBand.position.y = 0.04;
-    femVisorBand.material = avatarMats.femVisor;
+    femVisorBand.position.y = 0.042;
+    femVisorBand.rotation.x = 0.06;
+    femVisorBand.material = avatarMats.shoeWhite;
     femVisorBand.parent = headNode;
 
     const femVisorBrim = reg(BABYLON.MeshBuilder.CreateCylinder('avFemBrim', {
-      diameter: 0.31,
-      height: 0.02,
+      diameter: 0.272,
+      height: 0.018,
       tessellation: 16
     }, scene), femaleMeshes);
-    femVisorBrim.scaling.set(0.92, 1, 1.18);
-    femVisorBrim.position.set(0, 0.038, 0.115);
-    femVisorBrim.rotation.x = 0.14;
+    femVisorBrim.scaling.set(0.9, 1, 1.18);
+    femVisorBrim.position.set(0, 0.042, 0.112);
+    femVisorBrim.rotation.x = 0.18;
     femVisorBrim.material = avatarMats.femPolo;
     femVisorBrim.parent = headNode;
 
     const ponytailPivot = new BABYLON.TransformNode('avPonytailPivot', scene);
-    ponytailPivot.position.set(0, 0.04, -0.155);
+    ponytailPivot.position.set(0, 0.035, -0.142);
     ponytailPivot.parent = headNode;
 
-    const ponytail = reg(BABYLON.MeshBuilder.CreateCylinder('avPonytail', {
-      diameterTop: 0.085,
-      diameterBottom: 0.04,
-      height: 0.32,
+    const hairTie = reg(BABYLON.MeshBuilder.CreateSphere('avHairTie', {
+      diameter: 0.055,
+      segments: 8
+    }, scene), femaleMeshes, false);
+    hairTie.material = avatarMats.femPolo;
+    hairTie.parent = ponytailPivot;
+
+    const ponytailBody = reg(BABYLON.MeshBuilder.CreateCapsule('avPonytail', {
+      radius: 0.042,
+      height: 0.27,
       tessellation: 10
     }, scene), femaleMeshes);
-    ponytail.position.set(0, -0.13, -0.06);
-    ponytail.rotation.x = 0.42;
-    ponytail.material = avatarMats.femHair;
-    ponytail.parent = ponytailPivot;
+    ponytailBody.position.set(0, -0.10, -0.055);
+    ponytailBody.rotation.x = 0.45;
+    ponytailBody.material = avatarMats.femHair;
+    ponytailBody.parent = ponytailPivot;
 
-    // 4. Wahadło ramion i kija golfowego (swingPivot)
-    const swingPivot = new BABYLON.TransformNode('avSwingPivot', scene);
-    swingPivot.position.set(0, 0.48, 0.11);
-    swingPivot.rotation.x = 0.17;
-    swingPivot.parent = spinePivot;
+    // --- D. RAMIONA 2-BONE IK (2 ODDZIELNE RĘCE: LEAD + TRAIL, ZERO KRZYŻOWANIA) ---
+    const UPPER_ARM_LEN = 0.29;
+    const FOREARM_LEN = 0.28;
 
-    // Dwa ramiona schodzące się z barków do wspólnego uchwytu kija
-    [-0.21, 0.21].forEach((sx, i) => {
-      const arm = reg(BABYLON.MeshBuilder.CreateCylinder('avArm_' + i, {
-        diameterTop: 0.11,
-        diameterBottom: 0.085,
-        height: 0.56,
+    const makeIKArm = (tag) => {
+      const upperNode = new BABYLON.TransformNode('avUpperArm_' + tag, scene);
+      upperNode.parent = root;
+
+      const skinUpper = reg(BABYLON.MeshBuilder.CreateCapsule('avUpperSkin_' + tag, {
+        radius: 0.044,
+        height: UPPER_ARM_LEN + 0.05,
         tessellation: 10
       }, scene), humanMeshes);
-      arm.position.set(sx * 0.5, -0.25, 0.02);
-      arm.rotation.z = sx > 0 ? 0.36 : -0.36;
-      arm.material = avatarMats.skin;
-      arm.parent = swingPivot;
+      skinUpper.material = avatarMats.skin;
+      skinUpper.parent = upperNode;
 
-      const sleeveMale = reg(BABYLON.MeshBuilder.CreateCylinder('avMaleSleeve_' + i, {
-        diameterTop: 0.135,
-        diameterBottom: 0.125,
-        height: 0.18,
-        tessellation: 10
+      // Rękawek koszulki polo na górnej połowie ramienia (przy barku, czyli -Y dla wektora Bark->Łokieć? Uwaga: orientSegment ustawia +Y od pStart(Bark) do pEnd(Łokieć), więc bark jest na -Y!)
+      const maleSleeve = reg(BABYLON.MeshBuilder.CreateCylinder('avMSleeve_' + tag, {
+        diameterTop: 0.118,
+        diameterBottom: 0.126,
+        height: 0.14,
+        tessellation: 12
       }, scene), maleMeshes);
-      sleeveMale.position.set(sx * 0.82, -0.07, 0.01);
-      sleeveMale.rotation.z = sx > 0 ? 0.36 : -0.36;
-      sleeveMale.material = avatarMats.malePolo;
-      sleeveMale.parent = swingPivot;
-    });
+      maleSleeve.position.y = -UPPER_ARM_LEN * 0.24;
+      maleSleeve.material = avatarMats.malePolo;
+      maleSleeve.parent = upperNode;
 
-    const gloveHand = reg(BABYLON.MeshBuilder.CreateSphere('avGloveHand', {
-      diameter: 0.115,
-      segments: 10
-    }, scene), humanMeshes);
-    gloveHand.position.set(0, -0.5, 0.03);
-    gloveHand.material = avatarMats.glove;
-    gloveHand.parent = swingPivot;
+      const femSleeve = reg(BABYLON.MeshBuilder.CreateCylinder('avFSleeve_' + tag, {
+        diameterTop: 0.102,
+        diameterBottom: 0.11,
+        height: 0.10,
+        tessellation: 12
+      }, scene), femaleMeshes);
+      femSleeve.position.y = -UPPER_ARM_LEN * 0.29;
+      femSleeve.material = avatarMats.femPolo;
+      femSleeve.parent = upperNode;
 
-    const bareHand = reg(BABYLON.MeshBuilder.CreateSphere('avBareHand', {
-      diameter: 0.11,
-      segments: 10
-    }, scene), humanMeshes);
-    bareHand.position.set(0, -0.57, 0.032);
-    bareHand.material = avatarMats.skin;
-    bareHand.parent = swingPivot;
+      const elbowSphere = reg(BABYLON.MeshBuilder.CreateSphere('avElbow_' + tag, {
+        diameter: 0.088,
+        segments: 10
+      }, scene), humanMeshes);
+      elbowSphere.material = avatarMats.skin;
+      elbowSphere.parent = root;
 
-    // 5. Kij golfowy (Putter — zostaje widoczny także w trybie 'club')
-    const clubNode = new BABYLON.TransformNode('avClubNode', scene);
-    clubNode.parent = swingPivot;
+      const foreNode = new BABYLON.TransformNode('avForearm_' + tag, scene);
+      foreNode.parent = root;
 
-    const grip = reg(BABYLON.MeshBuilder.CreateCylinder('avPutterGrip', {
-      diameter: 0.048,
-      height: 0.28,
+      const skinFore = reg(BABYLON.MeshBuilder.CreateCapsule('avForeSkin_' + tag, {
+        radius: 0.039,
+        height: FOREARM_LEN + 0.04,
+        tessellation: 10
+      }, scene), humanMeshes);
+      skinFore.material = avatarMats.skin;
+      skinFore.parent = foreNode;
+
+      const handSphere = reg(BABYLON.MeshBuilder.CreateSphere('avHand_' + tag, {
+        diameter: tag === 'lead' ? 0.104 : 0.098,
+        segments: 10
+      }, scene), humanMeshes);
+      handSphere.material = tag === 'lead' ? avatarMats.glove : avatarMats.skin;
+      handSphere.parent = root;
+
+      return { upperNode, elbowSphere, foreNode, handSphere };
+    };
+
+    const leadArm = makeIKArm('lead');
+    const trailArm = makeIKArm('trail');
+
+    // --- E. TRÓJWYMIAROWY KIJ GOLFOWY (PUTTER Z GRIPEM, SZYJKĄ HOSEL I LINIĄ CELOWNICZĄ) ---
+    const gripMesh = reg(BABYLON.MeshBuilder.CreateCapsule('avPutterGrip', {
+      radius: 0.023,
+      height: 0.27,
+      tessellation: 12
+    }, scene), clubMeshes);
+    gripMesh.material = avatarMats.clubGrip;
+    gripMesh.parent = root;
+
+    const shaftMesh = reg(BABYLON.MeshBuilder.CreateCylinder('avPutterShaft', {
+      diameterTop: 0.024,
+      diameterBottom: 0.019,
+      height: 0.72,
+      tessellation: 12
+    }, scene), clubMeshes);
+    shaftMesh.material = avatarMats.clubShaft;
+    shaftMesh.parent = root;
+
+    const bladeRoot = new BABYLON.TransformNode('avPutterBladeRoot', scene);
+    bladeRoot.rotationQuaternion = BABYLON.Quaternion.Identity();
+    bladeRoot.parent = root;
+
+    // Główna stalowa główka puttera (stopa płasko nad trawą, lico skierowane w +Z)
+    const bladeBody = reg(BABYLON.MeshBuilder.CreateBox('avPutterBlade', {
+      width: 0.25,
+      height: 0.068,
+      depth: 0.072
+    }, scene), clubMeshes);
+    bladeBody.material = avatarMats.clubHead;
+    bladeBody.parent = bladeRoot;
+
+    // Jasne frezowane lico uderzające w piłkę (+Z)
+    const strikeFace = reg(BABYLON.MeshBuilder.CreateBox('avPutterStrikeFace', {
+      width: 0.23,
+      height: 0.056,
+      depth: 0.008
+    }, scene), clubMeshes, false);
+    strikeFace.position.set(0, 0, 0.034);
+    strikeFace.material = avatarMats.clubFace;
+    strikeFace.parent = bladeRoot;
+
+    // Tylny kołnierz typu half-mallet z białym paskiem celowniczym
+    const rearFlange = reg(BABYLON.MeshBuilder.CreateCylinder('avPutterFlange', {
+      diameter: 0.17,
+      height: 0.032,
+      tessellation: 18
+    }, scene), clubMeshes);
+    rearFlange.position.set(0, -0.016, -0.032);
+    rearFlange.material = avatarMats.clubHead;
+    rearFlange.parent = bladeRoot;
+
+    const sightStripe = reg(BABYLON.MeshBuilder.CreateBox('avPutterSightStripe', {
+      width: 0.024,
+      height: 0.036,
+      depth: 0.11
+    }, scene), clubMeshes, false);
+    sightStripe.position.set(0, 0.02, -0.022);
+    sightStripe.material = avatarMats.shoeWhite;
+    sightStripe.parent = bladeRoot;
+
+    const hoselSocket = reg(BABYLON.MeshBuilder.CreateCylinder('avPutterHosel', {
+      diameter: 0.03,
+      height: 0.06,
       tessellation: 10
-    }, scene), clubMeshes);
-    grip.position.set(0, -0.54, 0.03);
-    grip.material = avatarMats.clubGrip;
-    grip.parent = clubNode;
-
-    const shaft = reg(BABYLON.MeshBuilder.CreateCylinder('avPutterShaft', {
-      diameterTop: 0.028,
-      diameterBottom: 0.022,
-      height: 0.62,
-      tessellation: 10
-    }, scene), clubMeshes);
-    shaft.position.set(0, -0.95, 0.03);
-    shaft.material = avatarMats.clubShaft;
-    shaft.parent = clubNode;
-
-    const bladeHolder = new BABYLON.TransformNode('avBladeHolder', scene);
-    bladeHolder.position.set(0, -1.25, 0.04);
-    bladeHolder.parent = clubNode;
-
-    const blade = reg(BABYLON.MeshBuilder.CreateBox('avPutterBlade', {
-      width: 0.11,
-      height: 0.085,
-      depth: 0.32
-    }, scene), clubMeshes);
-    blade.material = avatarMats.clubHead;
-    blade.parent = bladeHolder;
-
-    const sightLine = reg(BABYLON.MeshBuilder.CreateBox('avPutterSight', {
-      width: 0.09,
-      height: 0.09,
-      depth: 0.03
-    }, scene), clubMeshes);
-    sightLine.material = avatarMats.shoe;
-    sightLine.parent = bladeHolder;
+    }, scene), clubMeshes, false);
+    hoselSocket.position.set(-0.085, 0.038, 0.005);
+    hoselSocket.material = avatarMats.clubShaft;
+    hoselSocket.parent = bladeRoot;
 
     const avatar = {
+      scene,
       root,
-      bodyRoot,
-      spinePivot,
+      stanceShadow,
+      shoes,
+      maleThighs,
+      maleCalves,
+      maleKnees,
+      femThighs,
+      femCalves,
+      femKnees,
+      pelvisNode,
+      spineNode,
+      shoulderMarkerL,
+      shoulderMarkerR,
+      maleShoulderCaps,
+      femShoulderCaps,
       headNode,
       ponytailPivot,
-      swingPivot,
-      bladeHolder,
+      leadArm,
+      trailArm,
+      gripMesh,
+      shaftMesh,
+      bladeRoot,
+      hoselSocket,
+      UPPER_ARM_LEN,
+      FOREARM_LEN,
       mats: avatarMats,
       humanMeshes,
       maleMeshes,
@@ -2047,7 +2413,9 @@ window.GolfModels = (function () {
       swingAnim: {
         active: false,
         timer: 0,
-        startPower: 0
+        startPower: 0,
+        impactFired: false,
+        onImpact: null
       },
       celebrateTimer: 0
     };
@@ -2069,11 +2437,17 @@ window.GolfModels = (function () {
     avatar.clubMeshes.forEach(m => m.setEnabled(true));
   }
 
-  function triggerGolferSwing(avatar, power01 = 0.5) {
-    if (!avatar) return;
+  // Uruchamia zamach z opcjonalnym callbackiem onImpact wywoływanym dokładnie w chwili trafienia kija w piłkę
+  function triggerGolferSwing(avatar, power01 = 0.5, onImpact = null) {
+    if (!avatar) {
+      if (typeof onImpact === 'function') onImpact();
+      return;
+    }
     avatar.swingAnim.active = true;
     avatar.swingAnim.timer = 0;
     avatar.swingAnim.startPower = Math.max(0.12, power01);
+    avatar.swingAnim.impactFired = false;
+    avatar.swingAnim.onImpact = typeof onImpact === 'function' ? onImpact : null;
   }
 
   function triggerGolferCelebrate(avatar) {
@@ -2081,14 +2455,12 @@ window.GolfModels = (function () {
     avatar.celebrateTimer = 1.1;
   }
 
-  // Sprawdza, czy za plecami praworęcznego golfisty stoi bliska banda — jeśli tak, przełącza na lewą stronę
   function chooseStanceSide(courseDef, ballPos, dirVec) {
     if (!courseDef || !courseDef.walls || !ballPos || !dirVec) return 1;
-    // Wektor "w lewo" od linii celowania (gdzie domyślnie stoi praworęczny golfista: x = -0.74 w root)
     const leftX = -dirVec.z;
     const leftZ = dirVec.x;
-    const testX = ballPos.x + leftX * 0.78;
-    const testZ = ballPos.z + leftZ * 0.78;
+    const testX = ballPos.x + leftX * 0.72;
+    const testZ = ballPos.z + leftZ * 0.72;
 
     for (const w of courseDef.walls) {
       if (w.rotY) continue;
@@ -2128,14 +2500,13 @@ window.GolfModels = (function () {
       avatar.celebrateTimer = Math.max(0, avatar.celebrateTimer - dt);
     }
 
-    // Czy postać ma być aktualnie widoczna na torze?
     const swinging = avatar.swingAnim.active;
     const visible = canShoot || swinging || avatar.celebrateTimer > 0;
     avatar.root.setEnabled(visible);
     if (!visible) return;
 
-    // Orientacja i pozycja względem stojącej piłki (podczas zamachu zamrażamy pozycję uderzenia)
-    if (canShoot) {
+    // Ustawienie układu odniesienia pod stojącą piłką (+Z = linia celowania, piłka ma środek w (0, 0.20, 0))
+    if (canShoot && !swinging) {
       const groundY = ballPos.y - BALL_RADIUS;
       avatar.root.position.set(ballPos.x, groundY, ballPos.z);
       if (dirVec && (dirVec.x !== 0 || dirVec.z !== 0)) {
@@ -2145,69 +2516,236 @@ window.GolfModels = (function () {
     }
 
     const s = avatar.sideSign;
-    avatar.bodyRoot.position.x = -0.74 * s;
-    avatar.bodyRoot.rotation.y = s * (Math.PI / 2);
-    // Łopatka puttera spoczywa tuż za piłką po stronie przeciwnej do celu (+0.23 * s w osi X bodyRoot)
-    avatar.bladeHolder.position.x = 0.23 * s;
 
-    // Wyliczenie kąta wahadła zamachu (dodatni = odprowadzenie kija w tył, ujemny = uderzenie i wykończenie)
-    let swingTheta = 0;
-    let bodyBobY = Math.sin(timeSec * 3.1) * 0.012;
+    // --- 1. WYLICZENIE KĄTA WAHADŁA GOLFOWEGO phi ---
+    // phi < 0: odprowadzenie kija w tył (-Z, backswing)
+    // phi = 0: lico kija 5 mm za piłką na x = 0 (address / kontakt)
+    // phi > 0: przejście przez piłkę (+Z) i wykończenie uderzenia (follow-through)
+    const IMPACT_TIME = 0.095;
+    let phi = 0;
+    let hopY = 0;
+    let followLook = 0;
 
     if (swinging) {
       avatar.swingAnim.timer += dt;
       const t = avatar.swingAnim.timer;
       const p = avatar.swingAnim.startPower;
-      const backMax = 0.18 + p * 1.25;
-      const followMax = -(0.45 + p * 0.82);
+      const phiBack = -(0.24 + p * 0.78);
+      const phiImpact = 0.035;
+      const phiFinish = 0.40 + p * 0.50;
 
-      if (t < 0.09) {
-        // Błyskawiczny downswing przez piłkę
-        const k = t / 0.09;
-        swingTheta = backMax + (followMax * 0.65 - backMax) * (k * k);
-      } else if (t < 0.24) {
-        // Wykończenie zamachu (follow-through)
-        const k = (t - 0.09) / 0.15;
-        swingTheta = followMax * (0.65 + 0.35 * Math.sin(k * Math.PI * 0.5));
-      } else if (t < 0.68) {
-        // Przytrzymanie klasycznej pozy golfowej podczas odprowadzania piłki wzrokiem
-        swingTheta = followMax;
+      if (t < IMPACT_TIME) {
+        // Błyskawiczny downswing przyspieszający w sam środek piłki
+        const k = t / IMPACT_TIME;
+        phi = phiBack + (phiImpact - phiBack) * (k * k);
       } else {
-        avatar.swingAnim.active = false;
-        swingTheta = 0;
+        // DOKŁADNY MOMENT UDERZENIA KIJA W PIŁKĘ!
+        if (!avatar.swingAnim.impactFired) {
+          avatar.swingAnim.impactFired = true;
+          spawnStrikeFlash(avatar.scene, avatar.root.position);
+          if (avatar.swingAnim.onImpact) {
+            const cb = avatar.swingAnim.onImpact;
+            avatar.swingAnim.onImpact = null;
+            cb();
+          }
+        }
+
+        if (t < 0.30) {
+          const k = (t - IMPACT_TIME) / (0.30 - IMPACT_TIME);
+          const ease = 1 - Math.pow(1 - k, 3);
+          phi = phiImpact + (phiFinish - phiImpact) * ease;
+          followLook = ease * 0.52;
+        } else if (t < 0.76) {
+          phi = phiFinish;
+          followLook = 0.52;
+        } else {
+          avatar.swingAnim.active = false;
+          phi = 0;
+        }
       }
     } else if (avatar.celebrateTimer > 0) {
-      // Krótki podskok radości po trafieniu do dołka
-      bodyBobY = Math.abs(Math.sin(avatar.celebrateTimer * 9.5)) * 0.18;
-      swingTheta = -0.65;
+      hopY = Math.abs(Math.sin(avatar.celebrateTimer * 9.5)) * 0.13;
+      phi = 0.58;
+      followLook = 0.55;
     } else if (isAiming && power01 > 0.01) {
-      // Płynny naciąg proporcjonalny do mocy 0..100%
-      swingTheta = 0.12 + power01 * 1.28;
+      phi = -(0.14 + power01 * 0.86);
     } else {
-      // Delikatny ruch przymiarki (waggle) przed strzałem
-      swingTheta = Math.sin(timeSec * 2.4) * 0.035;
+      // Subtelny waggle przymiarkowy tuż za piłką
+      phi = -0.025 + Math.sin(timeSec * 2.5) * 0.022;
     }
 
-    avatar.bodyRoot.position.y = bodyBobY;
-    avatar.swingPivot.rotation.z = s * swingTheta;
-    avatar.spinePivot.rotation.y = s * swingTheta * 0.34;
-    avatar.headNode.rotation.y = -s * Math.min(0.45, Math.max(-0.55, swingTheta * 0.28));
+    // --- 2. KINEMATYKA PUTTERA 3D (Zawsze trafia w (0, 0.08..0.16, 0) w przestrzeni root!) ---
+    // Punkt zawieszenia wahadła na wysokości mostka (-0.312*s, 1.04, -0.245)
+    const hubX = -0.312 * s;
+    const hubY = 1.04 + hopY;
+    const hubZ = -0.245;
+
+    // Oś kija w spoczynku (kąt lie ~13.8° od pionu, prosto od uchwytu do szyjki hosel)
+    const uDownX = 0.2396 * s;
+    const uDownY = -0.9709;
+    const cosP = Math.cos(phi);
+    const sinP = Math.sin(phi);
+
+    // Wektor promieniowy wzdłuż szaftu podczas obrotu o kąt phi w nachylonej płaszczyźnie zamachu
+    const radX = uDownX * cosP;
+    const radY = uDownY * cosP;
+    const radZ = sinP;
+
+    const ptOnShaft = (r) => new BABYLON.Vector3(
+      hubX + radX * r,
+      hubY + radY * r,
+      hubZ + radZ * r
+    );
+
+    const pGripTop = ptOnShaft(0.225);
+    const pLeadHand = ptOnShaft(0.295);
+    const pTrailHand = ptOnShaft(0.382);
+    const pGripBot = ptOnShaft(0.455);
+    const pHosel = ptOnShaft(0.968);
+
+    // Środek główki puttera: odsunięty od szyjki hosel o +0.080*s na sam środek linii strzału (x = 0 przy phi = 0!)
+    const headCenter = new BABYLON.Vector3(
+      pHosel.x + 0.080 * s,
+      pHosel.y - 0.024 * cosP,
+      pHosel.z
+    );
+
+    avatar.bladeRoot.position.copyFrom(headCenter);
+    avatar.hoselSocket.position.x = -0.080 * s;
+
+    // Orientacja główki puttera: stopa płasko nad murawą w chwili kontaktu (phi = 0), lico prostopadłe do łuku
+    const bladeFwd = new BABYLON.Vector3(0, -sinP * 0.88, cosP).normalize();
+    const bladeUp = new BABYLON.Vector3(0, cosP, sinP * 0.88).normalize();
+    BABYLON.Quaternion.FromLookDirectionLHToRef(bladeFwd, bladeUp, avatar.bladeRoot.rotationQuaternion);
+
+    // Uchwyt (grip) oraz stalowy szaft połączone bezszwowo od gripTop do pHosel
+    orientSegmentBetween(avatar.gripMesh, pGripTop, pGripBot, 0.27);
+    orientSegmentBetween(avatar.shaftMesh, pGripBot, pHosel, 0.72);
+
+    // W trybie 'Sam kij' postać jest ukryta — sam putter jest już idealnie spozycjonowany za piłką
+    if (avatar.mode === 'club') {
+      applyAvatarAlpha(avatar, 1.0);
+      return;
+    }
+
+    // --- 3. POZYCJA STÓP, NÓG, BIODER I SKRĘTU TUŁOWIA ---
+    const breathY = Math.sin(timeSec * 2.8) * 0.008 + hopY;
+    const stanceX = -0.58 * s;
+
+    avatar.stanceShadow.position.set(stanceX + 0.04 * s, 0.006, -0.14);
+
+    // Stopy rozstawione na szerokość barków wzdłuż linii strzału: lead (+0.03), trail (-0.31)
+    const footConfigs = [
+      { z: 0.03, flare: -0.13 },
+      { z: -0.31, flare: 0.13 }
+    ];
+
+    const hipCenter = new BABYLON.Vector3(-0.60 * s, 0.71 + breathY, -0.14);
+    const hipTwist = phi * 0.16;
+
+    for (let i = 0; i < 2; i++) {
+      const fc = footConfigs[i];
+      const shoe = avatar.shoes[i];
+      shoe.position.set(stanceX, Math.max(0, hopY * 0.6), fc.z);
+      shoe.rotation.y = s * (Math.PI / 2) + s * fc.flare;
+
+      const anklePos = new BABYLON.Vector3(stanceX - 0.02 * s, 0.09 + hopY * 0.6, fc.z);
+      // Lekko ugięte, atletyczne kolana wysunięte o 6 cm w stronę piłki
+      const kneePos = new BABYLON.Vector3(stanceX + 0.06 * s, 0.40 + breathY * 0.5, fc.z * 0.94 - 0.01);
+      const hipZOff = i === 0 ? 0.105 : -0.105;
+      const hipJoint = new BABYLON.Vector3(
+        hipCenter.x + Math.sin(hipTwist) * hipZOff * s,
+        hipCenter.y - 0.02,
+        hipCenter.z + Math.cos(hipTwist) * hipZOff
+      );
+
+      if (avatar.mode === 'male') {
+        orientSegmentBetween(avatar.maleCalves[i], anklePos, kneePos, 0.42);
+        orientSegmentBetween(avatar.maleThighs[i], kneePos, hipJoint, 0.44);
+        avatar.maleKnees[i].position.copyFrom(kneePos);
+      } else {
+        orientSegmentBetween(avatar.femCalves[i], anklePos, kneePos, 0.40);
+        orientSegmentBetween(avatar.femThighs[i], kneePos, hipJoint, 0.40);
+        avatar.femKnees[i].position.copyFrom(kneePos);
+      }
+    }
+
+    // Orientacja bioder i pochylonego kręgosłupa (~20° nad piłką) ze skrętem barków podczas zamachu
+    const chestTwist = phi * 0.46;
+    const pelvisFwd = new BABYLON.Vector3(
+      Math.cos(hipTwist) * s,
+      0,
+      Math.sin(hipTwist)
+    ).normalize();
+    BABYLON.Quaternion.FromLookDirectionLHToRef(pelvisFwd, BABYLON.Axis.Y, avatar.pelvisNode.rotationQuaternion);
+    avatar.pelvisNode.position.copyFrom(hipCenter);
+
+    const neckTarget = new BABYLON.Vector3(-0.42 * s, 1.19 + breathY, -0.14);
+    const spineUp = neckTarget.subtract(hipCenter).normalize();
+    const rawChestFwd = new BABYLON.Vector3(
+      Math.cos(chestTwist) * s,
+      -0.32,
+      Math.sin(chestTwist)
+    );
+    const chestFwd = rawChestFwd.subtract(spineUp.scale(BABYLON.Vector3.Dot(rawChestFwd, spineUp))).normalize();
+    BABYLON.Quaternion.FromLookDirectionLHToRef(chestFwd, spineUp, avatar.spineNode.rotationQuaternion);
+    avatar.spineNode.position.copyFrom(hipCenter);
+
+    const shHalfW = avatar.mode === 'male' ? 0.20 : 0.172;
+    const shY = avatar.mode === 'male' ? 0.44 : 0.42;
+    avatar.shoulderMarkerL.position.set(-shHalfW, shY, 0);
+    avatar.shoulderMarkerR.position.set(shHalfW, shY, 0);
+
+    // Głowa pochylona wzrokiem na piłkę + płynny obrót podbródka w stronę dołka przy follow-through
+    avatar.headNode.rotation.x = 0.30 - followLook * 0.22;
+    avatar.headNode.rotation.y = -s * (followLook + chestTwist * 0.22);
 
     if (avatar.mode === 'female' && avatar.ponytailPivot) {
-      avatar.ponytailPivot.rotation.z = -s * swingTheta * 0.48 + Math.sin(timeSec * 3.8) * 0.05;
+      avatar.ponytailPivot.rotation.z = s * (phi * 0.32) + Math.sin(timeSec * 3.6) * 0.04;
+      avatar.ponytailPivot.rotation.x = 0.08 + Math.abs(phi) * 0.14;
     }
 
-    // Ochrona widoczności: jeśli kamera patrzy prosto przez plecy golfisty, zrób go półprzezroczystym
+    // --- 4. ROZWIĄZANIE 2-BONE IK DLA OBU RAMION W PRZESTRZENI ROOT ---
+    avatar.spineNode.computeWorldMatrix(true);
+    avatar.shoulderMarkerL.computeWorldMatrix(true);
+    avatar.shoulderMarkerR.computeWorldMatrix(true);
+
+    const invRootMat = BABYLON.Matrix.Invert(avatar.root.computeWorldMatrix(true));
+    const shPosA = BABYLON.Vector3.TransformCoordinates(avatar.shoulderMarkerL.getAbsolutePosition(), invRootMat);
+    const shPosB = BABYLON.Vector3.TransformCoordinates(avatar.shoulderMarkerR.getAbsolutePosition(), invRootMat);
+
+    // Bark bliższy strony celu (+Z) to zawsze Bark Prowadzący (Lead -> górna rękawiczka), dalszy (-Z) to Trail!
+    // Dzięki temu ramiona NIGDY nie mogą się skrzyżować niezależnie od strony ustawienia (s = +1 lub -1).
+    const leadShoulder = shPosA.z >= shPosB.z ? shPosA : shPosB;
+    const trailShoulder = shPosA.z >= shPosB.z ? shPosB : shPosA;
+
+    const leadBendHint = new BABYLON.Vector3(-0.35 * s, -0.48, 0.82);
+    const trailBendHint = new BABYLON.Vector3(-0.48 * s, -0.58, -0.72);
+
+    const leadElbow = solveTwoBoneIK(leadShoulder, pLeadHand, avatar.UPPER_ARM_LEN, avatar.FOREARM_LEN, leadBendHint);
+    const trailElbow = solveTwoBoneIK(trailShoulder, pTrailHand, avatar.UPPER_ARM_LEN, avatar.FOREARM_LEN, trailBendHint);
+
+    orientSegmentBetween(avatar.leadArm.upperNode, leadShoulder, leadElbow, avatar.UPPER_ARM_LEN);
+    avatar.leadArm.elbowSphere.position.copyFrom(leadElbow);
+    orientSegmentBetween(avatar.leadArm.foreNode, leadElbow, pLeadHand, avatar.FOREARM_LEN);
+    avatar.leadArm.handSphere.position.copyFrom(pLeadHand);
+
+    orientSegmentBetween(avatar.trailArm.upperNode, trailShoulder, trailElbow, avatar.UPPER_ARM_LEN);
+    avatar.trailArm.elbowSphere.position.copyFrom(trailElbow);
+    orientSegmentBetween(avatar.trailArm.foreNode, trailElbow, pTrailHand, avatar.FOREARM_LEN);
+    avatar.trailArm.handSphere.position.copyFrom(pTrailHand);
+
+    // --- 5. PÓŁPRZEZROCZYSTOŚĆ GDY KAMERA PATRZY PROSTO PRZEZ PLECY GOLFISTY ---
     let desiredAlpha = 1.0;
-    if (cameraPos && avatar.mode !== 'club') {
-      const golferWorld = avatar.bodyRoot.getAbsolutePosition();
+    if (cameraPos) {
+      const anchorWorld = avatar.root.position;
+      const golferWorld = avatar.pelvisNode.getAbsolutePosition();
       const dCamGolfer = BABYLON.Vector3.Distance(cameraPos, golferWorld);
-      const dCamBall = BABYLON.Vector3.Distance(cameraPos, ballPos);
-      if (dCamGolfer < dCamBall + 0.35) {
-        const toBall = ballPos.subtract(cameraPos).normalize();
+      const dCamAnchor = BABYLON.Vector3.Distance(cameraPos, anchorWorld);
+      if (dCamGolfer < dCamAnchor + 0.3) {
+        const toBall = anchorWorld.subtract(cameraPos).normalize();
         const toGolfer = golferWorld.subtract(cameraPos).normalize();
-        const dot = BABYLON.Vector3.Dot(toBall, toGolfer);
-        if (dot > 0.94 || dCamGolfer < 2.2) {
+        if (BABYLON.Vector3.Dot(toBall, toGolfer) > 0.94 || dCamGolfer < 2.2) {
           desiredAlpha = 0.32;
         }
       }
