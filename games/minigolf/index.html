@@ -12,7 +12,7 @@
 <body>
   <canvas id="renderCanvas"></canvas>
 
-  <!-- Górny pasek HUD (klasy kompatybilne z mostkiem motywów Andrew Hub) -->
+  <!-- Górny pasek HUD (odsunięty od paska pełnego ekranu Andrew Hub) -->
   <header class="topbar hud-top">
     <div class="hud-group">
       <div class="hud-pill panel">
@@ -38,16 +38,21 @@
     </div>
 
     <div class="hud-group">
-      <button id="btnCamView" class="btn" title="Przełącz kamerę (zza piłki / z góry)">🎥 Kamera</button>
+      <button id="btnAvatar" class="btn" title="Zmień postać przy piłce (On / Ona / Sam kij)">🏌️‍♂️ On</button>
+      <button id="btnCourseMode" class="btn gold" title="Wybierz wariant pola (9 lub 18 dołków)">🗺️ Pole: 1–9</button>
+      <button id="btnCamView" class="btn" title="Przełącz kamerę (zza piłki / z góry)">🎥 Zza piłki</button>
       <button id="btnResetBall" class="btn" title="Cofnij piłkę na start dołka">↺ Reset</button>
-      <button id="btnScorecard" class="btn" title="Karta wyników 9 dołków">📊 Wyniki</button>
+      <button id="btnScorecard" class="btn" title="Karta wyników">📊 Wyniki</button>
       <button id="btnToggleSound" class="btn" title="Włącz / wyłącz dźwięk">🔊</button>
-      <button id="btnRules" class="btn" title="Zasady i sterowanie">❓</button>
+      <button id="btnRules" class="btn" title="Zasady i przeszkody">❓</button>
     </div>
   </header>
 
-  <!-- Dolny pasek celowania i mocy strzału -->
+  <!-- Dolny pasek: status nawierzchni, moc uderzenia i podpowiedź -->
   <div class="hud-bottom">
+    <div id="surfaceBadge" class="surface-badge panel" style="display:none;">
+      🏖️ Bunkier piaskowy — większy opór toczenia
+    </div>
     <div id="powerBarWrap" class="power-wrap panel" style="display:none;">
       <div id="powerBarFill" class="power-fill"></div>
       <span id="powerBarText" class="power-text">0%</span>
@@ -62,6 +67,52 @@
     <div class="modal panel">
       <h2>⛳ Mini-Golf 3D</h2>
       <p id="loadingText">Inicjalizacja silnika fizyki Havok WASM…</p>
+    </div>
+  </div>
+
+  <!-- Modal wyboru Pola (9 / 18 dołków) oraz Postaci -->
+  <div id="courseModal" class="overlay" style="display:none;">
+    <div class="modal panel wide">
+      <h2>🗺️ Wybór Pola i Postaci</h2>
+      <p>Przełącz postać w dowolnej chwili lub rozpocznij wybrany wariant turnieju.</p>
+
+      <div class="section-label">POSTAĆ GRACZA (ZMIANA NA ŻYWO)</div>
+      <div class="seg full-seg" id="avatarSegGroup">
+        <button type="button" class="seg-btn active" data-avatar="male">🏌️‍♂️ Golfista (On)</button>
+        <button type="button" class="seg-btn" data-avatar="female">🏌️‍♀️ Golfistka (Ona)</button>
+        <button type="button" class="seg-btn" data-avatar="club">🏑 Sam kij / Celownik</button>
+      </div>
+
+      <div class="section-label" style="margin-top:14px;">WARIANT POLA GOLFOWEGO</div>
+      <div class="course-grid">
+        <button type="button" class="course-card active" data-select-course="classic">
+          <div class="cc-head">
+            <strong>⛳ Klasyczne (1–9)</strong>
+            <span class="cc-tag">Średnie</span>
+          </div>
+          <div class="cc-desc">Odświeżone 9 torów z bunkrami piaskowymi, krzyżakiem na mostku, wiatrakiem i skocznią.</div>
+        </button>
+
+        <button type="button" class="course-card" data-select-course="pro">
+          <div class="cc-head">
+            <strong>🔥 Mistrzowskie (10–18)</strong>
+            <span class="cc-tag warn">Trudne</span>
+          </div>
+          <div class="cc-desc">9 wymagających aren: tafla lodu, rury teleportujące, pasy przyspieszające, pochylnie i zamek PAR 5.</div>
+        </button>
+
+        <button type="button" class="course-card" data-select-course="full">
+          <div class="cc-head">
+            <strong>🏆 Pełny Turniej (1–18)</strong>
+            <span class="cc-tag gold">Maraton</span>
+          </div>
+          <div class="cc-desc">Kompletne 18 dołków z rzędu — najwyższa pula punktów do rankingu Andrew Hub!</div>
+        </button>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btnCloseCourseModal" class="btn ok">Wróć na tor</button>
+      </div>
     </div>
   </div>
 
@@ -81,25 +132,36 @@
   <!-- Modal karty wyników -->
   <div id="scoreModal" class="overlay" style="display:none;">
     <div class="modal panel wide">
-      <h2>📊 Karta wyników (9 dołków)</h2>
-      <p id="bestRecordBanner" class="record-banner">Najlepszy wynik w Hubie: —</p>
-      <div id="scoreTableWrap"></div>
+      <h2 id="scoreModalTitle">📊 Karta wyników</h2>
+      <div class="seg full-seg" id="scoreCourseSeg" style="margin-bottom:10px;">
+        <button type="button" class="seg-btn active" data-course-mode="classic">⛳ Klasyczne 1–9</button>
+        <button type="button" class="seg-btn" data-course-mode="pro">🔥 Mistrzowskie 10–18</button>
+        <button type="button" class="seg-btn" data-course-mode="full">🏆 Pełne 1–18</button>
+      </div>
+      <p id="bestRecordBanner" class="record-banner">Najlepszy wynik w tym trybie: —</p>
+      <div class="score-scroll" id="scoreTableWrap"></div>
       <div class="modal-actions">
-        <button id="btnRestartCourse" class="btn">↻ Nowa gra (Dołek 1)</button>
+        <button id="btnRestartCourse" class="btn">↻ Nowa gra (od 1. dołka trybu)</button>
         <button id="btnCloseScore" class="btn ok">Wróć na tor</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal zasad i sterowania -->
+  <!-- Modal zasad i przeszkód -->
   <div id="rulesModal" class="overlay" style="display:none;">
     <div class="modal panel wide left-align">
-      <h2>⛳ Zasady i sterowanie — Mini-Golf 3D</h2>
+      <h2>⛳ Zasady, Postać i Przeszkody — Mini-Golf 3D</h2>
       <ul>
-        <li><strong>Celowanie i strzał (Slingshot):</strong> najedź na białą piłkę (LPM lub palcem), przeciągnij do tyłu jak procę i puść. Aby anulować zamach, wróć kursorem na piłkę.</li>
-        <li><strong>Kamera 3D:</strong> przeciągaj w dowolnym miejscu poza piłką (lub PPM), aby obracać kamerę. Kółko myszy / gest szczypania przybliża widok.</li>
-        <li><strong>Woda i wypadnięcie z toru:</strong> jeśli piłka spadnie z mostku lub skoczni, wraca automatycznie na miejsce ostatniego uderzenia.</li>
-        <li><strong>Punktacja golfowa:</strong> im mniej uderzeń względem normy <strong>PAR</strong>, tym lepiej (<em>Hole-in-One</em>, <em>Birdie -1</em>, <em>Par 0</em>, <em>Bogey +1</em>). Po 9. dołku wynik zapisuje się w rankingu Andrew Hub!</li>
+        <li><strong>Celowanie i zamach (Slingshot):</strong> kliknij/dotknij białą piłkę, odciągnij do tyłu i puść. Avatar wykonuje naciąg proporcjonalny do siły (`0–100%`). Powrót kursorem na piłkę anuluje strzał.</li>
+        <li><strong>Postać i Kamera:</strong> przyciskiem <strong>🏌️‍♂️ On / 🏌️‍♀️ Ona / 🏑 Kij</strong> zmieniasz styl golfisty (klawisz <code>V</code>). Kamera staje się półprzezroczysta dla postaci, gdy patrzysz prosto przez jej plecy.</li>
+        <li><strong>Nawierzchnie i przeszkody specjalne:</strong>
+          <br/>🏖️ <strong>Piasek (Bunkier):</strong> mocno wyhamowuje toczącą się piłkę.
+          <br/>❄️ <strong>Lód:</strong> minimalny opór i poślizg — uważaj przy otwartych krawędziach!
+          <br/>⚡ <strong>Pas Boost:</strong> przyspiesza piłkę w kierunku świecących szewronów.
+          <br/>🌀 <strong>Rury (Portale):</strong> wjazd do kolorowego wlotu wystrzeliwuje piłkę z wylotu na dalszej części toru.
+          <br/>⚙️ <strong>Wiatraki, Suwaki i Krzyżaki:</strong> ruchome ramiona fizycznie odbijają piłkę.
+        </li>
+        <li><strong>Ranking Andrew Hub:</strong> ukończenie wszystkich dołków aktywnego wariantu (`1–9`, `10–18` lub pełnych `18`) zapisuje wynik punktowy w tablicy wyników portalu.</li>
       </ul>
       <div class="modal-actions">
         <button id="btnCloseRules" class="btn ok">Gramy!</button>
