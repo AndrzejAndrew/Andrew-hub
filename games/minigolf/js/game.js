@@ -1,10 +1,25 @@
-// Główny kontroler Mini-Golf 3D (Babylon.js + Havok WASM) dla ekosystemu Andrew Hub
+// Główny kontroler Mini-Golf 3D v3 (18 dołków, Avatar On/Ona/Kij, Strefy i Rury, Babylon.js + Havok WASM)
 (function () {
-  const STORAGE_SAVE_KEY = 'andrew_hub_minigolf3d_save_v1';
-  const STORAGE_BEST_KEY = 'andrew_hub_minigolf3d_best_v1';
-  const MAX_SHOT_SPEED = 17.5;
+  const STORAGE_SAVE_KEY = 'andrew_hub_minigolf3d_save_v2';
+  const STORAGE_BEST_PREFIX = 'andrew_hub_minigolf3d_best_';
+  const STORAGE_AVATAR_KEY = 'andrew_hub_minigolf3d_avatar';
+
+  const MAX_SHOT_SPEED = 17.8;
   const MAX_DRAG_PX = 180;
   const CANCEL_DRAG_PX = 16;
+
+  const COURSE_MODES = {
+    classic: { id: 'classic', startIdx: 0, endIdx: 8, label: 'Klasyczne (1–9)', shortBtn: '🗺️ Pole: 1–9', basePts: 2000 },
+    pro:     { id: 'pro',     startIdx: 9, endIdx: 17, label: 'Mistrzowskie (10–18)', shortBtn: '🗺️ Pole: 10–18', basePts: 2500 },
+    full:    { id: 'full',    startIdx: 0, endIdx: 17, label: 'Pełny Turniej (1–18)', shortBtn: '🗺️ Pole: 1–18', basePts: 4600 }
+  };
+
+  const AVATAR_ORDER = ['male', 'female', 'club'];
+  const AVATAR_LABELS = {
+    male: '🏌️‍♂️ On',
+    female: '🏌️‍♀️ Ona',
+    club: '🏑 Kij'
+  };
 
   const canvas = document.getElementById('renderCanvas');
   const courses = window.GolfCourses || [];
@@ -16,17 +31,23 @@
     par: document.getElementById('hudPar'),
     strokes: document.getElementById('hudStrokes'),
     total: document.getElementById('hudTotal'),
+    btnAvatar: document.getElementById('btnAvatar'),
+    btnCourseMode: document.getElementById('btnCourseMode'),
     btnCam: document.getElementById('btnCamView'),
     btnReset: document.getElementById('btnResetBall'),
     btnScore: document.getElementById('btnScorecard'),
     btnSound: document.getElementById('btnToggleSound'),
     btnRules: document.getElementById('btnRules'),
+    surfaceBadge: document.getElementById('surfaceBadge'),
     powerWrap: document.getElementById('powerBarWrap'),
     powerFill: document.getElementById('powerBarFill'),
     powerText: document.getElementById('powerBarText'),
     aimHint: document.getElementById('aimHint'),
     loadingOverlay: document.getElementById('loadingOverlay'),
     loadingText: document.getElementById('loadingText'),
+    courseModal: document.getElementById('courseModal'),
+    avatarSegGroup: document.getElementById('avatarSegGroup'),
+    btnCloseCourseModal: document.getElementById('btnCloseCourseModal'),
     holeModal: document.getElementById('holeModal'),
     holeModalTitle: document.getElementById('holeModalTitle'),
     holeModalSub: document.getElementById('holeModalSub'),
@@ -34,6 +55,8 @@
     btnReplayHole: document.getElementById('btnReplayHole'),
     btnNextHole: document.getElementById('btnNextHole'),
     scoreModal: document.getElementById('scoreModal'),
+    scoreModalTitle: document.getElementById('scoreModalTitle'),
+    scoreCourseSeg: document.getElementById('scoreCourseSeg'),
     bestRecordBanner: document.getElementById('bestRecordBanner'),
     scoreTableWrap: document.getElementById('scoreTableWrap'),
     btnRestartCourse: document.getElementById('btnRestartCourse'),
@@ -51,16 +74,22 @@
   let courseRuntime = null;
   let ball = null;
   let aimRig = null;
+  let golfer = null;
 
   // Stan rozgrywki
   let state = {
+    courseMode: 'classic', // 'classic' | 'pro' | 'full'
+    avatarMode: localStorage.getItem(STORAGE_AVATAR_KEY) || 'male',
     holeIndex: 0,
     strokes: 0,
-    scorecard: new Array(courses.length).fill(null), // liczba uderzeń na każdym dołku
+    scorecard: new Array(courses.length).fill(null),
     finishedCourse: false,
     scoreSubmitted: false,
     lastSafePos: { x: 0, y: 0.21, z: -6.5 }
   };
+
+  // Stan podglądu zakładki w Karcie Wyników
+  let viewedScoreMode = 'classic';
 
   // Stan symulacji bieżącego dołka
   let sim = {
@@ -69,6 +98,10 @@
     holeCompleted: false,
     restTimer: 0,
     inCupTimer: 0,
+    pipeCooldown: 0,
+    boostSoundCd: 0,
+    sandSoundCd: 0,
+    activeSurface: 'turf',
     lastHitSoundAt: 0,
     camMode: 'follow', // 'follow' | 'overview'
     camTargetPos: new BABYLON.Vector3(0, 0.2, 0),
@@ -85,14 +118,32 @@
     power01: 0
   };
 
-  // --- POMOCNICY PUNKTACJI I REKORDU ---
-  function getTotalPar() {
-    return courses.reduce((acc, c) => acc + c.par, 0);
+  // --- POMOCNICY TRYBÓW POLA, PUNKTACJI I REKORDÓW ---
+  function getModeCfg(modeId) {
+    const cfg = COURSE_MODES[modeId] || COURSE_MODES.classic;
+    const endIdx = Math.min(courses.length - 1, cfg.endIdx);
+    const startIdx = Math.min(endIdx, cfg.startIdx);
+    return {
+      ...cfg,
+      startIdx,
+      endIdx,
+      count: endIdx - startIdx + 1
+    };
   }
 
-  function getTotalStrokes() {
+  function getModePar(modeId) {
+    const cfg = getModeCfg(modeId);
     let sum = 0;
-    for (let i = 0; i < courses.length; i++) {
+    for (let i = cfg.startIdx; i <= cfg.endIdx; i++) {
+      sum += courses[i] ? courses[i].par : 0;
+    }
+    return sum;
+  }
+
+  function getActiveModeStrokes() {
+    const cfg = getModeCfg(state.courseMode);
+    let sum = 0;
+    for (let i = cfg.startIdx; i <= cfg.endIdx; i++) {
       if (typeof state.scorecard[i] === 'number') {
         sum += state.scorecard[i];
       } else if (i === state.holeIndex) {
@@ -102,13 +153,32 @@
     return sum;
   }
 
-  // Przelicznik na punkty rankingowe Andrew Hub (im mniej uderzeń, tym więcej punktów)
-  function calcTournamentPoints() {
-    const totalPar = getTotalPar();
-    const totalStrokes = state.scorecard.reduce((a, b) => a + (b || 0), 0);
+  function isActiveModeAllDone() {
+    const cfg = getModeCfg(state.courseMode);
+    for (let i = cfg.startIdx; i <= cfg.endIdx; i++) {
+      if (typeof state.scorecard[i] !== 'number' || state.scorecard[i] <= 0) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function calcTournamentPoints(modeId) {
+    const cfg = getModeCfg(modeId);
+    const totalPar = getModePar(modeId);
+    let totalStrokes = 0;
+    let holeInOnes = 0;
+    let eaglesOrBetter = 0;
+
+    for (let i = cfg.startIdx; i <= cfg.endIdx; i++) {
+      const s = state.scorecard[i] || courses[i].par;
+      totalStrokes += s;
+      if (s === 1) holeInOnes++;
+      if (s - courses[i].par <= -2) eaglesOrBetter++;
+    }
+
     const diff = totalStrokes - totalPar;
-    const holeInOnes = state.scorecard.filter(s => s === 1).length;
-    return Math.max(100, 2000 - diff * 90 + holeInOnes * 120);
+    return Math.max(150, cfg.basePts - diff * 95 + holeInOnes * 130 + eaglesOrBetter * 60);
   }
 
   function formatGolfTerm(strokes, par) {
@@ -122,20 +192,28 @@
     return `+${diff} DO PAR`;
   }
 
-  function getBestRecord() {
+  function getBestRecord(modeId) {
     try {
-      const raw = localStorage.getItem(STORAGE_BEST_KEY);
-      return raw ? JSON.parse(raw) : null;
+      const raw = localStorage.getItem(STORAGE_BEST_PREFIX + modeId);
+      if (raw) return JSON.parse(raw);
+      // Kompatybilność wsteczna ze starym kluczem z wersji 9-dołkowej
+      if (modeId === 'classic') {
+        const legacy = localStorage.getItem('andrew_hub_minigolf3d_best_v1');
+        if (legacy) return JSON.parse(legacy);
+      }
+      return null;
     } catch (_) {
       return null;
     }
   }
 
-  function saveBestRecordIfBetter(totalStrokes, points) {
-    const prev = getBestRecord();
+  function saveBestRecordIfBetter(modeId, totalStrokes, points) {
+    const prev = getBestRecord(modeId);
     if (!prev || totalStrokes < prev.strokes || (totalStrokes === prev.strokes && points > prev.points)) {
-      const rec = { strokes: totalStrokes, points, par: getTotalPar(), ts: Date.now() };
-      try { localStorage.setItem(STORAGE_BEST_KEY, JSON.stringify(rec)); } catch (_) {}
+      const rec = { strokes: totalStrokes, points, par: getModePar(modeId), ts: Date.now() };
+      try {
+        localStorage.setItem(STORAGE_BEST_PREFIX + modeId, JSON.stringify(rec));
+      } catch (_) {}
       return true;
     }
     return false;
@@ -147,22 +225,97 @@
     } catch (_) {}
   }
 
-  // --- AKTUALIZACJA INTERFEJSU HUD ---
+  // --- ZARZĄDZANIE AVATAREM I INTERFEJSEM HUD ---
+  function applyAvatarSetting(mode) {
+    const valid = AVATAR_ORDER.includes(mode) ? mode : 'male';
+    state.avatarMode = valid;
+    try { localStorage.setItem(STORAGE_AVATAR_KEY, valid); } catch (_) {}
+
+    if (golfer) {
+      window.GolfModels.setGolferMode(golfer, valid);
+    }
+    if (ui.btnAvatar) {
+      ui.btnAvatar.textContent = AVATAR_LABELS[valid];
+    }
+    if (ui.avatarSegGroup) {
+      ui.avatarSegGroup.querySelectorAll('[data-avatar]').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-avatar') === valid);
+      });
+    }
+    persistLocalState();
+  }
+
+  function cycleAvatarMode() {
+    const idx = AVATAR_ORDER.indexOf(state.avatarMode);
+    const next = AVATAR_ORDER[(idx + 1) % AVATAR_ORDER.length];
+    applyAvatarSetting(next);
+  }
+
+  function orientAimTowardsCup(fromPos) {
+    const course = courses[state.holeIndex];
+    if (!course || !fromPos) return;
+    const dx = course.cup.x - fromPos.x;
+    const dz = course.cup.z - fromPos.z;
+    const len = Math.hypot(dx, dz);
+    if (len > 0.01) {
+      aim.dir.set(dx / len, 0, dz / len);
+    } else {
+      aim.dir.set(0, 0, 1);
+    }
+  }
+
+  function updateSurfaceBadge(surfaceType) {
+    if (!ui.surfaceBadge || sim.activeSurface === surfaceType) return;
+    sim.activeSurface = surfaceType;
+
+    if (surfaceType === 'sand') {
+      ui.surfaceBadge.className = 'surface-badge panel';
+      ui.surfaceBadge.textContent = '🏖️ Bunkier piaskowy — duży opór toczenia';
+      ui.surfaceBadge.style.display = 'block';
+    } else if (surfaceType === 'ice') {
+      ui.surfaceBadge.className = 'surface-badge panel ice';
+      ui.surfaceBadge.textContent = '❄️ Tafla lodu — minimalne tarcie i poślizg';
+      ui.surfaceBadge.style.display = 'block';
+    } else if (surfaceType === 'boost') {
+      ui.surfaceBadge.className = 'surface-badge panel boost';
+      ui.surfaceBadge.textContent = '⚡ Pas przyspieszający!';
+      ui.surfaceBadge.style.display = 'block';
+    } else if (surfaceType === 'slope') {
+      ui.surfaceBadge.className = 'surface-badge panel';
+      ui.surfaceBadge.textContent = '📐 Nachylony green — piłka znosi na bok';
+      ui.surfaceBadge.style.display = 'block';
+    } else {
+      ui.surfaceBadge.style.display = 'none';
+    }
+  }
+
   function updateHud() {
     const course = courses[state.holeIndex];
     if (!course) return;
-    ui.hole.textContent = `${state.holeIndex + 1} / ${courses.length}`;
+    const cfg = getModeCfg(state.courseMode);
+    const posInMode = state.holeIndex - cfg.startIdx + 1;
+
+    ui.hole.textContent = state.courseMode === 'pro'
+      ? `${posInMode} / ${cfg.count} (#${course.id})`
+      : `${posInMode} / ${cfg.count}`;
     ui.holeName.textContent = course.name;
     ui.par.textContent = String(course.par);
     ui.strokes.textContent = String(state.strokes);
-    ui.total.textContent = String(getTotalStrokes());
+    ui.total.textContent = String(getActiveModeStrokes());
+
+    if (ui.btnCourseMode) {
+      ui.btnCourseMode.textContent = cfg.shortBtn;
+    }
+    document.querySelectorAll('[data-select-course]').forEach((card) => {
+      card.classList.toggle('active', card.getAttribute('data-select-course') === state.courseMode);
+    });
   }
 
   function setHint(text) {
     if (ui.aimHint) ui.aimHint.textContent = text;
   }
 
-  // --- ZARZĄDZANIE PIŁKĄ I DOŁKIEM ---
+  // --- ZARZĄDZANIE PIŁKĄ, KOLIZJAMI I DOŁKIEM ---
   function spawnOrMoveBall(pos) {
     if (ball) {
       try { ball.agg.dispose(); } catch (_) {}
@@ -174,8 +327,9 @@
     sim.ballMoving = false;
     sim.restTimer = 0;
     sim.inCupTimer = 0;
+    updateSurfaceBadge('turf');
+    orientAimTowardsCup(pos);
 
-    // Obsługa dźwięków i animacji przy zderzeniach w Havok
     const obs = ball.agg.body.getCollisionObservable();
     obs.add((ev) => {
       const now = performance.now();
@@ -198,6 +352,8 @@
         nm.startsWith('wall_') ||
         nm.startsWith('rampRail_') ||
         nm.startsWith('slider_') ||
+        nm.startsWith('spinner_') ||
+        nm.startsWith('gate_') ||
         nm.startsWith('wm')
       ) {
         if (now - sim.lastHitSoundAt > 65) {
@@ -223,8 +379,8 @@
       if (instant) {
         camera.target.copyFrom(sim.overviewCenter);
       }
-      camera.beta = 0.42;
-      camera.radius = 21.5;
+      camera.beta = 0.44;
+      camera.radius = 23.5;
     } else {
       ui.btnCam.textContent = '🎥 Zza piłki';
       camera.lowerBetaLimit = 0.35;
@@ -232,8 +388,8 @@
       const dx = course.cup.x - course.start.x;
       const dz = course.cup.z - course.start.z;
       camera.alpha = Math.atan2(-dz, -dx);
-      camera.beta = 1.04;
-      camera.radius = 8.2;
+      camera.beta = 1.02;
+      camera.radius = 8.4;
       if (instant && ball) {
         sim.camTargetPos.copyFrom(ball.mesh.position);
         camera.target.copyFrom(ball.mesh.position);
@@ -248,6 +404,7 @@
       state.strokes = 0;
     }
     sim.holeCompleted = false;
+    sim.pipeCooldown = 0;
     cancelAiming();
     ui.holeModal.style.display = 'none';
 
@@ -275,9 +432,26 @@
 
     sim.camMode = 'follow';
     applyCameraPreset(true);
-    setHint(`Dołek ${safeIdx + 1}: ${course.name} • Przeciągnij od piłki, aby uderzyć`);
+    const tierBadge = course.tier === 'pro' ? '🔥 ' : '⛳ ';
+    setHint(`${tierBadge}Dołek #${course.id}: ${course.name} • Przeciągnij od piłki, aby uderzyć`);
     updateHud();
     persistLocalState();
+  }
+
+  function startCourseMode(modeId) {
+    const cfg = getModeCfg(modeId);
+    state.courseMode = cfg.id;
+    state.strokes = 0;
+    state.scorecard = new Array(courses.length).fill(null);
+    state.finishedCourse = false;
+    state.scoreSubmitted = false;
+    state.lastSafePos = { ...courses[cfg.startIdx].start };
+
+    viewedScoreMode = cfg.id;
+    ui.courseModal.style.display = 'none';
+    ui.scoreModal.style.display = 'none';
+    ui.holeModal.style.display = 'none';
+    loadHole(cfg.startIdx);
   }
 
   // --- CELOWANIE SLINGSHOT (MYSZ + DOTYK) ---
@@ -312,7 +486,6 @@
 
     aim.power01 = Math.min(1, (distPx - CANCEL_DRAG_PX) / (MAX_DRAG_PX - CANCEL_DRAG_PX));
 
-    // Rzutowanie ruchu kursora na płaszczyznę XZ względem aktualnego kąta kamery
     const forward = camera.target.subtract(camera.position);
     forward.y = 0;
     if (forward.lengthSquared() < 0.0001) {
@@ -320,10 +493,8 @@
     } else {
       forward.normalize();
     }
-    // Układ lewoskrętny Babylon.js: wektor "w prawo" na ekranie to (forward.z, 0, -forward.x)
     const right = new BABYLON.Vector3(forward.z, 0, -forward.x);
 
-    // Ciągnięcie w dół ekranu (+dy) strzela do przodu (+forward); ciągnięcie w lewo (-dx) strzela w prawo (+right)
     const shotVec = right.scale(-dx).add(forward.scale(dy));
     if (shotVec.lengthSquared() > 0.0001) {
       shotVec.normalize();
@@ -356,10 +527,12 @@
       z: ball.mesh.position.z
     };
 
-    // Lekko nieliniowa krzywa mocy — ułatwia delikatne dobicia przy samym dołku
     const curvedPower = Math.pow(aim.power01, 1.22);
     const speed = curvedPower * MAX_SHOT_SPEED;
     const impulse = aim.dir.scale(speed);
+
+    // Wyzwolenie animacji uderzenia kijem przez Avatara 3D
+    window.GolfModels.triggerGolferSwing(golfer, aim.power01);
 
     ball.agg.body.setLinearVelocity(impulse);
     ball.agg.body.setAngularVelocity(BABYLON.Vector3.Zero());
@@ -379,7 +552,7 @@
       if (e.button !== 0 && e.pointerType === 'mouse') return;
       if (sim.holeCompleted || sim.ballMoving || !ball) return;
 
-      const grabRadius = e.pointerType === 'touch' ? 68 : 48;
+      const grabRadius = e.pointerType === 'touch' ? 70 : 50;
       const distToBall = getBallScreenDistancePx(e.clientX, e.clientY);
 
       if (distToBall <= grabRadius) {
@@ -418,6 +591,7 @@
         aim.power01 = 0;
         setHint('Piłka w ruchu…');
       } else {
+        orientAimTowardsCup(ball ? ball.mesh.position : null);
         setHint('Strzał anulowany • Przeciągnij od piłki, aby wycelować');
       }
     };
@@ -434,38 +608,48 @@
     cancelAiming();
 
     const course = courses[state.holeIndex];
+    const cfg = getModeCfg(state.courseMode);
     state.scorecard[state.holeIndex] = state.strokes;
 
     window.GolfAudio.playCupDrop();
+    window.GolfModels.triggerGolferCelebrate(golfer);
     window.GolfModels.spawnCupCelebration(scene, new BABYLON.Vector3(course.cup.x, course.cup.y, course.cup.z));
     updateHud();
 
-    const allDone = state.scorecard.every(s => typeof s === 'number' && s > 0);
+    const allDone = isActiveModeAllDone();
     if (allDone) {
       state.finishedCourse = true;
     }
     persistLocalState();
 
     const term = formatGolfTerm(state.strokes, course.par);
-    const isLastHole = state.holeIndex >= courses.length - 1;
+    const isLastHoleInMode = state.holeIndex >= cfg.endIdx;
 
     setTimeout(async () => {
-    if (allDone) {
-        const totalStrokes = state.scorecard.reduce((a, b) => a + (b || 0), 0);
-        const totalPar = getTotalPar();
+      if (allDone) {
+        let totalStrokes = 0;
+        const modeScorecard = [];
+        for (let i = cfg.startIdx; i <= cfg.endIdx; i++) {
+          totalStrokes += state.scorecard[i] || 0;
+          modeScorecard.push(state.scorecard[i]);
+        }
+        const totalPar = getModePar(state.courseMode);
         const diff = totalStrokes - totalPar;
         const diffLabel = diff > 0 ? `+${diff}` : String(diff);
-        const points = calcTournamentPoints();
-        const isNewBest = saveBestRecordIfBetter(totalStrokes, points);
+        const points = calcTournamentPoints(state.courseMode);
+        const isNewBest = saveBestRecordIfBetter(state.courseMode, totalStrokes, points);
 
-        ui.holeModalTitle.textContent = isLastHole ? '🏆 Pole 9 dołków ukończone!' : `⛳ Poprawiono wynik pola! (${term})`;
-        ui.holeModalSub.textContent = `Dołek ${state.holeIndex + 1}: ${term} (${state.strokes} uderzeń)`;
+        ui.holeModalTitle.textContent = isLastHoleInMode
+          ? `🏆 ${cfg.label} ukończone!`
+          : `⛳ Poprawiono wynik pola! (${term})`;
+        ui.holeModalSub.textContent = `Dołek #${course.id}: ${term} (${state.strokes} uderzeń)`;
         ui.holeModalExtra.style.display = 'block';
         ui.holeModalExtra.innerHTML =
-          `Łączny wynik (9 dołków): <strong>${totalStrokes} uderzeń</strong> (${diffLabel} względem PAR ${totalPar})<br/>` +
+          `Wariant: <strong>${cfg.label}</strong><br/>` +
+          `Łączny wynik: <strong>${totalStrokes} uderzeń</strong> (${diffLabel} względem PAR ${totalPar})<br/>` +
           `Punkty rankingowe Hub: <strong>${points} pkt</strong>` +
-          (isNewBest ? `<br/><span style="color:var(--gold);font-weight:700;">★ Nowy rekord osobisty!</span>` : '');
-        ui.btnNextHole.textContent = isLastHole ? '📊 Pełna karta wyników' : 'Następny dołek →';
+          (isNewBest ? `<br/><span style="color:var(--gold);font-weight:700;">★ Nowy rekord osobisty w tym trybie!</span>` : '');
+        ui.btnNextHole.textContent = isLastHoleInMode ? '📊 Pełna karta wyników' : 'Następny dołek →';
 
         if ((!state.scoreSubmitted || isNewBest) && window.parent && typeof window.parent.saveGameScore === 'function') {
           state.scoreSubmitted = true;
@@ -477,10 +661,11 @@
               diff <= 0 ? 'win' : 'finish',
               points,
               {
+                courseMode: state.courseMode,
                 totalStrokes,
                 totalPar,
                 diffToPar: diff,
-                scorecard: state.scorecard
+                scorecard: modeScorecard
               }
             );
           } catch (_) {}
@@ -488,52 +673,70 @@
       } else {
         ui.holeModalTitle.textContent = term;
         ui.holeModalSub.textContent =
-          `Dołek ${state.holeIndex + 1} (${course.name}) ukończony w ${state.strokes} ` +
+          `Dołek #${course.id} (${course.name}) ukończony w ${state.strokes} ` +
           `${state.strokes === 1 ? 'uderzeniu' : 'uderzeniach'} (PAR ${course.par}).`;
         ui.holeModalExtra.style.display = 'none';
-        ui.btnNextHole.textContent = isLastHole ? '📊 Karta wyników' : 'Następny dołek →';
+        ui.btnNextHole.textContent = isLastHoleInMode ? '📊 Karta wyników' : 'Następny dołek →';
       }
 
       ui.holeModal.style.display = 'flex';
-    }, 520);
+    }, 540);
   }
 
-  // --- KARTA WYNIKÓW (TABELA 9 DOŁKÓW) ---
-  function renderScorecardModal() {
-    const best = getBestRecord();
+  // --- KARTA WYNIKÓW (Z PRZEŁĄCZNIKIEM WARIANTÓW 1–9 / 10–18 / 1–18) ---
+  function renderScorecardModal(modeToView = null) {
+    viewedScoreMode = modeToView || state.courseMode;
+    const cfg = getModeCfg(viewedScoreMode);
+
+    if (ui.scoreModalTitle) {
+      ui.scoreModalTitle.textContent = `📊 Karta wyników — ${cfg.label}`;
+    }
+    if (ui.scoreCourseSeg) {
+      ui.scoreCourseSeg.querySelectorAll('[data-course-mode]').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-course-mode') === viewedScoreMode);
+      });
+    }
+
+    const best = getBestRecord(viewedScoreMode);
     if (best) {
       const bDiff = best.strokes - best.par;
       const bSign = bDiff > 0 ? `+${bDiff}` : String(bDiff);
       ui.bestRecordBanner.textContent =
-        `Najlepszy wynik: ${best.strokes} uderzeń (${bSign} do PAR) • ${best.points} pkt`;
+        `Rekord (${cfg.label}): ${best.strokes} uderzeń (${bSign} do PAR) • ${best.points} pkt`;
     } else {
-      ui.bestRecordBanner.textContent = 'Najlepszy wynik: ukończ wszystkie 9 dołków, aby zapisać rekord';
+      ui.bestRecordBanner.textContent =
+        `Rekord (${cfg.label}): ukończ wszystkie ${cfg.count} dołków tego trybu, aby zapisać wynik`;
     }
 
     let sumPar = 0;
     let sumStrokes = 0;
     let rowsHtml = '';
 
-    courses.forEach((c, idx) => {
+    for (let idx = cfg.startIdx; idx <= cfg.endIdx; idx++) {
+      const c = courses[idx];
+      if (!c) continue;
       sumPar += c.par;
-      const s = state.scorecard[idx];
+      const isSameMode = viewedScoreMode === state.courseMode;
+      const s = isSameMode ? state.scorecard[idx] : null;
       const hasScore = typeof s === 'number' && s > 0;
       if (hasScore) sumStrokes += s;
+
       const diff = hasScore ? s - c.par : null;
       const diffTxt = diff === null ? '—' : (diff > 0 ? `+${diff}` : String(diff));
-      const rowCls = idx === state.holeIndex ? ' class="active-row"' : '';
+      const rowCls = (isSameMode && idx === state.holeIndex) ? ' class="active-row"' : '';
+      const dispVal = hasScore ? s : (isSameMode && idx === state.holeIndex ? state.strokes : '—');
 
       rowsHtml += `
         <tr${rowCls}>
-          <td>${idx + 1}</td>
+          <td>#${c.id}</td>
           <td style="text-align:left;">${c.name}</td>
           <td>${c.par}</td>
-          <td><strong>${hasScore ? s : (idx === state.holeIndex ? state.strokes : '—')}</strong></td>
+          <td><strong>${dispVal}</strong></td>
           <td>${diffTxt}</td>
           <td><button class="hole-jump-btn" data-jump-hole="${idx}">Graj</button></td>
         </tr>
       `;
-    });
+    }
 
     ui.scoreTableWrap.innerHTML = `
       <table class="score-table">
@@ -562,6 +765,12 @@
     ui.scoreTableWrap.querySelectorAll('[data-jump-hole]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const idx = Number(btn.getAttribute('data-jump-hole'));
+        if (viewedScoreMode !== state.courseMode) {
+          state.courseMode = viewedScoreMode;
+          state.scorecard = new Array(courses.length).fill(null);
+          state.finishedCourse = false;
+          state.scoreSubmitted = false;
+        }
         ui.scoreModal.style.display = 'none';
         loadHole(idx);
       });
@@ -570,48 +779,135 @@
     ui.scoreModal.style.display = 'flex';
   }
 
-  function startNewTournament() {
-    state = {
-      holeIndex: 0,
-      strokes: 0,
-      scorecard: new Array(courses.length).fill(null),
-      finishedCourse: false,
-      scoreSubmitted: false,
-      lastSafePos: { ...courses[0].start }
-    };
-    ui.scoreModal.style.display = 'none';
-    ui.holeModal.style.display = 'none';
-    loadHole(0);
+  // --- FIZYKA STREF TERENOWYCH I RUR TELEPORTUJĄCYCH ---
+  function applyZonesAndPipes(dt, ballPos, body, vel) {
+    if (!courseRuntime) return 'turf';
+
+    // 1. Sprawdzenie wlotu do rury teleportującej
+    if (sim.pipeCooldown <= 0 && courseRuntime.pipes && courseRuntime.pipes.length > 0) {
+      const groundY = ballPos.y - window.GolfModels.BALL_RADIUS;
+      for (const p of courseRuntime.pipes) {
+        const dXZ = Math.hypot(ballPos.x - p.inX, ballPos.z - p.inZ);
+        if (dXZ < 0.50 && Math.abs(groundY - p.inY) < 0.36) {
+          sim.pipeCooldown = 0.75;
+          window.GolfAudio.playPipe();
+
+          const exitPos = {
+            x: p.outX + p.dirX * 0.44,
+            y: p.outY + window.GolfModels.BALL_RADIUS + 0.02,
+            z: p.outZ + p.dirZ * 0.44
+          };
+          spawnOrMoveBall(exitPos);
+          sim.ballMoving = true;
+          ball.agg.body.setLinearVelocity(
+            new BABYLON.Vector3(p.dirX * p.exitSpeed, 0, p.dirZ * p.exitSpeed)
+          );
+          setHint('🌀 Teleport rurowy! Piłka wystrzelona na dalszą część toru');
+          return 'pipe';
+        }
+      }
+    }
+
+    // 2. Sprawdzenie stref nawierzchni (sand, ice, boost, slope)
+    let detectedSurface = 'turf';
+    const groundY = ballPos.y - window.GolfModels.BALL_RADIUS;
+
+    if (courseRuntime.zones && courseRuntime.zones.length > 0) {
+      for (const z of courseRuntime.zones) {
+        if (
+          ballPos.x >= z.minX &&
+          ballPos.x <= z.maxX &&
+          ballPos.z >= z.minZ &&
+          ballPos.z <= z.maxZ &&
+          Math.abs(groundY - z.y) < 0.28
+        ) {
+          if (z.type === 'sand') {
+            detectedSurface = 'sand';
+            if (sim.ballMoving && vel.length() > 1.3 && sim.sandSoundCd <= 0) {
+              sim.sandSoundCd = 0.55;
+              window.GolfAudio.playSand();
+            }
+          } else if (z.type === 'ice') {
+            if (detectedSurface === 'turf') detectedSurface = 'ice';
+          } else if (z.type === 'boost') {
+            detectedSurface = 'boost';
+            const f = z.force || 9.0;
+            const nv = vel.add(new BABYLON.Vector3((z.dirX || 0) * f * dt * 2.4, 0, (z.dirZ || 1) * f * dt * 2.4));
+            if (nv.length() > 21.5) nv.normalize().scaleInPlace(21.5);
+            body.setLinearVelocity(nv);
+            sim.ballMoving = true;
+            sim.restTimer = 0;
+            if (sim.boostSoundCd <= 0) {
+              sim.boostSoundCd = 0.45;
+              window.GolfAudio.playBoost();
+            }
+          } else if (z.type === 'slope') {
+            if (detectedSurface === 'turf') detectedSurface = 'slope';
+            if (sim.ballMoving) {
+              const nv = body.getLinearVelocity();
+              nv.x += (z.forceX || 0) * dt * 3.1;
+              nv.z += (z.forceZ || 0) * dt * 3.1;
+              body.setLinearVelocity(nv);
+            }
+          }
+        }
+      }
+    }
+
+    // Dopasowanie oporu toczenia Havok do aktywnej nawierzchni
+    if (detectedSurface === 'sand') {
+      body.setLinearDamping(4.2);
+    } else if (detectedSurface === 'ice') {
+      body.setLinearDamping(0.05);
+    } else {
+      body.setLinearDamping(0.68);
+    }
+
+    updateSurfaceBadge(detectedSurface);
+    return detectedSurface;
   }
 
-  // --- GŁÓWNA PĘTLA FIZYKI I KAMERY ---
+  // --- GŁÓWNA PĘTLA FIZYKI, AVATARA I KAMERY ---
   function updateFrame(dt) {
     sim.elapsedSec += dt;
+    if (sim.pipeCooldown > 0) sim.pipeCooldown = Math.max(0, sim.pipeCooldown - dt);
+    if (sim.boostSoundCd > 0) sim.boostSoundCd = Math.max(0, sim.boostSoundCd - dt);
+    if (sim.sandSoundCd > 0) sim.sandSoundCd = Math.max(0, sim.sandSoundCd - dt);
 
-    const ballPos = ball ? ball.mesh.position : null;
+    let ballPos = ball ? ball.mesh.position : null;
     window.GolfModels.updateObstacles(courseRuntime, sim.elapsedSec, dt, ballPos);
 
     if (ball && !sim.holeCompleted) {
-      const body = ball.agg.body;
-      const vel = body.getLinearVelocity();
-      const speed = vel.length();
+      let body = ball.agg.body;
+      let vel = body.getLinearVelocity();
       const course = courses[state.holeIndex];
       const cup = course.cup;
 
-      // 1. Sprawdzenie wypadnięcia do wody / poza tor
-      if (ballPos.y < -0.78 || Math.abs(ballPos.x) > 36 || Math.abs(ballPos.z) > 36) {
+      // 1. Wypadnięcie do wody / poza tor
+      if (ballPos.y < -0.78 || Math.abs(ballPos.x) > 38 || Math.abs(ballPos.z) > 38) {
         window.GolfAudio.playSplash();
         spawnOrMoveBall(state.lastSafePos);
         setHint('💦 Plusk! Piłka wraca na miejsce ostatniego uderzenia');
         return;
       }
 
-      // 2. Sprawdzenie wpadnięcia do fizycznej studzienki dołka
+      // 2. Strefy specjalne i portale rurowe
+      const surf = applyZonesAndPipes(dt, ballPos, body, vel);
+      if (surf === 'pipe') {
+        // Piłka została przeniesiona do wylotu rury w tej klatce
+        return;
+      }
+
+      ballPos = ball.mesh.position;
+      body = ball.agg.body;
+      vel = body.getLinearVelocity();
+      const speed = vel.length();
+
+      // 3. Sprawdzenie wpadnięcia do fizycznej studzienki dołka
       const distToCupXZ = Math.hypot(ballPos.x - cup.x, ballPos.z - cup.z);
       const insideCupPit = distToCupXZ < (cup.radius || 0.44) * 0.88 && ballPos.y < cup.y + 0.06;
 
       if (insideCupPit) {
-        // Wewnątrz kubka tłumimy odbicia, żeby piłka nie wyskoczyła z dna
         body.setLinearVelocity(vel.scale(Math.pow(0.06, dt)));
         sim.inCupTimer += dt;
         if (sim.inCupTimer >= 0.14 || speed < 0.8) {
@@ -624,15 +920,19 @@
         sim.inCupTimer = 0;
       }
 
-      // 3. Naturalne wyhamowanie pełzającej piłki na płaskiej murawie
+      // 4. Naturalne wyhamowanie pełzającej piłki (na lodzie pozwalamy jej sunąć dłużej)
       if (sim.ballMoving && !insideCupPit) {
-        if (speed < 0.85 && Math.abs(vel.y) < 0.04) {
+        const crawlLimit = surf === 'ice' ? 0.24 : 0.85;
+        const stopThreshold = surf === 'ice' ? 0.06 : 0.11;
+        const stopDelay = surf === 'slope' ? 0.36 : 0.18;
+
+        if (speed < crawlLimit && Math.abs(vel.y) < 0.04 && surf !== 'ice' && surf !== 'boost') {
           body.setLinearVelocity(vel.scale(Math.pow(0.22, dt)));
         }
 
-        if (speed < 0.11 && Math.abs(vel.y) < 0.04) {
+        if (speed < stopThreshold && Math.abs(vel.y) < 0.04) {
           sim.restTimer += dt;
-          if (sim.restTimer >= 0.18) {
+          if (sim.restTimer >= stopDelay) {
             body.setLinearVelocity(BABYLON.Vector3.Zero());
             body.setAngularVelocity(BABYLON.Vector3.Zero());
             sim.ballMoving = false;
@@ -642,6 +942,7 @@
               y: ballPos.y,
               z: ballPos.z
             };
+            orientAimTowardsCup(ballPos);
             persistLocalState();
             setHint('Gotowe do strzału • Przeciągnij od piłki');
           }
@@ -649,32 +950,88 @@
           sim.restTimer = 0;
         }
       } else if (!sim.ballMoving && speed > 0.35) {
-        // Np. ruchomy suwak lub łopata wiatraka uderzyła stojącą piłkę
         sim.ballMoving = true;
       }
     }
 
-    // 4. Płynne prowadzenie kamery
+    // 5. Płynne prowadzenie kamery
     if (camera && ball) {
       const desiredTarget = sim.camMode === 'overview' ? sim.overviewCenter : ball.mesh.position;
       BABYLON.Vector3.LerpToRef(camera.target, desiredTarget, Math.min(1, dt * 7.5), camera.target);
     }
 
-    // 5. Aktualizacja pierścienia i strzałki 3D
+    // 6. Aktualizacja celownika 3D oraz Avatara Gracza (On / Ona / Kij)
     const canShoot = Boolean(ball && !sim.ballMoving && !sim.holeCompleted);
+    const activeBallPos = ball ? ball.mesh.position : null;
+
     window.GolfModels.updateAimingRig(
       aimRig,
-      ball ? ball.mesh.position : null,
+      activeBallPos,
       canShoot,
       aim.active,
       aim.dir,
       aim.power01,
       sim.elapsedSec
     );
+
+    window.GolfModels.updateGolferAvatar(golfer, {
+      ballPos: activeBallPos,
+      canShoot,
+      isAiming: aim.active,
+      dirVec: aim.dir,
+      power01: aim.power01,
+      timeSec: sim.elapsedSec,
+      dt,
+      cameraPos: camera ? camera.position : null,
+      courseDef: courses[state.holeIndex]
+    });
   }
 
   // --- PODPIĘCIE PRZYCISKÓW UI I KLAWIATURY ---
   function bindUiEvents() {
+    if (ui.btnAvatar) {
+      ui.btnAvatar.addEventListener('click', () => {
+        cycleAvatarMode();
+      });
+    }
+
+    if (ui.avatarSegGroup) {
+      ui.avatarSegGroup.querySelectorAll('[data-avatar]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyAvatarSetting(btn.getAttribute('data-avatar'));
+        });
+      });
+    }
+
+    if (ui.btnCourseMode) {
+      ui.btnCourseMode.addEventListener('click', () => {
+        cancelAiming();
+        updateHud();
+        ui.courseModal.style.display = 'flex';
+      });
+    }
+
+    document.querySelectorAll('[data-select-course]').forEach((card) => {
+      card.addEventListener('click', () => {
+        const chosen = card.getAttribute('data-select-course');
+        startCourseMode(chosen);
+      });
+    });
+
+    if (ui.btnCloseCourseModal) {
+      ui.btnCloseCourseModal.addEventListener('click', () => {
+        ui.courseModal.style.display = 'none';
+      });
+    }
+
+    if (ui.scoreCourseSeg) {
+      ui.scoreCourseSeg.querySelectorAll('[data-course-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          renderScorecardModal(btn.getAttribute('data-course-mode'));
+        });
+      });
+    }
+
     ui.btnCam.addEventListener('click', () => {
       sim.camMode = sim.camMode === 'follow' ? 'overview' : 'follow';
       applyCameraPreset(false);
@@ -691,7 +1048,7 @@
 
     ui.btnScore.addEventListener('click', () => {
       cancelAiming();
-      renderScorecardModal();
+      renderScorecardModal(state.courseMode);
     });
 
     ui.btnSound.addEventListener('click', () => {
@@ -713,7 +1070,7 @@
     });
 
     ui.btnRestartCourse.addEventListener('click', () => {
-      startNewTournament();
+      startCourseMode(viewedScoreMode || state.courseMode);
     });
 
     ui.btnReplayHole.addEventListener('click', () => {
@@ -724,10 +1081,11 @@
 
     ui.btnNextHole.addEventListener('click', () => {
       ui.holeModal.style.display = 'none';
-      if (state.holeIndex < courses.length - 1) {
+      const cfg = getModeCfg(state.courseMode);
+      if (state.holeIndex < cfg.endIdx) {
         loadHole(state.holeIndex + 1);
       } else {
-        renderScorecardModal();
+        renderScorecardModal(state.courseMode);
       }
     });
 
@@ -739,6 +1097,9 @@
         }
         ui.rulesModal.style.display = 'none';
         ui.scoreModal.style.display = 'none';
+        if (ui.courseModal) ui.courseModal.style.display = 'none';
+      } else if (e.key === 'v' || e.key === 'V') {
+        cycleAvatarMode();
       } else if (e.key === 'c' || e.key === 'C') {
         ui.btnCam.click();
       } else if (e.key === 'r' || e.key === 'R') {
@@ -770,13 +1131,28 @@
     });
   }
 
+  function normalizeScorecard(arr) {
+    const out = new Array(courses.length).fill(null);
+    if (Array.isArray(arr)) {
+      for (let i = 0; i < Math.min(arr.length, courses.length); i++) {
+        out[i] = typeof arr[i] === 'number' ? arr[i] : null;
+      }
+    }
+    return out;
+  }
+
   window.__hubBridge = {
     read: function () {
-      const hasProgress = state.holeIndex > 0 || state.strokes > 0 || state.scorecard.some(Boolean);
+      const cfg = getModeCfg(state.courseMode);
+      const posInMode = state.holeIndex - cfg.startIdx + 1;
+      const hasProgress =
+        state.holeIndex > cfg.startIdx ||
+        state.strokes > 0 ||
+        state.scorecard.some(Boolean);
       return {
         finished: Boolean(state.finishedCourse),
         active: hasProgress && !state.finishedCourse,
-        summary: `Dołek ${state.holeIndex + 1}/${courses.length} • Uderzenia: ${getTotalStrokes()}`,
+        summary: `${cfg.label} • Dołek ${posInMode}/${cfg.count} • Uderzenia: ${getActiveModeStrokes()}`,
         payload: {
           state: JSON.parse(JSON.stringify(state))
         }
@@ -785,17 +1161,21 @@
     restore: function (_, data) {
       if (!data || !data.state || !scene) return false;
       const saved = data.state;
-      state.holeIndex = Math.max(0, Math.min(courses.length - 1, Number(saved.holeIndex) || 0));
+      state.courseMode = COURSE_MODES[saved.courseMode] ? saved.courseMode : 'classic';
+      if (saved.avatarMode) {
+        applyAvatarSetting(saved.avatarMode);
+      }
+      const cfg = getModeCfg(state.courseMode);
+      const rawHole = Number(saved.holeIndex) || cfg.startIdx;
+      state.holeIndex = Math.max(cfg.startIdx, Math.min(cfg.endIdx, rawHole));
       state.strokes = Math.max(0, Number(saved.strokes) || 0);
-      state.scorecard = Array.isArray(saved.scorecard) && saved.scorecard.length === courses.length
-        ? saved.scorecard
-        : new Array(courses.length).fill(null);
+      state.scorecard = normalizeScorecard(saved.scorecard);
       state.finishedCourse = Boolean(saved.finishedCourse);
       state.scoreSubmitted = Boolean(saved.scoreSubmitted);
 
       const safePos = saved.lastSafePos || courses[state.holeIndex].start;
       loadHole(state.holeIndex, safePos, true);
-      setHint(`💾 Wczytano zapis sesji (Dołek ${state.holeIndex + 1}, uderzenia: ${state.strokes})`);
+      setHint(`💾 Wczytano sesję (${cfg.label}, Dołek #${courses[state.holeIndex].id})`);
       return true;
     }
   };
@@ -812,45 +1192,41 @@
         stencil: true,
         powerPreference: 'high-performance'
       });
-      // Ograniczenie skalowania na ekranach Retina/Mobile dla stabilnych 60 FPS
       const dpr = Math.min(window.devicePixelRatio || 1, 1.65);
       engine.setHardwareScalingLevel(1 / dpr);
 
       scene = new BABYLON.Scene(engine);
-      scene.clearColor = new BABYLON.Color4(0.05, 0.09, 0.16, 1);
+      scene.clearColor = new BABYLON.Color4(0.05, 0.11, 0.2, 1);
       scene.fogMode = BABYLON.Scene.FOGMODE_LINEAR;
-      scene.fogStart = 34;
-      scene.fogEnd = 78;
-      scene.fogColor = new BABYLON.Color3(0.05, 0.09, 0.16);
+      scene.fogStart = 38;
+      scene.fogEnd = 86;
+      scene.fogColor = new BABYLON.Color3(0.05, 0.11, 0.2);
 
-      // Inicjalizacja fizyki Havok WASM
       const havokInstance = await HavokPhysics();
       const hkPlugin = new BABYLON.HavokPlugin(true, havokInstance);
       scene.enablePhysics(new BABYLON.Vector3(0, -13.5, 0), hkPlugin);
 
-      // Kamera orbitująca
       camera = new BABYLON.ArcRotateCamera(
         'golfCam',
         -Math.PI / 2,
-        1.04,
-        8.2,
+        1.02,
+        8.4,
         new BABYLON.Vector3(0, 0.2, -6.5),
         scene
       );
       camera.lowerRadiusLimit = 3.6;
-      camera.upperRadiusLimit = 28;
+      camera.upperRadiusLimit = 30;
       camera.wheelDeltaPercentage = 0.025;
       camera.pinchDeltaPercentage = 0.0012;
-      camera.panningSensibility = 0; // Wyłączamy przesuwanie PPM, żeby PPM również obracał kamerę
+      camera.panningSensibility = 0;
       camera.attachControl(canvas, true);
 
-      // Oświetlenie i miękkie cienie
       const hemi = new BABYLON.HemisphericLight('hemiLight', new BABYLON.Vector3(0.2, 1, 0.1), scene);
-      hemi.intensity = 0.72;
+      hemi.intensity = 0.74;
       hemi.groundColor = new BABYLON.Color3(0.14, 0.2, 0.28);
 
       const sun = new BABYLON.DirectionalLight('sunLight', new BABYLON.Vector3(-0.55, -1, 0.45), scene);
-      sun.position.set(12, 22, -12);
+      sun.position.set(14, 24, -14);
       sun.intensity = 0.85;
 
       shadowGen = new BABYLON.ShadowGenerator(1024, sun);
@@ -859,15 +1235,17 @@
 
       mats = window.GolfModels.createMaterials(scene);
       aimRig = window.GolfModels.createAimingRig(scene);
+      golfer = window.GolfModels.createGolferAvatar(scene, shadowGen);
+      applyAvatarSetting(state.avatarMode);
 
       setupHubThemeSync();
       bindPointerControls();
       bindUiEvents();
 
-      // Próba odtworzenia niedokończonej gry z localStorage
+      // Odtworzenie sesji lokalnej (lub migracja z v1)
       let restored = false;
       try {
-        const raw = localStorage.getItem(STORAGE_SAVE_KEY);
+        const raw = localStorage.getItem(STORAGE_SAVE_KEY) || localStorage.getItem('andrew_hub_minigolf3d_save_v1');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && !parsed.finishedCourse && typeof parsed.holeIndex === 'number') {
